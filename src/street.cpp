@@ -275,17 +275,135 @@ void nameBoard(const Site& s, const std::string& name) {  // the name of a stree
         }
     }
 }
-void triangleSign(const Site& s) {  // ahead lies a hump in the street
+void triangleSign(const Site& s, bool bikes) {  // ahead lies a hump in the street, or bicycles cross it
     pole(s, 2.95f, .03f, Color(74, 96, 84));
     const float z = 2.42f;
     plate(s, .04f, regular(0, z, .52f, 3, PI / 2), .012f, M_STEEL, Color(196, 34, 36));
     plate(s, .046f, regular(0, z, .36f, 3, PI / 2), .004f, M_PLAIN, PLATE);
+    if (bikes) {
+        const Color ink(22, 22, 24);
+        auto stroke = [&](vec2 a, vec2 b, float w) {
+            const vec2 n = perpL(normalize(b - a)) * (w / 2);
+            plate(s, .05f, {a - n, b - n, b + n, a + n}, .002f, M_PLAIN, ink);
+        };
+        for (float x : {-.1f, .1f})
+            for (int k = 0; k < 10; k++) {
+                const float a = float(k) * PI / 5, b = float(k + 1) * PI / 5;
+                stroke(vec2(x + .066f * std::cos(a), z - .1f + .066f * std::sin(a)),
+                       vec2(x + .066f * std::cos(b), z - .1f + .066f * std::sin(b)), .014f);
+            }
+        const vec2 rear(-.1f, z - .1f), front(.1f, z - .1f), low(-.01f, z - .1f), seat(-.05f, z + .01f),
+            head(.065f, z + .01f);
+        stroke(rear, seat, .014f), stroke(seat, head, .014f), stroke(head, low, .014f), stroke(low, rear, .014f);
+        stroke(low, seat + vec2(-.01f, .03f), .014f), stroke(front, head + vec2(-.01f, .04f), .014f);
+        stroke(head + vec2(-.012f, .04f), head + vec2(.035f, .045f), .014f);
+        return;
+    }
     Ring hump = {{-.17f, z - .11f}, {.17f, z - .11f}};
     for (int k = 0; k <= 8; k++) {
         const float t = float(k) / 8;
         hump.push_back({.17f - .34f * t, z - .085f + .1f * std::pow(std::sin(PI * t), 2.f)});
     }
     plate(s, .05f, hump, .002f, M_PLAIN, Color(22, 22, 24));
+}
+void humpAhead(const Site& s, const std::string& far, const std::string& limit) {  // the same, and how fast to go
+    pole(s, 3.45f, .028f, Color(120, 124, 128));
+    const float z = 3.09f;
+    plate(s, .036f, regular(0, z, .37f, 3, PI / 2), .012f, M_STEEL, Color(196, 34, 36));
+    plate(s, .042f, regular(0, z, .25f, 3, PI / 2), .004f, M_PLAIN, PLATE);
+    Ring hump = {{-.12f, z - .08f}, {.12f, z - .08f}};
+    for (int k = 0; k <= 8; k++) {
+        const float t = float(k) / 8;
+        hump.push_back({.12f - .24f * t, z - .062f + .07f * std::pow(std::sin(PI * t), 2.f)});
+    }
+    plate(s, .046f, hump, .002f, M_PLAIN, Color(22, 22, 24));
+    s.box(.036f, 0, .006f, .18f, 2.76f, 2.89f, M_STEEL, PLATE);
+    s.box(.036f, 0, .006f, .29f, 2.13f, 2.74f, M_STEEL, PLATE);
+    s.box(.043f, 0, .002f, .275f, 2.145f, 2.725f, M_PLAIN, SIGN_BLUE);
+    if (!s.fine) return;
+    Mesh none;
+    for (int k = 0; k < 2; k++) {
+        const float size = k ? .27f : .085f;
+        const float w = plainLetters(none, k ? limit : far, {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, size, WHITE);
+        plainLetters(s.m, k ? limit : far, s.P(k ? .047f : .044f, -w / 2, k ? 2.3f : 2.785f), s.D(0, 1), {0, 1, 0},
+                     size, k ? PLATE : Color(24, 24, 26));
+    }
+}
+void flowerTower(const Site& s) {  // five bowls of petunias one above the other
+    const Color grey(150, 152, 150);
+    Rng g(31);
+    struct Tier {
+        float z, r;
+        Color c;
+    };
+    static const Tier T[] = {{.36f, .5f, Color(206, 54, 92)},
+                             {.74f, .56f, Color(246, 246, 240)},
+                             {1.1f, .53f, Color(226, 104, 172)},
+                             {1.48f, .48f, Color(116, 44, 156)},
+                             {1.98f, .24f, Color(250, 244, 214)}};
+    s.turned(0, 0, {{.34f, -.05f}, {.34f, .04f}, {.2f, .1f}, {.07f, .16f}, {.07f, 1.86f}}, 16, M_CONCRETE, grey);
+    for (const Tier& t : T) {
+        s.turned(0, 0,
+                 {{.1f, t.z - .16f}, {t.r * .7f, t.z - .13f}, {t.r, t.z - .02f}, {t.r * .96f, t.z}, {.05f, t.z - .02f}},
+                 s.fine ? 28 : 12, M_CONCRETE, grey);
+        for (int ring = 0; ring < 3; ring++) {
+            const float r = t.r * (1.02f - .3f * float(ring));
+            const int n = std::max(3, int(2 * PI * r / (s.fine ? .13f : .3f)));
+            for (int k = 0; k < n; k++) {
+                const float a = (float(k) + .5f * float(ring % 2)) * 2 * PI / float(n);
+                flowerHead(
+                    s.m, g,
+                    s.P(r * std::cos(a), r * std::sin(a), t.z + .03f + .035f * float(ring) - (ring ? 0.f : .05f)),
+                    s.fine ? .085f : .19f, g.f() < .14f ? Color(84, 122, 58) : t.c, s.fine);
+            }
+        }
+    }
+}
+void clayBin(const Site& s) {  // a litter bin like a pot: white above, terracotta below
+    const int n = s.fine ? 24 : 10;
+    const Color clay(168, 82, 56), white(236, 236, 232);
+    s.turned(0, 0, {{.12f, 0}, {.12f, .04f}, {.085f, .07f}, {.1f, .12f}, {.15f, .42f}, {.158f, .44f}}, n, M_CONCRETE,
+             clay);
+    s.turned(0, 0, {{.158f, .44f}, {.166f, .46f}, {.166f, .73f}, {.15f, .78f}, {.11f, .795f}, {.11f, .7f}, {0, .7f}}, n,
+             M_CONCRETE, white);
+}
+void mapPanel(const Site& s) {  // a plan of the town and news, printed on both sides, between two posts of steel
+    const Color steel(168, 172, 172), paper(232, 236, 236), print(150, 170, 178), dark(96, 112, 122);
+    for (float y : {-.48f, .48f}) s.box(0, y, .025f, .03f, -.2f, 1.76f, M_STEEL, steel);
+    for (int k = 0; k < 2; k++) {
+        const float z0 = k ? .99f : .36f, z1 = k ? 1.72f : .92f;
+        s.box(0, 0, .014f, .45f, z0, z1, M_PLAIN, paper, true, true);
+        if (!s.fine) continue;
+        for (float x : {-.0155f, .0155f}) {
+            s.box(x, 0, .001f, .4f, z1 - .1f, z1 - .05f, M_PLAIN, dark);
+            for (int i = 0; i < 9; i++) {
+                const float y = -.38f + .095f * float(i), h = .08f + (z1 - z0 - .3f) * hash2(i, k, 5);
+                s.box(x, y, .001f, .036f, z0 + .06f, z0 + .06f + h, M_PLAIN, i % 3 ? print : print.scale(1.18f));
+            }
+        }
+    }
+}
+void pathPost(const Site& s) {  // where the cycle path begins: a post of stone with a little flag of steel
+    const Color stone(178, 168, 146);
+    s.box(0, 0, .07f, .1f, -.2f, 1.12f, M_CONCRETE, stone);
+    s.box(0, .16f, .035f, .14f, 1.12f, 1.135f, M_STEEL, Color(186, 190, 190), true, true);
+    if (s.fine)
+        plainLetters(s.m, "CICLOVIA", s.P(.072f, -.035f, 1.05f), {0, -1, 0}, s.D(0, 1), .085f, Color(112, 102, 84));
+}
+void halfDome(const Site& s) {  // a hooded light on the ground
+    const Color black(34, 35, 37);
+    std::vector<vec2> line;
+    for (int k = 0; k <= 7; k++) {
+        const float a = float(k) / 7 * PI / 2;
+        line.push_back({.26f * std::cos(a), .22f * std::sin(a)});
+    }
+    s.turned(0, 0, line, s.fine ? 14 : 7, M_PLAIN, black, {}, PI / 2, 3 * PI / 2);
+    Ring face;
+    for (int k = 0; k <= 14; k++) {
+        const float a = PI * float(k) / 14;
+        face.push_back({.26f * std::cos(a), .22f * std::sin(a)});
+    }
+    plate(s, 0, face, .004f, M_PLAIN, black.scale(1.3f));
 }
 void stopSign(const Site& s, bool alone) {  // mostly with a second, round one below
     pole(s, 2.95f, .036f);
@@ -631,12 +749,27 @@ void fireman(const Site& s) {
         s.m, "fireman", s.fine, M_BRONZE, bronze, [&](vec3 p) { return s.P(p.z * k, p.x * k, .71f + p.y * k); },
         [&](vec3 n) { return s.D(n.z, n.x, n.y); });
 }
+void noticeBoard(const Site& s) {  // who paid for a public work, on a white panel between two posts
+    for (float y : {-.52f, .52f})
+        s.bar(s.P(0, y, -.2f), s.P(0, y, 3.05f), .038f, .038f, s.fine ? 10 : 5, M_STEEL, POLE);
+    s.box(.045f, 0, .012f, .68f, 1.32f, 3.1f, M_STEEL, PLATE);
+    if (!s.fine) return;
+    const Color ink(120, 126, 134);
+    float z = 2.6f;
+    for (float w : {.5f, .3f, .0f, .54f, .5f, .52f, .24f, .0f, .46f, .5f, .2f}) {
+        if (w > 0) s.box(.058f, -.56f + w, .001f, w, z, z + .022f, M_PLAIN, ink);
+        z -= .085f;
+    }
+    s.box(.058f, -.42f, .001f, .13f, 2.8f, 2.95f, M_PLAIN, Color(46, 78, 134));
+    s.box(.058f, .36f, .001f, .16f, 2.84f, 2.92f, M_PLAIN, Color(176, 62, 58));
+    s.box(.058f, -.4f, .001f, .15f, 1.42f, 1.6f, M_PLAIN, Color(46, 78, 134));
+}
 void advertBoard(const Site& s) {  // an empty frame on a foot
     s.box(0, 0, .14f, .3f, -.1f, .32f, M_STEEL, Color(58, 60, 62));
     s.box(0, 0, .09f, .68f, .32f, 2.2f, M_STEEL, Color(70, 73, 75), true, true);
     for (int e = -1; e <= 1; e += 2) s.box(float(e) * .091f, 0, .003f, .6f, .42f, 2.1f, M_PLAIN, Color(206, 212, 210));
 }
-void ticketMachine(const Site& s) {
+void ticketMachine(const Site& s, bool alone) {
     const Color body(168, 173, 176), dark(48, 52, 56);
     s.box(0, 0, .2f, .23f, -.1f, .08f, M_CONCRETE, Color(150, 148, 142));
     s.box(0, 0, .17f, .2f, .08f, 1.5f, M_ALLOY, body);
@@ -654,6 +787,7 @@ void ticketMachine(const Site& s) {
         s.box(.18f, .08f, .012f, .055f, .7f, .82f, M_PLAIN, dark.scale(.6f));
         s.box(.177f, -.08f, .001f, .06f, .68f, .92f, M_PLAIN, Color(236, 238, 236));
     }
+    if (alone) return s.bar(s.P(-.14f, .1f, 1.7f), s.P(-.14f, .1f, 2.9f), .012f, .008f, 6, M_STEEL, POLE);
     const Site t(s.m, s.at(-.1f, .55f), std::atan2(s.f.x, s.f.y) * 180 / PI, s.z, s.fine);
     pole(t, 2.6f);
     plate(t, .04f, oblong(0, 2.35f, .24f, .22f, .02f), .012f, M_STEEL, SIGN_BLUE);
@@ -993,7 +1127,14 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "zone sign") zoneSign(s, f && f->is("end", "1"));
     else if (model == "name board") nameBoard(s, f ? f->get("text") : "");
     else if (model == "bus sign") busSign(s);
-    else if (model == "hump sign") triangleSign(s);
+    else if (model == "hump sign")
+        f && f->get("limit").size() ? humpAhead(s, f->get("text"), f->get("limit"))
+                                    : triangleSign(s, f && f->is("symbol", "bike"));
+    else if (model == "flower tower") flowerTower(s);
+    else if (model == "clay bin") clayBin(s);
+    else if (model == "map panel") mapPanel(s);
+    else if (model == "path post") pathPost(s);
+    else if (model == "half dome") halfDome(s);
     else if (model == "stop sign") stopSign(s, f && f->is("alone", "1"));
     else if (model == "waste drum") wasteDrum(s);
     else if (model == "drum bin") drumBin(s);
@@ -1014,7 +1155,8 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "gowned man") gownedMan(s);
     else if (model == "fireman") fireman(s);
     else if (model == "advert board") advertBoard(s);
-    else if (model == "ticket machine") ticketMachine(s);
+    else if (model == "ticket machine") ticketMachine(s, f && f->is("alone", "1"));
+    else if (model == "notice board") noticeBoard(s);
     else if (model == "steel drum") steelDrum(s, f ? f->num("size", 1) : 1);
     else return kerbside(s, model, f);
     return true;

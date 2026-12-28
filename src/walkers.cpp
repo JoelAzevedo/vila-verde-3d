@@ -249,7 +249,7 @@ void Walkers::answer(const World& w) {
 
 bool Walkers::onward(One& o) {
     for (int t = 0; t < 2; t++) {
-        Goal* q = goal(o.p, 25, 130, t ? vec2(0, 0) : o.d);
+        Goal* q = goal(o.p, 25, hurry ? 70.f : 130.f, t ? vec2(0, 0) : o.d);
         if (!q) continue;
         if (!ways.find(o.p, q->p, g.u32() | 1, o.way) || o.way.size() < 2) {
             lost(*q);
@@ -508,10 +508,12 @@ void Walkers::step(const World& w, const Scene& s, const std::vector<Traffic::Bo
                                                (1 - .25f * smoothst(2, 0, std::fabs(h - 13.3f)));
     const bool first = !begun || s.still;
     begun = true;
+    hurry = first && !s.still;
     ways.collect();
     ways.atOnce = first;
     // where there is little to walk to there are few people
     const float much = settle(w, at, reach, first) / (.0035f * PI * reach * reach);
+    if (first && !VV_ALONE) ways.prepare(at, reach);
     const size_t n = size_t(lerp(78, 120, smoothst(150, 330, reach)) * busy * s.share * std::min(1.f, much));
     const Rng keep = g;
     if (first) {

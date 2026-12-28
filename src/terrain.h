@@ -23,7 +23,7 @@ struct Dem {  // ESRI ASCII grid in degrees
 // Out in the country four cells make one: there the points between lie on the lines and faces of the wider grid.
 struct Terrain {
     static constexpr float CELL = 2.5f;
-    static constexpr int TILE = 32, TILES = LIGHT ? 10 : 70,
+    static constexpr int TILE = 32, TILES = sideways(MODEL_RADIUS + 6, CELL* TILE),
                          N = TILE * TILES + 1;  // tiles of 80 m are either fine or wide
     static constexpr float HALF = CELL * (N - 1) / 2;
     static_assert(HALF > MODEL_RADIUS + 5 && TILES % 2 == 0);
@@ -38,6 +38,15 @@ struct Terrain {
         bool pit = false;    // or lower than it: a stairwell let into the ground
         bool drawn = false;  // comes from data/traced.geojson
     };
+    struct Box {  // points of the grid
+        int i0, i1, j0, j1;
+    };
+    static Box box(vec2 from, vec2 to) {
+        return {std::max(0, int(std::ceil((from.x + HALF) / CELL))),
+                std::min(N - 1, int(std::floor((to.x + HALF) / CELL))),
+                std::max(0, int(std::ceil((from.y + HALF) / CELL))),
+                std::min(N - 1, int(std::floor((to.y + HALF) / CELL)))};
+    }
     std::vector<Deck> decks;
     const Deck* deckAt(vec2 p) const;
     float& H(int i, int j) { return h[size_t(j) * N + size_t(i)]; }
@@ -47,12 +56,17 @@ struct Terrain {
     // Calls f(point, height) for the points of the grid inside a box.
     template <class F>
     void each(vec2 from, vec2 to, F f) {
-        const int i0 = std::max(0, int(std::ceil((from.x + HALF) / CELL))),
-                  i1 = std::min(N - 1, int(std::floor((to.x + HALF) / CELL))),
-                  j0 = std::max(0, int(std::ceil((from.y + HALF) / CELL))),
-                  j1 = std::min(N - 1, int(std::floor((to.y + HALF) / CELL)));
-        for (int j = j0; j <= j1; j++)
-            for (int i = i0; i <= i1; i++) f(pos(i, j), H(i, j));
+        const Box b = box(from, to);
+        for (int j = b.j0; j <= b.j1; j++)
+            for (int i = b.i0; i <= b.i1; i++) f(pos(i, j), H(i, j));
+    }
+    // The same with several rows at once: for an f that looks at no height but the one it gets.
+    template <class F>
+    void eachAtOnce(vec2 from, vec2 to, F f) {
+        const Box b = box(from, to);
+        parallel(b.j1 - b.j0 + 1, [&](int j) {
+            for (int i = b.i0; i <= b.i1; i++) f(pos(i, b.j0 + j), H(i, b.j0 + j));
+        });
     }
     void widen(const std::function<bool(vec2)>& fine);  // makes every tile wide whose middle is not to stay fine
     void finish();                                      // normals and range
@@ -95,10 +109,14 @@ struct Raster {
     void fill(const Poly& p, F f) {  // even-odd scanline at pixel centres
         vec2 lo, hi;
         bounds(p.outer, lo, hi);
+        fill(p, lo, hi, 0, n, f);
+    }
+    template <class F>
+    void fill(const Poly& p, vec2 lo, vec2 hi, int from, int to, F f) {  // only the rows from there to there
         if (hi.x < mid.x - half || lo.x > mid.x + half) return;
         const float left = half - mid.x;
         std::vector<float> xs;
-        for (int j = std::max(0, iy(lo.y)); j <= std::min(n - 1, iy(hi.y)); j++) {
+        for (int j = std::max(from, iy(lo.y)); j <= std::min(to - 1, iy(hi.y)); j++) {
             float y = (j + .5f) * cell - half + mid.y;
             xs.clear();
             auto scan = [&](const Ring& r) {
@@ -118,7 +136,11 @@ struct Raster {
     }
     template <class F>
     void stroke(vec2 a, vec2 b, float r, F f) {  // f(pixel, distance, t, i, j) within r of the segment
-        for (int j = std::max(0, iy(std::min(a.y, b.y) - r)); j <= std::min(n - 1, iy(std::max(a.y, b.y) + r)); j++)
+        stroke(a, b, r, 0, n, f);
+    }
+    template <class F>
+    void stroke(vec2 a, vec2 b, float r, int from, int to, F f) {
+        for (int j = std::max(from, iy(std::min(a.y, b.y) - r)); j <= std::min(to - 1, iy(std::max(a.y, b.y) + r)); j++)
             for (int i = std::max(0, ix(std::min(a.x, b.x) - r)); i <= std::min(n - 1, ix(std::max(a.x, b.x) + r));
                  i++) {
                 float t, q = distToSegment(centre(i, j), a, b, &t);
@@ -135,8 +157,9 @@ struct Sheet {
     int n;  // a multiple of 32
     constexpr float half() const { return float(n) * cell / 2; }
 };
-constexpr int SHEET_N = LIGHT ? 800 : 2048;
-constexpr float TOWN_HALF = float(SHEET_N / 2), WIDE_CELL = LIGHT ? 1.05f : 2.75f, WIDE_HALF = SHEET_N * WIDE_CELL / 2;
+constexpr int SHEET_N = SMALLEST ? 800 : LIGHT ? 1024 : 2048;
+constexpr float TOWN_HALF = float(SHEET_N / 2), WIDE_CELL = LIGHT ? (MODEL_RADIUS + 40) * 2 / SHEET_N : 2.75f,
+                WIDE_HALF = SHEET_N * WIDE_CELL / 2;
 // The sheet round the sanctuary of Alívio lies in the south-western corner of the wide one, which the circle leaves
 // empty.
 constexpr Sheet SHEETS[] = {

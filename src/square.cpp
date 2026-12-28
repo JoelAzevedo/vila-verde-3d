@@ -1,6 +1,6 @@
 // Praca do Municipio: the raised paved ground between library, town hall and avenue with its beds, walls, lamps and
-// sculptures. Positions come from data/traced.geojson (kinds "planting", "inlay" and "lowwall"), heights and shapes
-// were judged by eye from street-level pictures of 2024 and 2026.
+// sculptures. Positions come from data/traced.geojson (kinds "planting", "inlay" and "lowwall"): they were found by
+// crossing lines of sight from six places on the avenue (June 2026), the beds on the aerial photo of 2025.
 #include "carve.h"
 #include "facade.h"
 #include "figures.h"
@@ -9,9 +9,10 @@
 
 namespace vv {
 
-static const vec2 EAST = normalize(vec2(.957f, -.29f)), SOUTH = normalize(vec2(-.29f, -.957f));  // the town's grid
-static const vec2 KERB(8.75f, -40);  // on the western kerb of the avenue, which runs along SOUTH
-static const float LIFT = .13f;      // the slabs lie as high as a kerb
+static const vec2 EAST(.95486f, -.29705f), SOUTH(-.29705f, -.95486f);  // the grid of the square
+static vec2 at(float u, float v) { return EAST * v - SOUTH * u; }      // u northwards along the avenue, v to the east
+static const vec2 KERB = at(-40, 18.5f);  // on the western kerb of the avenue, a straight line along SOUTH
+static const float LIFT = .13f;           // the slabs lie as high as a kerb
 // the edge towards the lower streets in the west, held by a wall
 static const Ring WEST = {{-31, 7.5f},      {-35.1f, 5.2f},   {-36, 0},         {-38.5f, -8},
                           {-39.75f, -11},   {-42, -15.5f},    {-43.5f, -18},    {-36.6f, -21.9f},
@@ -19,7 +20,11 @@ static const Ring WEST = {{-31, 7.5f},      {-35.1f, 5.2f},   {-36, 0},         
 // where the slabs meet the setts of the square in the north, on one level
 static const Ring NORTH = {{-28.2f, 12.7f}, {-20.7f, 12},   {-19.2f, 15.5f},
                            {-9.8f, 12.6f},  {-8.6f, 15.2f}, {15.6f, 7.9f}};
-static const vec2 LAMPS[] = {{13.3f, -21.8f}, {6.7f, -43.6f}, {.9f, -62.4f}, {-4.4f, -79.4f}, {-9.9f, -97.5f}};
+const std::vector<vec2>& squareLamps() {
+    static const std::vector<vec2> P = {at(-17.4f, 17.9f),  at(-38.4f, 18.23f), at(-58.5f, 18.23f),
+                                        at(-77.6f, 18.26f), at(-98.4f, 18.21f), at(-109.85f, 16)};
+    return P;
+}
 
 static vec3 onUnit(Rng& g) {
     const float z = g.range(-1, 1), a = g.f() * 2 * PI, q = std::sqrt(1 - z * z);
@@ -36,7 +41,13 @@ float World::platform(vec2 p) const {
     const vec2 q = p - KERB;
     const float x = clampv((dot(q, SOUTH) + 60) / 5, 0.f, float(avenue.size()) - 1.001f);
     const size_t i = size_t(x);
-    return lerp(avenue[i], avenue[i + 1], x - float(i)) - .009f * std::max(0.f, -dot(q, EAST));
+    // away from the avenue it rises before the town hall, in steps nobody notices, and falls beside the library
+    static const vec2 RISE[] = {{0, 0}, {6, -.05f}, {12, .08f}, {29, .31f}, {39, .36f}, {60, .4f}};
+    const float d = clampv(-dot(q, EAST), 0.f, 59.9f);
+    size_t k = 0;
+    while (d > RISE[k + 1].x) k++;
+    const float rise = lerp(RISE[k].y, RISE[k + 1].y, (d - RISE[k].x) / (RISE[k + 1].x - RISE[k].x));
+    return lerp(avenue[i], avenue[i + 1], x - float(i)) + lerp(-.009f * d, rise, smoothst(-15, 15, dot(q, SOUTH)));
 }
 float World::floorAt(vec2 p) const {
     if (!avenue.empty() && length(p - vec2(-14, -46)) < 78 && inside(plaza, p)) return platform(p) + LIFT;
@@ -104,8 +115,9 @@ void World::pavePlaza(const Paths& ground) {
     };
     static const std::map<std::string, Look> LOOK = {
         {"dark", {M_SETT, Color(118, 122, 122), .012f}},      {"ochre", {M_SETT, Color(196, 172, 128), .014f}},
-        {"white", {M_CONCRETE, Color(252, 251, 247), .012f}}, {"slot", {M_PLAIN, Color(62, 64, 66), .008f}},
+        {"white", {M_CONCRETE, Color(252, 251, 247), .012f}}, {"slot", {M_PLAIN, Color(84, 86, 88), .008f}},
         {"soil", {M_SOIL, Color(176, 146, 118), .02f}},       {"buff", {M_GRAVEL, Color(238, 204, 180), .03f}},
+        {"brick", {M_PAVER, Color(236, 168, 138), .022f}},    {"grate", {M_PLAIN, Color(92, 94, 96), .008f}},
         {"cubes", {M_CUBES, Color(184, 180, 175), .006f}}};
     const Paths all = unite(ground, intersect(intersect(pWalk, {toPath(plaza)}), circle));  // with its outer pavements
     for (auto& d : drawn) {
@@ -116,9 +128,31 @@ void World::pavePlaza(const Paths& ground) {
             d.f->shape == GeoFeature::Area ? Paths{toPath(d.r)} : ribbon({d.r}, d.f->num("width", .5f) / 2, false);
         layDeck(t, intersect(p, all), cOver, l->second.m, l->second.c, LIFT + l->second.lift);
     }
-    // the parterre lies on pale gravel
-    layDeck(t, {toPath(rectRing({-16.8f, -47.6f}, EAST, 5.2f, 5.6f))}, cOver, M_GRAVEL, Color(240, 206, 184),
-            LIFT + .024f);
+    // bars over the shafts of the car park and over the gutters
+    for (auto& d : drawn) {
+        if (d.kind != "inlay" || LIGHT || !(d.f->is("look", "grate") || d.f->is("look", "slot"))) continue;
+        const bool gutter = d.f->is("look", "slot");
+        const Color bar(178, 180, 178), rim(150, 152, 150);
+        vec2 o, x, y;  // from one corner, bars run along x and follow each other along y
+        if (gutter) {
+            const vec2 a = d.r[0], b = d.r[1];
+            y = b - a, x = perpL(normalize(y)) * d.f->num("width", .2f), o = a - x * .5f;
+        } else o = d.r[0], x = d.r[1] - d.r[0], y = d.r[3] - d.r[0];
+        const float X = length(x), Y = length(y);
+        const vec2 ex = x / X, ey = y / Y;
+        auto on = [&](vec2 p, float up) { return toWorld(p, t.at(p) + LIFT + up); };
+        auto strip = [&](vec2 p, vec2 a, vec2 b, float up, Color c) {
+            if (ex.x * ey.y - ex.y * ey.x < 0) std::swap(a, b);
+            cOver[size_t(chunkOf(p + (a + b) * .5f))].quad(on(p, up), on(p + a, up), on(p + a + b, up), on(p + b, up),
+                                                           {0, 1, 0}, M_PLAIN, c, {0, 0}, {1, 1});
+        };
+        for (float s = 0; s < Y; s += gutter ? .05f : .045f) strip(o + ey * s, x, ey * .018f, .016f, bar);
+        const float cell = gutter ? 1.f : .7f;
+        for (float s = 0; s < Y + .01f; s += gutter ? cell : 1.f)
+            strip(o + ey * std::min(s, Y - .04f), x, ey * .04f, .018f, rim);
+        for (float s = 0; s < X + .01f; s += gutter ? X - .03f : cell)
+            strip(o + ex * std::min(s, X - .03f), y, ex * .03f, .0185f, rim);
+    }
 }
 
 // ---------------------------------------------------------------- plants
@@ -127,13 +161,28 @@ struct Plant {
     int leaf;     // tint of its leaves, see the leaf shader
     float loose;  // how far twigs stand out
     int bloom = -1;
+    float share = .34f;  // of its twigs that carry flowers
 };
 static const Plant& plantOf(const std::string& n) {
-    static const std::map<std::string, Plant> P = {
-        {"green", {Color(128, 160, 98), 15, .05f}},    {"gold", {Color(214, 206, 92), 1, .06f}},
-        {"brown", {Color(150, 132, 98), 10, .05f}},    {"red", {Color(150, 74, 66), 0, .06f}},
-        {"orange", {Color(188, 128, 78), 2, .08f}},    {"sage", {Color(150, 164, 134), 3, .12f}},
-        {"yellow", {Color(150, 164, 90), 15, .1f, 4}}, {"poppy", {Color(106, 132, 76), 15, .12f, 5}}};
+    static const std::map<std::string, Plant> P = {{"green", {Color(128, 160, 98), 15, .05f}},
+                                                   {"lime", {Color(176, 184, 92), 14, .06f}},
+                                                   {"gold", {Color(214, 206, 92), 1, .06f}},
+                                                   {"brown", {Color(158, 128, 88), 10, .06f}},
+                                                   {"red", {Color(150, 74, 66), 0, .06f}},
+                                                   {"burgundy", {Color(112, 56, 54), 9, .06f}},
+                                                   {"orange", {Color(188, 128, 78), 2, .08f}},
+                                                   {"sage", {Color(150, 164, 134), 3, .12f}},
+                                                   {"juniper", {Color(104, 134, 84), 6, .16f}},
+                                                   {"yellow", {Color(182, 176, 78), 1, .1f, 4}},
+                                                   {"poppy", {Color(106, 132, 76), 15, .12f, 5}},
+                                                   {"marigold", {Color(110, 136, 76), 15, .06f, 5, .2f}},
+                                                   {"purple", {Color(106, 132, 76), 15, .06f, 11, .3f}},
+                                                   {"lavender", {Color(140, 154, 126), 3, .1f, 11, .22f}},
+                                                   {"scarlet", {Color(112, 130, 72), 15, .12f, 7, .3f}},
+                                                   {"white", {Color(120, 146, 96), 15, .06f, 12, .42f}},
+                                                   {"red flowers", {Color(110, 110, 70), 15, .06f, 7, .4f}},
+                                                   {"pink", {Color(118, 138, 88), 15, .06f, 13, .36f}},
+                                                   {"mixed flowers", {Color(116, 122, 74), 15, .06f, 5, .3f}}};
     auto i = P.find(n);
     return i == P.end() ? P.at("green") : i->second;
 }
@@ -197,7 +246,7 @@ static void hedge(Mesh& m, Rng& g, vec2 a, vec2 b, float half, float h, const Pl
             out = vec3(n.x * s, .25f, -n.y * s);
             up = g.f() * h;
         }
-        const bool bloom = t.bloom >= 0 && out.y > .5f && g.f() < .4f;
+        const bool bloom = t.bloom >= 0 && out.y > .5f && g.f() < t.share;
         twig(m, g, toWorld(p, z(p) + up), normalize(out), (g.range(.12f, .17f) + t.loose) * fine,
              bloom ? t.bloom : t.leaf, .6f + .4f * clampv(up / h, 0.f, 1.f));
     }
@@ -319,17 +368,26 @@ void meshSquares(const World& w, Mesh& m) {
         if (d.kind == "planting") {
             const Plant& t = plantOf(d.f->get("plant"));
             const float h = d.f->num("height", .5f);
-            if (d.f->shape == GeoFeature::Area) {
+            if (d.f->shape == GeoFeature::Point) {  // one round bush
+                const float r = d.f->num("size", .6f);
+                bush(m, g, W3(d.c, -.03f), r, h, t.leaf, int(260 * r * (r + h)), .16f);
+                for (int k = t.bloom < 0 ? 0 : int(150 * r * r); k > 0; k--) {
+                    const float a = g.f() * 2 * PI, q = std::sqrt(g.f());
+                    twig(m, g, W3(d.c + vec2(std::cos(a), std::sin(a)) * (r * q), h * std::sqrt(1 - .8f * q * q)),
+                         {std::cos(a) * q, 1, std::sin(a) * q}, .11f, t.bloom, 1);
+                }
+            } else if (d.f->shape == GeoFeature::Area) {
                 const OBB o = orientedBox(d.r);
-                for (int k = int(areaOf(d.r) * 90); k > 0; k--) {
+                for (int k = int(o.hu * o.hv * 4 * (h < .35f ? 110 : 90) * (LIGHT ? .3f : 1.f)); k > 0; k--) {
                     const vec2 p = o.c + o.u * (g.range(-1, 1) * o.hu) + o.v * (g.range(-1, 1) * o.hv);
                     if (!inside(d.r, p)) continue;
-                    twig(m, g, W3(p, g.f() * h * .5f), {0, 1, 0}, h * g.range(.4f, .8f),
-                         t.bloom >= 0 && g.f() < .34f ? t.bloom : t.leaf);
+                    const bool bloom = t.bloom >= 0 && g.f() < t.share;
+                    twig(m, g, W3(p, bloom ? h * g.range(.5f, .85f) : g.f() * h * .6f), {0, 1, 0},
+                         bloom ? std::min(.16f, h * .5f) : h * g.range(.4f, .8f), bloom ? t.bloom : t.leaf);
                 }
             } else
                 for (size_t i = 0; i + 1 < d.r.size(); i++)
-                    hedge(m, g, d.r[i], d.r[i + 1], d.f->num("width", 1) / 2, h, t, Z);
+                    hedge(m, g, d.r[i], d.r[i + 1], d.f->num("width", 1) / 2, h, t, Z, 210);
         } else if (d.kind == "lowwall") {
             const float h = d.f->num("height", .5f), hv = d.f->num("width", .5f) / 2;
             for (size_t i = 0; i + 1 < d.r.size(); i++) {
@@ -345,16 +403,21 @@ void meshSquares(const World& w, Mesh& m) {
                               z + h, M_GRANITE, granite, true, true);
                     continue;
                 }
-                const int n = std::max(1, int(L / 2.6f));
-                const float l = L / float(n), top = z + h;
-                for (int k = 0; k < n; k++) {  // big panels with open joints
-                    const vec2 q = a + u * (l * (float(k) + .5f));
-                    m.box(q, u, l / 2 - .006f, hv, zl, h > .8f ? z + h * .52f : top - .1f, M_GRANITE, dark, false);
-                    if (h > .8f)
-                        m.box(q + u * .4f, u, l / 2 - .006f, hv, z + h * .52f + .012f, top - .1f, M_GRANITE, dark,
-                              false);
+                const float top = z + h;
+                if (h > .8f) {  // two courses of slabs, their joints out of step
+                    for (int row = 0; row < 2; row++)
+                        for (float at = 0, to; at < L - .01f; at = to) {
+                            to = std::min(L, at + (at > 0 || !row ? 1.24f : .62f));
+                            m.box(a + u * ((at + to) / 2), u, (to - at) / 2 - .005f, hv, row ? z + h * .5f + .008f : zl,
+                                  row ? top - .1f : z + h * .5f, M_GRANITE, row ? granite : dark, false);
+                        }
+                } else {
+                    const int n = std::max(1, int(L / 2.6f));
+                    for (int k = 0; k < n; k++)  // big panels with open joints
+                        m.box(a + u * (L / float(n) * (float(k) + .5f)), u, L / float(n) / 2 - .006f, hv, zl, top - .1f,
+                              M_GRANITE, dark, false);
                 }
-                m.box(c, u, L / 2 + .02f, hv + .035f, top - .1f, top, M_GRANITE, cap, true, true);
+                m.box(c, u, L / 2 + .01f, hv + .015f, top - .1f, top, M_GRANITE, cap, true, true);
                 if (h > .8f)  // five bare flagpoles
                     for (int k = 0; k < 5; k++) {
                         const vec2 q = a + u * (L * (float(k) + .6f) / 5.2f);
@@ -367,40 +430,48 @@ void meshSquares(const World& w, Mesh& m) {
         } else if (d.kind == "tree" && d.f->is("species", "ginkgo")) {
             // the trunk wears a coat of ivy and stands in a clipped hedge
             const vec2 c = d.c;
-            bush(m, g, W3(c, .05f), .44f, 2.05f, 6, 420, .24f);
+            const float ivy = d.f->num("ivy", 2.f);
+            if (ivy > 1.5f)  // a column of it
+                for (float y = -.1f; y < ivy - .5f; y += .62f)
+                    bush(m, g, W3(c + vec2(g.range(-.06f, .06f), g.range(-.06f, .06f)), y),
+                         .66f - .16f * std::max(0.f, y / ivy - .35f), 1.12f, 15, 420, .15f);
+            else if (ivy > 0) bush(m, g, W3(c, .05f), .38f, ivy, 15, int(ivy * 380), .15f);
             const Plant& t = plantOf("green");
-            for (int s = -1; s <= 1; s += 2) {
-                hedge(m, g, c + EAST * (.62f * float(s)) - SOUTH * 1.35f, c + EAST * (.62f * float(s)) + SOUTH * 1.35f,
-                      .34f, .55f, t, Z);
-                hedge(m, g, c + SOUTH * (1.05f * float(s)) - EAST * .3f, c + SOUTH * (1.05f * float(s)) + EAST * .3f,
-                      .32f, .53f, t, Z);
-            }
-        } else if (d.kind == "tree" && (d.f->is("species", "maple") || d.f->is("species", "plum"))) {  // red leaves
-            const bool plum = d.f->is("species", "plum");
-            Mesh t = propMesh(I_ORANGE, LIGHT ? 2 : 1);
-            const float k = plum ? d.f->num("crown", 4) / 2.9f : .8f;
+            if (const std::string low = d.f->get("hedge"); !low.empty())  // low shrubs instead of the hedge
+                for (int k = 0; k < 9; k++) {
+                    const float a = float(k) * 2 * PI / 9, r = .35f + .55f * float(k % 2);
+                    bush(m, g, W3(c + vec2(std::cos(a), std::sin(a)) * r, .02f), .5f, .48f, low == "gold" ? 14 : 6, 70,
+                         .17f);
+                }
+            else
+                for (int s = -1; s <= 1; s += 2) {
+                    hedge(m, g, c + EAST * (.62f * float(s)) - SOUTH * 1.35f,
+                          c + EAST * (.62f * float(s)) + SOUTH * 1.35f, .34f, .55f, t, Z, 270);
+                    hedge(m, g, c + SOUTH * (1.05f * float(s)) - EAST * .3f,
+                          c + SOUTH * (1.05f * float(s)) + EAST * .3f, .32f, .53f, t, Z, 270);
+                }
+        } else if (d.kind == "tree" &&
+                   d.f->is("species", "maple")) {  // a slender one with dark red leaves, never clipped
+            const float r = d.f->num("crown", 1.5f) / 2, tall = r * 2.75f;
             const vec3 at = toWorld(d.c, w.floorAt(d.c));
-            for (auto& v : t.v) {
-                v.p = v.p * k + at;
-                if (v.mat == M_LEAF) v.c.b = plum ? 9 * 16 : 8 * 16;
+            Rng l(uint64_t(900 + std::fabs(d.c.x) * 10));
+            for (int k = 0; k < 5; k++) {
+                const float a = float(k) * 2.4f, o = r * .22f;
+                m.tube(at, at + vec3(std::cos(a) * o, tall * (.45f + .08f * float(k)), std::sin(a) * o), .022f, .01f, 5,
+                       M_BARK, Color(92, 76, 66));
             }
-            m.append(t);
+            for (int k = 0; k < 13; k++) {
+                const float t = (float(k) + .5f) / 13, a = float(k) * 2.4f,
+                            wide = std::sin(PI * std::pow(t, .8f) * .93f + .2f),
+                            o = r * .62f * wide * l.range(.5f, 1.f), q = r * lerp(.5f, .3f, t) * l.range(.85f, 1.15f);
+                bush(m, l, at + vec3(std::cos(a) * o, tall * lerp(.16f, .84f, t), std::sin(a) * o), q,
+                     q * l.range(.9f, 1.5f), k % 3 ? 0 : 9, 90, .15f);
+            }
         }
     }
 
-    // ---- the parterre: squares within squares, a red heart of wire in the middle
-    const vec2 heart(-16.8f, -47.6f);
-    for (int k = 0; k < 3; k++) {
-        const float r = k == 0 ? 4.4f : k == 1 ? 2.95f : 1.5f, half = k == 2 ? .33f : .38f;
-        const Plant& t = plantOf(k == 1 ? "gold" : "red");
-        for (int s = -1; s <= 1; s += 2) {
-            const float o = r * float(s);
-            hedge(m, g, heart + SOUTH * (o * 1.06f) - EAST * (r + half),
-                  heart + SOUTH * (o * 1.06f) + EAST * (r + half), half, .5f, t, Z);
-            hedge(m, g, heart + EAST * o - SOUTH * (r * 1.06f - half), heart + EAST * o + SOUTH * (r * 1.06f - half),
-                  half, .5f, t, Z);
-        }
-    }
+    // ---- a red heart of wire in the middle of the labyrinth of hedges
+    const vec2 heart = at(-50.6f, -2.15f);
     {
         const Color red(188, 34, 40);
         const vec3 c = W3(heart, .95f), x(SOUTH.x, 0, -SOUTH.y), y(0, 1, 0), o(EAST.x, 0, -EAST.y);
@@ -426,7 +497,7 @@ void meshSquares(const World& w, Mesh& m) {
 
     // ---- a couple in bronze on a bench of white stone: she and he about 1900, dressed for a feast
     {
-        const vec2 her(-20.58f, -59.99f), him(-20.04f, -58.74f), mid = (her + him) * .5f;
+        const vec2 her = at(-64.06f, -1.86f), him = at(-62.79f, -1.82f), mid = (her + him) * .5f;
         const float to = std::atan2(EAST.x, EAST.y) * 180 / PI;
         const Site s(m, mid, to, Z(mid), true);
         const Color white(240, 239, 234, 240), metal(98, 78, 55);
@@ -462,9 +533,8 @@ void meshSquares(const World& w, Mesh& m) {
         sit("suitor", {g_.x - .12f, g_.y}, -.08f);
     }
 
-    // ---- a palm of steel in front of the town hall
-    {
-        const vec2 c(-29.5f, -67.3f);
+    // ---- two palms of steel
+    for (vec2 c : {at(-74.09f, -8), at(-44, -7.77f)}) {
         const Color shine(222, 226, 228);
         m.tube(W3(c, -.2f), W3(c, 5.4f), .085f, .05f, 10, M_PLAIN, shine);
         for (float y = .3f; y < 5.3f; y += .17f)
@@ -512,14 +582,14 @@ void meshSquares(const World& w, Mesh& m) {
     }
 
     // ---- lamps with bowls of geraniums, light portals across the avenue
-    for (vec2 c : LAMPS)
+    for (vec2 c : squareLamps())
         for (int s = -1; s <= 1; s += 2) {
-            const vec2 e = c + SOUTH * (1.13f * float(s));
-            m.tube(W3(c, 3.7f), W3(e, 3.7f), .024f, .024f, 6, M_PLAIN, steel);
-            const vec3 b = W3(e, 2.86f);
+            const vec2 e = c + SOUTH * (.88f * float(s));
+            m.tube(W3(c, 3.15f), W3(e, 3.15f), .024f, .024f, 6, M_PLAIN, steel);
+            const vec3 b = W3(e, 2.32f);
             for (int k = 0; k < 3; k++) {
                 const float a = float(k) * 2 * PI / 3;
-                m.tube(b + vec3(std::cos(a) * .3f, .22f, std::sin(a) * .3f), W3(e, 3.68f), .005f, .005f, 3, M_PLAIN,
+                m.tube(b + vec3(std::cos(a) * .3f, .22f, std::sin(a) * .3f), W3(e, 3.13f), .005f, .005f, 3, M_PLAIN,
                        steel);
             }
             m.tube(b, b + vec3(0, .1f, 0), .13f, .27f, 18, M_PLAIN, Color(52, 48, 46));
@@ -528,25 +598,24 @@ void meshSquares(const World& w, Mesh& m) {
             bush(m, g, b + vec3(0, .17f, 0), .36f, .24f, 15, 60, .13f);
             bush(m, g, b + vec3(0, .22f, 0), .38f, .27f, 7, 110, .1f);
         }
-    for (float y : {-34.f, -53.5f, -71.f, -91.5f}) {
-        const float s = (y - KERB.y) / SOUTH.y;
-        vec2 a = KERB + SOUTH * s - EAST * .35f, b = a + EAST * 7.4f;
-        const float za = Z(a), zb = w.ter.at(b) + LIFT;
-        const Color post(132, 134, 134);
-        m.box(a, EAST, .032f, .032f, za - .2f, za + 5.75f, M_PLAIN, post, true);
-        m.box(b, EAST, .032f, .032f, zb - .2f, za + 5.75f, M_PLAIN, post, true);
-        for (float up : {5.72f, 5.6f})
-            m.tube(toWorld(a, za + up), toWorld(b, za + up), .012f, .012f, 4, M_PLAIN, Color(40, 42, 44));
+    for (vec2 a :
+         {at(-10.6f, 17.6f), at(-29.89f, 18.58f), at(-49.62f, 18.58f), at(-68.76f, 18.58f), at(-87.81f, 18.58f)}) {
+        const vec2 b = a + EAST * 8.6f;
+        const float za = Z(a), zb = w.ter.at(b) + LIFT, top = za + 5.95f;
+        const Color post(78, 80, 82);
+        m.tube(toWorld(a, za - .2f), toWorld(a, top), .042f, .036f, 8, M_STEEL, post, true);
+        m.tube(toWorld(b, zb - .2f), toWorld(b, top), .042f, .036f, 8, M_STEEL, post, true);
+        const Color bar(168, 170, 168);
+        for (float up : {0.f, -.1f}) m.tube(toWorld(a, top + up), toWorld(b, top + up), .014f, .014f, 5, M_STEEL, bar);
         for (float t = .06f; t < .95f; t += .045f)
-            m.tube(toWorld(mix(a, b, t), za + 5.72f), toWorld(mix(a, b, t + .022f), za + 5.6f), .006f, .006f, 3,
-                   M_PLAIN, Color(40, 42, 44));
+            m.tube(toWorld(mix(a, b, t), top), toWorld(mix(a, b, t + .022f), top - .1f), .006f, .006f, 3, M_STEEL, bar);
     }
 
     // ---- the town's name
     {
         const std::vector<Letter> name = letterShapes("VilaVerde", "TownSignSerif.ttf");
         if (!name.empty()) {
-            const Wall q(vec2(-24.9f, -81.8f), vec2(-16.9f, -78.f));
+            const Wall q(at(-87, 1.45f), at(-80.25f, 8.3f));
             const float h = 1.72f, len = name.back().to * h, z = std::max(Z(q.at(0)), Z(q.at(q.L))),
                         u = (q.L - len) / 2;
             const Color white(246, 247, 245), green(112, 190, 84);
@@ -554,6 +623,44 @@ void meshSquares(const World& w, Mesh& m) {
             raisedText(
                 m, name, part(q, 0, q.L, -.2f), u, z + .1f, h, .4f,
                 [&](size_t k) { return k == 0 || k == 4 ? white : green; }, white);
+            // the two capitals are sprinkled with flowers and hearts in the colours of the embroidered kerchiefs
+            static const Color THREAD[] = {Color(200, 44, 48), Color(48, 104, 168), Color(226, 160, 40),
+                                           Color(66, 140, 74), Color(206, 92, 140), Color(120, 74, 140)};
+            for (size_t k : {size_t(0), size_t(4)})
+                for (auto& p : name[k].shape) {
+                    vec2 lo, hi;
+                    bounds(p.outer, lo, hi);
+                    for (int i = LIGHT ? 60 : 300; i > 0; i--) {
+                        const vec2 c(g.range(lo.x, hi.x), g.range(lo.y, hi.y));
+                        const float r = g.range(.009f, .03f), a = g.f() * PI;
+                        if (!inside(p, c) || distToRing(p.outer, c) < r * 1.2f) continue;
+                        const int kind = int(g.f() * 3), n = kind == 2 ? 4 : 10;  // a flower, a heart, a leaf
+                        const Color ink = THREAD[size_t(g.f() * 5.99f)];
+                        auto P = [&](vec2 e, float o) { return q.P(u + e.x * h, z + .1f + e.y * h, o); };
+                        auto rim = [&](float t) {
+                            const float w = t * 2 * PI, k = kind == 0 ? .78f + .22f * std::cos(5 * w) : 1.f;
+                            vec2 e(std::cos(w) * k, std::sin(w) * k);
+                            if (kind == 1) {
+                                const float x = std::sin(w);
+                                return c + vec2(x * x * x * .95f, (13 * std::cos(w) - 5 * std::cos(2 * w) -
+                                                                   2 * std::cos(3 * w) - std::cos(4 * w)) /
+                                                                      17) *
+                                               r;
+                            }
+                            if (kind == 2) e.y *= .38f;
+                            return c +
+                                   vec2(e.x * std::cos(a) - e.y * std::sin(a), e.x * std::sin(a) + e.y * std::cos(a)) *
+                                       r;
+                        };
+                        const uint32_t f = m.vert(P(c, .204f), q.N(), M_PLAIN, 0, 0, kind ? ink : Color(246, 214, 90));
+                        for (int e = 0; e < n; e++)
+                            m.vert(P(rim(float(e) / float(n)), .204f), q.N(), M_PLAIN, 1, 0, ink);
+                        for (int e = 0; e < n; e++) {
+                            const uint32_t x = f + 1 + uint32_t(e), y = f + 1 + uint32_t((e + 1) % n);
+                            kind == 1 ? m.tri(f, y, x) : m.tri(f, x, y);
+                        }
+                    }
+                }
         }
     }
 
@@ -561,14 +668,18 @@ void meshSquares(const World& w, Mesh& m) {
     struct Stair {
         vec2 c;
         float he, hs;  // half sizes along the grid
-        int open;      // the side one goes in: 0 east, 1 south
+        int open;      // the side one goes in: 0 east, 1 south, 2 north
+        const char* text;
     };
-    const std::vector<Letter> sign = letterShapes("PARQUE COBERTO", "Inter-SemiBold-latin.ttf");
-    for (const Stair& s : {Stair{{6.25f, -18.65f}, 2.05f, 1.4f, 0}, Stair{{-36.4f, -59.8f}, 1.4f, 2.4f, 1}}) {
+    for (const Stair& s : {Stair{{6.55f, -19.4f}, 2.05f, 1.4f, 0, "PARQUE ESTACIONAMENTO"},
+                           Stair{{-36.4f, -59.8f}, 1.4f, 2.4f, 1, "PARQUE ESTACIONAMENTO"},
+                           Stair{at(-97.51f, 11.95f), .66f, 2.71f, 2, "ESTACIONAMENTO COBERTO"}}) {
+        const std::vector<Letter> sign = letterShapes(s.text, "Inter-SemiBold-latin.ttf");
+        const Color ink = s.open == 2 ? Color(222, 206, 196) : Color(212, 184, 108);
         const float z = Z(s.c);
-        const Color deep(20, 104, 66), mint(150, 208, 186);
+        const Color deep = s.open == 2 ? Color(16, 132, 72) : Color(14, 112, 74), mint(150, 208, 186);
         auto P = [&](float e, float o) { return s.c + EAST * (e * s.he) + SOUTH * (o * s.hs); };
-        const vec2 in = s.open ? -SOUTH : -EAST, side = perpL(in);
+        const vec2 in = s.open == 0 ? -EAST : s.open == 1 ? -SOUTH : SOUTH, side = perpL(in);
         const float run = s.open ? s.hs : s.he, wide = s.open ? s.he : s.hs;
         for (int k = 0; k < 11; k++) {  // steps seen from above: darker the deeper they lie
             const float a = -run + 2 * run * float(k) / 11, light = std::pow(.8f, float(k));
@@ -585,25 +696,40 @@ void meshSquares(const World& w, Mesh& m) {
         }
         auto panel = [&](vec2 a, vec2 b, Color c, bool text) {
             const Wall q(a, b);
-            q.slab(m, 0, q.L, z - .1f, z + 1.22f, -.025f, .025f, M_SOLAR, c);
-            q.slab(m, 0, q.L, z + 1.22f, z + 1.25f, -.03f, .03f, M_PLAIN, Color(150, 154, 152));
-            for (float u : {0.f, q.L})
-                q.slab(m, u - .03f, u + .03f, z - .1f, z + 1.25f, -.03f, .03f, M_PLAIN, Color(150, 154, 152));
-            if (text && !sign.empty()) {
-                const float h = .2f, len = sign.back().to * h;
-                raisedText(
-                    m, sign, q, (q.L - len) / 2, z + .55f, h, .004f, [&](size_t) { return Color(236, 246, 240); },
-                    WHITE, .027f);
-            }
+            const Color frame(150, 154, 152);
+            const float top = z + .95f;
+            q.slab(m, 0, q.L, z - .1f, top - .03f, -.025f, .025f, M_PLAIN, c);
+            for (float u = q.L / 4; u < q.L - .1f; u += q.L / 4)  // where two sheets of glass meet
+                q.slab(m, u - .004f, u + .004f, z - .1f, top - .03f, -.026f, .026f, M_PLAIN, c.scale(.55f));
+            q.slab(m, 0, q.L, top - .03f, top, -.03f, .03f, M_PLAIN, frame);
+            for (float u : {0.f, q.L}) q.slab(m, u - .03f, u + .03f, z - .1f, top, -.03f, .03f, M_PLAIN, frame);
+            if (!text || sign.empty()) return;
+            const float h = .165f, len = sign.back().to * h, u = (q.L - len) / 2, low = z + .4f;
+            raisedText(m, sign, q, u, low, h, .004f, [&](size_t) { return ink; }, ink, .027f);
+            for (float mid : {u - .34f, u + len + .34f})
+                for (int k = 0; k < 2; k++) {
+                    const float tip = low - .1f + .19f * float(k), wide = .17f, rise = .13f, thick = .055f;
+                    for (float e : {-1.f, 1.f}) {
+                        vec3 v[] = {q.P(mid, tip, .031f), q.P(mid + e * wide, tip + rise, .031f),
+                                    q.P(mid + e * wide, tip + rise + thick, .031f), q.P(mid, tip + thick, .031f)};
+                        if (e < 0) std::swap(v[1], v[3]);
+                        m.quad(v[0], v[1], v[2], v[3], q.N(), M_PLAIN, ink, {0, 0}, {1, 1});
+                    }
+                }
         };
-        if (!s.open) {
+        if (s.open == 0) {
             panel(P(-1, -1), P(-1, 1), deep, false);
             panel(P(-1, 1), P(1, 1), deep, true);
-            panel(P(1.55f, -1), P(-1, -1), mint, true);
-        } else {
+            panel(P(1, 1), P(1, -.05f), deep, false);
+            panel(P(1.35f, -1), P(-1, -1), mint, true);
+        } else if (s.open == 1) {
             panel(P(-1, -1), P(-1, 1), mint, false);
             panel(P(1, 1), P(1, -1), deep, true);
             panel(P(1, -1), P(-1, -1), deep, false);
+        } else {
+            panel(P(-1, -1), P(-1, 1), mint, false);
+            panel(P(-1, 1), P(1, 1), deep, false);
+            panel(P(1, 1), P(1, -1), deep, true);
         }
     }
 

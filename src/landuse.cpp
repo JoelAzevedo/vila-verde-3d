@@ -148,29 +148,46 @@ void World::divideLand() {
             q.box = orientedBox(q.p.outer);
             patches.push_back(q);
         }
+    struct Divided {
+        std::vector<Cut> cuts;
+        int root;
+        float bank, side;
+        vec2 lo, hi;
+    };
+    std::vector<Divided> parts;
     for (size_t k = 0; k < patches.size(); k++) {
         LandPatch& q = patches[k];
         Divider d{fields, {}, q.use, int(k), Rng(mix64(k * 7919 + 5)), parcelSide(q.use)};
-        const int root = d.divide(q.box.c, q.box.u, q.box.hu + 6, q.box.hv + 6);
-        const float bank = q.use == U_CROPS ? 1.5f : q.use == U_SPARSE || q.use == U_HOUSES ? .7f : 0;
-        for (Ground& g : grounds)
-            g.use.fill(q.p, [&](uint8_t& c, int i, int j) {
-                c = q.use;
-                vec2 p = g.use.centre(i, j);
-                // field boundaries are never quite straight
-                p += vec2(vnoise(p.x / 38, p.y / 38, 71) - .5f, vnoise(p.x / 38, p.y / 38, 72) - .5f) *
-                     std::min(9.f, d.side * .12f);
-                int n = root;
-                float edge = 1e9f;
-                while (n >= 0) {
-                    const Cut& s = d.cuts[size_t(n)];
-                    float o = dot(p, s.u) - s.t;
-                    edge = std::min(edge, std::fabs(o));
-                    n = o < 0 ? s.a : s.b;
-                }
-                g.field.at(i, j) = edge < (bank > 0 ? std::max(bank, g.use.cell * .55f) : 0.f) ? 0u : uint32_t(~n + 1);
-            });
+        Divided o;
+        o.root = d.divide(q.box.c, q.box.u, q.box.hu + 6, q.box.hv + 6);
+        o.cuts = std::move(d.cuts), o.side = d.side;
+        o.bank = q.use == U_CROPS ? 1.5f : q.use == U_SPARSE || q.use == U_HOUSES ? .7f : 0;
+        bounds(q.p.outer, o.lo, o.hi);
+        parts.push_back(std::move(o));
     }
+    for (Ground& g : grounds)
+        inBands(g.use.n, [&](int from, int to) {
+            for (size_t k = 0; k < patches.size(); k++) {
+                const Divided& d = parts[k];
+                g.use.fill(patches[k].p, d.lo, d.hi, from, to, [&](uint8_t& c, int i, int j) {
+                    c = patches[k].use;
+                    vec2 p = g.use.centre(i, j);
+                    // field boundaries are never quite straight
+                    p += vec2(vnoise(p.x / 38, p.y / 38, 71) - .5f, vnoise(p.x / 38, p.y / 38, 72) - .5f) *
+                         std::min(9.f, d.side * .12f);
+                    int n = d.root;
+                    float edge = 1e9f;
+                    while (n >= 0) {
+                        const Cut& s = d.cuts[size_t(n)];
+                        float o = dot(p, s.u) - s.t;
+                        edge = std::min(edge, std::fabs(o));
+                        n = o < 0 ? s.a : s.b;
+                    }
+                    g.field.at(i, j) =
+                        edge < (d.bank > 0 ? std::max(d.bank, g.use.cell * .55f) : 0.f) ? 0u : uint32_t(~n + 1);
+                });
+            }
+        });
 }
 
 // Beyond the official map there are no houses and no trees, only the lie of the land in its colours: as OpenStreetMap

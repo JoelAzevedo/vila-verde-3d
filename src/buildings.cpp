@@ -206,8 +206,8 @@ void cross3(Mesh& m, vec2 p, vec2 along, float z, float h, Color c) {
 }
 
 // ---- roofs ----------------------------------------------------------------------------------------------------------
-static Mat roofMat = M_TILE;  // what the roof functions below lay
-struct RoofOf {               // clay tiles, unless told otherwise for the life of this object
+static thread_local Mat roofMat = M_TILE;  // what the roof functions below lay: several houses are built at a time
+struct RoofOf {                            // clay tiles, unless told otherwise for the life of this object
     explicit RoofOf(Mat t) { roofMat = t; }
     ~RoofOf() { roofMat = M_TILE; }
 };

@@ -4,6 +4,15 @@
 //   map space   vec2 (east, north)          origin = centroid of the library footprint
 //   world space vec3 (east, up, -north)     right-handed, y = metres above sea level
 #pragma once
+
+// A web page has one thread, unless it was let have more: then it works like the program with a window. See
+// web/isolate.js.
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+#define VV_ALONE 1
+#else
+#define VV_ALONE 0
+#endif
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -20,16 +29,22 @@ namespace vv {
 
 constexpr float PI = 3.14159265358979f;
 
-// The light edition, for phones: only the centre, on coarser maps of the ground, from the data that tools/light_data.py
-// leaves of the whole.
+// How far the model reaches from the library, in metres. Beyond lies bare relief. The light editions, for phones, hold
+// only a part of it, on coarser maps of the ground, from the data that tools/light_data.py leaves of the whole.
 #ifdef VV_LIGHT
 constexpr bool LIGHT = true;
+constexpr float MODEL_RADIUS = VV_LIGHT;
 #else
 constexpr bool LIGHT = false;
+constexpr float MODEL_RADIUS = 2750;
 #endif
-
-// How far the model reaches from the library, in metres. Beyond lies bare relief.
-constexpr float MODEL_RADIUS = LIGHT ? 380 : 2750;
+// The smallest one is for phones that closed the page with the other.
+constexpr bool SMALLEST = MODEL_RADIUS < 400;
+// Twice as many pieces as it takes to get so far from the middle.
+constexpr int sideways(float reach, float piece) {
+    const int n = int(reach / piece);
+    return 2 * (n + (float(n) * piece < reach));
+}
 
 template <class T>
 inline T clampv(T v, T a, T b) {
@@ -275,6 +290,8 @@ inline float fbm(float x, float y, int oct = 4, int k = 0) {
 
 std::string readFile(const std::string& path, bool* ok = nullptr);
 std::string findData(const std::string& name);  // locate a file of data/ from any working directory
+void keepFile(const std::string& name);         // where only one thread can read files: gets one for the others
+double clockTime();                             // seconds, the same for all threads
 void logf(const char* fmt, ...);
 bool packedFile(const std::string& name, std::string* out);  // a file of data/ inside the program itself, if it has any
 void useConsole();                       // on Windows: text goes to the prompt the program came from
@@ -282,5 +299,10 @@ void complain(const std::string& text);  // something went wrong: tells the pers
 void rest(double seconds);               // lets the processor sleep, to less than a thousandth of a second
 // Calls f for every number below n, on several processors at once where the program may use them. The order is open.
 void parallel(int n, const std::function<void(int)>& f);
+// The same by bands of rows: calls f(from, to), which together cover 0 to n.
+inline void inBands(int n, const std::function<void(int, int)>& f) {
+    constexpr int ROWS = 64;
+    parallel((n + ROWS - 1) / ROWS, [&](int k) { f(k * ROWS, std::min(n, (k + 1) * ROWS)); });
+}
 
 }  // namespace vv

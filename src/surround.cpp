@@ -17,13 +17,15 @@ void Surround::maps(const World& w, int sheet, const float* tall, const float* w
     g.resize(size_t(G) * G);
     auto at = [&](int i, float cell) { return (float(i) + .5f) * cell - HALF; };
     auto level = [&](vec2 p) { return length(p) < MODEL_RADIUS + 20 ? w.ter.at(p) : w.land(p); };
-    for (int j = 0; j < G; j++)
+    parallel(G, [&](int j) {
         for (int i = 0; i < G; i++) g[size_t(j) * G + size_t(i)] = level({at(i, D), at(j, D)});
-    for (int j = 0; j < T; j++)
+    });
+    parallel(T, [&](int j) {
         for (int i = 0; i < T; i++) {
             float* p = &h[(size_t(j) * T + size_t(i)) * 2];
             p[0] = p[1] = level({at(i, C), at(j, C)});
         }
+    });
     Raster<float> roof(T, C, 0);
     for (auto& b : w.buildings) {
         const float z = b.eave() + (b.roof == RK::Flat ? .6f : std::min(2.f, b.rad * .22f));
@@ -56,8 +58,9 @@ void Surround::maps(const World& w, int sheet, const float* tall, const float* w
         }
     // colour of the ground, a square root of it for the eight bits
     std::vector<uint8_t> c(size_t(G) * G * 4);
-    auto linear = [](uint8_t v) { return std::pow(v / 255.f, 2.2f); };
-    for (int j = 0; j < G; j++)
+    std::array<float, 256> linear;
+    for (size_t v = 0; v < 256; v++) linear[v] = std::pow(float(v) / 255.f, 2.2f);
+    parallel(G, [&](int j) {
         for (int i = 0; i < G; i++) {
             vec3 s(0, 0, 0);
             float open = 0;
@@ -73,7 +76,7 @@ void Surround::maps(const World& w, int sheet, const float* tall, const float* w
                     else {
                         const uint8_t* q =
                             &w.grounds[size_t(sheet)].rgba[(size_t(j * 2 + b) * T + size_t(i * 2 + a)) * 4];
-                        k = {linear(q[0]), linear(q[1]), linear(q[2])};
+                        k = {linear[q[0]], linear[q[1]], linear[q[2]]};
                     }
                     s += k;
                     open += 1;
@@ -85,6 +88,7 @@ void Surround::maps(const World& w, int sheet, const float* tall, const float* w
             p[2] = uint8_t(std::sqrt(clampv(s.z * f, 0.f, 1.f)) * 255);
             p[3] = uint8_t(open / 4 * 255);
         }
+    });
 
     glActiveTexture(GL_TEXTURE0);
     top[sheet] = tex2D({GL_RG16F, GL_RG, GL_FLOAT}, T, T, h.data());
@@ -109,7 +113,7 @@ void Surround::build(const World& w, const float* tall, const float* wide, int s
     {
         constexpr int F = LIGHT ? 512 : 2048;  // of the middle 1024 m
         Raster<float> f(F, 1024.f / F, 0);
-        for (int j = 0; j < F; j++)
+        parallel(F, [&](int j) {
             for (int i = 0; i < F; i++) {  // between the points of the ground map
                 const vec2 m = f.centre(i, j);
                 const float x = clampv((m.x + TOWN_HALF) / 2 - .5f, 0.f, G - 1.01f),
@@ -118,6 +122,7 @@ void Surround::build(const World& w, const float* tall, const float* wide, int s
                 const size_t a = size_t(std::floor(y)) * G + size_t(std::floor(x));
                 f.at(i, j) = lerp(lerp(g[a], g[a + 1], u), lerp(g[a + G], g[a + G + 1], u), v);
             }
+        });
         for (auto& b : w.buildings) {
             if (b.kind == BK::Canopy || b.kind == BK::Ruin || std::fabs(b.c.x) > 540 || std::fabs(b.c.y) > 540)
                 continue;

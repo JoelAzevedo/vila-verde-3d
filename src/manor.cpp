@@ -44,10 +44,6 @@ Ring bowed(float y0, float y1, float z0, float spring, float crown, int n = 12) 
     }
     return q;
 }
-Paths::value_type path(Ring q) {
-    makeCCW(q);
-    return toPath(q);
-}
 // A flat piece seen from one side.
 void sheet(const Site& s, const Paths& what, float x, float side, Mat mt, Color c) {
     for (const Poly& p : toPolys(what)) {

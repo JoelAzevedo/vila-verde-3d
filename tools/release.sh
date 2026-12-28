@@ -51,10 +51,12 @@ cmake --build build-web
 python3 tools/standalone.py build-web "dist/${BROWSER%.zip}.html"
 (cd dist && python3 -m zipfile -c "$BROWSER" "${BROWSER%.zip}.html")  # GitHub would show an .html as text instead of saving it
 
-echo "== Light edition for phones, and the web page with both"
-emcmake cmake -S . -B build-light -G Ninja -DCMAKE_BUILD_TYPE=Release -DVV_LIGHT=ON >/dev/null
-cmake --build build-light
-python3 tools/site.py build-web dist/site build-light
+echo "== The web page: with several threads, two editions for phones, and all of them together"
+edition() { emcmake cmake -S . -B "$1" -G Ninja -DCMAKE_BUILD_TYPE=Release "$2" >/dev/null; cmake --build "$1"; }
+edition build-threads -DVV_THREADS=ON
+edition build-phone -DVV_LIGHT=900
+edition build-light -DVV_LIGHT=380
+python3 tools/site.py build-web dist/site build-threads build-phone build-light
 
 echo "== Windows"
 cmake -S . -B build-windows -G Ninja -DCMAKE_BUILD_TYPE=Release -DVV_STANDALONE=ON \

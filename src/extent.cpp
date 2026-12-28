@@ -57,25 +57,32 @@ void World::trustSurvey() {
     for (float& h : ter.h) h += off;
     shift = off;
     constexpr float BOX = 40, FAR = 150;  // beyond FAR metres from every point the satellite is all there is
-    std::map<std::pair<int, int>, std::vector<const Point*>> boxes;
     auto box = [](float v) { return int(std::floor(v / BOX)); };
     vec2 from = all[0].p, to = from;
     for (auto& q : all) {
-        boxes[{box(q.p.x), box(q.p.y)}].push_back(&q);
         from = {std::min(from.x, q.p.x), std::min(from.y, q.p.y)};
         to = {std::max(to.x, q.p.x), std::max(to.y, q.p.y)};
     }
+    // the points sorted by the box they lie in, and where each box begins
+    const int I = box(from.x), J = box(from.y), W = box(to.x) - I + 1, D = box(to.y) - J + 1;
+    auto boxOf = [&](const Point& q) { return size_t(box(q.p.y) - J) * size_t(W) + size_t(box(q.p.x) - I); };
+    std::vector<size_t> first(size_t(W) * size_t(D) + 1, 0);
+    for (auto& q : all) first[boxOf(q) + 1]++;
+    for (size_t k = 1; k < first.size(); k++) first[k] += first[k - 1];
+    std::vector<Point> sorted(all.size());
+    {
+        std::vector<size_t> at = first;
+        for (auto& q : all) sorted[at[boxOf(q)]++] = q;
+    }
     // calls f for every point less than r away
     auto around = [&](vec2 p, float r, auto&& f) {
-        for (int j = box(p.y - r); j <= box(p.y + r); j++)
-            for (int i = box(p.x - r); i <= box(p.x + r); i++) {
-                auto here = boxes.find({i, j});
-                if (here == boxes.end()) continue;
-                for (const Point* q : here->second)
-                    if (const float d = length(q->p - p); d < r) f(*q, d);
-            }
+        const int i0 = std::max(box(p.x - r) - I, 0), i1 = std::min(box(p.x + r) - I, W - 1);
+        for (int j = std::max(box(p.y - r) - J, 0); j <= std::min(box(p.y + r) - J, D - 1) && i0 <= i1; j++)
+            for (size_t k = first[size_t(j) * size_t(W) + size_t(i0)];
+                 k < first[size_t(j) * size_t(W) + size_t(i1) + 1]; k++)
+                if (const float d = length(sorted[k].p - p); d < r) f(sorted[k], d);
     };
-    ter.each(from - vec2(FAR, FAR), to + vec2(FAR, FAR), [&](vec2 p, float& ground) {
+    ter.eachAtOnce(from - vec2(FAR, FAR), to + vec2(FAR, FAR), [&](vec2 p, float& ground) {
         float nearest = FAR;
         for (float r = BOX; nearest == FAR; r = std::min(FAR, r * 2)) {
             around(p, r, [&](const Point&, float d) { nearest = std::min(nearest, d); });
@@ -112,7 +119,7 @@ void World::trustSurvey() {
             miss[k] = at[k].h - ter.at(q);
             lo = {std::min(lo.x, q.x), std::min(lo.y, q.y)}, hi = {std::max(hi.x, q.x), std::max(hi.y, q.y)};
         }
-        ter.each(lo - vec2(reach, reach), hi + vec2(reach, reach), [&](vec2 p, float& ground) {
+        ter.eachAtOnce(lo - vec2(reach, reach), hi + vec2(reach, reach), [&](vec2 p, float& ground) {
             float s = hold, sum = 0;
             for (size_t k = 0; k < at.size(); k++) {
                 const vec2 o = at[k].p - p;

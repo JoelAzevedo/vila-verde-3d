@@ -3,11 +3,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
-#include <sstream>
-#ifndef __EMSCRIPTEN__
-#include <atomic>
 #include <chrono>
+#include <map>
+#include <sstream>
+#if !VV_ALONE
+#include <atomic>
+#include <condition_variable>
+#include <mutex>
 #include <thread>
+#endif
+#ifdef __EMSCRIPTEN_PTHREADS__
+#include <emscripten/threading.h>
 #endif
 #include "stb_image.h"
 
@@ -42,22 +48,116 @@ static std::string unpacked(const std::string& path, std::string s, bool* ok) {
     std::free(p);
     return s;
 }
-void parallel(int n, const std::function<void(int)>& f) {
-#ifdef __EMSCRIPTEN__
-    for (int k = 0; k < n; k++) f(k);
-#else
-    std::atomic<int> next{0};
-    auto work = [&] {
-        for (int k = next++; k < n; k = next++) f(k);
-    };
-    std::vector<std::thread> more;
-    for (int t = std::min({n, 12, int(std::thread::hardware_concurrency())}); t > 1; t--) more.emplace_back(work);
-    work();
-    for (auto& t : more) t.join();
-#endif
+double clockTime() {
+    static const auto from = std::chrono::steady_clock::now();
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() - from).count();
 }
 
+#if VV_ALONE
+void parallel(int n, const std::function<void(int)>& f) {
+    for (int k = 0; k < n; k++) f(k);
+}
+#else
+namespace {
+// Threads that wait for work. Whoever calls parallel() does a part of it as well, and all of it where the others are
+// busy with somebody else's.
+class Hands {
+public:
+    ~Hands() {
+        {
+            const std::lock_guard<std::mutex> hold(lock);
+            closed = true;
+        }
+        come.notify_all();
+        for (auto& t : hands) t.join();
+    }
+    void run(int n, const std::function<void(int)>& f) {
+        static thread_local bool within = false;
+        std::unique_lock<std::mutex> mine(gate, std::defer_lock);
+        if (n < 2 || within || !mine.try_lock()) {
+            for (int k = 0; k < n; k++) f(k);
+            return;
+        }
+        {
+            const std::lock_guard<std::mutex> hold(lock);
+            if (hands.empty()) hire();
+            job = &f;
+            count = n;
+            next = 0;
+            round++;
+        }
+        come.notify_all();
+        within = true;
+        work(f, n);
+        within = false;
+        std::unique_lock<std::mutex> hold(lock);
+        job = nullptr;  // who comes now is too late
+        gone.wait(hold, [&] { return !inside; });
+    }
+
+private:
+    void work(const std::function<void(int)>& f, int n) {
+        for (int k = next++; k < n; k = next++) f(k);
+    }
+    void hire() {
+#ifdef __EMSCRIPTEN__
+        const unsigned most = 8;  // the page has got that many ready, see web/web.cmake
+#else
+        const unsigned most = 12;
+#endif
+        for (unsigned t = std::min(most, std::max(1u, std::thread::hardware_concurrency())); t > 1; t--)
+            hands.emplace_back([this] {
+                std::unique_lock<std::mutex> hold(lock);
+                for (unsigned seen = 0;;) {
+                    come.wait(hold, [&] { return closed || (job && round != seen); });
+                    if (closed) return;
+                    seen = round;
+                    inside++;
+                    const std::function<void(int)>& f = *job;
+                    const int n = count;
+                    hold.unlock();
+                    work(f, n);
+                    hold.lock();
+                    if (!--inside) gone.notify_all();
+                }
+            });
+    }
+    std::mutex gate, lock;  // one job at a time; what follows
+    std::condition_variable come, gone;
+    std::vector<std::thread> hands;
+    const std::function<void(int)>* job = nullptr;
+    std::atomic<int> next{0};
+    int count = 0, inside = 0;
+    unsigned round = 0;
+    bool closed = false;
+};
+}  // namespace
+void parallel(int n, const std::function<void(int)>& f) {
+    static Hands hands;
+    hands.run(n, f);
+}
+#endif
+
+#ifdef __EMSCRIPTEN_PTHREADS__
+// The files of a page can be read by its own thread only; for the others every line would be a letter to it and back.
+static std::map<std::string, std::string> kept;
+static bool visitor() { return !emscripten_is_main_browser_thread(); }
+void keepFile(const std::string& name) {
+    const std::string p = findData(name);
+    if (!p.empty()) kept[name] = readFile(p);
+}
+#else
+void keepFile(const std::string&) {}
+#endif
+
 std::string readFile(const std::string& path, bool* ok) {
+#ifdef __EMSCRIPTEN_PTHREADS__
+    if (visitor() && !path.empty() && path[0] == '<') {
+        const auto i = kept.find(path.substr(1));
+        if (ok) *ok = i != kept.end();
+        return i != kept.end() ? i->second : std::string();
+    }
+#endif
     if (!path.empty() && path[0] == '>') {
         std::string s;
         const bool got = packedFile(path.substr(1), &s);
@@ -72,6 +172,9 @@ std::string readFile(const std::string& path, bool* ok) {
     return unpacked(path, s.str(), ok);
 }
 std::string findData(const std::string& name) {
+#ifdef __EMSCRIPTEN_PTHREADS__
+    if (visitor()) return kept.count(name) ? "<" + name : std::string();
+#endif
     static const char* roots[] = {
         "data/",         "../data/", "../../data/", "/data/",
 #ifdef VV_DATA_DIR

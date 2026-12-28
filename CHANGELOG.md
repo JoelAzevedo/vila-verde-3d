@@ -9,6 +9,51 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.1.0
+
+2026-12-28 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.1.0/vila-verde-3.1.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.1.0/vila-verde-3.1.0-windows.exe)
+
+**Português**
+
+- Num computador, a página da internet abre três a quatro vezes mais depressa, porque a vila é feita por todos os processadores ao mesmo
+  tempo. No PC onde foi medida passou de 40 para 11 segundos. Na primeira visita demora mais um instante. O programa para Windows também
+  abre mais depressa.
+- O que fica escondido atrás das casas deixou de ser desenhado. A imagem é a mesma: foi comparada com e sem isto em 60 sítios, junto às
+  esquinas das casas, e num passeio inteiro. A pé, cada imagem tem cerca de metade dos triângulos.
+- A Praça do Município foi medida de novo em imagens da rua de junho de 2026. A câmara, a biblioteca e a praça estavam um a dois metros
+  fora do sítio e agora estão certas. A câmara tem as fachadas de lâminas, a entrada e as janelas nas medidas verdadeiras; a praça tem a
+  escadaria, o muro de mármore, os canteiros, os candeeiros, as grelhas e os bancos no seu lugar.
+- Atrás da câmara está agora o jardim, com as ameixoeiras de folha roxa, as sebes e os caminhos. A esquina do banco, do outro lado, foi
+  desenhada a partir das suas medidas.
+- Nos telemóveis e tablets a página mostra a vila até 900 m da biblioteca, em vez de 380 m, e com a imagem completa. Se um aparelho não
+  aguentar tanto, a página volta a abrir só com o centro.
+- Os passeios perderam umas linhas claras que na rua não existem, e os relvados têm a sua guia de pedra. O asfalto está mais claro, como
+  nas imagens da rua.
+- A pé, as teclas `1` a `9` deixam-no em frente de cada sítio. Na Praça da República e no hospital ficava-se virado para uma parede.
+- Nos computadores com vários processadores, alguns telhados do programa para Windows saíam com o material errado. Está corrigido.
+- Fora do centro nada mudou: as casas estão no sítio certo, mas as fachadas são as habituais na região.
+
+**English**
+
+- On a computer, the page on the web opens three to four times as fast, because all processors build the town at the same time. On the PC
+  where it was measured it went from 40 to 11 seconds. The first visit takes a moment longer. The Windows program opens faster as well.
+- What houses hide is no longer drawn. The picture is the same: it was compared with and without this at 60 places, by the corners of
+  houses, and along a whole walk. On foot, a picture has about half the triangles.
+- Praça do Município was measured again on street pictures of June 2026. The town hall, the library and the square stood one to two metres
+  off and are now in their true places. The town hall has its fins, its entrance and its windows in their real sizes; the square has the
+  stairs, the marble wall, the beds, the lamps, the gratings and the benches where they belong.
+- Behind the town hall there is now the garden, with its purple-leaved plums, hedges and paths. The corner with the bank, on the other
+  side, was drawn from its measurements.
+- On phones and tablets the page shows the town up to 900 m from the library instead of 380 m, and with the full picture. If a device cannot
+  take that much, the page opens again with the centre alone.
+- The pavements lost some pale lines that do not exist in the street, and the lawns have their edge of stone. The asphalt is lighter, as in
+  the street pictures.
+- On foot, the keys `1` to `9` put you in front of each place. On Praça da República and at the hospital you ended up facing a wall.
+- On computers with several processors, some roofs in the Windows program came out in the wrong material. That is corrected.
+- Outside the centre nothing has changed: the houses stand in the right place, but their fronts are those usual in the region.
+
 ## 3.0.0
 
 2026-12-26 ·

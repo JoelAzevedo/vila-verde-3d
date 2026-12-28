@@ -20,10 +20,6 @@ const Color RAW(178, 174, 163, 66), OLDRAW(160, 157, 147, 80), LIME(228, 226, 22
     ASH(118, 116, 124, 200), TILED(204, 180, 152, 190), OCHRE(202, 164, 106, 200), GREENS(92, 158, 74),
     CREAM(214, 204, 182), ALU(232, 234, 236), DARK(34, 36, 38);
 
-Paths::value_type path(Ring q) {
-    makeCCW(q);
-    return toPath(q);
-}
 // A flat piece of wall with a free outline: x along the wall, y the height.
 void flat(Mesh& m, const Wall& q, const Paths& what, float out, Mat mt, Color c, bool inwards = false) {
     for (const Poly& p : toPolys(what)) {

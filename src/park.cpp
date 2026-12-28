@@ -636,6 +636,15 @@ void bikeRack(const Site& s, float length, int bikes) {  // a row of stands alon
         bicycle(b, k % 2 ? Color(230, 232, 230) : Color(104, 176, 72));
     }
 }
+void twoBikes(const Site& s) {  // leant on a bent tube of steel
+    const Color steel(176, 180, 180);
+    s.bar(s.P(-.52f, 0, -.05f), s.P(-.42f, 0, .8f), .022f, .022f, 8, M_STEEL, steel);
+    s.bar(s.P(-.42f, 0, .8f), s.P(.6f, 0, -.02f), .022f, .022f, 8, M_STEEL, steel);
+    for (int k = 0; k < 2; k++)
+        bicycle(Site(s.m, s.at(k ? .12f : -.1f, k ? .2f : -.2f),
+                     std::atan2(s.f.x, s.f.y) * 180 / PI + (k ? 183.f : 178.f), s.z, s.fine),
+                k ? Color(214, 84, 44) : Color(52, 58, 66));
+}
 void cabinet(const Site& s, float w, float h, Color c) {
     s.box(0, 0, .22f, w / 2 + .03f, -.1f, .08f, M_CONCRETE, Color(186, 184, 178));
     s.box(0, 0, .2f, w / 2, .08f, h, M_STEEL, c);
@@ -773,6 +782,31 @@ void shrubs(const World& w, const Drawn& d, Mesh& m, bool detail) {  // loose bu
         const vec3 foot = toWorld(p, w.floorAt(p) - .05f);
         bush(m, g, foot, r * q, tall, c, int((detail ? 360.f : 40.f) * r * h / .63f), detail ? .21f : .42f);
         if (bloom.empty()) return;
+        if (bloom == "spikes") {  // acanthus: tall stalks closely set with pale hooded flowers
+            for (int k = int(g.range(1.6f, 4.4f)); k > 0; k--) {
+                const float a = g.f() * 2 * PI, o = r * std::sqrt(g.f()) * .75f, H = tall * g.range(1.55f, 2.05f);
+                const vec3 lean(std::cos(a) * .07f, 1, std::sin(a) * .07f),
+                    at = foot + vec3(std::cos(a) * o, 0, std::sin(a) * o);
+                m.tube(at, at + lean * H, .012f, .008f, detail ? 5 : 3, M_PLAIN, Color(112, 116, 74));
+                const int N = detail ? 34 : 7;
+                for (int j = 0; j < N; j++) {
+                    const float t = (float(j) + .5f) / float(N), b = float(j) * 2.39996f,
+                                w = (detail ? .1f : .16f) * (1 - .6f * t);
+                    const vec3 c = at + lean * (H * lerp(.42f, .99f, t)), e(std::cos(b), .45f, std::sin(b)),
+                               x = normalize(cross(e, {0, 1, 0})) * (w * .5f);
+                    const Color col = mix(Color(226, 220, 206), Color(136, 104, 116), j % 2 ? .1f : .8f);
+                    const uint32_t f = m.vert(c - x, normalize(e), M_PLAIN, 0, 0, col.scale(.8f));
+                    m.vert(c + x, normalize(e), M_PLAIN, 1, 0, col.scale(.8f));
+                    m.vert(c + e * w + x * .7f, normalize(e + vec3(0, .6f, 0)), M_PLAIN, 1, 1, col);
+                    m.vert(c + e * w - x * .7f, normalize(e + vec3(0, .6f, 0)), M_PLAIN, 0, 1, col);
+                    m.tri(f, f + 1, f + 2);
+                    m.tri(f, f + 2, f + 3);
+                    m.tri(f, f + 2, f + 1);
+                    m.tri(f, f + 3, f + 2);
+                }
+            }
+            return;
+        }
         for (int k = 0; k < 13; k++) {  // hydrangeas: heads of flowers all over the upper half
             const float y = 1 - .92f * (float(k) + .5f) / 13, a = float(k) * 2.4f + q * 9, e = std::sqrt(1 - y * y);
             const Color col = bloom == "blue" ? mix(Color(122, 138, 206), Color(170, 160, 214), g.f())
@@ -881,6 +915,7 @@ void placeModel(Mesh& m, const std::string& model, vec2 p, float turn, float z, 
     else if (model == "swings") swings(s);
     else if (model == "springer") springer(s, f && f->is("colour", "red") ? Color(206, 70, 56) : Color(226, 184, 56));
     else if (model == "spinner") spinner(s);
+    else if (model == "two bikes") twoBikes(s);
     else if (model == "bikes") bikeRack(s, num("length", 5), int(num("count", 6)));
     else if (model == "cabinet") cabinet(s, num("width", 1), num("height", 1.1f), Color(176, 180, 178));
     else if (model == "totem") totem(s, Color(126, 168, 84));

@@ -66,6 +66,7 @@ private:
     float settle(const World& w, vec2 at, float reach, bool all);  // tells how much there is to walk to
     std::vector<One> all;
     bool begun = false;
+    bool hurry = false;  // somebody waits for the first picture: only short ways are looked for
     void notice(const World& w, const Scene& s);  // tells the cars about the visitor
     vec2 last, going;                             // where the visitor was, and how fast they walk
     bool met = false;

@@ -3,7 +3,8 @@
 #pragma once
 #include <deque>
 #include <functional>
-#ifndef __EMSCRIPTEN__
+#include "core.h"
+#if !VV_ALONE
 #include <condition_variable>
 #include <mutex>
 #include <thread>
@@ -29,7 +30,7 @@ public:
 
 private:
     std::deque<Chore> chores;
-#ifndef __EMSCRIPTEN__
+#if !VV_ALONE
     std::vector<std::thread> hands;
     mutable std::mutex lock;
     std::condition_variable come, done;
@@ -43,13 +44,13 @@ template <class T>
 class Tray {
 public:
     void put(T t) {
-#ifndef __EMSCRIPTEN__
+#if !VV_ALONE
         const std::lock_guard<std::mutex> hold(lock);
 #endif
         things.push_back(std::move(t));
     }
     bool take(T& t) {
-#ifndef __EMSCRIPTEN__
+#if !VV_ALONE
         const std::lock_guard<std::mutex> hold(lock);
 #endif
         if (things.empty()) return false;
@@ -60,7 +61,7 @@ public:
 
 private:
     std::deque<T> things;
-#ifndef __EMSCRIPTEN__
+#if !VV_ALONE
     std::mutex lock;
 #endif
 };

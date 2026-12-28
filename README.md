@@ -72,7 +72,7 @@ para cada língua. Enquanto carrega, borda uma videira e conta factos da histór
 
 | | Ficheiro | Como se abre |
 |---|---|---|
-| **Na internet** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Abre logo no navegador, sem descarregar nem instalar nada. Num computador abre o círculo inteiro. Num telemóvel ou tablet abre uma edição mais leve, só com o centro à volta da biblioteca, e com comandos para os dedos; esta ainda está em teste e em alguns aparelhos pode fechar ao abrir. |
+| **Na internet** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Abre logo no navegador, sem descarregar nem instalar nada. Num computador abre o círculo inteiro. Num telemóvel ou tablet abre uma edição mais leve, com a vila até 900 m da biblioteca e com comandos para os dedos. Funciona num iPhone 17. Se um aparelho não aguentar tanto, a página volta a abrir só com o centro, até 380 m. |
 | **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 34 MB | Duplo clique. Não se instala nada. Precisa do Windows 10 ou 11 de 64 bits e de uma placa gráfica com OpenGL 3.3. |
 | **Navegador** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 29 MB | Abra o `.zip` e faça duplo clique na página que está lá dentro. Funciona no Chrome, no Edge e no Firefox, mesmo sem internet. O Safari ainda não foi experimentado. |
 
@@ -99,7 +99,7 @@ Só é contado o que está numa fonte, e quando as fontes não chegam, o texto d
 | Parte do modelo | De onde vem |
 |---|---|
 | Limite do modelo | Um círculo com 2,75 km de raio à volta da biblioteca, o suficiente para apanhar o Santuário do Alívio. O centro, feito casa a casa, é a «zona central» do programa estratégico de reabilitação urbana de Vila Verde, de novembro de 2022, lida à vista no mapa da câmara à escala 1:5000. |
-| Terreno do centro | **Medido por topógrafos.** 889 altitudes lidas nas plantas da câmara: 787 num levantamento à escala 1:1000, com um erro até 40 cm, e 102 num mapa à escala 1:10 000, nas zonas a que o primeiro não chega. Outras 609, em nove sítios, foram estimadas em imagens da rua. Metade do terreno do modelo fica a menos de 10 cm dos pontos do levantamento e nove em cada dez a menos de 46 cm. |
+| Terreno do centro | **Medido por topógrafos.** 889 altitudes lidas nas plantas da câmara: 787 num levantamento à escala 1:1000, com um erro até 40 cm, e 102 num mapa à escala 1:10 000, nas zonas a que o primeiro não chega. Outras 621, em dez sítios, foram estimadas em imagens da rua. Metade do terreno do modelo fica a menos de 10 cm dos pontos do levantamento e nove em cada dez a menos de 46 cm. |
 | Terreno à volta | **Medido por satélites.** O modelo europeu EU-DEM, do programa Copernicus, com um ponto a cada 25 m. As serras ao longe vêm de dados da NASA. |
 | Contornos e telhados de 1328 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
 | Contornos dos outros 6128 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap. A posição é real. A altura e o telhado são estimados. |
@@ -109,7 +109,7 @@ Só é contado o que está numa fonte, e quando as fontes não chegam, o texto d
 | Obras de artistas vivos ou recentes: o relevo do tribunal, a estátua do Professor Machado Vilela, o monumento aos Lenços de Namorados, o casal em bronze, a boneca do parque infantil com as suas pinturas, a fonte de aço entrançado da rotunda, as lâminas de aço junto à escola secundária, o bombeiro, a imagem do nicho e as imagens de Nossa Senhora no Alívio | **De desenho próprio.** Estão no sítio certo, com o tamanho, o material e o tema dos verdadeiros, mas não são cópias. |
 | Ruas, caminhos, ribeiros, paragens de autocarro, nomes | **Do mapa.** OpenStreetMap. A largura das ruas segue o tipo de rua, menos nas que foram medidas na fotografia aérea. |
 | Pavimento, passeios, lugares de estacionamento, muros, gradeamentos, sebes, portões e jardins | **Vistos em imagens ao nível da rua** em parte das ruas e colocados sobre a fotografia aérea. Nas outras seguem o que é habitual na região. Os cruzamentos do centro foram desenhados um a um sobre a fotografia aérea, e depois tudo o que há entre as ruas, quadrado a quadrado: quintais, pátios, acessos, anexos. Fora do centro, quase tudo isto é estimado. |
-| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2183 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
+| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2184 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
 | Campos e bosques à volta | **Da carta oficial** de uso do solo de 2025, que diz o que há em cada terreno: pinhal, eucaliptal, vinha, milho, prado. As 240 000 árvores são postas pelo programa. |
 | Materiais das paredes, dos telhados e do chão | **Digitalizações de materiais iguais**, com a cor de cada casa. Não são fotografias das próprias paredes. |
 | Carros, pessoas, candeeiros, bancos, plantas dos jardins privados | **Estimados.** É o programa que os coloca. Os carros não são de nenhuma marca e as pessoas não são ninguém em particular. |
@@ -250,10 +250,13 @@ secundária está na lista «Ir para».
 
 Este comando compara o modelo com as distâncias no elipsoide WGS84, o mesmo que o GPS usa, para os 13 661 pontos do mapa. O maior
 erro é de 20 cm, na borda, a 2,75 km da biblioteca. Compara também o terreno já acabado, com as ruas niveladas, com 787 pontos do
-levantamento topográfico: o desvio típico é de 30 cm. Anda encostado a 18 658 fachadas e mede quanto a vista se afasta de uma
+levantamento topográfico: o desvio típico é de 30 cm. Anda encostado a 18 655 fachadas e mede quanto a vista se afasta de uma
 linha reta. Depois percorre 176 km a pé e 280 km no ar em direções ao acaso, aos saltos e a correr, e confirma que nunca se
 entra num edifício nem se fica preso. Por fim, vê se algum carro parado está dentro de outro ou de uma casa, se as rodas assentam
 no chão e se os carros que andam tocam nalgum. `ctest --test-dir build` faz a mesma verificação.
+
+`./build/vila_verde --check-hidden 60` desenha 60 sítios, junto às esquinas das casas, com e sem o que elas escondem, e confirma que
+as imagens são iguais. Precisa de uma janela, ou de `xvfb-run` num computador sem ecrã.
 
 | Da biblioteca até | Modelo | Real |
 |---|---|---|
@@ -299,18 +302,29 @@ Depois abra http://localhost:8000. A página escolhe a qualidade sozinha; para a
 `2` ao endereço. Com `?lang=pt` ou `?lang=en`, a página começa logo nessa língua, sem perguntar. No programa, o mesmo
 faz-se com `--lang pt` ou `--lang en`.
 
-A **edição leve**, para telemóveis, tem só o centro, até 380 m da biblioteca, com o chão e os materiais em imagens mais
-pequenas. Estes comandos fazem-na e juntam-na à outra na página que está em
-[joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/):
+A página que está em [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) tem
+quatro programas e escolhe um:
+
+| Pasta | O que é | Opção do CMake |
+|---|---|---|
+| a da página | O círculo inteiro, feito por um só processador | nenhuma |
+| `threads/` | O mesmo, feito por todos os processadores: abre três a quatro vezes mais depressa | `-DVV_THREADS=ON` |
+| `phone/` | Para telemóveis e tablets, e para computadores com menos de 4 GB de memória: a vila até 900 m da biblioteca, com o chão e os materiais em imagens mais pequenas | `-DVV_LIGHT=900` |
+| `light/` | Só o centro, até 380 m, para os aparelhos que não aguentam a anterior | `-DVV_LIGHT=380` |
+
+Estes comandos fazem os outros três e juntam tudo:
 
 ```sh
-emcmake cmake -S . -B build-light -DVV_LIGHT=ON
-cmake --build build-light
-python3 tools/site.py build-web dist/site build-light
+emcmake cmake -S . -B build-threads -DVV_THREADS=ON && cmake --build build-threads
+emcmake cmake -S . -B build-phone -DVV_LIGHT=900 && cmake --build build-phone
+emcmake cmake -S . -B build-light -DVV_LIGHT=380 && cmake --build build-light
+python3 tools/site.py build-web dist/site build-threads build-phone build-light
 ```
 
-A página abre a leve em ecrãs para os dedos e em computadores com menos de 4 GB de memória. Com `?full` no endereço abre
-sempre o círculo inteiro, e com `?light` a leve.
+Um navegador só dá vários processadores a uma página cujo servidor diz que ela não partilha nada com as outras. O GitHub Pages
+não o sabe dizer, por isso é `web/isolate.js` que o diz: na primeira visita a página abre duas vezes seguidas, antes de se ver
+alguma coisa. Onde isso não funciona, fica o programa com um só processador. Com `?full` no endereço abre sempre o círculo
+inteiro, com `?light` a edição para telemóveis e com `?one` o programa com um só processador.
 
 ### Fazer uma versão nova
 
@@ -339,7 +353,7 @@ Cada versão ocupa cerca de 60 MB no ramo `downloads`. Para obter só o código,
 | `src/front.cpp`, `src/yards.cpp` | Fachadas a partir dos apontamentos feitos na rua; muros, gradeamentos, sebes, portões e árvores talhadas |
 | `src/elevation.cpp`, `data/fronts.txt` | As fachadas das praças da República e 5 de Outubro e da Rua 24 de Outubro, peça a peça, a partir das suas medidas |
 | `src/library.cpp`, `src/court.cpp`, `src/pavilion.cpp` | Biblioteca; tribunal; café e posto de turismo |
-| `src/civic.cpp`, `src/square.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Câmara municipal e academia de música; Praça do Município; igreja matriz e o seu adro; outras igrejas |
+| `src/townhall.cpp`, `src/civic.cpp`, `src/square.cpp`, `src/bank.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Câmara municipal; academia de música; Praça do Município; o prédio do banco na esquina da praça; igreja matriz e o seu adro; outras igrejas |
 | `src/chapel.cpp`, `src/park.cpp`, `src/gateway.cpp`, `src/fountain.cpp`, `src/station.cpp`, `src/carve.h` | As duas capelas; monumentos, fontes, parque infantil e canteiros do jardim; o portal antigo; a fonte de aço da rotunda; o posto de combustível e o que está à beira da estrada; o que ajuda a talhar pedra e ferro |
 | `src/alivio.cpp`, `src/planes.cpp` | O Santuário do Alívio: igreja, capela, adro e fonte; o que ajuda a construir com pedra lavrada, arcos e molduras |
 | `src/manor.cpp`, `src/oldchurch.cpp`, `src/knowledge.cpp`, `src/stonework.cpp` | Solar de granito; igreja velha; Casa do Conhecimento; paredes de pedra, pedra a pedra |
@@ -353,15 +367,16 @@ Cada versão ocupa cerca de 60 MB no ramo `downloads`. Para obter só o código,
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp` | Cor do céu, nuvens, posição do sol |
 | `src/surround.cpp` | Quanto céu se vê de cada sítio e quanta luz lhe devolve o que está à volta |
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/shaders*.h` | Desenho: sombras, reflexos, neblina, fusão de fotogramas, curva de tons |
+| `src/hidden.cpp` | O que fica escondido atrás das casas e não precisa de ser desenhado |
 | `src/textures.cpp`, `data/textures/` | Materiais e folhas |
 | `src/start.cpp`, `src/words.h`, `data/history.json`, `data/embroidery.json`, `data/arms.png` | Escolha da língua, ecrã de carregamento e factos da história da vila, em português e em inglês; os bordados, ponto por ponto; o brasão |
 | `src/stories.cpp`, `data/stories.json` | Marcas, cartões e textos das histórias dos sítios, em português e em inglês |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/windows.cpp`, `windows/` | Janela, câmara, controlos e painéis; a barra com as ferramentas; dados e ícone dentro do `.exe` de Windows |
-| `src/crew.cpp` | O trabalho feito à parte enquanto se anda: pormenores, paredes e caminhos do que está à frente |
+| `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | O trabalho feito à parte enquanto se anda: pormenores, paredes e caminhos do que está à frente; os materiais feitos de antemão; a memória repartida pelos processadores no navegador |
 | `src/film.cpp` | Os passeios para filmar |
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | O limite de imagens por segundo; o que fica guardado de uma vez para a outra; um ensaio do limite com ecrãs de muitos tipos |
-| `web/` | Página à volta da versão para o navegador, com o seu próprio ecrã de carregamento |
-| `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Criam e publicam uma versão; juntam a versão para o navegador num só ficheiro; preparam a página da internet; reduzem os dados ao centro para a edição leve; comprimem os dados maiores |
+| `web/` | Página à volta da versão para o navegador, com o seu próprio ecrã de carregamento; `isolate.js`, que lhe dá todos os processadores |
+| `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Criam e publicam uma versão; juntam a versão para o navegador num só ficheiro; preparam a página da internet; reduzem os dados à parte que cabe nas edições para telemóveis; comprimem os dados maiores |
 | `tools/clip_region.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Recortam dados novos do mapa para esta área; criam os materiais a partir das digitalizações; criam as pessoas; esculpem as estátuas; bordam o brasão; desenham o ícone |
 
 ### Dados e licenças
@@ -428,7 +443,7 @@ each one are in [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
 
 | | File | How to open it |
 |---|---|---|
-| **On the web** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Opens straight in the browser, with nothing to download or install. On a computer it opens the whole circle. On a phone or tablet it opens a lighter edition, with only the centre around the library and controls for fingers; this one is still being tested and may close while opening on some devices. |
+| **On the web** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Opens straight in the browser, with nothing to download or install. On a computer it opens the whole circle. On a phone or tablet it opens a lighter edition, with the town up to 900 m from the library and controls for fingers. It works on an iPhone 17. If a device cannot take that much, the page opens again with the centre alone, up to 380 m. |
 | **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 34 MB | Double click. Nothing is installed. Needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3. |
 | **Browser** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 29 MB | Open the `.zip` and double click the page inside it. Works in Chrome, Edge and Firefox, even without an internet connection. Safari has not been tried yet. |
 
@@ -455,7 +470,7 @@ Only what a source says is told, and where the sources fall short, the text says
 | Part of the model | Where it comes from |
 |---|---|
 | Edge of the model | A circle, 2.75 km around the library, just wide enough to take in the sanctuary of Alívio. The centre, which was made house by house, is the "zona central" of the strategic programme for the urban renewal of Vila Verde, November 2022, read by eye from the council's map at 1:5,000. |
-| Ground of the centre | **Measured by surveyors.** 889 heights read from the council's plans: 787 in a survey at 1:1,000, good to 40 cm, and 102 on a map at 1:10,000 where the first does not reach. Another 609, in nine places, were judged on street pictures. Half of the model's ground is within 10 cm of the survey's points and nine in ten within 46 cm. |
+| Ground of the centre | **Measured by surveyors.** 889 heights read from the council's plans: 787 in a survey at 1:1,000, good to 40 cm, and 102 on a map at 1:10,000 where the first does not reach. Another 621, in ten places, were judged on street pictures. Half of the model's ground is within 10 cm of the survey's points and nine in ten within 46 cm. |
 | Ground around it | **Measured by satellites.** The European model EU-DEM of the Copernicus programme, with a point every 25 m. The hills in the distance come from NASA data. |
 | Outlines and roofs of 1,328 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
 | Outlines of the other 6,128 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap. Their position is real. Height and roof are estimated. |
@@ -465,7 +480,7 @@ Only what a source says is told, and where the sources fall short, the text says
 | Works of living or recent artists: the relief on the courthouse, the statue of Professor Machado Vilela, the memorial to the lovers' handkerchiefs, the bronze couple, the doll in the playground with her paintings, the woven steel fountain of the roundabout, the steel blades by the secondary school, the fireman, the picture in the shrine and the images of Our Lady at Alívio | **Of our own design.** They stand in the right place, with the size, material and subject of the real ones, but they are not copies. |
 | Streets, paths, streams, bus stops, names | **Mapped.** OpenStreetMap. Street widths follow the type of street, except where they were measured on the aerial photo. |
 | Road surfaces, pavements, parking bays, walls, railings, hedges, gates and gardens | **Seen on street pictures** in part of the streets and placed on the aerial photo. In the others they follow what is usual in the region. The junctions of the centre were drawn one by one on the aerial photo, and then everything between the streets, square by square: gardens, yards, drives, annexes. Outside the centre nearly all of this is estimated. |
-| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,183 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
+| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,184 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
 | Fields and woods around | **From the official map** of land use of 2025, which tells what is on each piece of land: pines, eucalyptus, vines, maize, meadow. The 240,000 trees are placed by the program. |
 | Materials of walls, roofs and ground | **Scans of the same kind of material**, in the colour of each house. They are not photos of the walls themselves. |
 | Cars, people, lamps, benches, plants in private gardens | **Estimated.** The program places them. The cars are of no make and the people are nobody in particular. |
@@ -605,10 +620,13 @@ list "Go to".
 
 This compares the model with distances on the WGS84 ellipsoid, the one GPS uses, for all 13,661 map points. The largest error is
 20 cm, at the edge, 2.75 km from the library. It also compares the finished ground, with its levelled streets, with 787 points of
-the survey: the typical difference is 30 cm. It walks along 18,658 fronts and measures how far the view strays from a straight line.
+the survey: the typical difference is 30 cm. It walks along 18,655 fronts and measures how far the view strays from a straight line.
 Then it goes 176 km on foot and 280 km through the air in random directions, running and jumping, and makes sure that it never
 ends up inside a building and never gets stuck. Last, it looks whether any parked car stands in another one or in a house, whether
 its wheels are on the ground and whether the driving cars touch any. `ctest --test-dir build` runs the same check.
+
+`./build/vila_verde --check-hidden 60` draws 60 places, by the corners of houses, with and without what these hide, and makes sure
+that the pictures are the same. It needs a window, or `xvfb-run` on a computer without a screen.
 
 | From the library to | Model | Real |
 |---|---|---|
@@ -654,18 +672,29 @@ Then open http://localhost:8000. The page picks a quality by itself; to choose o
 With `?lang=en` or `?lang=pt` the page starts in that language without asking. In the program, `--lang en` or `--lang pt` does
 the same.
 
-The **light edition**, for phones, has the centre alone, up to 380 m from the library, with smaller pictures of the ground and
-the materials. These commands make it and put it next to the other one in the page that is at
-[joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/):
+The page at [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) holds four programs
+and picks one:
+
+| Folder | What it is | CMake option |
+|---|---|---|
+| that of the page | The whole circle, made by a single processor | none |
+| `threads/` | The same, made by all processors: opens three to four times as fast | `-DVV_THREADS=ON` |
+| `phone/` | For phones and tablets, and for computers with less than 4 GB of memory: the town up to 900 m from the library, with smaller pictures of the ground and the materials | `-DVV_LIGHT=900` |
+| `light/` | The centre alone, up to 380 m, for devices that cannot take the one before | `-DVV_LIGHT=380` |
+
+These commands make the other three and put everything together:
 
 ```sh
-emcmake cmake -S . -B build-light -DVV_LIGHT=ON
-cmake --build build-light
-python3 tools/site.py build-web dist/site build-light
+emcmake cmake -S . -B build-threads -DVV_THREADS=ON && cmake --build build-threads
+emcmake cmake -S . -B build-phone -DVV_LIGHT=900 && cmake --build build-phone
+emcmake cmake -S . -B build-light -DVV_LIGHT=380 && cmake --build build-light
+python3 tools/site.py build-web dist/site build-threads build-phone build-light
 ```
 
-The page opens the light one on screens for fingers and on computers with less than 4 GB of memory. With `?full` in the address
-it always opens the whole circle, with `?light` the light one.
+A browser gives several processors only to a page whose server says that it shares nothing with others. GitHub Pages cannot say
+so, and `web/isolate.js` says it instead: at the first visit the page opens twice in a row, before anything is seen. Where that
+does not work, the program with one processor runs. With `?full` in the address it always opens the whole circle, with `?light`
+the edition for phones, and with `?one` the program with one processor.
 
 ### Making a new version
 
@@ -695,7 +724,7 @@ Each version takes about 60 MB in the branch `downloads`. To get the code alone,
 | `src/front.cpp`, `src/yards.cpp` | House fronts from the notes taken in the street; walls, railings, hedges, gates and clipped trees |
 | `src/elevation.cpp`, `data/fronts.txt` | The fronts of Praça da República, Praça 5 de Outubro and Rua 24 de Outubro, piece by piece, from their measurements |
 | `src/library.cpp`, `src/court.cpp`, `src/pavilion.cpp` | Library; courthouse; café and tourist office |
-| `src/civic.cpp`, `src/square.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Town hall and music academy; Praça do Município; the parish church with its terrace; other churches |
+| `src/townhall.cpp`, `src/civic.cpp`, `src/square.cpp`, `src/bank.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Town hall; music academy; Praça do Município; the bank building at the corner of the square; the parish church with its terrace; other churches |
 | `src/chapel.cpp`, `src/park.cpp`, `src/gateway.cpp`, `src/fountain.cpp`, `src/station.cpp`, `src/carve.h` | The two chapels; monuments, fountains, playground and beds of the park; the old gateway; the steel fountain of the roundabout; the filling station and what stands beside the road; tools for carving stone and iron |
 | `src/alivio.cpp`, `src/planes.cpp` | The sanctuary of Alívio: church, chapel, yard and fountain; tools for building with dressed stone, arches and mouldings |
 | `src/manor.cpp`, `src/oldchurch.cpp`, `src/knowledge.cpp`, `src/stonework.cpp` | Granite manor; old church; House of Knowledge; walls laid stone by stone |
@@ -709,15 +738,16 @@ Each version takes about 60 MB in the branch `downloads`. To get the code alone,
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp` | Colour of the sky, clouds, position of the sun |
 | `src/surround.cpp` | How much sky each place sees and how much light its surroundings throw back |
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/shaders*.h` | Drawing: shadows, mirror images, haze, frame blending, tone curve |
+| `src/hidden.cpp` | What is hidden behind houses and need not be drawn |
 | `src/textures.cpp`, `data/textures/` | Materials and leaves |
 | `src/start.cpp`, `src/words.h`, `data/history.json`, `data/embroidery.json`, `data/arms.png` | Choice of the language, loading screen and facts from the history of the town, in English and Portuguese; the embroidery, stitch by stitch; the coat of arms |
 | `src/stories.cpp`, `data/stories.json` | Markers, cards and texts of the stories of the places, in English and in Portuguese |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/windows.cpp`, `windows/` | Window, camera, controls and panels; the bar with the tools; data and icon inside the Windows `.exe` |
-| `src/crew.cpp` | The work that is done on the side while one moves: details, walls and ways of what lies ahead |
+| `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | The work that is done on the side while one moves: details, walls and ways of what lies ahead; the materials made ahead; memory shared out among the processors in a browser |
 | `src/film.cpp` | The walks to be filmed |
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | The limit of pictures a second; what is remembered from one time to the next; a trial of the limit with screens of many kinds |
-| `web/` | The page around the browser version, with a loading screen of its own |
-| `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Make and publish a version; pack the browser version into one file; put the web page together; cut the data down to the centre for the light edition; squeeze the larger data |
+| `web/` | The page around the browser version, with a loading screen of its own; `isolate.js`, which gives it all processors |
+| `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Make and publish a version; pack the browser version into one file; put the web page together; cut the data down to the part that the editions for phones hold; squeeze the larger data |
 | `tools/clip_region.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Cut fresh map data for the area; build the materials from the scans; make the people; sculpt the statues; embroider the coat of arms; draw the icon |
 
 ### Data and licences

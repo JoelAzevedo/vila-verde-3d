@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Puts the web site together: the page, the program, the light edition for phones and the picture that links to the page show.
+"""Puts the web site together: the page, the program, the one with threads, both editions for phones and the picture that links to the
+page show.
 
-    python3 tools/site.py build-web dist/site [build-light]
+    python3 tools/site.py build-web dist/site [build-threads build-phone build-light]
 
 tools/release.sh puts the result on the branch "gh-pages", from where GitHub Pages serves it.
 """
@@ -33,22 +34,25 @@ HEAD = f"""<meta property="og:type" content="website">
 
 
 def main():
-    if len(sys.argv) not in (3, 4):
+    if len(sys.argv) not in (3, 6):
         sys.exit(__doc__)
     root = Path(__file__).resolve().parent.parent
     build, target = Path(sys.argv[1]), Path(sys.argv[2])
-    light = Path(sys.argv[3]) if len(sys.argv) == 4 else None
+    others = [Path(a) for a in sys.argv[3:]]
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
     for name in ("vila_verde.js", "vila_verde.wasm", "arms.png", "Inter-Medium-latin.ttf", "Inter-SemiBold-latin.ttf"):
         shutil.copy(build / name, target)
     page = (build / "index.html").read_text(encoding="utf-8")
-    if light:
-        (target / "light").mkdir()
-        for name in ("vila_verde.js", "vila_verde.wasm"):
-            shutil.copy(light / name, target / "light")
-        assert page.count("@LIGHT_BYTES@") == 1, "web/index.html has changed, adapt this script"
-        page = page.replace("@LIGHT_BYTES@", str((light / "vila_verde.wasm").stat().st_size))
+    for folder, edition in zip(("threads", "phone", "light"), others):
+        (target / folder).mkdir()
+        for name in ("vila_verde.js", "vila_verde.wasm") + (("vila_verde.worker.js",) if folder == "threads" else ()):
+            shutil.copy(edition / name, target / folder)
+        size = f"@{folder.upper()}_BYTES@"
+        assert page.count(size) == 1, "web/index.html has changed, adapt this script"
+        page = page.replace(size, str((edition / "vila_verde.wasm").stat().st_size))
+    if others:
+        shutil.copy(root / "web/isolate.js", target)
         page = page.replace("@VERSION@", (root / "VERSION").read_text().strip())
     icon = urllib.parse.quote(ICON.replace("\n", ""), safe="/:=\" '").replace('"', "'")
     assert page.count("</title>\n") == 1, "web/index.html has changed, adapt this script"

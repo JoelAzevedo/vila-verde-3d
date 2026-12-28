@@ -50,9 +50,8 @@ void Terrain::widen(const std::function<bool(vec2)>& fine) {
 }
 void Terrain::finish() {
     nrm.resize(h.size() * 3);
-    lo = 1e9f;
-    hi = -1e9f;
-    for (int j = 0; j < N; j++)
+    std::vector<vec2> ends(N, {1e9f, -1e9f});  // lowest and highest of each row
+    parallel(N, [&](int j) {
         for (int i = 0; i < N; i++) {
             const float l = H(std::max(0, i - 1), j), r = H(std::min(N - 1, i + 1), j), d = H(i, std::max(0, j - 1)),
                         u = H(i, std::min(N - 1, j + 1));
@@ -60,10 +59,14 @@ void Terrain::finish() {
             int8_t* o = &nrm[(size_t(j) * N + size_t(i)) * 3];
             o[0] = snorm(n.x), o[1] = snorm(n.y), o[2] = snorm(n.z);
             if (length(pos(i, j)) < MODEL_RADIUS) {
-                lo = std::min(lo, H(i, j));
-                hi = std::max(hi, H(i, j));
+                vec2& e = ends[size_t(j)];
+                e = {std::min(e.x, H(i, j)), std::max(e.y, H(i, j))};
             }
         }
+    });
+    lo = 1e9f;
+    hi = -1e9f;
+    for (vec2 e : ends) lo = std::min(lo, e.x), hi = std::max(hi, e.y);
 }
 float Terrain::at(vec2 p) const {
     float x = clampv((p.x + HALF) / CELL, 0.f, N - 1.001f), y = clampv((p.y + HALF) / CELL, 0.f, N - 1.001f);

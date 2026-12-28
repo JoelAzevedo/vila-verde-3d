@@ -28,8 +28,8 @@ public:
 
 private:
     static constexpr float CELL = .2f;
-    static constexpr int NCH_ = LIGHT ? 8 : 44;                 // as NCH in world.h
-    static constexpr int N = 640, SIDE = NCH_ * N, ROOF = 128;  // cells along a square of 128 m
+    static constexpr int NCH_ = sideways(MODEL_RADIUS + 60, 128);  // as NCH in world.h
+    static constexpr int N = 640, SIDE = NCH_ * N, ROOF = 128;     // cells along a square of 128 m
     struct Tread {
         uint32_t k;  // number of the cell
         float y;

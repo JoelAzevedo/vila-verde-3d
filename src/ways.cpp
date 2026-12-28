@@ -17,10 +17,7 @@ void Ways::build(const World& w) {
     squares.clear();
     squares.resize(size_t(SIDE) * SIDE);
     asked.assign(squares.size(), 0);
-    cost.assign(size_t(W) * W, 0);
-    guess.assign(size_t(W) * W, 0);
-    from.assign(size_t(W) * W, 0);
-    seen.assign(size_t(W) * W, 0);
+    nodes.assign(size_t(W) * W, Node());
     round = 0;
 }
 
@@ -109,6 +106,21 @@ Chore Ways::next(vec2 p, float reach) {
             }
     return nullptr;
 }
+void Ways::prepare(vec2 p, float reach) {
+    std::vector<int> due;
+    const int si = ix(p.x) / T, sj = ix(p.y) / T, R = int(reach / (T * STEP)) + 1;
+    for (int j = std::max(0, sj - R); j <= std::min(SIDE - 1, sj + R); j++)
+        for (int i = std::max(0, si - R); i <= std::min(SIDE - 1, si + R); i++)
+            if (!squares[size_t(j * SIDE + i)] && known(i, j) &&
+                length(centre(i * T, j * T) + vec2(T, T) * (STEP / 2) - p) < reach)
+                due.push_back(j * SIDE + i);
+    parallel(int(due.size()), [&](int n) {
+        const int k = due[size_t(n)];
+        auto q = std::make_unique<Square>();
+        look(*q, k % SIDE, k / SIDE, 0, T);
+        squares[size_t(k)] = std::move(q);
+    });
+}
 void Ways::collect() {
     std::pair<int, std::unique_ptr<Square>> t;
     while (tray.take(t)) squares[size_t(t.first)] = std::move(t.second);
@@ -147,15 +159,13 @@ float Ways::along(vec2 a, vec2 b) const {
     return sum / float(n + 1) * l;
 }
 
-void Ways::put(int i, int j, float c, uint8_t way) {
+void Ways::put(int i, int j, float c, int way) {
     const size_t k = size_t(j) * W + size_t(i);
-    if (seen[k] == round && cost[k] <= c) return;
-    seen[k] = round;
-    cost[k] = c;
-    from[k] = way;
+    Node& n = nodes[k];
+    if (n.seen == round && n.cost <= c) return;
     const float u = float(std::abs(i - bi)), v = float(std::abs(j - bj));
-    guess[k] = c + STEP * (std::max(u, v) + .4142f * std::min(u, v)) * 1.25f;
-    open.push_back({guess[k], int(k)});
+    n = {c, c + STEP * (std::max(u, v) + .4142f * std::min(u, v)) * 1.25f, round, uint8_t(way)};
+    open.push_back({n.guess, int(k)});
     std::push_heap(open.begin(), open.end(), std::greater<>());
 }
 static const int U[8] = {1, 1, 0, -1, -1, -1, 0, 1}, V[8] = {0, 1, 1, 1, 0, -1, -1, -1};
@@ -181,7 +191,12 @@ bool Ways::begin(vec2 a, vec2 b, uint32_t taste) {
     open.clear();
     if (!spot(a, ai, aj) || !spot(b, bi, bj)) return false;
     round++;
-    liking = taste;
+    for (int v = 0; v <= W / 16; v++)
+        for (int u = 0; u <= W / 16; u++) {
+            const uint64_t h =
+                mix64((uint64_t(uint32_t((oi >> 4) + u)) << 40) ^ (uint64_t(uint32_t((oj >> 4) + v)) << 16) ^ taste);
+            like[size_t(v) * (W / 16 + 1) + size_t(u)] = 1 + .3f * float(h & 255) / 255;
+        }
     left = 40000;
     put(ai, aj, 0, 8);
     return true;
@@ -193,22 +208,29 @@ int Ways::search(int cells) {
         const auto top = open.back();
         open.pop_back();
         const int i = top.second % W, j = top.second / W;
-        const size_t k = size_t(top.second);
-        if (top.first > guess[k] + 1e-4f) continue;
+        const Node& n = nodes[size_t(top.second)];
+        if (top.first > n.guess + 1e-4f) continue;
         if (i == bi && j == bj) return 1;
-        int z = 0;
-        const float here = float(cell(oi + i, oj + j, &z));
+        const float cost = n.cost;
+        // the cell and its neighbours: mostly they lie in one square
+        const int gi = oi + i, gj = oj + j, li = gi & (T - 1), lj = gj & (T - 1);
+        int e[9], z[9];
+        const bool inside = li && lj && li < T - 1 && lj < T - 1;
+        const Square* q = inside ? squares[size_t(gj / T) * SIDE + size_t(gi / T)].get() : nullptr;
+        for (int d = 0; d < 9; d++) {
+            const int u = d < 8 ? U[d] : 0, v = d < 8 ? V[d] : 0;
+            if (q) {
+                const size_t at = size_t((lj + v) * T + li + u);
+                e[d] = q->effort[at], z[d] = q->height[at];
+            } else e[d] = cell(gi + u, gj + v, &z[d]);
+        }
         for (int d = 0; d < 8; d++) {
             const int u = i + U[d], v = j + V[d];
             if (u < 1 || v < 1 || u >= W - 1 || v >= W - 1) continue;
-            int up = 0;
-            const uint8_t c = cell(oi + u, oj + v, &up);
-            if (!c || std::abs(up - z) > LEDGE || ((d & 1) && (!cell(oi + i, oj + v) || !cell(oi + u, oj + j))))
-                continue;
-            const uint64_t h =
-                mix64((uint64_t(uint32_t((oi + u) >> 4)) << 40) ^ (uint64_t(uint32_t((oj + v) >> 4)) << 16) ^ liking);
-            const float like = 1 + .3f * float(h & 255) / 255;
-            put(u, v, cost[k] + (here + float(c)) / (2 * UNIT) * STEP * (d & 1 ? 1.4142f : 1.f) * like, uint8_t(d));
+            if (!e[d] || std::abs(z[d] - z[8]) > LEDGE || ((d & 1) && (!e[d - 1] || !e[(d + 1) & 7]))) continue;
+            const float taste =
+                like[size_t(((oj + v) >> 4) - (oj >> 4)) * (W / 16 + 1) + size_t(((oi + u) >> 4) - (oi >> 4))];
+            put(u, v, cost + (float(e[8]) + float(e[d])) / (2 * UNIT) * STEP * (d & 1 ? 1.4142f : 1.f) * taste, d);
         }
     }
     return -1;
@@ -224,7 +246,7 @@ void Ways::result(std::vector<vec2>& out) const {
     std::vector<vec2> all;
     for (int i = bi, j = bj;;) {
         all.push_back(centre(oi + i, oj + j));
-        const uint8_t d = from[size_t(j) * W + size_t(i)];
+        const uint8_t d = nodes[size_t(j) * W + size_t(i)].from;
         if (d > 7) break;
         i -= U[d];
         j -= V[d];

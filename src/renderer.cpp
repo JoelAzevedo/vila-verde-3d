@@ -4,6 +4,9 @@
 #include "facade.h"
 #include "shaders.h"
 
+#if !VV_ALONE
+#include <thread>
+#endif
 #ifdef __EMSCRIPTEN__
 #include <emscripten/html5.h>
 #endif
@@ -174,74 +177,113 @@ int Renderer::finishPrograms(std::string& err) {
     return p->finish(err) ? 1 : -1;
 }
 
+// The materials, the leaves, the things and the cars, one after the other. What needs no graphics card is made in
+// make(), by other threads if there are some.
+static const std::vector<IT>& things() {
+    static const std::vector<IT> all = [] {
+        std::vector<IT> o;
+        for (int t = 0; t < I_COUNT; t++)
+            if (!isCar(IT(t))) o.push_back(IT(t));
+        return o;
+    }();
+    return all;
+}
+static constexpr int PICTURES = TEX_LAYERS + LEAF_LAYERS;
+int Renderer::mixes() const { return PICTURES + int(things().size()) + CAR_TYPES + 2; }
+Renderer::Mix Renderer::make(int k) const {
+    Mix o;
+    if (k < TEX_LAYERS) {
+        makeTexture(k, q.tex, o.a, o.b, o.mean);
+        return o;
+    }
+    if (k < PICTURES) {
+        makeLeaf(k - TEX_LAYERS, q.tex, o.a);
+        makeLeafFaces(k - TEX_LAYERS, std::min(q.tex, 512), o.b);
+        return o;
+    }
+    if ((k -= PICTURES) < int(things().size())) {
+        const IT t = things()[size_t(k)];
+        for (int l = 0; l < (t < I_TREES ? 3 : 1); l++)
+            o.meshes.push_back(l == 0 && t < I_TREES && q.treeClose <= 0 ? Mesh() : propMesh(t, l));
+        return o;
+    }
+    if ((k -= int(things().size())) < CAR_TYPES)
+        for (int l = q.carClose > 0 ? 0 : 1; l < 4; l++) {
+            CarMesh m = carMesh(CarType(k), l);
+            o.meshes.push_back(std::move(m.body));
+            if (l == 0) o.meshes.push_back(std::move(m.glass));
+        }
+    return o;
+}
+void Renderer::mix() {
+#if !VV_ALONE
+    keepMaterials();
+    const int cores = int(std::thread::hardware_concurrency()), threads = cores > 5 ? 3 : cores > 2 ? 2 : 1;
+    mixer.open(mixes() - 2, threads, threads + 3, [this](int k) { return make(k); });
+#endif
+}
+bool Renderer::mixReady() { return mixer.has(texStep); }
 bool Renderer::textureStep() {
     int k = texStep++;
     if (k % 6 == 0) settle();
-    std::vector<uint8_t> a, b;
+    if (k >= mixes() - 1) return sky.prepare();
+    if (k == mixes() - 2) {
+        bakeImpostors();
+        return true;
+    }
+    const Mix o = mixer.take(k, [this](int i) { return make(i); });
     glActiveTexture(GL_TEXTURE0);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    auto layer = [](GLuint to, int at, int n, const std::vector<uint8_t>& px) {
+        glBindTexture(GL_TEXTURE_2D_ARRAY, to);
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, at, n, n, 1, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+    };
     if (k < TEX_LAYERS) {
-        makeTexture(k, q.tex, a, b, texAvg[k]);
-        glBindTexture(GL_TEXTURE_2D_ARRAY, tAlb);
-        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, k, q.tex, q.tex, 1, GL_RGBA, GL_UNSIGNED_BYTE, a.data());
-        glBindTexture(GL_TEXTURE_2D_ARRAY, tNrm);
-        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, k, q.tex, q.tex, 1, GL_RGBA, GL_UNSIGNED_BYTE, b.data());
+        texAvg[k] = o.mean;
+        layer(tAlb, k, q.tex, o.a);
+        layer(tNrm, k, q.tex, o.b);
         return true;
     }
-    if (k < TEX_LAYERS + LEAF_LAYERS) {
-        makeLeaf(k - TEX_LAYERS, q.tex, a);
-        glBindTexture(GL_TEXTURE_2D_ARRAY, tLeaf);
-        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, k - TEX_LAYERS, q.tex, q.tex, 1, GL_RGBA, GL_UNSIGNED_BYTE,
-                        a.data());
-        const int n = std::min(q.tex, 512);
-        makeLeafFaces(k - TEX_LAYERS, n, b);
-        glBindTexture(GL_TEXTURE_2D_ARRAY, tLeafN);
-        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, k - TEX_LAYERS, n, n, 1, GL_RGBA, GL_UNSIGNED_BYTE, b.data());
+    if (k < PICTURES) {
+        layer(tLeaf, k - TEX_LAYERS, q.tex, o.a);
+        layer(tLeafN, k - TEX_LAYERS, std::min(q.tex, 512), o.b);
         return true;
     }
-    if (k == TEX_LAYERS + LEAF_LAYERS) {
+    if (k == PICTURES)
         for (GLuint t : {tAlb, tNrm, tLeaf, tLeafN}) {
             glBindTexture(GL_TEXTURE_2D_ARRAY, t);
             glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
         }
-        for (int t = 0; t < I_COUNT; t++) {
-            IT it = IT(t);
-            if (isCar(it)) continue;
-            for (int l = 0; l < (t < I_TREES ? 3 : 1); l++) {
-                if (l == 0 && t < I_TREES && q.treeClose <= 0) continue;
-                Mesh m = propMesh(it, l);
-                if (l == (t < I_TREES ? 1 : 0)) {
-                    float h = 0, r = 0;
-                    for (auto& v : m.v) {
-                        h = std::max(h, v.p.y);
-                        r = std::max(r, std::hypot(v.p.x, v.p.z));
-                    }
-                    props[t].box = {std::max(h / 2, r) * 1.04f, h / 2};
-                    props[t].tall = h;
-                    props[t].wide = r;
+    if ((k -= PICTURES) < int(things().size())) {
+        const IT t = things()[size_t(k)];
+        for (size_t l = 0; l < o.meshes.size(); l++) {
+            const Mesh& m = o.meshes[l];
+            if (m.v.empty()) continue;
+            if (l == (t < I_TREES ? 1u : 0u)) {
+                float h = 0, r = 0;
+                for (auto& v : m.v) {
+                    h = std::max(h, v.p.y);
+                    r = std::max(r, std::hypot(v.p.x, v.p.z));
                 }
-                props[t].lod[l] = makeMesh(m);
+                props[t].box = {std::max(h / 2, r) * 1.04f, h / 2};
+                props[t].tall = h;
+                props[t].wide = r;
             }
+            props[t].lod[l] = makeMesh(m);
         }
         return true;
     }
-    if (const int t = k - TEX_LAYERS - LEAF_LAYERS - 1; t < CAR_TYPES) {
-        Prop& o = props[I_CARS + t];
-        for (int l = q.carClose > 0 ? 0 : 1; l < 4; l++) {
-            const CarMesh m = carMesh(CarType(t), l);
-            o.lod[l] = makeMesh(m.body);
-            if (l == 0) o.glass = makeMesh(m.glass);
-        }
-        const CarFacts& f = carFacts(CarType(t));
-        o.wide = f.length / 2;
-        o.tall = 1.5f;
-        return true;
+    k -= int(things().size());
+    Prop& c = props[I_CARS + k];
+    size_t at = 0;
+    for (int l = q.carClose > 0 ? 0 : 1; l < 4; l++) {
+        c.lod[l] = makeMesh(o.meshes[at++]);
+        if (l == 0) c.glass = makeMesh(o.meshes[at++]);
     }
-    if (k == TEX_LAYERS + LEAF_LAYERS + 1 + CAR_TYPES) {
-        bakeImpostors();
-        return true;
-    }
-    return sky.prepare();
+    const CarFacts& f = carFacts(CarType(k));
+    c.wide = f.length / 2;
+    c.tall = 1.5f;
+    return true;
 }
 
 // Picture units: every sampler keeps its number in all programs.
@@ -385,7 +427,7 @@ void Renderer::bakeImpostors() {
     }
 }
 
-static vec3 lampHead(int t) { return t == I_LAMP ? vec3(1.78f, 8.2f, 0) : vec3(.42f, 5.62f, 0); }
+static vec3 lampHead(int t) { return t == I_LAMP ? vec3(1.78f, 8.2f, 0) : vec3(.57f, 4.7f, 0); }
 // Every spot asks for its four nearest street lamps.
 void Renderer::placeLamps(const World& w) {
     constexpr int W = 512, LIST = 16;
@@ -463,7 +505,10 @@ void Renderer::upload(World& w) {
 bool Renderer::uploadPart(World& w, int k) {
     settle();
     switch (k) {
-        case 0: takeTown(w); return true;
+        case 0:
+            hidden.build(w);
+            takeTown(w);
+            return true;
         case 1: placeThings(w); return true;
         case 2: placePeople(); return true;
         case 3: writeNames(w); return true;
@@ -500,8 +545,10 @@ void Renderer::placeThings(const World& w) {
     glBindBuffer(GL_ARRAY_BUFFER, bFar);
     glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(trees.size() * sizeof(Inst)), trees.data(), GL_STATIC_DRAW);
     for (GLuint* b : {&bMove, &bPick, &bTile}) glGenBuffers(1, b);
-    traffic.build(w);
-    walkers.build(w, people);
+    if (!std::exchange(peopled, true)) {
+        traffic.build(w);
+        walkers.build(w, people);
+    }
     glGenBuffers(1, &bFolk);
 }
 void Renderer::placePeople() {
@@ -801,7 +848,7 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
     far_.r.clear();
     const bool dark = use == For::Shadow, mirror = use == For::Mirror;
     struct Kind {
-        float reach, up, cut[4];  // size, height of the middle, where each level ends
+        float reach, up, wide, cut[4];  // size, height of the middle, half the width, where each level ends
         bool tree, car;
     };
     Kind kind[I_COUNT];
@@ -811,6 +858,7 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
         k.car = isCar(IT(t));
         k.reach = std::hypot(props[t].tall / 2, props[t].wide) * 1.08f + .3f;
         k.up = props[t].tall / 2;
+        k.wide = props[t].wide;
         const float end = std::min(propRange(IT(t)), dark ? 420.f : 1e9f);
         k.cut[3] = 0;
         if (t == I_SHRUB) k.cut[0] = q.treeClose, k.cut[1] = q.treeNear, k.cut[2] = end;
@@ -837,6 +885,9 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
                 if (l == 3 && t >= I_SHRUB && d > k.cut[3]) continue;
                 if (!k.tree && !k.car) l = 0;
                 if (!pl.holds(o.p + vec3(0, k.up * s, 0), k.reach * s, dark)) continue;
+                if (use == For::Picture &&
+                    hidden.post(toMap(o.p), k.wide * s * 1.05f + .15f, o.p.y + k.up * 2.1f * s + .2f))
+                    continue;
                 std::vector<Inst>& to_ = l == 3 && t < I_SHRUB ? pictures : by[t][l];
                 to_.push_back(o);
                 if (k.tree) to_.back().a = 0, to_.back().b = float(t);
@@ -974,7 +1025,9 @@ void Renderer::lawn(const World& w, const Camera& c, const Planes& pl, const Vie
 
 static GpuMesh withGlass(Mesh& m) {
     const uint32_t clear = m.glassLast();
+    std::vector<Slice> in = m.squares(m.i.size() - clear, 16);
     GpuMesh g = makeMesh(m);
+    g.in = std::move(in);
     g.count -= GLsizei(clear);
     g.glass = GLsizei(clear);
     return g;
@@ -1164,11 +1217,30 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
     bindTex(T_SHADOWZ, GL_TEXTURE_2D_ARRAY, tShadow);
 }
 
+void Renderer::populate(const World& w, const Camera& c, const Env& e) {
+#if !VV_ALONE
+    if (std::exchange(peopled, true)) return;
+    early = std::thread([this, &w, c, e] {
+        traffic.build(w);
+        walkers.build(w, people);
+        if (e.traffic) go(w, c, e, 0, 1 / 60.f, false);
+    });
+#endif
+}
+void Renderer::allThere() {
+#if !VV_ALONE
+    if (early.joinable()) early.join();
+#endif
+}
 void Renderer::pass(const World& w, const Camera& c, const Env& e, float time, float dt) {
+    allThere();
+    go(w, c, e, time, dt, false);
+}
+void Renderer::go(const World& w, const Camera& c, const Env& e, float time, float dt, bool still) {
     const vec2 me = toMap(c.eye);
     const float height = std::max(.5f, c.eye.y - w.ter.at(me));
-    traffic.step(w, c.eye, height, e.hours, dt, false, walkers.crossing);
-    walkers.step(w, {c.eye, height, e.hours, time, dt, e.month, q.crowd, e.onFoot ? &me : nullptr, false},
+    traffic.step(w, c.eye, height, e.hours, dt, still, walkers.crossing);
+    walkers.step(w, {c.eye, height, e.hours, time, dt, e.month, q.crowd, e.onFoot ? &me : nullptr, still},
                  traffic.bodies);
 }
 
@@ -1185,10 +1257,8 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
         for (auto& f : a)
             for (auto& r : f) r = {};
     if (!e.traffic) return;
-    traffic.step(w, c.eye, height, e.hours, dt, still, walkers.crossing);
-    const vec2 me = toMap(c.eye);
-    walkers.step(w, {c.eye, height, e.hours, time, dt, e.month, q.crowd, e.onFoot ? &me : nullptr, still},
-                 traffic.bodies);
+    allThere();
+    go(w, c, e, time, dt, still);
     const float rad = 38;
     const vec3 d = c.dir(), at(c.eye.x + d.x * 27, ground, c.eye.z + d.z * 27);
     const Planes pl = planesOf(viewProj);
@@ -1202,7 +1272,8 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
             for (auto& i : traffic.cars[t]) {
                 const float away = length(i.p - c.eye);
                 const int level = away < q.carClose ? 0 : away < q.carNear ? 1 : away < q.carMid ? 2 : 3;
-                if (l < 4 ? level != l || !pl.holds(i.p + vec3(0, .8f, 0), reach + 1)
+                if (l < 4 ? level != l || !pl.holds(i.p + vec3(0, .8f, 0), reach + 1) ||
+                                hidden.post(toMap(i.p), reach, i.p.y + 4)
                           : std::fabs(i.p.x - at.x) > rad * 1.6f || std::fabs(i.p.z - at.z) > rad * 1.6f)
                     continue;
                 v.push_back(i);
@@ -1296,7 +1367,8 @@ void Renderer::crowd(const Camera& c, vec3 shadowAt, float shadowReach) {
             for (auto& o : walkers.shown[f]) {
                 const float d = length(o.p + vec3(0, 1, 0) - c.eye);
                 if (s ? std::max(std::fabs(o.p.x - shadowAt.x), std::fabs(o.p.z - shadowAt.z)) > shadowReach
-                      : !pl.sees(o.p - vec3(.9f, .3f, .9f), o.p + vec3(.9f, 2.1f, .9f)))
+                      : !pl.sees(o.p - vec3(.9f, .3f, .9f), o.p + vec3(.9f, 2.1f, .9f)) ||
+                            hidden.post(toMap(o.p), .9f, o.p.y + 2.1f))
                     continue;
                 by[s ? (d < 22 ? 1 : 2) : d < q.folkClose ? 0 : d < q.folkNear ? 1 : 2].push_back(o);
             }
@@ -1484,29 +1556,58 @@ void Renderer::solid(const World& w, const Camera& c, const Env& e, const View& 
     Planes pl = planesOf(viewProj);
     std::vector<int> vis;
     for (size_t i = 0; i < w.chunks.size(); i++)
-        if (w.chunks[i].used && pl.sees(cLo(w.chunks[i]), cHi(w.chunks[i]))) vis.push_back(int(i));
+        if (w.chunks[i].used && pl.sees(cLo(w.chunks[i]), cHi(w.chunks[i])) &&
+            !hidden.box(w.chunks[i].from, w.chunks[i].to, w.chunks[i].zhi))
+            vis.push_back(int(i));
     std::vector<int> nearFirst = vis;
     std::sort(nearFirst.begin(), nearFirst.end(),
               [&](int a, int b) { return distBox(c.eye, w.chunks[size_t(a)]) < distBox(c.eye, w.chunks[size_t(b)]); });
     // buildings first: they hide most of the ground behind them
     common(pObj, v.moved, c.eye, e, time, number);
-    Runs st;
-    for (int i : vis) {
+    auto shows = [&](const Slice& p) {
+        return pl.sees(p.lo, p.hi) && !hidden.box({p.lo.x, -p.hi.z}, {p.hi.x, -p.lo.z}, p.hi.y);
+    };
+    // What is close goes first, for it hides most of the rest, and the card is spared the work on that.
+    constexpr float RINGS[] = {8, 20, 40, 80};
+    constexpr size_t LAST = sizeof RINGS / sizeof *RINGS;
+    std::vector<Runs> plain(LAST + 1), fine(vis.size() * (LAST + 1));  // by ring; and by square, those close up
+    auto ring = [&](const Slice& p) {
+        const vec3 d(std::max({0.f, p.lo.x - c.eye.x, c.eye.x - p.hi.x}),
+                     std::max({0.f, p.lo.y - c.eye.y, c.eye.y - p.hi.y}),
+                     std::max({0.f, p.lo.z - c.eye.z, c.eye.z - p.hi.z}));
+        size_t k = 0;
+        for (const float l = length(d); k < LAST && l >= RINGS[k];) k++;
+        return k;
+    };
+    for (size_t n = 0; n < nearFirst.size(); n++) {
+        const int i = nearFirst[n];
         const Chunk& k = w.chunks[size_t(i)];
-        st.add(k.always);
-        if (!detail.count(i)) st.add(k.far);
+        const float away = distBox(c.eye, k);
+        const bool close = away < 600;  // far away it is not worth the trouble
+        auto add = [&](Runs* to, size_t step, const Range& all, const std::vector<Slice>& in) {
+            if (!close) return to[LAST * step].add(all);
+            for (const Slice& p : in)
+                if (!hidden.on || shows(p))
+                    to[(away < RINGS[LAST - 1] ? ring(p) : LAST) * step].add({p.first, p.count});
+        };
+        add(plain.data(), 1, k.always, k.alwaysIn);
+        const auto d = detail.find(i);
+        if (d == detail.end()) add(plain.data(), 1, k.far, k.farIn);
+        else add(&fine[n], nearFirst.size(), {0, uint32_t(d->second.count)}, d->second.in);
     }
-    for (int i : nearFirst) {
-        auto d = detail.find(i);
-        if (d != detail.end()) {
-            glBindVertexArray(d->second.vao);
-            glDrawElements(GL_TRIANGLES, d->second.count, GL_UNSIGNED_INT, nullptr);
-            drawn++;
-            trisDrawn += size_t(d->second.count) / 3;
+    for (size_t k = 0; k <= LAST; k++) {
+        for (size_t n = 0; n < nearFirst.size(); n++) {
+            const Runs& in = fine[k * nearFirst.size() + n];
+            if (in.r.empty()) continue;
+            glBindVertexArray(detail[nearFirst[n]].vao);
+            drawn += in.r.size();
+            trisDrawn += in.draw();
         }
+        if (plain[k].r.empty()) continue;
+        glBindVertexArray(gStat.vao);
+        drawn += plain[k].r.size();
+        trisDrawn += plain[k].draw();
     }
-    glBindVertexArray(gStat.vao);
-    trisDrawn += st.draw();
     if (warm <= 3) return;
     part(P_THINGS);
     common(pObjI, v.moved, c.eye, e, time, number);
@@ -1689,6 +1790,10 @@ void Renderer::draw(const World& w, const Camera& c, const Env& e, int outW, int
 
     float ground = w.ter.at(toMap(c.eye)), h = std::max(.5f, c.eye.y - ground), asp = float(W) / float(H);
     if (const float away = length(toMap(c.eye)) - float(MODEL_RADIUS); away > 0) h = std::max(h, away + 10);
+    auto tell = [&](const char* what) {
+        if (warm == 2) note(what);
+    };
+    tell("picture: detail");
     if (!offline || first) updateDetail(w, c.eye, ground, offline || patient);
     View v;
     v.eye = c.eye;
@@ -1710,10 +1815,14 @@ void Renderer::draw(const World& w, const Camera& c, const Env& e, int outW, int
     v.inverse = inverse(v.moved);
     const float number = post.plain ? 0.f : float(turn % 64);
 
+    hidden.look(c.eye, h);
     bindTextures();
     if (!offline || first) {
-        if (q.spare < 2) shadows(w, c, ground, offline);
+        tell("picture: shadow maps");
+        if (q.spare < 2 && q.shadow) shadows(w, c, ground, offline);
+        tell("picture: cars and people");
         drivers(w, c, e, ground, h, time, dt, offline);
+        tell("picture: reflections");
         part(P_MIRROR);
         if (q.probe && h < 90) mirror(w, c, e, time, offline);
         else cubeDone = 0;

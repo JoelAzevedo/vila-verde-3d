@@ -3,8 +3,11 @@
 set(DATA ${VV_DATA})
 set(FIRST_MEMORY 402653184)
 set(MOST_MEMORY 2147483648)
-if(VV_LIGHT)
-  set(FIRST_MEMORY 285212672)  # all that it needs: growing would take both the old and the new for a moment
+if(VV_LIGHT)  # all that it needs: growing would take both the old and the new for a moment
+  set(FIRST_MEMORY 285212672)
+  if(VV_LIGHT GREATER 600)
+    set(FIRST_MEMORY 335544320)
+  endif()
   set(MOST_MEMORY 1073741824)
 endif()
 set(STACK_OPTION STACK_SIZE)
@@ -20,10 +23,17 @@ else()
   target_compile_options(vila_verde PRIVATE -O3 -fno-exceptions -msimd128 -msse2)
   target_link_options(vila_verde PRIVATE -O3)
 endif()
+set(PLACES web)
+if(VV_THREADS)  # for a page that the browser lets have more than one, see web/isolate.js
+  set(PLACES web,worker)
+  target_compile_options(vila_verde PRIVATE -pthread)
+  # the helpers of parallel(), one that builds the town, three that mix materials; later four for what lies ahead
+  target_link_options(vila_verde PRIVATE -pthread "SHELL:-s PTHREAD_POOL_SIZE='Math.min(8,navigator.hardwareConcurrency||4)+4'")
+endif()
 target_link_options(vila_verde PRIVATE -fno-exceptions
   "SHELL:-s USE_GLFW=3" "SHELL:-s USE_WEBGL2=1" "SHELL:-s FULL_ES3=0" "SHELL:-s MIN_WEBGL_VERSION=2" "SHELL:-s MAX_WEBGL_VERSION=2"
   "SHELL:-s ALLOW_MEMORY_GROWTH=1" "SHELL:-s INITIAL_MEMORY=${FIRST_MEMORY}" "SHELL:-s MAXIMUM_MEMORY=${MOST_MEMORY}" "SHELL:-s ${STACK_OPTION}=5242880"
-  --no-entry "SHELL:-s ENVIRONMENT=web" "SHELL:-s ASSERTIONS=0"
+  --no-entry "SHELL:-s ENVIRONMENT=${PLACES}" "SHELL:-s ASSERTIONS=0"
   "SHELL:--embed-file ${DATA}/fonts@/data/fonts" "SHELL:--embed-file ${DATA}/textures@/data/textures")
 foreach(NAME vila_verde.osm relief_near.asc relief_mid.asc relief_far.asc buildings.geojson landuse.geojson traced.geojson parishes.geojson cover_near.png cover_far.png heights.csv fronts.txt stories.json people.bin figures.bin)
   if(NAME IN_LIST VV_SQUEEZED)

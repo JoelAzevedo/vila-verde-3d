@@ -23,11 +23,14 @@
 #else
 #define GLAD_GL_IMPLEMENTATION
 #include "glad/gl.h"
-#include <thread>
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
+#endif
+
+#if !VV_ALONE
+#include <thread>
 #endif
 
 using namespace vv;
@@ -53,22 +56,26 @@ struct Place {
     float h;
     vec2 target;
     float th;
+    vec2 foot = {}, look = {};  // where somebody on foot is put down and looks at, if not the same
+    float lookH = 0;
 };  // heights above local ground
 static const Place PLACES[] = {
     {"Overview", "Vista geral", {-560, -820}, 430, {-60, 30}, 0},
     {"Library", "Biblioteca", {15, 55}, 7.5f, {-1, 6}, 5.2f},
-    {"Town square", "Praça do Município", {-6, -100}, 9, {-19, -48}, 1},
+    {"Town square", "Praça do Município", {-6, -100}, 9, {-19, -48}, 1, {2, -45}, {-38, -50.6f}, 3},
     {"New parish church", "Igreja nova", {-30, -131.5f}, 5.2f, {-1, -148.6f}, 11},
     {"Chapel of Santo António", "Capela de Santo António", {23, -10.5f}, 2.8f, {41.5f, -1}, 4.2f},
-    {"Praça da República", "Praça da República", {96, 78}, 34, {52, 190}, 0},
-#ifndef VV_LIGHT  // these lie further out than the light edition reaches
-    {"Fairground", "Campo da Feira", {-112, 452}, 19, {-196, 520}, 0},
+    {"Praça da República", "Praça da República", {96, 78}, 34, {52, 190}, 0, {48, 150}, {65, 186}, 3},
+#if !defined(VV_LIGHT) || VV_LIGHT > 600  // these lie further out than the smallest edition reaches
+    {"Fairground", "Campo da Feira", {-112, 452}, 19, {-196, 520}, 0, {-128, 470}, {-169, 499}, 2.5f},
 #endif
     {"Fire station", "Quartel dos Bombeiros", {-198.5f, 257.5f}, 2.8f, {-215, 267}, 5.5f},
+#if !defined(VV_LIGHT) || VV_LIGHT > 600
+    {"Hospital", "Hospital da Misericórdia", {205, 425}, 24, {120, 480}, 3, {150, 405}, {107, 430}, 4},
 #ifndef VV_LIGHT
-    {"Hospital", "Hospital da Misericórdia", {205, 425}, 24, {120, 480}, 3},
     {"Alívio sanctuary", "Santuário do Alívio", {172.5f, -2569}, 3.2f, {183.4f, -2534}, 9},
-    {"Secondary school", "Escola Secundária", {262, -395}, 26, {165, -335}, 2},
+#endif
+    {"Secondary school", "Escola Secundária", {262, -395}, 26, {165, -335}, 2, {244, -371}, {208, -354}, 3},
 #endif
 };
 static const int NPLACES = int(sizeof PLACES / sizeof *PLACES);
@@ -166,8 +173,10 @@ struct App {
         const bool down = k && (walk || landing);  // whoever is on foot gets to a place in the street
         Camera c = placeCam(k);
         if (down) {
-            const vec2 at = world.solid.nearest(p.at, ROOM, 60);
-            c = aim(at, world.footAt(at) - world.groundAt(at) + OnFoot::EYES, p.target, p.th, LENS);
+            const bool own = length(p.foot) > 0;
+            const vec2 at = world.solid.nearest(own ? p.foot : p.at, ROOM, 60);
+            c = aim(at, world.footAt(at) - world.groundAt(at) + OnFoot::EYES, own ? p.look : p.target,
+                    own ? p.lookH : p.th, LENS);
             c.pitch = clampv(c.pitch, -.2f, .35f);
         }
         flyTo(c);
@@ -212,6 +221,9 @@ struct App {
         landing = false;
         drift = vec3();
         if (!on) return;
+        // The view of a place from the air: down to where somebody on foot sees it well, and not to what lies below.
+        for (int k = 1; k < NPLACES; k++)
+            if (length(PLACES[k].foot) > 0 && length(cam.eye - placeCam(k).eye) < 1) return go(k);
         const vec2 here = toMap(cam.eye),
                    p = world.solid.nearest(world.in(here, 2) ? here : nearestInside(here), ROOM, 60);
         lens = LENS;
@@ -966,26 +978,26 @@ struct App {
     double begunAt = 0, readyAt = 0;
     float drawnHours = 0;
     std::mutex spentLock;
-    std::vector<std::pair<std::string, double>> spent;  // seconds that each part of the start took
-    static constexpr int MIXES = TEX_LAYERS + LEAF_LAYERS;
+    std::vector<std::pair<std::string, double>> spent;              // seconds that each part of the start took
+    static constexpr int MIXES = TEX_LAYERS + LEAF_LAYERS;          // pictures of materials, which come before all else
     static constexpr float MIX = 3.8f, COMPILE = .6f, LIGHT = .6f;  // seconds of these on an ordinary computer
 
     void choose(int language) {
         lang = language ? Lang::Portuguese : Lang::English;
         start.choosing = false;
-        start.chosen(glfwGetTime());
+        start.chosen(clockTime());
     }
     void took(const char* what, double began) {
         const std::lock_guard<std::mutex> hold(spentLock);
         auto at = std::find_if(spent.begin(), spent.end(), [&](auto& s) { return s.first == what; });
         if (at == spent.end()) at = spent.insert(at, {what, 0});
-        at->second += glfwGetTime() - began;
+        at->second += clockTime() - began;
     }
     void begin() {
         steps = world.steps();
         steps.insert(steps.begin(), {tr("Opening the files", "A abrir os ficheiros"), .08f,
                                      [this] { badMap = !world.load(mapError) || !r.people.load(mapError); }});
-#ifdef __EMSCRIPTEN__
+#if VV_ALONE
         // A page has little memory: what is finished goes to the card before the next part is made.
         const auto name = [this](int k) { return steps[steps.size() - size_t(k)].name; };
         steps.insert(steps.end() - 1, {name(2), .04f, [this] { r.takeTown(world); }});
@@ -994,15 +1006,18 @@ struct App {
                                            r.takeSurfaces(world);
                                        }});
 #endif
-        begunAt = stepFrom = glfwGetTime();
+#ifndef __EMSCRIPTEN__
+        r.mix();
+#endif
+        begunAt = stepFrom = clockTime();
     }
     bool buildStep() {  // a part of the town; false when nothing is left
         const size_t k = step;
         if (k >= steps.size() || badMap) return false;
-        const double began = glfwGetTime();
+        const double began = clockTime();
         steps[k].run();
         took(steps[k].name, began);
-        stepFrom = glfwGetTime();
+        stepFrom = clockTime();
         step = k + 1;
         return true;
     }
@@ -1016,23 +1031,32 @@ struct App {
         const vec3 eye = fly ? to.eye : cam.eye;
         const vec2 at = toMap(eye);
         const float h = eye.y - world.land(at);
-        while (crew.idle()) {
+        // A web page does it itself between two pictures. Little of it while somebody walks, for then a picture that
+        // comes late is seen; whoever stands still gets everything round him sooner.
+        const bool rests = !fly && length(cam.eye - lookedFrom) < 1e-3f;
+        lookedFrom = cam.eye;
+        const double left = pace.limit ? 1. / pace.limit - workMs / 1000 - .004 : 0;
+        const double until = clockTime() + (rests ? clampv(left, .0035, .01) : walk ? .0035 : .007);
+        crew.work(until - clockTime());
+        while (crew.idle() && clockTime() < until) {
             Chore c = h < 60 ? world.solid.next(at, 70) : nullptr;  // whoever walks needs that first of all
             if (!c) c = r.next(world, eye);
             if (!c && h < 210) c = world.solid.next(at, Walkers::reachOf(h) + 60);
             if (!c && h < 210) c = r.nextWay(world, eye);
             if (!c) break;
             crew.give(std::move(c));
+            crew.work(until - clockTime());
         }
-        crew.work(fly ? .007 : .0035);
     }
+    vec3 lookedFrom;
     bool cardStep() {  // a part for the graphics card; false when nothing is left, or while its driver is busy
         if (mixed || cardFailed) return false;
-        const double began = glfwGetTime();
+        const double began = clockTime();
         const char* what = compiling();
         bool some = true;
         if (r.startPrograms()) {
-        } else if (texCount < MIXES) {
+        } else if (texCount < MIXES && (r.mixReady() || !r.programsLeft())) {
+            if (!r.mixReady()) return false;
             what = mixing();
             r.textureStep();
             texCount++;
@@ -1040,6 +1064,7 @@ struct App {
             cardFailed = r.finishPrograms(cardError) < 0;
             some = r.programsLeft() < waiting;
         } else {
+            if (!r.mixReady()) return false;
             what = mixing();
             if (r.textureStep()) texCount++;
             else mixed = true;
@@ -1064,7 +1089,7 @@ struct App {
             if (i < k) before += steps[i].seconds;
         }
         const float mix = MIX * (.52f * std::min(1.f, float(texCount) / float(MIXES)) +
-                                 .48f * clampv(float(texCount - MIXES) / float(CAR_TYPES + 2), 0.f, 1.f)),
+                                 .48f * clampv(float(texCount - MIXES) / float(r.mixes() - MIXES), 0.f, 1.f)),
                     card = COMPILE * r.programsDone();
         all = town + MIX + COMPILE + LIGHT;
         if (next)
@@ -1093,17 +1118,21 @@ struct App {
         return r.uploadPart(world, handed++);
     }
     void show() {
-        const double began = glfwGetTime();
-        if (!handed) r.upload(world);
+        const double began = clockTime();
+        if (!handed) {
+            r.populate(world, placeCam(1), env);
+            r.upload(world);
+        }
         // where little memory is, close-up detail is only made while one goes about
         const size_t bytes = LIGHT ? 0 : r.prepare(world, placeCam(1).eye);
+        r.allThere();
         crew.open();
         if (bytes) logf("%.1f MB of close-up detail made ready\n", double(bytes) / 1e6);
         took(lighting(), began);
         stories.load();
         start.close();
         ready = true;
-        readyAt = glfwGetTime();
+        readyAt = clockTime();
         cam = placeCam(1);
         logf(
             "%d buildings, %d with the front as seen from the street, %d seen only from the air, %.1f km of streets, %d trees, %zu triangles before close-up detail\n",
@@ -1115,11 +1144,21 @@ struct App {
     // hears one picture ahead what comes, how far that will move the bar and how long it may take.
     const char* told = nullptr;
     void tell() {
-        float all, next;
-        const float d = done(all, &next);
+        float all, next, d = done(all, &next);
+#if !VV_ALONE
+        if (const size_t k = step; k < steps.size()) {  // the step at work counts by the time it usually takes
+            float town = 0;
+            for (size_t i = 0; i < k; i++) town += steps[i].seconds;
+            const float in =
+                steps[k].seconds *
+                float(clampv((clockTime() - stepFrom) / (steps[k].seconds * toll(stepFrom - begunAt, town)), 0., .95));
+            d += in, next = std::max(.02f, next - in);
+        }
+#endif
         told = stage();
-        pageStage(told, d / all, (d + next) / all, next * toll(glfwGetTime() - begunAt, d));
+        pageStage(told, d / all, (d + next) / all, next * toll(clockTime() - begunAt, d));
     }
+#if VV_ALONE
     // The page is built in short steps. The next one follows at once and does not wait for the screen, except after a
     // new line of text, which should be seen; and when only the graphics card is still at work.
     enum class Next { Now, Seen, Later } next = Next::Seen;
@@ -1128,7 +1167,7 @@ struct App {
         if (steps.empty()) begin();
         if (failed()) return;
         if (told != stage()) return tell();
-        const double began = glfwGetTime();
+        const double began = clockTime();
         if (built() && mixed) {
             if (handed < 7 && hand()) return;
             show();
@@ -1138,10 +1177,49 @@ struct App {
         next = Next::Later;
         while (r.startPrograms() || buildStep() || cardStep()) {
             next = Next::Now;
-            if (told != stage() || glfwGetTime() - began > .03) break;
+            if (told != stage() || clockTime() - began > .03) break;
         }
         if (told == stage() && !mixed && built()) tell();  // many small steps: a better guess from time to time
     }
+#else
+    // With more threads the town is built beside the page, which goes on moving. Here only the graphics card gets its
+    // part.
+    enum class Next { Now, Seen, Later } next = Next::Seen;
+    std::thread builder;
+    double sharedAt = 0;
+    void load() {
+        next = Next::Seen;
+        const double began = clockTime();
+        if (steps.empty()) return begin(), tell();
+        if (failed()) return;
+        if (!builder.joinable() && !built()) {
+            buildStep();  // the files belong to the thread of the page
+            if (failed()) return;
+            for (const char* f :
+                 {"fronts.txt", "figures.bin", "fonts/Inter-SemiBold-latin.ttf", "fonts/TownSignSerif.ttf"})
+                keepFile(f);
+            r.mix();
+            builder = std::thread([this] {
+                while (buildStep()) {}
+            });
+            return tell();
+        }
+        if (built() && builder.joinable()) {
+            builder.join();
+            r.populate(world, placeCam(1), env);
+        }
+        if (built() && mixed) {
+            if (told != stage()) return tell();
+            if (handed < 7 && hand()) return;
+            show();
+            r.warm = 0;
+            return welcome();
+        }
+        while (clockTime() - began < .01 && (r.startPrograms() || cardStep())) {}
+        if (told != stage() || began - sharedAt > .5) sharedAt = began, tell();
+        next = Next::Later;
+    }
+#endif
 #else
     std::thread builder;
     bool lightingShown = false;
@@ -1151,7 +1229,7 @@ struct App {
         glClearColor(.075f, .1f, .105f, 1);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         const float W = float(fbW), H = float(fbH);
-        if (start.choosing) start.choice(r.ui, W, H, ui, glfwGetTime());
+        if (start.choosing) start.choice(r.ui, W, H, ui, clockTime());
         else if (failed()) {
             const std::string& e = badMap ? mapError : cardError;
             r.ui.text((W - r.text.width(e, 15 * ui)) / 2, H / 2, 15 * ui, e, Color(255, 180, 170));
@@ -1162,7 +1240,7 @@ struct App {
                     while (buildStep()) {}
                 });
             }
-            const double now = glfwGetTime(), since = stepFrom;
+            const double now = clockTime(), since = stepFrom;
             const size_t k = step;
             float all, town = 0, d = done(all);
             for (size_t i = 0; i < k; i++) town += steps[i].seconds;
@@ -1177,8 +1255,8 @@ struct App {
     }
     void load() {  // after a picture has been shown
         if (steps.empty() || failed()) return;
-        const double began = glfwGetTime();
-        while (glfwGetTime() - began < .03 && cardStep()) {}
+        const double began = clockTime();
+        while (clockTime() - began < .03 && cardStep()) {}
         if (!lightingShown) return;  // this one takes a moment, so it is announced first
         builder.join();
         show();
@@ -1204,7 +1282,7 @@ struct App {
 #ifdef __EMSCRIPTEN__
         const double now = pageTime();  // when the browser began this picture
 #else
-        const double now = glfwGetTime();
+        const double now = clockTime();
 #endif
         const double real = now - last;
         last = now;
@@ -1249,7 +1327,7 @@ struct App {
         timeS += dt;
         lookAhead();
         counted++;
-        if (const double since = glfwGetTime() - countFrom; since > .5) {
+        if (const double since = clockTime() - countFrom; since > .5) {
             fps = counted / since;
             countFrom += since;
             counted = 0;
@@ -1273,7 +1351,7 @@ struct App {
         if (std::min(jump, 24 - jump) > .9f) r.restart();  // nothing of the old light may linger in the new picture
         drawnHours = env.hours;
         env.onFoot = walk;
-        const double begun = glfwGetTime();
+        const double begun = clockTime();
         r.perPart = stats;
         r.watch(true);
         r.draw(world, lensed(), env, fbW, fbH, timeS, dt, false);
@@ -1318,12 +1396,12 @@ struct App {
             }
         }
 #ifndef __EMSCRIPTEN__
-        if (const double since = glfwGetTime() - readyAt; since < .7)  // the start screen fades away
+        if (const double since = clockTime() - readyAt; since < .7)  // the start screen fades away
             r.ui.box(0, 0, float(fbW), float(fbH), 0, Color(19, 26, 27, int(255 * (1 - since / .7))));
 #endif
         r.flushUi(fbW, fbH);
         r.watch(false);
-        workMs = lerp(workMs, (glfwGetTime() - begun) * 1000, .05);
+        workMs = lerp(workMs, (clockTime() - begun) * 1000, .05);
     }
     double workMs = 0;  // of this program in a frame, without the graphics card
     double fps = 0, countFrom = 0;
@@ -1479,6 +1557,64 @@ struct App {
         stbi_flip_vertically_on_write(1);
         return stbi_write_png(file.c_str(), W, H, 3, canvas.read().data(), W * 3) != 0;
     }
+    // Draws places at the corners of houses, on foot and from the air, twice each: with and without what houses hide.
+    // Not a dot may differ.
+    int checkHidden(int count, int W, int H) {
+        Canvas canvas(W, H);
+        Rng g{uint64_t(count)};             // other places for another number
+        r.q.shadow = 0, r.q.probe = false;  // the same in both pictures, and most of the work
+        env.traffic = false;                // nobody comes back to quite the same place
+        std::vector<int> near;
+        for (size_t k = 0; k < world.buildings.size(); k++)
+            if (length(world.buildings[k].c) < 700) near.push_back(int(k));
+        int done = 0, wrong = 0;
+        size_t with = 0, without = 0;
+        for (int t = 0; t < count * 20 && done < count; t++) {
+            const Building& b =
+                world.buildings[g.chance(.7f) ? size_t(near[size_t(g.range(0, float(near.size()) - .5f))])
+                                              : size_t(g.range(0, float(world.buildings.size()) - .5f))];
+            const size_t n = b.fp.size(), c = size_t(g.range(0, float(n) - .01f));
+            const vec2 to = normalize(b.fp[(c + 1) % n] - b.fp[c]), from = normalize(b.fp[c] - b.fp[(c + n - 1) % n]),
+                       out = normalize(perpR(to) + perpR(from) + vec2(1e-4f, 0)),
+                       p = b.fp[c] + out * (g.chance(.5f) ? g.range(.4f, 1.6f) : g.range(1.6f, 12.f));
+            if (!world.in(p, 4) || world.buildingAt(p, .3f)) continue;
+            world.solid.prepare(p, 20);
+            if (!world.solid.room(p, .3f)) continue;
+            const float up = g.chance(.65f) ? OnFoot::EYES : g.chance(.6f) ? g.range(2, 12) : g.range(12, 58);
+            const vec2 look = g.chance(.5f) ? to : from;
+            cam.eye = toWorld(p, world.footAt(p) + up);
+            cam.yaw = std::atan2(look.x, look.y) + (g.chance(.5f) ? PI : 0) + g.range(-.6f, .6f);
+            cam.pitch = up < 3 ? g.range(-.1f, .1f) : -g.range(0, .5f);
+            cam.fov = 62;
+            std::vector<uint8_t> px[2];
+            for (int k = 0; k < 2; k++) {
+                r.hidden.on = !k;
+                canvas.begin();
+                r.restart();
+                r.draw(world, cam, env, W, H, timeS, .016f, true);
+                px[k] = canvas.read();
+                (k ? without : with) += r.trisDrawn;
+            }
+            int differ = 0, most = 0;
+            for (size_t i = 0; i < px[0].size(); i += 3) {
+                int d = 0;
+                for (size_t q = 0; q < 3; q++) d = std::max(d, std::abs(int(px[0][i + q]) - int(px[1][i + q])));
+                differ += d > 2;  // the light of the picture as a whole may turn a dot by one step
+                most = std::max(most, d);
+            }
+            if (++done % 25 == 0) logf("  %d views\n", done);
+            if (differ) {
+                wrong++;
+                logf("  %d dots differ by up to %d: --cam %.2f,%.2f,%.2f,%.2f,%.2f\n", differ, most, double(p.x),
+                     double(p.y), double(cam.eye.y - world.groundAt(p)), double(cam.yaw * 180 / PI),
+                     double(cam.pitch * 180 / PI));
+            }
+        }
+        r.hidden.on = true;
+        logf("Hidden houses\n  %d views, %d of them differ; %.1f instead of %.1f million triangles a picture\n", done,
+             wrong, double(with) / done * 1e-6, double(without) / done * 1e-6);
+        return wrong ? 1 : 0;
+    }
     // Films a walk: every picture in turn as raw RGB, the upper row first, into a file or a pipe. With `every` above 1
     // only some of the pictures are drawn, to look at the walk before it is filmed.
     bool film(const Route& way, const std::string& file, int W, int H, int rate, int every) {
@@ -1494,7 +1630,7 @@ struct App {
         float feet = ground(way.at(0, ground).p), swing = 0, phase = 0;
         vec2 aside;
         const int before = 4 * rate, count = int(std::lround(way.seconds() * float(rate)));
-        const double began = glfwGetTime();
+        const double began = clockTime();
         bool ok = true, wasMet = false, wasHit = false;
         for (int k = -before; k < count && ok; k++) {  // the town has been going on for a while when the film begins
             const Route::Moment m = way.at(std::max(0.f, float(k) / float(rate)), ground);
@@ -1534,7 +1670,7 @@ struct App {
             const std::vector<uint8_t>& px = canvas.read();
             for (int y = H - 1; y >= 0 && ok; y--)
                 ok = std::fwrite(px.data() + size_t(y) * size_t(W) * 3, 3, size_t(W), out) == size_t(W);
-            if (k % 10 == 0) logf("picture %d of %d, %.0f s\n", k + 1, count, glfwGetTime() - began);
+            if (k % 10 == 0) logf("picture %d of %d, %.0f s\n", k + 1, count, clockTime() - began);
         }
         std::fclose(out);
         return ok;
@@ -1925,7 +2061,7 @@ static void tick() {
     app.frame();
     static int how = EM_TIMING_RAF;
     int now = EM_TIMING_RAF;
-    if (app.ready) app.keepPace(glfwGetTime());
+    if (app.ready) app.keepPace(clockTime());
     else if (app.next == App::Next::Later) now = EM_TIMING_SETTIMEOUT;
     else if (app.next == App::Next::Now || pageHidden()) now = EM_TIMING_SETIMMEDIATE;
     if (now != how) emscripten_set_main_loop_timing(now, now == EM_TIMING_SETTIMEOUT ? 5 : 1);
@@ -1965,7 +2101,7 @@ int main(int argc, char** argv) {
     useConsole();
     std::vector<std::string> batch;
     std::string route, reel;
-    int every = 1;
+    int every = 1, views = 0;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&] { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
@@ -1981,6 +2117,8 @@ int main(int argc, char** argv) {
             app.env.hours = h + m / 60.f;
         } else if (a == "--date") std::sscanf(next().c_str(), "%d-%d", &app.env.month, &app.env.day);
         else if (a == "--source") app.env.source = true;
+        else if (a == "--draw-all") app.r.hidden.on = false;  // also what houses hide, to compare
+        else if (a == "--check-hidden") views = std::max(1, std::atoi(next().c_str()));
         else if (a == "--no-ui") noUi = true, app.env.streetNames = false;
         else if (a == "--fullscreen") full = true;
         else if (a == "--mouse") app.mouseSpeed = clampv(float(std::atof(next().c_str())), .15f, 8.f), mouse = true;
@@ -1997,7 +2135,7 @@ int main(int argc, char** argv) {
             return 0;
         } else {
             logf(
-                "Vila Verde 3D render, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --version\n");
+                "Vila Verde 3D render, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --check-hidden N      draw N places with and without what houses hide and compare\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --version\n");
             return a == "--help" || a == "-h" ? 0 : 1;
         }
     }
@@ -2024,7 +2162,7 @@ int main(int argc, char** argv) {
     W = pageW;
     H = pageH;
 #endif
-    bool offscreen = !shot.empty() || !batch.empty() || !route.empty();
+    bool offscreen = !shot.empty() || !batch.empty() || !route.empty() || views;
     if (offscreen) glfwWindowHint(GLFW_VISIBLE, 0);
     GLFWmonitor* mon = full ? glfwGetPrimaryMonitor() : nullptr;
     if (mon) {
@@ -2097,11 +2235,11 @@ int main(int argc, char** argv) {
                 app.cam.pitch = q[4] * PI / 180;
                 app.cam.fov = q[5];
             }
-            double t = glfwGetTime();
+            double t = clockTime();
             if (!app.save(file, W, H, !noUi)) complain("Could not write " + file);
-            logf("%s  %.1f s, %d draws, %zu triangles\n", file.c_str(), glfwGetTime() - t, app.r.drawn,
-                 app.r.trisDrawn);
+            logf("%s  %.1f s, %d draws, %zu triangles\n", file.c_str(), clockTime() - t, app.r.drawn, app.r.trisDrawn);
         };
+        if (views) return app.checkHidden(views, W, H);
         if (!shot.empty()) one(shot, view, camArg);
         for (auto& b : batch) {
             char f[256], c[256];
@@ -2136,9 +2274,9 @@ int main(int argc, char** argv) {
     while (!glfwWindowShouldClose(app.win)) {
         app.frame();
         glfwSwapBuffers(app.win);
-        if (app.ready) app.keepPace(glfwGetTime());
+        if (app.ready) app.keepPace(clockTime());
         else app.load();
-        rest(app.pace.wait(glfwGetTime()));
+        rest(app.pace.wait(clockTime()));
         glfwPollEvents();
     }
     if (app.builder.joinable()) {  // closed while the town was still being built: nothing to keep

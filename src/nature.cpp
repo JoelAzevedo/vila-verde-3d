@@ -108,22 +108,30 @@ void World::cover(Ground& gr) {
     groundClass.assign(size_t(N) * N * 2, 0);
     // crops keep a few metres from the houses, woods a little more
     Raster<uint8_t> nearHouse(N, CELL, 0, MID);
-    for (auto& b : buildings) {
-        nearHouse.stroke(b.c, b.c + vec2(.1f, 0), b.rad + 13, [](uint8_t& c, float, float, int, int) { c |= 1; });
-        nearHouse.stroke(b.c, b.c + vec2(.1f, 0), b.rad + 5, [](uint8_t& c, float, float, int, int) { c |= 2; });
-    }
+    inBands(N, [&](int from, int to) {
+        for (auto& b : buildings) {
+            const vec2 e = b.c + vec2(.1f, 0);
+            nearHouse.stroke(b.c, e, b.rad + 13, from, to, [](uint8_t& c, float, float, int, int) { c |= 1; });
+            nearHouse.stroke(b.c, e, b.rad + 5, from, to, [](uint8_t& c, float, float, int, int) { c |= 2; });
+        }
+    });
     Raster<uint8_t> zone(N, CELL, 0, MID);
     for (auto& q : toPolys(tracedZone)) zone.fill(q, [](uint8_t& c, int, int) { c = 1; });
     // Which kind of building stands nearest: round houses lie gardens, round shops, flats and halls paved yards.
     Raster<uint8_t> hard(N, CELL, 0, MID);
-    for (auto& b : buildings) {
-        const float size = areaOf(b.fp);
-        const bool home = b.kind == BK::House || (b.kind == BK::Shed && size < 160) || b.kind == BK::Greenhouse ||
-                          (!b.seen && !b.landmark && size < 260);  // behind the houses few yards are paved
-        for (size_t i = 0; i < b.fp.size(); i++)
-            hard.stroke(b.fp[i], b.fp[(i + 1) % b.fp.size()], home ? 1.5f : 5.f,
-                        [&](uint8_t& c, float, float, int, int) { c |= home ? 1 : 2; });
-    }
+    inBands(N, [&](int from, int to) {
+        const float low = float(from) * CELL - gr.use.half + MID.y - 8,
+                    high = float(to) * CELL - gr.use.half + MID.y + 8;
+        for (auto& b : buildings) {
+            if (b.c.y + b.rad < low || b.c.y - b.rad > high) continue;
+            const float size = areaOf(b.fp);
+            const bool home = b.kind == BK::House || (b.kind == BK::Shed && size < 160) || b.kind == BK::Greenhouse ||
+                              (!b.seen && !b.landmark && size < 260);  // behind the houses few yards are paved
+            for (size_t i = 0; i < b.fp.size(); i++)
+                hard.stroke(b.fp[i], b.fp[(i + 1) % b.fp.size()], home ? 1.5f : 5.f, from, to,
+                            [&](uint8_t& c, float, float, int, int) { c |= home ? 1 : 2; });
+        }
+    });
     auto byStreet = [&](vec2 p) {
         uint8_t o = 0;
         for (int k = 0; k < 8; k++) o |= occ.get(p + vec2(std::cos(k * PI / 4), std::sin(k * PI / 4)) * 3.4f);
@@ -577,7 +585,7 @@ void World::vegetation() {
     // trees seen on the aerial photo, one by one and as closed canopies
     for (auto& d : drawn) {
         const bool planes = d.f->is("species", "plane");
-        if (d.kind == "tree" && !d.f->is("species", "maple") && !d.f->is("species", "plum") && !isClipped(d)) {
+        if (d.kind == "tree" && !d.f->is("species", "maple") && !isClipped(d)) {
             const float w = d.f->num("crown", 6);
             bool bank = false;  // on the lawns below the church, which lie higher than the ground
             for (auto& r : churchLawns()) bank |= inside(r, d.c);
@@ -585,6 +593,7 @@ void World::vegetation() {
             const float r = hash2(int(d.c.x * 10), int(d.c.y * 10), 8);
             IT t = I_OAK;
             if (d.f->is("species", "ginkgo")) t = I_GINKGO;
+            else if (d.f->is("species", "plum")) t = I_PLUM;
             else if (d.f->is("species", "avenue")) t = I_AVENUE;
             else if (d.f->is("species", "orange")) t = I_ORANGE;
             else if (d.f->is("species", "olive")) t = I_OLIVE;
@@ -708,9 +717,7 @@ void World::props() {
                 }
         }
     // the square: lamp posts with two discs of light along the avenue
-    static const vec2 posts[] = {{13.3f, -21.8f}, {6.7f, -43.6f}, {.9f, -62.4f}, {-4.4f, -79.4f}, {-9.9f, -97.5f}};
-    for (vec2 p : posts) lamp(p, normalize(vec2(.29f, .957f)), I_LAMP2);
-    for (int k : {0, 2, 3}) add(I_LITTER, posts[k] + vec2(-.5f, 1.3f), 1, .4f * float(k), 0, 0, 0, .02f);
+    for (vec2 p : squareLamps()) lamp(p, normalize(vec2(.29f, .957f)), I_LAMP2);
     // cars: mapped car parks half full, some along residential kerbs
     auto glazed = [&](vec2 p) {  // the glass room of a restaurant takes the bays before it
         for (auto& d : drawn)
@@ -1765,9 +1772,9 @@ void World::pack() {
     ti.reserve(grid);  // a list that grows step by step needs up to three times its size for a moment
     tv.reserve(tv.size() + size_t(RAYS) * (RINGS + 1));
     inst.reserve(things);
-    for (size_t c = 0; c < chunks.size(); c++) {
+    parallel(int(chunks.size()), [&](int n) {
+        const size_t c = size_t(n);
         Chunk& k = chunks[c];
-        k.terrain = {uint32_t(ti.size()), uint32_t(idx[c].size())};
         k.from = k.lo - vec2(7, 7);  // tree crowns
         k.to = k.hi + vec2(7, 7);
         for (const Mesh* q : {&cAlways[c], &cFar[c]})
@@ -1775,16 +1782,11 @@ void World::pack() {
                 k.from = {std::min(k.from.x, v.p.x), std::min(k.from.y, -v.p.z)};
                 k.to = {std::max(k.to.x, v.p.x), std::max(k.to.y, -v.p.z)};
             }
-        ti.insert(ti.end(), idx[c].begin(), idx[c].end());
-        const uint32_t clear = cAlways[c].glassLast();
-        put(stat, cAlways[c], k.always);
-        k.always.count -= clear;
-        k.glass = {k.always.first + k.always.count, clear};
-        put(stat, cFar[c], k.far);
-        put(water, cWater[c], k.water);
-        k.used = k.terrain.count > 0;
-        if (!k.used) continue;
-        stats.chunks++;
+        k.glass.count = cAlways[c].glassLast();
+        k.alwaysIn = cAlways[c].squares(cAlways[c].i.size() - k.glass.count, 16);
+        k.farIn = cFar[c].squares(cFar[c].i.size(), 16);
+        k.used = !idx[c].empty();
+        if (!k.used) return;
         for (uint32_t q : idx[c]) {
             k.zlo = std::min(k.zlo, tv[q].p.y);
             k.zhi = std::max(k.zhi, tv[q].p.y);
@@ -1793,6 +1795,19 @@ void World::pack() {
         k.zhi += 30;
         for (int b : k.buildings)
             k.zhi = std::max(k.zhi, buildings[size_t(b)].eave() + 34 * (buildings[size_t(b)].landmark ? 1.f : .3f));
+    });
+    for (size_t c = 0; c < chunks.size(); c++) {
+        Chunk& k = chunks[c];
+        k.terrain = {uint32_t(ti.size()), uint32_t(idx[c].size())};
+        ti.insert(ti.end(), idx[c].begin(), idx[c].end());
+        put(stat, cAlways[c], k.always);
+        k.always.count -= k.glass.count;
+        k.glass.first = k.always.first + k.always.count;
+        put(stat, cFar[c], k.far);
+        for (Slice& p : k.alwaysIn) p.first += k.always.first;
+        for (Slice& p : k.farIn) p.first += k.far.first;
+        put(water, cWater[c], k.water);
+        stats.chunks += k.used;
     }
     idx = {};
     id = {};

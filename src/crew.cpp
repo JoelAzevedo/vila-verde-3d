@@ -1,6 +1,6 @@
 #include "crew.h"
 
-#ifdef __EMSCRIPTEN__
+#if VV_ALONE
 #include <emscripten.h>
 #endif
 #ifdef _WIN32
@@ -14,7 +14,7 @@
 
 namespace vv {
 
-#ifdef __EMSCRIPTEN__
+#if VV_ALONE
 
 void Crew::open() {}
 void Crew::close() { chores.clear(); }

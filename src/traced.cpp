@@ -240,7 +240,8 @@ void World::drawnBuildings() {
                 {"knowledge", LM_KNOWLEDGE},       {"academy", LM_ACADEMY},
                 {"fire hall", LM_FIRE_HALL},       {"fire entrance", LM_FIRE_ENTRANCE},
                 {"fire new hall", LM_FIRE_NEW},    {"fire tower", LM_FIRE_TOWER},
-                {"avenue white", LM_AVENUE_WHITE}, {"avenue arcade", LM_AVENUE_ARCADE}};
+                {"avenue white", LM_AVENUE_WHITE}, {"avenue arcade", LM_AVENUE_ARCADE},
+                {"bank corner", LM_BANK}};
             const auto known = KNOWN.find(f.get("landmark"));
             b.landmark = known == KNOWN.end() ? LM_ACADEMY : known->second;
             if (b.landmark == LM_PAVILION) b.fp = pavilionOutline();
@@ -249,6 +250,7 @@ void World::drawnBuildings() {
             if (fire) b.fp = fireOutline(b.landmark - LM_FIRE_HALL);
             if (b.landmark == LM_AVENUE_WHITE || b.landmark == LM_AVENUE_ARCADE)
                 b.fp = avenueOutline(b.landmark - LM_AVENUE_WHITE);
+            if (b.landmark == LM_BANK) b.fp = bankOutline();
             b.kind = f.is("landmark", "wayside") ? BK::Church : BK::Public;
         }
         b.seen = b.landmark || b.frontSet ? !f.is("unseen", "1")
@@ -273,8 +275,7 @@ void World::drawnBuildings() {
             taken.push_back({toPath(d.r)});
             continue;
         }
-        const bool own =
-            b.landmark >= LM_FIRE_HALL && b.landmark <= LM_AVENUE_ARCADE;  // it keeps the outline of its model
+        const bool own = b.landmark >= LM_FIRE_HALL && b.landmark <= LM_BANK;  // it keeps the outline of its model
         if (!own) b.fp = b.notes.empty() ? squareUp(d.r) : d.r;
         const float A = areaOf(b.fp);
         bool twice = false;  // seen in two neighbouring views

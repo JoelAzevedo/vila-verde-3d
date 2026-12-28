@@ -1,6 +1,8 @@
 #pragma once
 #include <chrono>
 
+#include "ahead.h"
+#include "hidden.h"
 #include "models.h"
 #include "post.h"
 #include "sky.h"
@@ -70,12 +72,12 @@ struct Quality {
             q.skySteps = 6;
         }
         if (LIGHT) {  // phones close a page that takes too much memory
-            q.tex = 256;
-            q.detail = std::min(q.detail, 60.f);
+            q.tex = SMALLEST ? 256 : 512;
+            q.detail = std::min(q.detail, SMALLEST ? 60.f : 100.f);
             q.carClose = 0;
             q.seen = 256;
-            q.shadow = std::min(q.shadow, 768);
-            q.skyW = std::min(q.skyW, 1024);
+            q.shadow = std::min(q.shadow, SMALLEST ? 768 : 1024);
+            q.skyW = std::min(q.skyW, SMALLEST ? 1024 : 1280);
         }
         return q;
     }
@@ -110,6 +112,7 @@ struct Quality {
 
 class Renderer {
 public:
+    Hidden hidden;  // what stands behind houses
     Quality q;
     Text text;
     Ui ui;
@@ -123,7 +126,14 @@ public:
     float programsDone() const {
         return progStart > 7 ? 1 - float(waiting.size()) / float(std::max<size_t>(started, 1)) : 0;
     }
-    bool textureStep();                // makes one texture per call, true while there is more to do
+    void mix();          // other threads begin to make the materials, trees and cars, where there are some
+    bool mixReady();     // the next one of them is there
+    bool textureStep();  // hands one of them to the graphics card, true while there is more to do
+    int mixes() const;   // how many steps that takes at least
+    // As soon as the town stands the cars and people can find their places, on a thread of their own while it goes to
+    // the graphics card. `c` and `e` are those of the first picture.
+    void populate(const World& w, const Camera& c, const Env& e);
+    void allThere();                   // waits until they have
     void upload(World& w);             // moves the generated town to the GPU and frees the CPU copies
     bool uploadPart(World& w, int k);  // the same piece by piece, false after the last one
     // In a page the first pictures come in parts, with a few more of the graphics programs in each: a phone does not
@@ -153,6 +163,7 @@ public:
     void flushUi(int W, int H);
     void restart() {  // the next picture has nothing in common with the last one
         post.forget();
+        walkers.crossing.clear();
         anew = true;
     }
     vec2 around(vec2 p, float r) const;  // moves somebody on foot out of the way of cars and people
@@ -160,7 +171,14 @@ public:
     SunInfo sun;
     People people;
 
+    ~Renderer() { allThere(); }
+
 private:
+    bool peopled = false;  // cars and people know the town
+#if !VV_ALONE
+    std::thread early;
+#endif
+    void go(const World& w, const Camera& c, const Env& e, float time, float dt, bool still);
     bool anew = false;  // the whole sky is due in one frame, instead of row by row
     Program pObj{"walls"}, pObjI{"trees and things"}, pTer{"land"}, pImp{"far trees"}, pSha{"shadows of walls"},
         pShaI{"shadows of things"}, pShaImp{"shadows of trees"}, pWire{"wires"}, pGlow{"lamps"}, pGtxt{"street names"},
@@ -175,6 +193,13 @@ private:
            tClass = 0, tMini[2] = {}, tImpA = 0, tImpN = 0, tShadow = 0, tHgt = 0, tCube = 0, fShadow = 0, fCube = 0,
            dCube = 0, vEmpty = 0, plainRead = 0;
     int texStep = 0, progStart = 0;
+    struct Mix {
+        std::vector<uint8_t> a, b;  // two pictures: colours, and the other properties of a surface
+        vec3 mean;
+        std::vector<Mesh> meshes;
+    };
+    Mix make(int k) const;
+    Ahead<Mix> mixer;
     vec3 texAvg[TEX_LAYERS];
     GpuMesh gTer, gSurf, gStat, gWater, gWire, gText, gSign, gUi;
     GLsizei boards = 0;  // corners of gSign that belong to names on boards, which come first

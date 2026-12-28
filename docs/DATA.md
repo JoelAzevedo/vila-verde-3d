@@ -84,7 +84,7 @@ them, and its list `COVER` tells what the numbers mean. Where nobody has mapped 
 ## Traced by eye on the aerial photo of 2025
 
 `data/traced.geojson` has 8,639 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
-Direção-Geral do Território publishes under CC BY 4.0: 1,321 building outlines with their roofs, 2,183 single trees, car
+Direção-Geral do Território publishes under CC BY 4.0: 1,321 building outlines with their roofs, 2,184 single trees, car
 parks, lawns, fields, vineyards, pools, solar panels, garden walls, and the beds, walls and paving strips of Praça do
 Município. The photo itself was not copied into the repository.
 
@@ -207,12 +207,14 @@ courses.
 | `zebra` | A crossing from kerb to kerb: `length` along the street, `step` from stripe to stripe, `stripe` its width, `turn` its heading; `paint` = `0` if the stripes are of white cubes, drawn as `inset` |
 | `fence` | A garden wall, railing or clipped hedge with its gates, or `chain`: posts of rough granite with a chain between them; `src/yards.cpp` lists the words |
 | `litter` | Trodden earth under old trees, with leaves on it |
-| `tree` | `species` and `crown` in metres; `cedar` is a true cedar; `umbrella`, `ball` and `cone` are clipped trees |
-| `lawn`, `verge` | Grass; a strip of it beside a carriageway. `look` = `worn` lets bare soil show |
+| `tree` | `species` and `crown` in metres; `cedar` is a true cedar; `umbrella`, `ball` and `cone` are clipped trees; `ginkgo` may have a trunk clad in ivy up to `ivy` metres and a `hedge` round its foot; `plum` has purple leaves |
+| `planting`, `inlay`, `lowwall` | On Praça do Município only: clipped hedges (a line with its `width`), beds of flowers (an area) and round bushes (a point with its `size`), each of a `plant`; what is let into the slabs, by its `look`: `brick`, `soil`, `buff`, `slot` for a gutter, `grate`; low walls and stone benches |
+| `lawn`, `verge` | Grass, with an edge of granite where a pavement meets it; a strip of it beside a carriageway. `look` = `worn` lets bare soil show |
 | `platform` | A raised floor at `top` metres above the sea, on a wall of `look`; `rail` lists the edges that have a railing |
 | `roofbox`, `solar`, `pool`, `canopy` | What stands on a roof; solar panels, which lie flat on a sloping roof; swimming pools; roofs on posts |
 | `monument` | Something with a model of its own, `model`, that looks to the compass heading `turn`: `war memorial`, `fountain`, `doll`, `woven fountain`, `old gateway`, `fireman`, `post box`, `flight` (an outside stair, `turn` is the way up, `up` the height at which it begins, `wall` the side with a wall), `glass terrace`, `rope terrace`, `corner awning` (sheets on a frame that goes round the corner of a house, with the tables below it), `zone sign`, `name board`, `way signs`, `arrow sign`, `crossing light`, `twin lamp`, `phone box`, `waste drum`, `no entry`, `stairwell` (steps down along `line` to `depth`, with a railing), `tables` (café tables with their chairs), `drum bin`, `granite table`, `notice pillar`, `old steps`, `lady fountain`, `plate` (a sign, or letters on a wall if its `colour` is `none`) and others at the end of `src/park.cpp`, `src/street.cpp`, `src/kerbside.cpp`, `src/station.cpp` and `src/alivio.cpp` |
-| `hedge`, `shrubs`, `lilies`, `flowers` | Clipped hedges, along a line or over a whole area; loose bushes; beds of flowers |
+| `hedge`, `shrubs`, `lilies`, `flowers` | Clipped hedges, along a line or over a whole area; loose bushes, with `bloom` = `spikes` acanthus; beds of flowers |
+| `path` | A path `width` metres wide along a line; with a `look` it is paved so, and `raised` = `1` lays it as high as a kerb |
 | `lamp`, `bench`, `bin`, `cable` | Single lamps, benches and bins; slim posts with a wire between them |
 | `noway`, `nosign` | No street, or no sign and no bus stop, is put here by the program |
 | `node` | Moves a point of the map |
@@ -220,7 +222,21 @@ courses.
 A building with the property `landmark` is drawn by a model of its own instead of its notes: `wayside` is the chapel of
 Senhor do Ribeiro, `academy` the music academy, `pavilion` the café and tourist office, `knowledge` the House of Knowledge.
 `fire hall`, `fire entrance`, `fire tower` and `fire new hall` are the four parts of the fire station, `avenue white` and
-`avenue arcade` the two buildings opposite the hospital.
+`avenue arcade` the two buildings opposite the hospital, `bank corner` the building with the bank on Praça do Município.
+
+### Praça do Município and the town hall
+
+The square was surveyed again for version 3.1.0. Six street pictures of June 2026 along the avenue agree among themselves to
+about five centimetres on where they were taken, so the place of a thing is the point where the lines of sight from two to four
+of them cross: the corners of the town hall, the stair, walls, benches, trees, lamps, letters and signs. Beds, hedges and gutters were read
+from close-ups of the aerial photo of 2025, which lies 30 cm west and 60 cm south of the pictures; everything was brought
+to its position. The outline of the town hall had stood up to 1.7 m too far north and the library one metre too far south.
+
+The square lies in a grid of its own, `u` northwards along the avenue at 17.28 degrees and `v` eastwards, in metres from the
+library; `src/square.cpp` and `src/townhall.cpp` use it. The kerb is one straight line at `v` = 18.5. The ground was read from
+the same pictures: it rises by about 40 cm from the kerb to the foot of the town hall. Heights on the building agree to 10 cm
+from place to place. The grounds behind it, with the plums, the hedges, the path between them, the cycle path and the
+parking bays, come from eight pictures of May 2024 and the aerial photo, to about half a metre.
 
 ### The plane avenue and the park
 
@@ -288,7 +304,7 @@ copies. What is behind the building, as far as no picture shows it, and everythi
 
 ## Ground
 
-`data/heights.csv` has 1,498 heights inside and around the centre and at the sanctuary: longitude, latitude, metres above the sea and the scale of the
+`data/heights.csv` has 1,510 heights inside and around the centre and at the sanctuary: longitude, latitude, metres above the sea and the scale of the
 map they come from. 889 were read by eye from the public planning documents of the town council:
 
 - **787 at 1:1,000.** Survey by Infoportugal, approved by the Direção-Geral do Território on 16 June 2017, on the plans of the
@@ -297,13 +313,14 @@ map they come from. 889 were read by eye from the public planning documents of t
 - **102 at 1:10,000**, from the municipal map on page 8 of the same document, for the parts the survey does not reach. Its
   heights are given to half a metre.
 
-Another 354, marked with the scale 5000, were judged on street pictures. 120 of them lie round the sanctuary of Alívio, 18 round the chapel of Santo António, where the
+Another 366, marked with the scale 5000, were judged on street pictures. 120 of them lie round the sanctuary of Alívio, 18 round the chapel of Santo António, where the
 ground rises by a metre and a half between two points of the survey. 49 lie round the green with the old gateway, which the
 survey does not reach: seen from Rua Dr. João Macedo da Cunha, the foot of the gateway is three metres higher than the street.
 38 lie round the old church and its terrace, and 21 on the main street before the granite manor, whose pavement rises 37 cm from
 the kerb to the wall in pictures taken from three places. 81 lie round the fire station, whose yard stands more than a metre
 above both streets, and 27 in the lane behind Avenida Dr. Bernardo Brito Ferreira, which climbs two and a half
-metres from the avenue to its upper end.
+metres from the avenue to its upper end. Twelve lie on the streets round Praça do Município: the avenue falls by only 30 cm along the
+square, where the map at 1:10,000 let it fall by more than a metre.
 
 Fifty-six of the 105 marked 5001 lie along the main road and at the feet of the houses between Praça 5 de Outubro and Avenida Dr. Bernardo
 Brito Ferreira. The map at 1:10,000 has 88.5 m at the mouth of Beco da Oliveira, a metre lower than the street pictures show it
@@ -418,7 +435,7 @@ metres on the towers.
 | Court | Sizes from ten street pictures of 2010, 2015, 2024 and 2026 and the aerial photo: seven bays with balconies above barred windows, entrance with the great window, pilasters with obelisks, north block with its window and arms, open gallery with tiles and dark beams, west wing, steps and ramp | The rear, seen only in part; the relief, which has its real place, size and theme but figures of our own |
 | Café and tourist office | Thin roof, glass walls, timber block, louvres, letters, parasols and steps, placed with two pictures of May 2024 and the aerial photo | The glass rooms on the side of the park |
 | Statue of Professor Machado Vilela | Place, height, dress, pedestal and inscription, from pictures of 2024 and 2026 | The figure itself, which is our own |
-| Town hall | Pale stone with three bands of green glass, 10.7 m high; white north wing with ribbon windows, glass stairs and dark metal block; entrance with 11 steps, canopy and the name on the wall | West side, roof equipment |
+| Town hall | All sides, measured on street pictures of June 2026 and May 2024 to about 10 cm: three wings of pale granite with ribbons of green glass, white north block, drums of dark metal at both ends with their box windows, glass tower and granite polygon in the south-west, offices behind louvres on two sides; canopy, stair of 13 steps that goes round its corner, wall of veined marble with the map of the parishes and the name | The bird by the door, whose paint is our own; roof equipment; what stands behind the glass |
 | Granite manor beside the chapel | Corners, openings and heights from nine pictures taken from five places in May 2024 and June 2026, which agree to about 10 cm: tower with a cornice, four pinnacles and a window that goes round the corner; door 120; flat-arched windows; porch with two arches behind eight steps with a scroll of stone; slanting buttress; wing with six sash windows, three doors and three windows below; arched gate with its lattice; every wall laid stone by stone | Which stone lies where; the garden side, of which one picture shows a part; the porch inside |
 | Chapel of Santo António | White front between granite corners with pinnacles and a cross, broken pediment with its volutes, four-lobed openings, nave and lower chancel in rubble granite; the raised yard with its walls, stone balls and fan of six steps. Every corner of the outline was seen in street pictures under the right angle to a few centimetres | The side towards the houses |
 | Chapel of Senhor do Ribeiro | Porch on six granite columns, window and door behind it, bell gable with the bell, iron cross, small curved niche on the roof, annexe with its door, street walls and gates; sizes from three pictures of 2024 that agree to about 30 cm | The rear, the inside |
@@ -432,7 +449,8 @@ metres on the towers.
 | Bronze couple | Place, size, dress and pose, white slab and bench, from pictures of 2024 and 2026 | The figures themselves, which are our own |
 | Handkerchief memorial | Place, size and the idea of the handkerchief | Its embroidery |
 | New parish church | Front with tiles in navy frames, stone portal and triple window; tower with clock stage, gabled belfry and octagonal spire, 31.8 m with the cross; nave with round windows, gabled chapels, lantern; terrace with both stairs, walls, ramp, lawns, lamps and saint | The rear; how far the front stands from the map outline, about 2 m |
-| Praça do Município | Platform, granite slabs, beds and clipped hedges, low walls, seats, ginkgos, lamps with geraniums, flagpoles, letters of the town's name, stacked-stone sculpture, steel palm, car park stairs | Exact species of the plants |
+| Praça do Município | Platform, granite slabs with their gutters and gratings, the labyrinth of hedges with its heart of wire, beds bush by bush, low walls, benches, ginkgos, lamps with geraniums, light portals, flagpoles, letters of the town's name, tower of petunias, two steel palms, three stairs to the car park, signs; most of it to about 10 cm | Exact species of the plants; the embroidery on the letters, which is our own |
+| Building with the bank, Praça do Município | The front on the square, the corner with its teeth and the side, from five places in June 2026 to about 10 cm: piers of grey granite, two parapets of granite slabs, red bay window, pergola, attic under an edge of raw concrete; shops, awnings and boards, with trades in plain letters | What stands behind the glass; the back, known only from the air |
 | Thirteen houses on the west side of Praça da República | Every opening, frame, balcony, railing, gutter, step, awning and lantern, measured on street pictures of May 2024 to about 10 cm: the pharmacy in blue and white tiles, the flats with the bank, the white and the red house, the front of wooden slats, the houses with rough-cast and orange tiles, the flats with red balconies, the shops and the supermarket, the flats at the corner; the glass room of the restaurant and the deck of the pastry shop | What stands behind the glass; the backs |
 | Eleven houses on the east side of Praça da República | Every opening, frame, balcony, railing, sign and awning, measured on street pictures of June 2022 and June 2024 to about 10 cm: the two jewellers, the bookshop with the granite stair beside it, the bank, the residence of the Misericórdia, the pastry shop with the awning round its corner, the white corner block with its glass balconies, the tavern of big granite blocks, the optician, the flats behind it; the kept front of Edifício Gomes | What stands behind the glass; most backs; the new storeys of Edifício Gomes, known only from the picture of its builder and from the air |
 | Fifteen houses on the east side of Praça 5 de Outubro | Every opening, frame, balcony, railing, sign and awning, measured on street pictures of June 2022 and June 2026 to about 10 cm, from the white corner house to the one with the metal letters and its side in Beco da Oliveira, among them the pink house with the dark attic, the ochre one, the pharmacy, the restored house in green tiles, the house whose plaster falls off, the granite house beside the stair, the bazaar and the house in dotted tiles with its arches; the stair and the porch at its top; phone box, signs, ticket machines, containers | What stands behind the glass; the backs, which are known only from the air |

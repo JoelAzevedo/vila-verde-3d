@@ -9,16 +9,6 @@
 #include "facade.h"
 
 namespace vv {
-namespace {
-const Color WHITE_(250, 250, 248, 244), LIP(224, 227, 228), GREY(196, 199, 201), DARKMETAL(62, 67, 73),
-    SLATE(92, 97, 104), GLASS_(74, 92, 98), SMOKED(56, 50, 48), STONE_(218, 209, 192, 96), BLACK_(34, 36, 40),
-    CASTDARK(104, 99, 92, 120);
-const vec2 SW(165.89f, 391.69f), SE(174.02f, 384.87f), PW(164.46f, 392.89f);  // foot of the end wall; storeys above
-const vec2 N1(173.85f, 414.f), N0(179.4f, 420.f), E0(194.9f, 401.8f), B0(181.6f, 415.7f);
-const vec2 YS(177.45f, 421.75f), YN(200.4f, 454.7f);  // the arcade, from south to north
-constexpr int BAYS = 8;                               // pillars; the glass front has joints of its own
-constexpr float ARCADE = 90.45f, SOFFIT = 93.45f;
-
 Paths::value_type path(Ring q) {
     makeCCW(q);
     return toPath(q);
@@ -36,6 +26,17 @@ void level(Mesh& m, const Paths& what, float z, bool up, Mat mt, Color c) {
         }
     }
 }
+
+namespace {
+const Color WHITE_(250, 250, 248, 244), LIP(224, 227, 228), GREY(196, 199, 201), DARKMETAL(62, 67, 73),
+    SLATE(92, 97, 104), GLASS_(74, 92, 98), SMOKED(56, 50, 48), STONE_(218, 209, 192, 96), BLACK_(34, 36, 40),
+    CASTDARK(104, 99, 92, 120);
+const vec2 SW(165.89f, 391.69f), SE(174.02f, 384.87f), PW(164.46f, 392.89f);  // foot of the end wall; storeys above
+const vec2 N1(173.85f, 414.f), N0(179.4f, 420.f), E0(194.9f, 401.8f), B0(181.6f, 415.7f);
+const vec2 YS(177.45f, 421.75f), YN(200.4f, 454.7f);  // the arcade, from south to north
+constexpr int BAYS = 8;                               // pillars; the glass front has joints of its own
+constexpr float ARCADE = 90.45f, SOFFIT = 93.45f;
+
 Ring firstOf(const Paths& p) {
     const Polys q = toPolys(p);
     return q.empty() ? Ring() : q[0].outer;

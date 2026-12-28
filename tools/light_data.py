@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Leaves of data/ what the light edition for phones needs: the centre, with smaller pictures of the materials.
+"""Leaves of data/ what a light edition for phones needs: the centre, with smaller pictures of the materials.
 
-    python3 tools/light_data.py data build-light/data
+    python3 tools/light_data.py data build-phone/data 900
 
-Everything whose nearest point lies beyond the circle of 380 m (MODEL_RADIUS of the light edition in src/core.h) and a margin is
-left out, the textures shrink to a quarter. Needs `pip install pillow`. Files that have not changed since the last time are left alone.
+Everything whose nearest point lies beyond that circle (MODEL_RADIUS in src/core.h) and a margin is left out, the textures shrink.
+Needs `pip install pillow`. Files that have not changed since the last time are left alone.
 """
 
 import json
@@ -16,8 +16,8 @@ import xml.etree.ElementTree as ET
 
 LAT0, LON0 = 41.64925280, -8.43605065  # the library, as in src/osm.h
 KX, KY = 83300.4, 111070.6
-REACH = 470.0  # metres; the edition itself ends at 380
-TEXTURE = 256
+REACH = float(sys.argv[3]) + 90  # metres
+TEXTURE = 256 if REACH < 500 else 512
 
 
 def far(lon, lat):

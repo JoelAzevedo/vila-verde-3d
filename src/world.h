@@ -10,8 +10,8 @@
 
 namespace vv {
 
-constexpr int NCH = LIGHT ? 8 : 44;  // so many chunks on each side ...
-constexpr float CH = 128;            // ... of 128 m
+constexpr float CH = 128;                             // the town is drawn in chunks of 128 m,
+constexpr int NCH = sideways(MODEL_RADIUS + 60, CH);  // so many on each side
 constexpr float CH0 = -NCH * CH / 2;
 constexpr float OUTLINE_DX = 1.3f;  // mapped building outlines are moved this far east, see parseBuildings
 
@@ -43,6 +43,7 @@ struct Road {
     RC cls = RC::Residential;
     Surf surf = Surf::Asphalt;
     std::vector<int> v;
+    vec2 lo, hi;  // the box round it
     std::string name, ref;
     float hw = 3, walk = 0, len = 0;  // usual half width, pavement on each side, length
     std::vector<float> w;             // half width at each vertex, less where a building stands close
@@ -228,6 +229,7 @@ enum IT : int {
     I_SHRUB,
     I_LINDEN,   // limes that were kept low and grew wide
     I_SAPLING,  // a young plane with a bare stem
+    I_PLUM,     // purple-leaved plums, cut into broad low crowns
     I_TREES,
     I_VINE = I_TREES,
     I_LAMP,
@@ -269,6 +271,7 @@ struct Chunk {
     float zlo = 1e9f, zhi = -1e9f;
     std::vector<int> buildings, lots, fences;              // the last are numbers of drawn features
     Range terrain, surf, over, always, far, water, glass;  // the last: balustrades one can see through
+    std::vector<Slice> alwaysIn, farIn;                    // the squares of these two, see Mesh::squares
     std::array<Range, I_COUNT> inst{};
 };
 struct TerrainVertex {
@@ -466,6 +469,7 @@ public:
         int i = clampv(int((p.x - CH0) / CH), 0, NCH - 1), j = clampv(int((p.y - CH0) / CH), 0, NCH - 1);
         return j * NCH + i;
     }
+    // Calls f for each square with what lies in it, for several of them at once.
     void perChunk(const Paths& p, const std::function<void(int, const Polys&)>& f) const;
     void drapeAll(const Paths& p, std::vector<Mesh>& out, Mat m, Color c, float lift = 0) const;
     // What is paved in a box, one on top of the other; for subtract(), which does not mind.
@@ -491,6 +495,11 @@ public:
 
 private:
     Paths gardensDrawn() const;
+    struct Redo {  // the rings of pRedo
+        Ring r;
+        vec2 lo, hi;
+    };
+    std::vector<Redo> redo;
     bool redrawn(vec2 p) const;
     void readRelief();
     void trustSurvey();
@@ -599,6 +608,7 @@ enum {
     LM_FIRE_TOWER,
     LM_AVENUE_WHITE,  // two buildings opposite the hospital: avenue.cpp
     LM_AVENUE_ARCADE,
+    LM_BANK,    // the corner of Praça do Município: bank.cpp
     LM_ALIVIO,  // the sanctuary in Soutelo, and the old chapel behind it: alivio.cpp
     LM_ALIVIO_OLD
 };

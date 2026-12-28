@@ -82,6 +82,8 @@ void meshCourt(const World& w, const Building& b, Mesh& m);  // court.cpp
 Ring courtOutline();
 Ring courtTerrace();  // the level pavement beside it
 void meshTownHall(const World& w, const Building& b, Mesh& m);
+vec2 townHallPlan(vec2 p);                                   // from the outline on the map to the true one
+const std::vector<vec2>& squareLamps();                      // square.cpp
 void meshManor(const World& w, const Building& b, Mesh& m);  // manor.cpp
 Ring manorOutline();
 void roofTri(Mesh& m, vec3 a, vec3 b, vec3 c, Color col);  // buildings.cpp: courses of tiles follow the slope
@@ -140,6 +142,10 @@ void meshOldChurch(const World& w, const Building& b, Mesh& m);              // 
 void meshFireStation(const World& w, const Building& b, Mesh& m, int part);  // firestation.cpp
 void meshAvenue(const World& w, const Building& b, Mesh& m, int part);       // avenue.cpp
 Ring avenueOutline(int part);
+void meshBank(const World& w, const Building& b, Mesh& m);  // bank.cpp
+Ring bankOutline();
+Paths::value_type path(Ring q);
+void level(Mesh& m, const Paths& what, float z, bool up, Mat mt, Color c);  // a level face, seen from above or below
 Ring fireOutline(int part);
 void meshAlivio(const World& w, const Building& b, Mesh& m);  // alivio.cpp
 Ring alivioOutline(bool old);

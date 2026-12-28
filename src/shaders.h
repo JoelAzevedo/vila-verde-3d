@@ -343,9 +343,11 @@ inline const char* const COMMON = R"GLSL(
             if (trans > 0.) {  // leaves and grass glow when the sun is behind them
                 float back = pow(sat(dot(-V, uSun)), 3.);
                 if (gLeaf) {
-                    S += alb * vec3(1.35, 1.5, .4) * L * gThrough * (max(-nl, 0.) * .95 + back * .35);
+                    S += alb * (alb.b > alb.g ? vec3(1.5, .9, .8) : vec3(1.35, 1.5, .4)) * L * gThrough *
+                         (max(-nl, 0.) * .95 + back * .35);
                     // and some of it wanders on from leaf to leaf into the shade of the crown
-                    S += alb * vec3(1.15, 1.35, .35) * uSunCol * cloud * ao * (.03 + .3 * filtered(P));
+                    S += alb * (alb.b > alb.g ? vec3(1.2, .8, .9) : vec3(1.15, 1.35, .35)) * uSunCol * cloud * ao *
+                         (.03 + .3 * filtered(P));
                 } else S += alb * vec3(1.25, 1.3, .5) * L * trans * (max(-nl, 0.) * .6 + .3 * max(nl, 0.) + back * .9);
             }
             if (nl > 0.) {
@@ -674,7 +676,7 @@ inline const char* const OBJ_FS = R"GLSL(
                 ao = ao * .3 + .3;
             }
             if (vM >= 4 && vM <= 7 || is(14, 21) || vM == 17)
-                alb *= mix(1., .7 + .6 * (n1 * .6 + n2 * .4), vM == 4 ? .45 : 1.);
+                alb *= mix(1., .7 + .6 * (n1 * .6 + n2 * .4), vM == 4 ? .2 : 1.);
             if (vM == 5 || vM == 25) {
                 // Setts: polished and darkened where people drive and walk, oil under the cars, moss where nobody goes.
                 float traffic = ss(.35, .7, n1 * .6 + n2 * .4),
@@ -721,7 +723,7 @@ inline const char* const OBJ_FS = R"GLSL(
         tar = ss(.0035 + w * .02, .0016, tar) * ss(.5, .58, n1) * ss(90., 30., eye);
         alb *= 1. - .55 * max(tar, seam * .7);
         gloss = max(gloss, .42 * max(tar, seam * .6)) + .05 * mend;
-        alb *= (1.68 - .16 * ss(.72, .9, n3)) * (.95 + .1 * n1) * vec3(1.03, 1., .95);
+        alb *= (2.55 - .2 * ss(.72, .9, n3)) * (.95 + .1 * n1) * vec3(1.03, 1., .95);
     }
     if (vM == 2 && !slabs && a8 < 250. &&
         !upright) {                         // granite slabs of the square, laid along the town's grid with fine joints
@@ -1228,7 +1230,7 @@ inline const char* const OBJ_FS = R"GLSL(
         alpha = sat((alpha - .42) / max(fwidth(alpha), 1e-3) + .5);
         if (alpha < .1) discard;
         int tone = int(vC.b * 255. / 16. + .5);
-        if (tone < 11)  // clipped hedges in other colours, flowers
+        if (tone < 15)  // clipped hedges in other colours, flowers
             t.rgb = mix(t.rgb, vec3(dot(t.rgb, vec3(.3, .6, .1))), .8) * (tone == 0    ? vec3(1.9, .42, .36)
                                                                           : tone == 1  ? vec3(1.75, 1.55, .32)
                                                                           : tone == 2  ? vec3(2.1, .95, .38)
@@ -1237,9 +1239,13 @@ inline const char* const OBJ_FS = R"GLSL(
                                                                           : tone == 5  ? vec3(5.2, .75, .18)
                                                                           : tone == 6  ? vec3(.7, .95, .42)
                                                                           : tone == 7  ? vec3(5.6, .22, .2)
-                                                                          : tone == 8  ? vec3(2.3, .38, .34)
+                                                                          : tone == 8  ? vec3(.33, .23, .56)
                                                                           : tone == 10 ? vec3(1.62, 1.3, .8)
-                                                                                       : vec3(.86, .3, .36));
+                                                                          : tone == 11 ? vec3(2.3, .6, 3.3)
+                                                                          : tone == 12 ? vec3(5., 4.9, 4.6)
+                                                                          : tone == 13 ? vec3(5., 1.5, 3.1)
+                                                                          : tone == 14 ? vec3(1.5, 1.52, .4)
+                                                                                       : vec3(.6, .27, .42));
         alb = t.rgb * mix(vec3(1.16, 1.03, .8), vec3(.88, .98, .95), vC.g) * (.72 + .28 * vC.r);
         trans = 1.15;
         // the leaves of a twig do not lie flat: each one faces its own way, and we see one side or the other of it

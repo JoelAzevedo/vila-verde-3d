@@ -53,6 +53,12 @@ static const Scan SCANS[TEX_LAYERS] = {
 static const char* const LEAVES[LEAF_LAYERS] = {"oak",  "plane", "pine",  "eucalypt", "olive", "cypress",
                                                 "palm", "vine",  "shrub", "lime",     "ginkgo"};
 
+void keepMaterials() {
+    for (auto& s : SCANS)
+        for (const char* end : {"_c.jpg", "_h.jpg"}) keepFile(std::string("textures/") + s.file + end);
+    for (const char* s : LEAVES)
+        for (const char* end : {"_c.jpg", "_a.jpg", "_n.jpg"}) keepFile(std::string("textures/leaf_") + s + end);
+}
 float texMetres(int layer) { return SCANS[layer].metres; }
 float texRelief(int layer) { return SCANS[layer].depth; }
 

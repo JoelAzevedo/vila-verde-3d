@@ -38,6 +38,7 @@ struct GpuMesh {
     GLsizei count = 0, glass = 0;  // corners; those of the glass stand behind the others
     uint64_t used = 0;
     size_t bytes = 0;
+    std::vector<Slice> in;  // its squares, where they are known
 };
 GpuMesh makeMesh(const Mesh& m);
 GpuMesh makeMesh(MeshList& m);  // empties the list on the way

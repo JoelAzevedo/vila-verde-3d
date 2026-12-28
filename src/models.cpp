@@ -24,6 +24,7 @@ struct Plan {
     float cone = 0;    // 0 round crown, 1 pointed
     float flat = 0;    // widest point: 0 in the middle, above zero higher up
     float open = .5f;  // how ragged the outline is
+    int tone = 15;     // colour of the leaves, see the leaf shader; 15 is their own
 };
 static float outline(const Plan& p, float t) {  // width of the crown at a height, 0..1
     if (t <= 0 || t >= 1) return 0;
@@ -64,7 +65,8 @@ static void branchlet(Mesh& m, Rng& g, const Plan& p, vec3 foot, vec3 axis, floa
                 open = clampv(.46f + .6f * smoothst(.25f, 1.02f, r) * (.72f + .28f * clampv(q.y + .5f, 0.f, 1.f)), 0.f,
                               1.f);
     // the larger sprites of the simpler models hide the gaps, so they carry some of the shade themselves
-    const Color c(int(255 * open * (bent ? 1.f : g.range(.66f, .98f))), int(g.range(90, 165)), 255, p.layer);
+    const Color c(int(255 * open * (bent ? 1.f : g.range(.66f, .98f))), int(g.range(90, 165)),
+                  p.tone < 15 ? p.tone * 16 : 255, p.layer);
     const float w = size * .5f;
     const vec3 n = normalize(away * .8f + face * .42f + vec3(0, .22f, 0));
     if (!bent) {
@@ -189,7 +191,9 @@ static const Plan& planOf(IT t) {
         bush{.12f, .035f, .8f, .02f, 1.5f, 7, 3, 4, 150, .42f, .3f, LF_SHRUB, Color(120, 100, 80), 3, 0, 0, .8f},
         linden{2.f, .2f, 3.7f, 1.7f, 6.9f, 14, 7, 9, 1050, .8f, -.4f, LF_LIME, Color(124, 112, 98), 63, 0, .05f, .3f},
         sapling{4.5f, .1f,  1.9f, 4.f, 9.8f, 10, 5, 7, 330, .84f, -.1f, LF_PLANE, Color(186, 180, 156),
-                71,   .15f, 0,    .9f};
+                71,   .15f, 0,    .9f},
+        plum{1.75f, .105f, 2.5f, 1.6f, 4.75f, 15, 7, 7, 900, .46f, .85f, LF_SHRUB, Color(150, 146, 132),
+             87,    0,     .45f, .75f, 8};
     switch (t) {
         case I_PLANE: return plane;
         case I_LIME: return lime;
@@ -204,6 +208,7 @@ static const Plan& planOf(IT t) {
         case I_SHRUB: return bush;
         case I_LINDEN: return linden;
         case I_SAPLING: return sapling;
+        case I_PLUM: return plum;
         default: return oak;
     }
 }
@@ -337,6 +342,63 @@ static Mesh avenueTree(int lod) {
     }
     return m;
 }
+// A ginkgo: a straight stem and long arms that climb from it, each in a narrow sleeve of leaves, with air between them.
+static Mesh ginkgoTree(int lod) {
+    Mesh m;
+    const Plan& p = planOf(I_GINKGO);
+    Plan q = p;  // for the light on the leaves a sleeve is a small crown of its own
+    q.wide = .62f, q.low = -.62f, q.high = .62f;
+    Rng g(4107);
+    const int S = lod == 0 ? 10 : lod == 1 ? 7 : 4;
+    const float step = lod == 0 ? .066f : lod == 1 ? .11f : .42f, size = lod == 0 ? .31f : lod == 1 ? .4f : .85f;
+    uint64_t sleeves = 0;
+    auto stem = [](float y) { return vec3(.05f * std::sin(y * .9f), y, .05f * std::sin(y * .7f + 1)); };
+    auto sleeve = [&](vec3 a, vec3 b, float from) {
+        Rng l(700 + sleeves++);  // numbers of its own, so that all models have the same branches
+        const vec3 d = normalize(b - a);
+        const int n = std::max(1, int(length(b - a) * (1 - from) / step + .5f));
+        for (int k = 0; k < n; k++) {
+            const vec3 at = mix(a, b, lerp(from, 1.f, (float(k) + l.f()) / float(n)));
+            vec3 o = onSphere(l);
+            o = normalize(o - d * dot(o, d) + vec3(0, .12f, 0));
+            branchlet(m, l, q, at - o * .05f, d * l.range(.15f, .9f) + o * .9f + vec3(0, .12f, 0),
+                      size * l.range(.75f, 1.15f), at - o * .12f - vec3(0, .14f, 0), lod < 2, lod == 0);
+        }
+    };
+    std::vector<vec3> line;
+    std::vector<float> girth;
+    for (int k = 0, n = lod < 2 ? 12 : 5; k <= n; k++) {
+        const float t = float(k) / float(n);
+        line.push_back(stem(lerp(-.4f, 9.6f, t)));
+        girth.push_back(lerp(p.girth, .012f, std::pow(t, .85f)) * (k ? 1.f : 1.25f));
+    }
+    sweep(m, line, girth, S, p.bark);
+    const int N = 27;
+    for (int k = 0; k < N; k++) {
+        const float t = (float(k) + .5f) / N, y = lerp(2.25f, 9.f, std::pow(t, 1.08f)),
+                    az = float(k) * 2.39996f + g.range(-.5f, .5f), rise = lerp(.24f, 1.2f, t) + g.range(-.14f, .14f),
+                    reach = (t < .2f ? lerp(2.3f, 3.f, t / .2f) : lerp(3.f, .5f, std::pow((t - .2f) / .8f, 1.1f))) *
+                            g.range(.62f, 1.1f),
+                    len = reach / std::max(.42f, std::cos(rise)), r = lerp(.042f, .02f, t);
+        const vec3 d(std::cos(az) * std::cos(rise), std::sin(rise), std::sin(az) * std::cos(rise)),
+            s = stem(y), mid = s + d * (len * .5f) - vec3(0, len * .035f, 0), e = s + d * len + vec3(0, len * .05f, 0);
+        sweep(m, {s, mid, e}, {r, r * .62f, .006f}, std::max(3, S - 4), p.bark);
+        sleeve(s, mid, .3f);
+        sleeve(mid, e, 0);
+        const vec3 across = normalize(cross(d, {0, 1, 0}));
+        const int n = reach > 1.7f ? 5 : reach > 1 ? 3 : 1;
+        for (int j = 0; j < n; j++) {
+            const float u = lerp(.28f, .88f, (float(j) + g.range(.3f, .7f)) / float(n)), L = len * g.range(.17f, .36f),
+                        way = (j + k) % 2 ? 1.f : -1.f;
+            const vec3 a = u < .5f ? mix(s, mid, u * 2) : mix(mid, e, u * 2 - 1),
+                       b = a + normalize(d + across * (way * g.range(.5f, 1.1f)) + vec3(0, g.range(-.05f, .5f), 0)) * L;
+            if (lod < 2) sweep(m, {a, b}, {r * .4f, .005f}, 3, p.bark);
+            sleeve(a, b, .1f);
+        }
+    }
+    sleeve(stem(4.5f), stem(9.6f), 0);
+    return m;
+}
 float crownWidth(IT t) { return 2 * planOf(t).wide + planOf(t).leaf * .7f; }
 
 static Color leafC(Color c, int layer) { return c.withA(layer); }
@@ -398,7 +460,6 @@ Mesh propMesh(IT t, int lod) {
         case I_PLANE:
         case I_LIME:
         case I_ORANGE:
-        case I_GINKGO:
         case I_PINE:
         case I_EUCALYPT:
         case I_CYPRESS:
@@ -406,8 +467,10 @@ Mesh propMesh(IT t, int lod) {
         case I_OLIVE:
         case I_LINDEN:
         case I_SAPLING:
+        case I_PLUM:
         case I_SHRUB: return grow(planOf(t), lod);
         case I_AVENUE: return avenueTree(lod);
+        case I_GINKGO: return ginkgoTree(lod);
         case I_VINE: {  // one 5 m length of trellis
             Rng g(21);
             for (float x : {-2.5f, 0.f}) bar(m, {x, -.3f, 0}, {x, 1.95f, 0}, .045f, Color(150, 140, 122), M_PLAIN, 4);
@@ -450,9 +513,9 @@ Mesh propMesh(IT t, int lod) {
         }
         case I_LAMP2: {  // dark post with two discs of light at different heights
             const Color ir(92, 95, 96);
-            m.tube({0, -.2f, 0}, {0, 5.95f, 0}, .072f, .055f, 12, M_PLAIN, ir, true);
+            m.tube({0, -.2f, 0}, {0, 4.95f, 0}, .072f, .055f, 12, M_PLAIN, ir, true);
             for (int k = 0; k < 2; k++) {
-                const float s = k ? -1.f : 1.f, y = k ? 5.12f : 5.72f, R = k ? .27f : .32f, x = s * (R + .1f);
+                const float s = k ? -1.f : 1.f, y = k ? 4.6f : 4.77f, R = .33f, x = s * (R + .24f);
                 bar(m, {0, y - .02f, 0}, {x, y + .02f, 0}, .022f, ir, M_PLAIN, 6);
                 m.tube({x, y - .02f, 0}, {x, y + .035f, 0}, R, R * .93f, 22, M_PLAIN, ir, true);
                 m.tube({x, y + .035f, 0}, {x, y + .075f, 0}, R * .93f, R * .5f, 22, M_PLAIN, ir, true);

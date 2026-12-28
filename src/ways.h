@@ -20,6 +20,7 @@ public:
     // closed, unless everything is to happen `atOnce`.
     Chore next(vec2 p, float reach);
     void collect();
+    void prepare(vec2 p, float reach);  // all squares there, several at once
     bool atOnce = false;
     const Crossing* crossing(vec2 p, float margin) const;  // the zebra crossing at a place
     mutable bool beyond = false;                           // the last search came to such a one
@@ -35,13 +36,17 @@ private:
     static int ix(float v);
     const World* world = nullptr;
     mutable std::vector<std::unique_ptr<Square>> squares;
-    std::vector<float> cost, guess;
-    std::vector<uint8_t> from;
-    std::vector<uint32_t> seen;
-    uint32_t round = 0, liking = 0;
+    struct Node {
+        float cost, guess;
+        uint32_t seen;  // the search that was here last
+        uint8_t from;   // which way one came
+    };
+    std::vector<Node> nodes;
+    uint32_t round = 0;
+    std::array<float, size_t(W / 16 + 1) * (W / 16 + 1)> like;  // what the one who asks thinks of each eight metres
     std::vector<std::pair<float, int>> open;  // of the search that goes on: what comes next, the best on top
     int oi = 0, oj = 0, bi = 0, bj = 0, left = 0;
-    void put(int i, int j, float c, uint8_t way);
+    void put(int i, int j, float c, int way);
     uint8_t cell(int i, int j, int* height = nullptr) const;
     void look(Square& q, int i, int j, int from, int to) const;  // some rows of a square
     bool known(int i, int j) const;  // what stands in the way in a square has been worked out

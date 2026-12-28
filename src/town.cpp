@@ -173,6 +173,10 @@ void World::parseBuildings() {
         if (id > 0)
             for (vec2& p : r) p.x += OUTLINE_DX;
         r = simplify(r, .12f);
+        if (id == 159377826)
+            for (vec2& p : r) p = townHallPlan(p);
+        if (id == 347382497)  // the library, whose corners were worked out from the street
+            for (vec2& p : r) p += vec2(.15f, .95f);
         if (id == 159377839) r = courtOutline();
         if (id == 185016788 || id == 185016831) r = alivioOutline(id == 185016831);
         if (r.size() < 3) return;
@@ -346,19 +350,31 @@ void World::parseBuildings() {
         take(serial, t, r);
     }
     // terraces: small houses that touch a neighbour
+    constexpr float NEAR = 14;
+    auto square = [](vec2 p, int i, int j) {
+        return std::make_pair(int(std::floor(p.x / NEAR)) + i, int(std::floor(p.y / NEAR)) + j);
+    };
+    std::map<std::pair<int, int>, std::vector<const Building*>> houses;
     for (auto& b : buildings)
-        if (b.kind == BK::House && areaOf(b.fp) < 150)
-            for (auto& o : buildings)
-                if (&o != &b && length(o.c - b.c) < 14 && (o.kind == BK::House || o.kind == BK::Row)) {
-                    float d = 1e9f;
-                    for (vec2 p : b.fp) d = std::min(d, distToRing(o.fp, p));
-                    if (d < .35f) {
-                        b.kind = BK::Row;
-                        b.levels = 2;
-                        b.roof = RK::Gable;
-                        break;
-                    }
-                }
+        if (b.kind == BK::House || b.kind == BK::Row) houses[square(b.c, 0, 0)].push_back(&b);
+    auto touches = [&](const Building& b) {
+        for (int k = 0; k < 9; k++) {
+            const auto here = houses.find(square(b.c, k % 3 - 1, k / 3 - 1));
+            if (here == houses.end()) continue;
+            for (const Building* o : here->second) {
+                if (o == &b || length(o->c - b.c) >= NEAR) continue;
+                for (vec2 p : b.fp)
+                    if (distToRing(o->fp, p) < .35f) return true;
+            }
+        }
+        return false;
+    };
+    for (auto& b : buildings)
+        if (b.kind == BK::House && areaOf(b.fp) < 150 && touches(b)) {
+            b.kind = BK::Row;
+            b.levels = 2;
+            b.roof = RK::Gable;
+        }
     drawnBuildings();
 }
 
@@ -822,38 +838,56 @@ void World::infill() {
             makeCCW(q);
             pDrive.push_back(toPath(q));
         }
-    {  // in the centre the ground between shops or flats and the street is paved up to the pavement
-        Paths fronts;
-        for (auto& b : buildings)
-            if (length(b.c) < 450 && !b.landmark &&
-                (b.kind == BK::Apartment || b.kind == BK::Row || (b.flags & BF_SHOPS)))
-                fronts.push_back(toPath(b.fp));
-        const Paths street = unite(paving(STREETS | WALKS, {-500, -500}, {500, 500}));
-        for (auto& q : intersect(inflate(unite(fronts), 9), inflate(street, 7))) pApron.push_back(q);
-    }
+    // in the centre the ground between shops or flats and the street is paved up to the pavement
+    Paths fronts;
+    for (auto& b : buildings)
+        if (length(b.c) < 450 && !b.landmark && (b.kind == BK::Apartment || b.kind == BK::Row || (b.flags & BF_SHOPS)))
+            fronts.push_back(toPath(b.fp));
+    fronts = inflate(unite(fronts), 9);
     for (auto& b : buildings)
         if (!b.real && b.kind == BK::House) pBuild.push_back(toPath(b.fp));
     const Paths green = gardensDrawn();
     const Paths inner = circlePath(900, 90);
     Paths drives;
-    for (const Tile& t : tiles()) {
+    const std::vector<Tile> all = tiles();
+    struct Paved {
+        Paths fronts, drives;
+        Polys close;             // aprons in the town
+        std::vector<Mesh> surf;  // by square
+    };
+    std::vector<Paved> paved(all.size());
+    parallel(int(all.size()), [&](int k) {
+        const Tile& t = all[size_t(k)];
+        Paved& o = paved[size_t(k)];
         const Paths here = intersect(circle, {toPath({t.lo, {t.hi.x, t.lo.y}, t.hi, {t.lo.x, t.hi.y}})});
         auto part = [&](const Paths& p) { return intersect(clipRect(p, t.lo, t.hi), here); };
-        const Paths yards = part(pYard), aprons = part(pApron), ways = part(pDrive);
-        if (yards.empty() && aprons.empty() && ways.empty()) continue;
+        if (const Paths near = part(fronts); !near.empty()) {
+            const vec2 rim(8, 8);
+            o.fronts = intersect(near, inflate(unite(paving(STREETS | WALKS, t.lo - rim, t.hi + rim)), 7));
+        }
+        const Paths yards = part(pYard), aprons = merge(part(pApron), o.fronts), ways = part(pDrive);
+        if (yards.empty() && aprons.empty() && ways.empty()) return;
         const Paths street = paving(STREETS | WALKS, t.lo, t.hi), taken = paving(PARKING, t.lo, t.hi),
                     beds = clipRect(pBed, t.lo, t.hi);
         const Paths yd = subtract(subtract(subtract(yards, street), taken), beds);
-        drapeAll(yd, cSurf, M_ASPHALT, Color(250, 248, 246), .01f);
+        o.surf.resize(chunks.size());
+        drapeAll(yd, o.surf, M_ASPHALT, Color(250, 248, 246), .01f);
         const Paths ap = subtract(subtract(subtract(subtract(aprons, street), yd), taken), green);
         // in the town the pavement goes on to the walls of the houses
-        const Paths near_ = intersect(ap, inner);
-        raised.add(toPolys(near_));
-        paveCubes(near_, .125f, cSurf);
-        drapeAll(subtract(ap, inner), cSurf, M_CALCADA, Color(214, 200, 180), .01f);
-        const Paths dr = subtract(subtract(subtract(ways, street), taken), beds);
-        drapeAll(dr, cSurf, M_PAVER, Color(206, 198, 186), .015f);
-        drives.insert(drives.end(), dr.begin(), dr.end());
+        const Paths close = intersect(ap, inner);
+        o.close = toPolys(close);
+        paveCubes(close, .125f, o.surf);
+        drapeAll(subtract(ap, inner), o.surf, M_CALCADA, Color(214, 200, 180), .01f);
+        o.drives = subtract(subtract(subtract(ways, street), taken), beds);
+        drapeAll(o.drives, o.surf, M_PAVER, Color(206, 198, 186), .015f);
+    });
+    for (Paved& o : paved) {
+        for (size_t c = 0; c < o.surf.size(); c++)
+            if (!o.surf[c].empty()) cSurf[c].append(o.surf[c]);
+        raised.add(o.close);
+        pApron.insert(pApron.end(), o.fronts.begin(), o.fronts.end());
+        drives.insert(drives.end(), o.drives.begin(), o.drives.end());
+        o = Paved();
     }
     pDrive = drives;
 }
@@ -962,11 +996,7 @@ void World::rough(vec2 lo, vec2 hi, Mesh& out) const {
 }
 
 std::vector<World::Step> World::steps() {
-    constexpr int GOES = 4;
-    auto paving = [this](int k) {
-        return Step{tr("Paving streets", "A pavimentar as ruas"), k ? .27f : .8f, [this, k] { surfaces(k, GOES); }};
-    };
-    return {
+    std::vector<Step> all = {
         {tr("Reading the map", "A ler o mapa"), .1f,
          [this] {
              chunks.resize(NCH * NCH);
@@ -992,10 +1022,6 @@ std::vector<World::Step> World::steps() {
              parseStreams();
              shapeTerrain();
          }},
-        paving(0),
-        paving(1),
-        paving(2),
-        paving(3),
         {tr("Painting markings", "A pintar as marcas rodoviárias"), .22f,
          [this] {
              markings();
@@ -1034,11 +1060,18 @@ std::vector<World::Step> World::steps() {
          }},
         {tr("Putting it all together", "A juntar as peças"), .18f, [this] { pack(); }},
         {tr("Making the walls solid", "A tornar sólidas as paredes"), 1.1f,
-         [this] {  // round the place where everything begins; the rest when somebody comes near
+         [this] {  // round the place where everything begins, as far as people are seen; the rest when somebody comes
+                   // near
              solid.open(*this);
-             solid.prepare({0, 0}, 260);
+             if (VV_ALONE) solid.prepare({15, 55}, 185);
+             else solid.prepare({0, 0}, 260);
          }},
     };
+    constexpr int GOES = VV_ALONE ? 6 : 1;  // where one thread does it all, it has to report now and then
+    for (int k = 0; k < GOES; k++)
+        all.insert(all.begin() + 2 + k, {tr("Paving streets", "A pavimentar as ruas"), 1.6f / float(GOES),
+                                         [this, k] { surfaces(k, GOES); }});
+    return all;
 }
 
 }  // namespace vv

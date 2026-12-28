@@ -20,6 +20,7 @@ def main():
     build, target = Path(sys.argv[1]), Path(sys.argv[2])
     version = (Path(__file__).resolve().parent.parent / "VERSION").read_text().strip()
     page = (build / "index.html").read_text(encoding="utf-8")
+    page = page.replace("@VERSION@", version)
     parts = ""
     for kind in ("js", "wasm"):
         data = (build / f"vila_verde.{kind}").read_bytes()
