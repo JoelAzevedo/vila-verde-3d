@@ -3,7 +3,8 @@
 //
 //   wall   "rubble #cfc6b4 .9 .3"                            material as for house fronts, colour, height, thickness
 //   cap    "#c8c4ba .06"                                     coping: colour and height
-//   rail   "bars #2f5a48 .6"                                 kind as for balconies or "mesh", colour, height
+//   rail   "bars #2f5a48 .6"                                 kind as for balconies, "mesh" or a railing of
+//                                                            data/fronts.txt; colour, height
 //   posts  "2.4 #2f5a48 1.6 .06"                             metres from one to the next, colour, top, thickness
 //   hedge  "1.7 .8 green"                                    top above the ground, thickness, plant
 //   chain  "#5a5a55 .5"                                      rough posts of granite, a chain hanging from one to the
@@ -12,6 +13,8 @@
 //   gates  "12:3.2 solid #efefe9 1.9 arch; 40:1 bars #222"   metres along the line, width, leaf, colour, height
 //   foot   "#a9a498 .25"                                     strip of stone at the foot: colour and height
 //   slots  "5:14 .45 .2 .36 .8"                              from, to; step, width, height of the holes, their sill
+//   over   "r 1.3 .8 green"                                  brambles or vines that lean over the wall: to the left or
+//                                                            right of the line, how high above it, how far down, plant
 #include "front.h"
 
 namespace vv {
@@ -29,8 +32,9 @@ struct Fence {
     int kind = R_BARS;
     bool mesh = false;
     Color capC{204, 200, 190}, railC{52, 55, 57}, postC{52, 55, 57};
-    std::string plant = "green";
-    float foot = 0, chain = 0;
+    std::string plant = "green", iron;
+    float foot = 0, chain = 0, over = 0, hang = .5f, lean = 0;
+    int leaf = 15;
     Color footC{169, 164, 152}, chainC{92, 92, 86};
     std::vector<std::array<float, 6>> slots;
     std::vector<Gate> gates;
@@ -59,6 +63,7 @@ Fence fenceOf(const GeoFeature& g) {
         for (auto& k : KIND)
             if (w == k.first) f.kind = k.second;
         if (w == "mesh") f.mesh = true;
+        if (isIron(w)) f.iron = w;
         if (isColour(w, c)) f.railC = c;
         if (isNumber(w, v)) f.rail = v;
     }
@@ -79,6 +84,12 @@ Fence fenceOf(const GeoFeature& g) {
     numbers("foot");
     if (n.size() > 0) f.foot = n[0];
     for (auto& w : words(g.get("foot"), ' ')) isColour(w, f.footC);
+    numbers("over");
+    if (n.size() > 0) f.over = n[0];
+    if (n.size() > 1) f.hang = n[1];
+    for (auto& w : words(g.get("over"), ' '))
+        if (w == "l" || w == "r") f.lean = w == "r" ? 1.f : -1.f;
+        else if (w == "dark" || w == "gold" || w == "red") f.leaf = w == "dark" ? 6 : w == "gold" ? 1 : 0;
     for (auto& s : words(g.get("slots"), ';')) {
         std::array<float, 6> q{0, 0, .45f, .2f, .36f, .8f};
         size_t k = 2;
@@ -121,6 +132,8 @@ void wallPiece(Mesh& m, vec2 a, vec2 b, float za, float zb, float h, float th, c
     auto side = [&](vec2 p, vec2 q, float zp, float zq, vec2 nn, float u0, float u1) {
         m.quad(toWorld(p, zp - low), toWorld(q, zq - low), toWorld(q, zq + h), toWorld(p, zp + h), {nn.x, 0, -nn.y},
                f.mat, c, {u0 * f.su, -low * f.sv}, {u1 * f.su, h * f.sv});
+        if (f.mat == M_METAL && f.su < 0)  // the ribs of the sheets stand upright
+            for (size_t k = m.v.size() - 4; k < m.v.size(); k++) std::swap(m.v[k].u, m.v[k].v);
     };
     side(a + o, b + o, za, zb, n, u, u + L);
     side(b - o, a - o, zb, za, -n, u + L, u);
@@ -246,13 +259,22 @@ void meshFence(const World& w, const Drawn& d, Mesh& m, bool detail) {
                     }
                 }
             const float top = f.h + (f.h > 0 ? f.cap : 0.f);
-            if (f.rail > 0 && (detail || f.kind == R_GLASS)) {
+            if (f.rail > 0 && !f.iron.empty() && detail)
+                ironRailing(m, toWorld(a, za + top), toWorld(b, zb + top), f.rail, f.iron, f.railC);
+            else if (f.rail > 0 && (detail || f.kind == R_GLASS)) {
                 const vec3 p = toWorld(a, za + top), q = toWorld(b, zb + top), up(0, f.rail, 0);
                 m.quad(p, q, q + up, p + up, {n.x, 0, -n.y}, f.mesh ? M_FENCE : M_RAIL,
                        f.railC.withA(f.mesh ? 255 : f.kind), {s, 0}, {s + L, f.rail});
                 m.tube(p + up, q + up, .024f, .024f, 6, M_STEEL, f.railC);
                 if (!f.mesh && f.kind != R_GLASS)
                     m.tube(p + vec3(0, .06f, 0), q + vec3(0, .06f, 0), .015f, .015f, 4, M_STEEL, f.railC);
+            }
+            for (float t = s + .3f; f.over > 0 && t < e; t += .62f) {
+                const float k = (t - s) / std::max(e - s, .01f), z = lerp(za, zb, k) + f.h, r = rnd.range(.42f, .8f),
+                            low = f.hang * rnd.range(.15f, 1.1f), tall = low + f.over * rnd.range(.55f, 1.15f);
+                const vec2 p = mix(a, b, k) + n * (f.lean * (f.th / 2 + rnd.range(-.2f, .22f)));
+                bush(m, rnd, toWorld(p, z - low), r, tall, f.leaf, int((detail ? 330.f : 38.f) * r * tall / .63f),
+                     detail ? .2f : .42f);
             }
             if (f.hedge > 0) clippedHedge(m, rnd, a, b, f.deep / 2, f.hedge, f.plant, ground, detail ? 64.f : 0.f);
             s = e;
@@ -330,6 +352,48 @@ void meshFence(const World& w, const Drawn& d, Mesh& m, bool detail) {
         s = b;
     }
     run(s, total);
+}
+
+// The garden that a house gets by itself, if its notes say what parts it from the street: `yard` has the words of a
+// fence, one after the other, and besides them "gate" and "door", each with its leaf, colour, height and width, and
+// "side" for the height of the walls towards the neighbours: "wall rough #e6dcb8 1.2 .2; rail bars #222 .5; gate solid
+// #1f4a36 1.6 3; side 1".
+void meshYard(const World& w, const Lot& l, const std::string& note, Mesh& m, bool detail) {
+    auto P = [&](float a, float d) { return l.o + l.t * a + l.n * d; };
+    const float W = l.w / 2, e = .12f;
+    GeoFeature front, flank;
+    std::string gates, wall;
+    float side = 0, wide = 3;
+    for (auto& part : words(note, ';')) {
+        const size_t at = part.find_first_not_of(' '), end = at == std::string::npos ? at : part.find(' ', at);
+        if (end == std::string::npos) continue;
+        const std::string key = part.substr(at, end - at), value = part.substr(end + 1);
+        std::vector<float> n;
+        std::string rest;
+        for (auto& q : words(value, ' ')) {
+            float v;
+            if (isNumber(q, v)) n.push_back(v);
+            else rest += " " + q;
+        }
+        if (key == "gate" || key == "door") {
+            const float h = n.empty() ? 1.6f : n[0], b = n.size() > 1 ? n[1] : key == "gate" ? 3.f : .95f;
+            float mid = l.gate;
+            if (key == "gate") wide = b;
+            else mid += (wide / 2 + b / 2 + .55f) * (l.gate > 0 ? -1.f : 1.f);
+            gates += std::to_string(clampv(mid, b / 2 - W, W - b / 2) + W) + ":" + std::to_string(b) + rest + " " +
+                     std::to_string(h) + ";";
+        } else if (key == "side") side = n.empty() ? 1.f : n[0];
+        else {
+            front.properties.push_back({key, value});
+            if (key == "wall") wall = rest;
+        }
+    }
+    front.properties.push_back({"gates", gates});
+    meshFence(w, {"fence", &front, {P(-W, e), P(W, e)}, P(0, e)}, m, detail);
+    if (side <= 0 || wall.empty()) return;
+    flank.properties.push_back({"wall", wall.substr(1) + " " + std::to_string(side) + " .18"});
+    for (float s : {-W, W})
+        meshFence(w, {"fence", &flank, {P(s, e + .2f), P(s, l.d * .92f)}, P(s, l.d / 2)}, m, detail);
 }
 
 // "umbrella": a clear trunk under a crown clipped flat; "ball": a few bare stems under a round one; "cone": to the

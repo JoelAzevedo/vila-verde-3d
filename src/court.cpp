@@ -15,7 +15,7 @@ const vec2 CORNER(-8.75f, 61.25f), WEST(-.95476f, .29737f), NORTH(.29737f, .9547
 vec2 at(float w, float n) { return CORNER + WEST * w + NORTH * n; }
 
 const float FRONT = 43.1f, WIDE = 16.15f, TOWER = 8.3f, WING = 34.05f, BACK = 50.65f;
-const float TERRACE = 81.28f,  // the pavement north of it, level, on five granite steps
+const float TERRACE = 81.28f,  // the square and the pavement north of it, level, on five granite steps
     SILL = 82.35f,             // threshold of the main door
     FLOOR = 86.55f,            // upper storey
     HIGH = 91.55f,             // top of the walls towards the square
@@ -610,10 +610,14 @@ Ring courtOutline() {
     return {at(0, 0),          at(WIDE, 0),     at(WIDE, -5.85f), at(WING, -5.85f),  at(WING, -19.15f),
             at(WIDE, -19.15f), at(WIDE, -BACK), at(1.46f, -BACK), at(1.46f, -FRONT), at(0, -FRONT)};
 }
+// The edge of the square towards the avenue: a line of steps from the garden in the west to the corner in the east,
+// where square and pavement meet. The avenue climbs along it, so one step after another goes under its pavement.
+const float EDGE = 8.1f, WESTEND = 21.6f, EASTEND = -39.6f, RISE = .165f, TREAD = .36f, CLIMB = .0172f;
+float avenuePavement(float west) { return TERRACE + .02f - clampv((west - EASTEND) * CLIMB, 0.f, 5 * RISE); }
 // The level pavement north and west of it, up to the first step.
 Ring courtTerrace() {
-    return {at(20.4f, 8.1f), at(20.4f, -5.85f), at(WIDE, -5.85f), at(WIDE, 0),
-            at(-3.4f, 0),    at(-3.4f, 5.2f),   at(-14.f, 5.2f),  at(-14.f, 8.1f)};
+    return {at(WESTEND, EDGE), at(WESTEND, -5.85f), at(WIDE, -5.85f),  at(WIDE, 0),
+            at(-3.4f, 0),      at(-3.4f, 2.4f),     at(EASTEND, 2.4f), at(EASTEND, EDGE)};
 }
 
 void World::raiseCourt() {
@@ -626,16 +630,20 @@ void World::raiseCourt() {
     ter.each(about - vec2(60, 60), about + vec2(60, 60), [&](vec2 p, float& h) {
         if (length(p - about) > 60) return;
         const float west = dot(p - CORNER, WEST), north = dot(p - CORNER, NORTH);
+        const float foot = avenuePavement(west) - .13f;  // of the ground: pavements are drawn a kerb higher
         if (north < 5.6f && north > -46 && west < 18.5f && west > -46 && (west < 2 || north > -6.5f)) {
             const float level = TERRACE + .0052f * clampv(5.6f - north, 0.f, 32.f) - .02f;
             const float keep = std::max(smoothst(-31, -44, north), std::max(smoothst(-24, -40, west), 0.f));
             h = lerp(std::max(h, level), h, keep);
-        } else if (north >= 5.6f && north < 8.6f && west < 18.5f && west > -11.5f) h = std::min(h, TERRACE - .2f);
-        else if (north >= 5.6f && north < 12 && west <= -11.5f && west > -28)  // it runs out into the square
-            h = lerp(std::max(h, TERRACE + (west > -14 ? -.012f : .022f)), h,
-                     std::max(smoothst(-14.5f, -28, west), smoothst(8.4f, 12, north)));
+            // east of the building nothing stands on the ground that would hold it higher than its edge
+            h = lerp(h, level, smoothst(-12, 3, north) * smoothst(-6, -16, west) * smoothst(-45, -40, west));
+        } else if (north >= 5.6f && north < 13 && west < WESTEND + 3 && west > EASTEND - 1)
+            h = lerp(foot, h, std::max(smoothst(10.2f, 13, north), smoothst(WESTEND, WESTEND + 3, west)));
     });
-    ter.decks.push_back({terrace, centroid(terrace), 30, TERRACE});
+    const vec2 middle = centroid(terrace);
+    float reach = 0;
+    for (vec2 p : terrace) reach = std::max(reach, length(p - middle) + .1f);
+    ter.decks.push_back({terrace, middle, reach, TERRACE});
 }
 
 void meshCourt(const World& w, const Building& b, Mesh& m) {
@@ -745,18 +753,20 @@ void meshCourt(const World& w, const Building& b, Mesh& m) {
     }
     squareFront(w, m, side(9), lo);
     roofs().lay(m);
-    {  // five granite steps lead down to the avenue and to the garden in the west
-        const float rise = .17f, tread = .42f, e = 20.4f, n = 8.1f;
-        for (int k = 5; k >= 0; k--) {
-            const float d = tread * float(k), z = TERRACE + .02f - rise * float(k);
-            const Color c = (k & 1 ? STONE : PALE).scale(.88f);
-            const vec2 a = at(e + d, n + d), start = at(-14, n + d), end = at(e + d, -5.9f);
-            const Wall north(start, a), west(a, end);
-            north.slab(m, 0, north.L, z - rise - .35f, z, -tread - .05f, 0, M_GRANITE, c);
-            west.slab(m, 0, west.L, z - rise - .35f, z, -tread - .05f, 0, M_GRANITE, c);
-            for (const Wall* l : {&north, &west})  // joints between the stones
-                for (float u = .9f + .55f * float(k % 3); u < l->L; u += 1.7f)
-                    l->slab(m, u - .005f, u + .005f, z - rise, z + .003f, -tread, .003f, M_PLAIN, JOINT.scale(.8f));
+    {  // five granite steps lead down to the avenue and to the garden in the west: slabs over dark joints
+        for (int k = 4; k >= 0; k--) {
+            const float d = TREAD * float(k), z = TERRACE + .034f - RISE * float(k);
+            const Color c = (k & 1 ? STONE : PALE).scale(.7f);
+            const float from =
+                k ? EASTEND + RISE * float(k) / CLIMB - .5f : EASTEND;  // where it comes out of the ground
+            const vec2 a = at(WESTEND + d, EDGE + d);
+            const Wall north(at(from, EDGE + d), a), west(a, at(WESTEND + d, -5.9f));
+            for (const Wall* l : {&north, &west}) {
+                l->slab(m, 0, l->L, z - .13f, z, -TREAD - .08f, 0, M_GRANITE, c);
+                l->slab(m, .02f, l->L, z - RISE - .4f, z - .13f, -TREAD - .08f, -.03f, M_GRANITE, c.scale(.62f));
+                for (float u = .9f + .55f * float(k % 3); u < l->L; u += 1.7f)  // joints between the stones
+                    l->slab(m, u - .005f, u + .005f, z - .13f, z + .003f, -TREAD, .003f, M_PLAIN, JOINT.scale(.6f));
+            }
         }
     }
 }

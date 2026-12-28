@@ -427,19 +427,28 @@ void Renderer::bakeImpostors() {
     }
 }
 
-static vec3 lampHead(int t) { return t == I_LAMP ? vec3(1.78f, 8.2f, 0) : vec3(.57f, 4.7f, 0); }
+static constexpr int LAMPS[] = {I_LAMP, I_LAMP2, I_LAMP3, I_POSTLAMP, I_GLOBE};
+static vec3 lampHead(int t) {
+    switch (t) {
+        case I_LAMP: return {1.78f, 8.2f, 0};
+        case I_LAMP3: return {.33f, 7.2f, 0};
+        case I_POSTLAMP: return {1.6f, 8.25f, 0};
+        case I_GLOBE: return {0, 4.1f, 0};
+        default: return {.57f, 4.7f, 0};
+    }
+}
 // Every spot asks for its four nearest street lamps.
 void Renderer::placeLamps(const World& w) {
     constexpr int W = 512, LIST = 16;
     constexpr float reach = 30;
     std::vector<vec4> at;
-    for (int t : {I_LAMP, I_LAMP2})
+    for (int t : LAMPS)
         for (auto& c : w.chunks)
             for (uint32_t i = c.inst[size_t(t)].first; i < c.inst[size_t(t)].first + c.inst[size_t(t)].count; i++) {
                 const Inst& o = w.inst[i];
                 const vec3 h = lampHead(t) * o.s;
                 at.push_back({o.p.x + std::cos(o.yaw) * h.x, o.p.y + h.y - .1f, o.p.z - std::sin(o.yaw) * h.x,
-                              t == I_LAMP ? 15.f : 7.5f});
+                              t == I_LAMP2 || t == I_GLOBE ? 7.5f : 15.f});
             }
     for (auto& d : w.drawn)
         if (isStation(d)) stationLights(w, d, at);
@@ -1693,9 +1702,9 @@ void Renderer::veils(const World& w, const Camera& c, const Env& e, const View& 
         glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
         common(pGlow, v.moved, c.eye, e, time, 0);
         glBindVertexArray(vEmpty);
-        for (int t : {I_LAMP, I_LAMP2}) {
+        for (int t : LAMPS) {
             pGlow.set("uHead", lampHead(t));
-            pGlow.set("uSize", t == I_LAMP ? 1.5f : 1.1f);
+            pGlow.set("uSize", t == I_LAMP2 || t == I_GLOBE ? 1.1f : 1.5f);
             pGlow.set("uBeam", 0.f);
             pGlow.set("uGlow", vec3(1, .68f, .36f));
             Runs r;

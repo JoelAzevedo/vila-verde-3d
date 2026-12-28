@@ -175,6 +175,7 @@ void World::parseRoads() {
                                  : std::tan(std::strtof(deep.c_str() + slash + 1, nullptr) * PI / 180);
                     const size_t pitch = deep.find('@');
                     b.each = pitch == std::string::npos ? 0 : std::strtof(deep.c_str() + pitch + 1, nullptr);
+                    b.tar = deep.back() == 'a';
                     r.bays.push_back(b);
                 }
                 r.across = d.f->is("laid", "across");
@@ -676,7 +677,7 @@ void World::surfaces(const Tile& tile, Laid& out) const {
         }
         if (run.size() > 1) groups[{g, int(std::lround((r.w.back() + extra) * 100))}].push_back(run);
     };
-    Paths ringsInside, bays;
+    Paths ringsInside, bays, tarred;
     for (const Road& r : roads) {
         if (r.bridge) continue;
         int g = groupOf(r);
@@ -687,6 +688,7 @@ void World::surfaces(const Tile& tile, Laid& out) const {
             for (float s = b.from; s < b.to - .5f; s += 6) l.push_back(roadPoint(r, s));
             l.push_back(roadPoint(r, std::min(b.to, r.len)));
             if (l.size() < 2) continue;
+            const size_t before = bays.size();
             if (b.lean > 0) {  // both ends slant like the bays do
                 Ring q, far;
                 for (float s = b.from; s < b.to + 5.9f; s += 6) {
@@ -699,6 +701,7 @@ void World::surfaces(const Tile& tile, Laid& out) const {
                 makeCCW(q);
                 bays.push_back(toPath(q));
             } else bays.push_back(beside(l, 0, b.side * (r.hw + b.depth)));
+            if (b.tar) tarred.insert(tarred.end(), bays.begin() + long(before), bays.end());
             if (r.walk > 0) wedges[WALK].push_back(beside(l, 0, b.side * (r.hw + b.depth + r.walk), r.walk));
         }
         if (r.roundabout && r.closed) {
@@ -901,7 +904,12 @@ void World::surfaces(const Tile& tile, Laid& out) const {
     cut(pIsland);
     drapeAll(asphalt, cSurf, M_ASPHALT, Color(255, 255, 255));
     pave(sett, cSurf, M_SETT, SETTS, 0, true);
-    pave(bays, cSurf, M_SETT, SETTS.scale(.985f), 0, false);
+    if (tarred.empty()) pave(bays, cSurf, M_SETT, SETTS.scale(.985f), 0, false);
+    else {
+        const Paths t = unite(tarred);
+        pave(subtract(bays, t), cSurf, M_SETT, SETTS.scale(.985f), 0, false);
+        drapeAll(intersect(bays, t), cSurf, M_ASPHALT, Color(246, 246, 248));
+    }
     drapeAll(pPark, cSurf, M_ASPHALT, Color(238, 238, 242));
     for (auto& s : ownSetts) {
         pave(intersect(stony, s.first), cSurf, M_SETT, s.second, 0, false);
@@ -1111,7 +1119,7 @@ void World::surfaces(const Tile& tile, Laid& out) const {
     for (const Road& r : roads)
         for (auto& y : r.bays) {
             const float w = y.depth, side = y.side, end = std::min(y.to, r.len);
-            for (float t = y.from; t < end - .5f; t += 1.05f) {
+            for (float t = y.from; !y.tar && t < end - .5f; t += 1.05f) {
                 vec2 d, e;
                 const vec2 a = roadPoint(r, t, &d), b = roadPoint(r, std::min(t + 1.042f, end), &e),
                            na = perpL(d) * side, nb = perpL(e) * side;
@@ -1131,7 +1139,17 @@ void World::surfaces(const Tile& tile, Laid& out) const {
                 Ring q = {a + n * (r.hw + .18f) - half, a + n * (r.hw + .18f) + half,
                           a + n * (r.hw + w - .05f) + far + half, a + n * (r.hw + w - .05f) + far - half};
                 makeCCW(q);
-                put(q, cOver, M_CALCADA, Color(255, 253, 246), .004f, n, .48f);
+                put(q, cOver, y.tar ? M_PAINT : M_CALCADA, y.tar ? Color(255, 255, 255) : Color(255, 253, 246), .004f,
+                    n, .48f);
+            }
+            for (float t = y.from; y.tar && t < end - .5f; t += 6) {  // the line between them and the carriageway
+                vec2 d, e;
+                const vec2 a = roadPoint(r, t, &d), b = roadPoint(r, std::min(t + 6, end), &e), na = perpL(d) * side,
+                           nb = perpL(e) * side;
+                Ring q = {a + na * (r.hw - .05f), b + nb * (r.hw - .05f), b + nb * (r.hw + .06f),
+                          a + na * (r.hw + .06f)};
+                makeCCW(q);
+                put(q, cOver, M_PAINT, Color(255, 255, 255), .004f, d, 1);
             }
         }
     // Street trees stand in squares of bare earth with a granite rim.

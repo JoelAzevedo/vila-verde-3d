@@ -35,9 +35,10 @@ void dress(Mesh& m, const Wall& w, const Open& o, const Trim& t);
 float h01(uint64_t seed, int a, int b = 0, int c = 0);              // the same number for the same building, always
 bool partyWall(const World& w, const Building& b, const Wall& wl);  // another building stands against this wall
 struct RoofSpec {
-    float over = .5f, pitch = .42f, parapet = 0;
+    float over = .5f, pitch = .42f, parapet = 0, foot = -1e9f;  // foot: the ground floor, if it is known
     Color soffit{240, 239, 235};
     Mat gable = M_PLASTER;
+    float thick = .15f;  // of a roof told plane by plane
 };
 void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec& rs);
 void roofQuad(Mesh& m, vec3 a, vec3 b, vec3 c, vec3 d, Color col);       // a sloping face of tiles
@@ -94,6 +95,7 @@ void clippedHedge(Mesh& m, Rng& g, vec2 a, vec2 b, float half, float h, const st
 void clippedField(Mesh& m, Rng& g, const Ring& r, float h, const std::string& plant,
                   const std::function<float(vec2)>& z, float twigs);
 void meshFence(const World& w, const Drawn& d, Mesh& m, bool detail);  // yards.cpp
+void meshYard(const World& w, const Lot& l, const std::string& note, Mesh& m, bool detail);
 void meshClipped(const World& w, const Drawn& d, Mesh& m, bool detail);
 inline bool isClipped(const Drawn& d) {  // trees cut into shapes are built one by one
     const std::string& s = d.f->get("species");
@@ -151,6 +153,9 @@ void meshAlivio(const World& w, const Building& b, Mesh& m);  // alivio.cpp
 Ring alivioOutline(bool old);
 std::vector<Ring> alivioGround();  // the yard, and the lawns in it
 // elevation.cpp: fronts that were measured piece by piece, data/fronts.txt
+bool isIron(const std::string& kind);  // the name of a railing drawn there
+void ironRailing(Mesh& m, vec3 a, vec3 b, float h, const std::string& kind, Color c, bool fine = true,
+                 Color own = Color(0, 0, 0));  // own: glass of this colour has no rail along its edge
 struct Elevation;
 const Elevation* elevationOf(const Building& b, const std::string& side);  // its number, or A for the last storey
 const Elevation* elevationOf(const Building& b, int side);

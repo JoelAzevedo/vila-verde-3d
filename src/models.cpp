@@ -193,7 +193,8 @@ static const Plan& planOf(IT t) {
         sapling{4.5f, .1f,  1.9f, 4.f, 9.8f, 10, 5, 7, 330, .84f, -.1f, LF_PLANE, Color(186, 180, 156),
                 71,   .15f, 0,    .9f},
         plum{1.75f, .105f, 2.5f, 1.6f, 4.75f, 15, 7, 7, 900, .46f, .85f, LF_SHRUB, Color(150, 146, 132),
-             87,    0,     .45f, .75f, 8};
+             87,    0,     .45f, .75f, 8},
+        pollard{1.8f, .17f, 1.6f, 1.9f, 4.4f, 3, 6, 7, 0, .4f, .1f, LF_LIME, Color(112, 104, 92), 51, 0, .3f, .9f};
     switch (t) {
         case I_PLANE: return plane;
         case I_LIME: return lime;
@@ -209,6 +210,7 @@ static const Plan& planOf(IT t) {
         case I_LINDEN: return linden;
         case I_SAPLING: return sapling;
         case I_PLUM: return plum;
+        case I_POLLARD: return pollard;
         default: return oak;
     }
 }
@@ -399,6 +401,62 @@ static Mesh ginkgoTree(int lod) {
     sleeve(stem(4.5f), stem(9.6f), 0);
     return m;
 }
+// A street tree that is cut back every winter: a thick crooked trunk that forks low, stumps with swollen heads, and
+// from these a few arching sprays with small leaves in rows, so that the sky shows through.
+static Mesh pollardTree(int lod) {
+    Mesh m;
+    const Plan& p = planOf(I_POLLARD);
+    Rng g(5151), l(733);
+    const int S = lod == 0 ? 11 : lod == 1 ? 8 : 5;
+    sweep(m,
+          {{0, -.4f, 0},
+           {.01f, 0, .01f},
+           {.05f, .45f, -.03f},
+           {-.01f, 1.05f, .05f},
+           {.05f, 1.55f, .02f},
+           {.03f, 1.95f, 0}},
+          {.25f, .2f, .165f, .155f, .185f, .13f}, S, p.bark);
+    const vec3 middle(0, 3.f, 0);
+    auto spray = [&](vec3 s, vec3 d, float L) {
+        const vec3 e = s + d * L - vec3(0, .2f * L, 0), k = s + d * (L * .5f) + vec3(0, .08f * L, 0);
+        auto at = [&](float t) { return mix(mix(s, k, t), mix(k, e, t), t); };
+        if (lod < 2) sweep(m, {s, at(.35f), at(.7f), e}, {.022f, .014f, .009f, .003f}, 4, Color(120, 128, 84));
+        const vec3 side = normalize(cross(d, {0, 1, 0}));
+        const int n = lod == 0 ? 11 : lod == 1 ? 7 : 3;
+        for (int i = 0; i < n; i++) {
+            const float t = lerp(.22f, 1.f, (float(i) + l.f()) / float(n)), way = i & 1 ? 1.f : -1.f;
+            branchlet(m, l, p, at(t), d * .55f + side * (way * l.range(.5f, 1.f)) + vec3(0, l.range(-.25f, .25f), 0),
+                      p.leaf * (lod == 2 ? 1.7f : 1) * l.range(.8f, 1.2f), middle, lod < 2, lod == 0);
+        }
+    };
+    for (int k = 0; k < 4; k++) {
+        const float a = float(k) * 1.75f + g.range(-.3f, .3f), lean = k == 3 ? .95f : g.range(.45f, .75f);
+        vec3 s(.03f, k == 3 ? 1.5f : 1.85f, 0), d = normalize(vec3(std::cos(a) * lean, 1, std::sin(a) * lean));
+        std::vector<vec3> line{s - d * .1f, s};
+        std::vector<float> girth{.13f, k == 3 ? .07f : .115f};
+        const int n = k == 3 ? 2 : 4;
+        for (int i = 0; i < n; i++) {
+            d = normalize(d + vec3(g.range(-.55f, .55f), .35f, g.range(-.55f, .55f)));
+            s = s + d * g.range(.36f, .52f);
+            line.push_back(s);
+            girth.push_back(girth.back() * (i + 1 == n ? 1.22f : .88f));
+            if (i == 1 && n > 2)
+                for (int j = 0; j < 2; j++) {
+                    const float b = a + g.range(-1.6f, 1.6f);
+                    spray(s, normalize(vec3(std::cos(b), g.range(.2f, .7f), std::sin(b))), g.range(.5f, .8f));
+                }
+        }
+        line.push_back(s + d * .07f);
+        girth.push_back(girth.back() * .55f);
+        sweep(m, line, girth, std::max(4, S - 2), p.bark);
+        const int N = n > 2 ? 6 : 3;
+        for (int j = 0; j < N; j++) {
+            const float b = float(j) * 2 * PI / float(N) + g.range(-.4f, .4f), up = g.range(.15f, 1.f);
+            spray(s, normalize(vec3(std::cos(b), up, std::sin(b))), g.range(.65f, 1.2f));
+        }
+    }
+    return m;
+}
 float crownWidth(IT t) { return 2 * planOf(t).wide + planOf(t).leaf * .7f; }
 
 static Color leafC(Color c, int layer) { return c.withA(layer); }
@@ -470,6 +528,7 @@ Mesh propMesh(IT t, int lod) {
         case I_PLUM:
         case I_SHRUB: return grow(planOf(t), lod);
         case I_AVENUE: return avenueTree(lod);
+        case I_POLLARD: return pollardTree(lod);
         case I_GINKGO: return ginkgoTree(lod);
         case I_VINE: {  // one 5 m length of trellis
             Rng g(21);
@@ -530,6 +589,52 @@ Mesh propMesh(IT t, int lod) {
             for (float z : {-1.15f, 0.f, 1.15f})
                 m.tube({0, z == 0 ? 10.f : 9.42f, z}, {0, z == 0 ? 10.2f : 9.64f, z}, .05f, .07f, 6, M_PLAIN,
                        Color(110, 62, 44));
+            return m;
+        }
+        case I_LAMP3: {
+            const Color g(150, 153, 154);
+            m.tube({0, -.2f, 0}, {0, 7.1f, 0}, .075f, .045f, 10, M_PLAIN, g, true);
+            m.tube({0, 0, 0}, {0, .55f, 0}, .095f, .095f, 10, M_PLAIN, g, true);
+            m.tube({0, 7.05f, 0}, {.12f, 7.2f, 0}, .035f, .035f, 6, M_PLAIN, Color(70, 73, 75), true);
+            const vec3 d = normalize(vec3(1, .2f, 0)), u = normalize(vec3(-.2f, 1, 0)), a(.06f, 7.18f, 0);
+            auto P = [&](float x, float y, float z) { return a + d * x + u * y + vec3(0, 0, z); };
+            const vec3 b[8] = {P(0, 0, -.14f),   P(.5f, 0, -.14f),     P(.5f, 0, .14f),     P(0, 0, .14f),
+                               P(0, .1f, -.12f), P(.48f, .06f, -.12f), P(.48f, .06f, .12f), P(0, .1f, .12f)};
+            const int F[5][4] = {{4, 7, 6, 5}, {0, 4, 5, 1}, {1, 5, 6, 2}, {2, 6, 7, 3}, {3, 7, 4, 0}};
+            for (auto& f : F) m.quad(b[f[0]], b[f[1]], b[f[2]], b[f[3]], M_PLAIN, Color(74, 77, 79));
+            m.quad(b[0], b[1], b[2], b[3], M_PLAIN, Color(74, 77, 79));
+            m.quad(P(.1f, -.005f, -.1f), P(.45f, -.005f, -.1f), P(.45f, -.005f, .1f), P(.1f, -.005f, .1f), u * -1.f,
+                   M_LAMP, white, {0, 0}, {1, 1});
+            return m;
+        }
+        case I_GLOBE: {
+            const Color g(134, 139, 142);
+            m.tube({0, -.2f, 0}, {0, 3.88f, 0}, .045f, .036f, 10, M_PLAIN, g, true);
+            m.tube({0, 0, 0}, {0, .95f, 0}, .062f, .06f, 10, M_PLAIN, Color(104, 109, 113), true);
+            m.tube({0, 3.8f, 0}, {0, 3.9f, 0}, .05f, .09f, 12, M_PLAIN, Color(84, 88, 90), true);
+            const float R = .25f, y0 = 4.1f;
+            const int K = lod ? 4 : 7, N = lod ? 10 : 20;
+            for (int k = 0; k < 2 * K; k++) {  // clear glass below, a mirror above
+                const float a = PI * float(k) / float(2 * K), b = PI * float(k + 1) / float(2 * K);
+                m.tube({0, y0 - R * std::cos(a), 0}, {0, y0 - R * std::cos(b), 0}, R * std::sin(a) + .001f,
+                       R * std::sin(b) + .001f, N, k < K ? M_LAMP : M_STEEL,
+                       k < K ? Color(206, 216, 222) : Color(224, 228, 231));
+            }
+            return m;
+        }
+        case I_POST:
+        case I_POSTLAMP: {
+            const Color c(158, 152, 141);
+            m.tube({0, -.4f, 0}, {0, 8.7f, 0}, .15f, .095f, 8, M_CONCRETE, c);
+            m.box({0, 0}, {1, 0}, .1f, .1f, 8.68f, 8.72f, M_CONCRETE, c, true);
+            for (float y : {7.6f, 8.05f, 8.4f})  // hooks and clamps for the cables
+                m.tube({0, y, 0}, {0, y + .07f, 0}, .125f, .125f, 8, M_STEEL, Color(92, 94, 94));
+            if (t == I_POSTLAMP) {
+                bar(m, {.1f, 7.9f, 0}, {1.35f, 8.35f, 0}, .026f, steel);
+                m.tube({1.25f, 8.32f, 0}, {1.85f, 8.42f, 0}, .07f, .11f, 8, M_PLAIN, Color(196, 198, 196), true);
+                m.quad({1.38f, 8.255f, -.08f}, {1.82f, 8.305f, -.08f}, {1.82f, 8.305f, .08f}, {1.38f, 8.255f, .08f},
+                       {0, -1, 0}, M_LAMP, white, {0, 0}, {1, 1});
+            }
             return m;
         }
         case I_TOWER: {
@@ -727,7 +832,11 @@ float propRange(IT t) {
         case I_VINE: return 420;
         case I_HEDGE: return 520;
         case I_LAMP: return 800;
-        case I_LAMP2: return 620;
+        case I_LAMP2:
+        case I_GLOBE: return 620;
+        case I_LAMP3: return 700;
+        case I_POST:
+        case I_POSTLAMP: return 900;
         case I_POLE: return 1300;
         case I_TOWER: return 2600;
         case I_BENCH: return 160;

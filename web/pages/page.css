@@ -1,0 +1,35 @@
+@font-face{font-family:Inter;font-weight:500;src:url(../Inter-Medium-latin.ttf);font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url(../Inter-SemiBold-latin.ttf);font-display:swap}
+:root{--linen:#e9dfc9;--ink:#2f2620;--dim:#5d4c3c;--red:#a3202a;--green:#2f6f3f;--line:#bda988}
+*{box-sizing:border-box}
+body{margin:0;background:var(--linen);color:var(--ink);font:500 17px/1.62 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+header{display:flex;align-items:center;gap:14px;padding-top:22px;padding-bottom:22px}
+header img{width:38px;height:auto}
+header b{font-weight:600}
+header a:last-child{margin-left:auto}
+a{color:var(--red);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:3px}
+h1{font-size:clamp(32px,5.4vw,56px);line-height:1.08;letter-spacing:-.02em;font-weight:600;margin:26px 0 18px;max-width:17ch;text-wrap:balance}
+h2{font-size:27px;line-height:1.2;letter-spacing:-.01em;font-weight:600;margin:58px 0 12px}
+h3{font-size:18px;font-weight:600;margin:26px 0 4px}
+p,ul{max-width:68ch;margin:0 0 14px}
+ul{padding-left:20px}
+li{margin:5px 0}
+.lead{font-size:clamp(18px,2.1vw,21px);line-height:1.5}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 34px}
+.go a{display:inline-block;padding:13px 22px;border-radius:9px;font-weight:600;text-decoration:none;border:2px solid var(--green);color:var(--green)}
+.go a:first-child{background:var(--green);color:#fff}
+.go a:hover{border-color:var(--ink);color:var(--ink)}
+.go a:first-child:hover{background:var(--ink);color:#fff}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:6px}
+figcaption{font-size:14.5px;line-height:1.45;color:var(--dim);padding:8px 2px 0}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:26px 22px;margin:22px 0}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px 26px;margin:26px 0;padding:20px 0;border-top:3px dashed var(--red);border-bottom:3px dashed var(--red)}
+dt{font-size:14.5px;line-height:1.4;color:var(--dim)}
+dd{margin:0;font-size:27px;font-weight:600;line-height:1.15}
+dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3px}
+footer{margin-top:64px;padding-top:22px;padding-bottom:44px;font-size:14.5px;line-height:1.55;color:var(--dim)}
+footer p{max-width:none}

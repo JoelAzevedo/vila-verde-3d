@@ -46,12 +46,18 @@ static bool faceNamed(const std::string& n, Face& f) {
         {"blocks", {M_BLOCKS, {226, 222, 212}, 1, 1}},
         {"bigblocks", {M_BLOCKS, {226, 222, 212}, .7f, .7f}},
         {"brick", {M_BRICK, {190, 130, 104}, 1, 1}},
+        {"facing", {M_BRICK, {160, 90, 70}, 1.15f, 1.5f}},  // slim facing bricks
         {"ashlar", {M_ASHLAR, {214, 206, 192}, 1, 1}},
         {"rubble", {M_RUBBLE, {238, 232, 220}, 1, 1}},
         {"split", {M_SPLIT, {226, 220, 208}, 1, 1}},
+        {"pointed", {M_POINTED, {226, 222, 212}, 1, 1}},  // with white joints
+        {"pointedrubble", {M_POINTED2, {238, 232, 220}, 1, 1}},
+        {"crazy", {M_CRAZY, {226, 220, 208}, 1, 1}},
+        {"sawn", {M_ASHLAR, {214, 206, 192}, .56f, 1}},  // long sawn blocks
         {"granite", {M_GRANITE, {200, 194, 184}, 1, 1}},
         {"concrete", {M_CONCRETE, {198, 194, 184}, 1, 1}},
         {"metal", {M_METAL, {196, 198, 200}, 1, 1}},
+        {"ribs", {M_METAL, {196, 198, 200}, -1, 1}},  // sheets with upright ribs
         {"panel", {M_PLAIN, {90, 92, 96}, 1, 1}},
         {"wood", {M_WOOD, {130, 86, 56}, 1, 1}},
     };
@@ -66,7 +72,8 @@ static void tint(Face& f, Color c) {  // pictures of brick and stone have colour
     c = mix(c, Color(g, g, g), .16f);
     if (f.mat == M_BRICK)
         f.c = mix(Color(int(c.r * 1.16f), int(c.g * 1.2f), int(c.b * 1.24f)), Color(178, 160, 148), .3f);
-    else if (f.mat == M_RUBBLE || f.mat == M_SPLIT) f.c = Color(int(c.r * 1.12f), int(c.g * 1.12f), int(c.b * 1.14f));
+    else if (f.mat == M_RUBBLE || f.mat == M_SPLIT || f.mat == M_POINTED2)
+        f.c = Color(int(c.r * 1.12f), int(c.g * 1.12f), int(c.b * 1.14f));
     else f.c = c;
 }
 Face faceOf(const std::string& s, Face f) {
@@ -175,6 +182,7 @@ static Look noted(const Building& b) {  // from the survey
         else if (!isColour(w, k.awnC)) isNumber(w, k.awn);
     if (k.awn > 1) k.awnD = k.awn;  // more than all of them: how far they come out
     isColour(get("pipes"), k.pipe);
+    if (get("pipes") == "none") k.pipes = false;
     if (!get("attic").empty()) {
         int i = 0;
         for (auto& w : words(get("attic"), ' '))
@@ -1518,7 +1526,8 @@ void meshHome(const World& w, const Building& b, Mesh& m, bool detail) {
                     k.eaveC.withA(worn(k.wear * 1.3f)));
         if (k.quoins && wl.L > 1.5f && !far)
             for (float u : {0.f, wl.L - .38f}) wl.slab(m, u, u + .38f, b.base, top, 0, .03f, k.stone.mat, k.stone.c);
-        if (detail && !party && wl.L > 3 && k.eave != E_PARAPET) {  // gutter and downpipes
+        if (!k.pipes) {
+        } else if (detail && !party && wl.L > 3 && k.eave != E_PARAPET) {  // gutter and downpipes
             const float over = k.eave == E_STONE ? .3f : k.over + .05f, zg = k.eave == E_STONE ? top + .1f
                                                                              : k.eave == E_SLAB
                                                                                  ? top + .1f
@@ -1553,6 +1562,10 @@ void meshHome(const World& w, const Building& b, Mesh& m, bool detail) {
     rs.pitch = b.kind == BK::Apartment || b.kind == BK::Public ? .36f : b.pitch;
     rs.soffit = k.eave == E_WOOD ? k.eaveC : white;
     rs.gable = k.wall(floors - 1).mat;
+    rs.foot = elevationFoot(w, b);
+    if (const auto i = b.notes.find("soffit"); i != b.notes.end())
+        for (auto& w : words(i->second, ' '))
+            if (!isColour(w, rs.soffit)) isNumber(w, rs.thick);
     float ze = top + (k.eave == E_SLAB ? .17f + k.over * rs.pitch * (b.roof == RK::Flat ? 0.f : 1.f) : 0.f);
     const Terrace row = terraceOf(w, b);
     auto crown = [&](const Building& a, float z, const Face& f) {  // the roof, or its part of a roof over a whole row

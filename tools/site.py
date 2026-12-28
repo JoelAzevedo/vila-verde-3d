@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Puts the web site together: the page, the program, the one with threads, both editions for phones and the picture that links to the
-page show.
+"""Puts the web site together: the page, the program, the one with threads, both editions for phones, two pages of text about the model
+(web/pages) and what search engines and assistants read: titles, structured data, sitemap.xml and llms.txt.
 
     python3 tools/site.py build-web dist/site [build-threads build-phone build-light]
 
 tools/release.sh puts the result on the branch "gh-pages", from where GitHub Pages serves it.
 """
+import json
+import re
 import shutil
 import sys
 import urllib.parse
@@ -14,23 +16,132 @@ from pathlib import Path
 from standalone import ICON
 
 ADDRESS = "https://joelazevedo.github.io/vila-verde-3d-render/"
+REPOSITORY = "https://github.com/JoelAzevedo/vila-verde-3d-render"
 NAME = "Vila Verde 3D render"
+TITLE = "Modelo 3D de Vila Verde (Braga) à escala real | Vila Verde 3D render"
 ABOUT = ("Ande a pé por Vila Verde (Braga), à escala real, sem instalar nada. "
          "Walk through Vila Verde (Braga, Portugal) at real scale, with nothing to install.")
-HEAD = f"""<meta property="og:type" content="website">
+PICTURES = ("library", "alivio", "town", "praca", "overview")  # of docs/images, on the pages about the model
+MONTHS = {"pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(),
+          "en": "January February March April May June July August September October November December".split()}
+QUESTIONS = {
+    "pt": [
+        ("Existe um modelo 3D de Vila Verde?",
+         f'Sim. O Vila Verde 3D render mostra a vila em 3D, à escala real, e abre no navegador em <a href="{ADDRESS}">{ADDRESS}</a>. '
+         f'O código, os dados e as versões para descarregar estão em <a href="{REPOSITORY}">{REPOSITORY}</a>.'),
+        ("É preciso instalar alguma coisa?",
+         "Não. O modelo abre no navegador. Num telemóvel ou num tablet abre uma edição mais leve, com a vila até 900 m da biblioteca. "
+         "Também há um programa para Windows e uma versão que funciona sem internet."),
+        ("As casas são iguais às verdadeiras?",
+         "No centro, no bairro a nascente dele e no Santuário do Alívio, os edifícios foram copiados um a um. Nas outras zonas, só a "
+         "posição e o contorno são reais. No próprio modelo, o botão «O que é real» mostra a diferença."),
+        ("Posso usar o modelo, ou imagens dele, num trabalho ou num vídeo?",
+         f'Sim. O programa tem licença MIT e os dados têm licenças abertas. Mantenha os créditos da '
+         f'<a href="{REPOSITORY}/blob/main/LICENSE-DATA.md">lista de licenças</a>.'),
+        ("É um projeto oficial do município?",
+         "Não. É um projeto pessoal de Joel Azevedo e não uma página do Município de Vila Verde."),
+    ],
+    "en": [
+        ("Is there a 3D model of Vila Verde, Braga?",
+         f'Yes. Vila Verde 3D render shows the town in 3D at real scale and opens in the browser at <a href="{ADDRESS}">{ADDRESS}</a>. '
+         f'The code, the data and the versions to download are at <a href="{REPOSITORY}">{REPOSITORY}</a>.'),
+        ("Does anything have to be installed?",
+         "No. The model opens in the browser. A phone or a tablet gets a lighter edition with the town up to 900 m from the library. "
+         "There is also a program for Windows and a version that works without a network."),
+        ("Do the houses look like the real ones?",
+         "In the centre, in the quarter east of it and at the sanctuary of Alívio, the buildings were copied one by one. Elsewhere only "
+         "their position and outline are real. In the model itself, the button “What is real” shows the difference."),
+        ("May I use the model, or pictures of it, in my own work or a video?",
+         f'Yes. The program is under the MIT licence and the data are under open licences. Keep the credits of the '
+         f'<a href="{REPOSITORY}/blob/main/LICENSE-DATA.md">list of licences</a>.'),
+        ("Is it an official project of the municipality?",
+         "No. It is a personal project of Joel Azevedo and not a page of the municipality of Vila Verde."),
+    ],
+}
+
+
+def knowledge(version, day):
+    """What the page says about the model in the words of schema.org, for search engines and assistants."""
+    author = {"@type": "Person", "@id": ADDRESS + "#author", "name": "Joel Azevedo", "url": "https://github.com/JoelAzevedo"}
+    place = {"@type": "Place", "@id": ADDRESS + "#place", "name": "Vila Verde",
+             "address": {"@type": "PostalAddress", "addressLocality": "Vila Verde", "addressRegion": "Braga", "addressCountry": "PT"},
+             "geo": {"@type": "GeoCoordinates", "latitude": 41.64925, "longitude": -8.43605},
+             "sameAs": ["https://pt.wikipedia.org/wiki/Vila_Verde", "https://en.wikipedia.org/wiki/Vila_Verde"]}
+    model = {"@type": "3DModel", "@id": ADDRESS + "#model", "name": "Modelo 3D de Vila Verde, Braga, à escala real",
+             "alternateName": "3D model of Vila Verde, Braga, Portugal, at real scale", "url": ADDRESS, "contentUrl": ADDRESS,
+             "contentLocation": {"@id": place["@id"]}, "creator": {"@id": author["@id"]}, "thumbnailUrl": ADDRESS + "preview.jpg",
+             "license": REPOSITORY + "/blob/main/LICENSE-DATA.md", "uploadDate": "2026-12-25", "isAccessibleForFree": True}
+    app = {"@type": "WebApplication", "@id": ADDRESS + "#app", "name": NAME,
+           "alternateName": ["Modelo 3D de Vila Verde", "3D model of Vila Verde"], "url": ADDRESS, "description": ABOUT,
+           "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "WebGL 2",
+           "softwareVersion": version, "datePublished": "2026-12-25", "dateModified": day, "inLanguage": ["pt-PT", "en"],
+           "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+           "image": ADDRESS + "preview.jpg", "screenshot": ADDRESS + "images/library.jpg", "about": {"@id": place["@id"]},
+           "author": {"@id": author["@id"]}, "license": "https://opensource.org/license/mit", "sameAs": REPOSITORY}
+    code = {"@type": "SoftwareSourceCode", "@id": ADDRESS + "#code", "name": NAME, "codeRepository": REPOSITORY,
+            "programmingLanguage": "C++", "author": {"@id": author["@id"]}, "license": "https://opensource.org/license/mit",
+            "targetProduct": {"@id": app["@id"]}}
+    return [app, model, code, author, place]
+
+
+def head(address, title, about, locale, facts):
+    other = "en_GB" if locale == "pt_PT" else "pt_PT"
+    data = json.dumps({"@context": "https://schema.org", "@graph": facts}, ensure_ascii=False, separators=(",", ":"))
+    return f"""<meta property="og:type" content="website">
 <meta property="og:site_name" content="{NAME}">
-<meta property="og:title" content="{NAME}">
-<meta property="og:description" content="{ABOUT}">
-<meta property="og:url" content="{ADDRESS}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{about}">
+<meta property="og:url" content="{address}">
 <meta property="og:image" content="{ADDRESS}preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="pt_PT">
-<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale" content="{locale}">
+<meta property="og:locale:alternate" content="{other}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Joel Azevedo">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#d6c8ac">
-<link rel="canonical" href="{ADDRESS}">
+<link rel="canonical" href="{address}">
+<link rel="code-repository" href="{REPOSITORY}">
+<script type="application/ld+json">{data}</script>
 """
+
+
+def text_pages(root, target, version, day, icon):
+    """The pages about the model, which can be read without the program, and the lists for search engines and assistants."""
+    source = root / "web/pages"
+    stories = str(len(json.loads((root / "data/stories.json").read_text(encoding="utf-8"))))
+    (target / "images").mkdir()
+    for name in PICTURES:
+        shutil.copy(root / f"docs/images/{name}.jpg", target / "images")
+    shutil.copy(source / "page.css", target)
+    year, month, date = day.split("-")
+    marks = {"@VERSION@": version, "@DATE@": day, "@STORIES@": stories, "@REPOSITORY@": REPOSITORY, "@ADDRESS@": ADDRESS}
+    links = "".join(f'<link rel="alternate" hreflang="{code}" href="{ADDRESS}{folder}/">\n'
+                    for code, folder in (("pt-PT", "sobre"), ("en", "about"), ("x-default", "about")))
+    for code, folder, locale in (("pt", "sobre", "pt_PT"), ("en", "about", "en_GB")):
+        page = (source / f"{folder}.html").read_text(encoding="utf-8")
+        title, about = re.search(r"<title>(.*?)</title>", page)[1], re.search(r'name="description" content="(.*?)"', page)[1]
+        asked = {"@type": "FAQPage", "@id": f"{ADDRESS}{folder}/#questions", "inLanguage": "pt-PT" if code == "pt" else "en",
+                 "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<.*?>", "", a)}}
+                                for q, a in QUESTIONS[code]]}
+        name = MONTHS[code][int(month) - 1]
+        told = {"@HEAD@": f'<link rel="icon" href="data:image/svg+xml,{icon}">\n' + links
+                          + head(f"{ADDRESS}{folder}/", title, about, locale, knowledge(version, day) + [asked]),
+                "@FAQ@": "\n".join(f"<h3>{q}</h3>\n<p>{a}</p>" for q, a in QUESTIONS[code]),
+                "@DAY@": f"{int(date)} de {name} de {year}" if code == "pt" else f"{int(date)} {name} {year}"}
+        for mark, text in (told | marks).items():
+            page = page.replace(mark, text)
+        assert not re.search("@[A-Z]+@", page), f"web/pages/{folder}.html has a mark that nothing fills"
+        (target / folder).mkdir()
+        (target / folder / "index.html").write_text(page, encoding="utf-8")
+    text = (source / "llms.txt").read_text(encoding="utf-8")
+    for mark, word in marks.items():
+        text = text.replace(mark, word)
+    (target / "llms.txt").write_text(text, encoding="utf-8")
+    places = "".join(f"<url><loc>{ADDRESS}{folder}</loc><lastmod>{day}</lastmod></url>\n" for folder in ("", "sobre/", "about/"))
+    (target / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{places}</urlset>\n', encoding="utf-8")
 
 
 def main():
@@ -51,12 +162,26 @@ def main():
         size = f"@{folder.upper()}_BYTES@"
         assert page.count(size) == 1, "web/index.html has changed, adapt this script"
         page = page.replace(size, str((edition / "vila_verde.wasm").stat().st_size))
+    version = (root / "VERSION").read_text().strip()
+    day = re.search(r"^(\d{4}-\d\d-\d\d) ·", (root / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)[1]  # of the newest version
     if others:
         shutil.copy(root / "web/isolate.js", target)
-        page = page.replace("@VERSION@", (root / "VERSION").read_text().strip())
+        page = page.replace("@VERSION@", version)
     icon = urllib.parse.quote(ICON.replace("\n", ""), safe="/:=\" '").replace('"', "'")
-    assert page.count("</title>\n") == 1, "web/index.html has changed, adapt this script"
-    page = page.replace("</title>\n", f"</title>\n<link rel=\"icon\" href=\"data:image/svg+xml,{icon}\">\n{HEAD}")
+    ask = "Choose a language</p>\n"
+    assert page.count(f"<title>{NAME}</title>\n") == 1 and page.count(ask) == 1, "web/index.html has changed, adapt this script"
+    page = page.replace(f"<title>{NAME}</title>\n", f"<title>{TITLE}</title>\n<link rel=\"icon\" href=\"data:image/svg+xml,{icon}\">\n"
+                        + head(ADDRESS, TITLE, ABOUT, "pt_PT", knowledge(version, day)))
+    page = re.sub(r'(<meta name="description" content=").*?"',
+                  r'\1Modelo 3D interativo de Vila Verde (Braga), à escala real: ande a pé pelas ruas, no navegador, sem instalar nada. '
+                  r'Interactive 3D model of Vila Verde, Braga, Portugal, free and open source."', page, count=1)
+    page = page.replace(ask, ask[:-5] + '<small id="about"><a href="sobre/" hreflang="pt-PT" lang="pt-PT">Sobre o modelo</a>&ensp;·&ensp;'
+                        '<a href="about/" hreflang="en">About the model</a></small></p>\n')
+    page = page.replace("<body>\n", f"""<body>
+<noscript><h1>Modelo 3D de Vila Verde, Braga</h1><p>{ABOUT}</p><p><a href="sobre/">Sobre o modelo</a> · <a href="about/">About the model</a> ·
+<a href="{REPOSITORY}">GitHub</a></p></noscript>
+""")
+    text_pages(root, target, version, day, icon)
     (target / "index.html").write_text(page, encoding="utf-8")
     shutil.copy(root / "docs/images/preview.jpg", target)
     shutil.copy(root / "data/fonts/Inter-LICENSE.txt", target)

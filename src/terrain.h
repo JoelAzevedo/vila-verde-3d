@@ -13,6 +13,7 @@ struct Dem {  // ESRI ASCII grid in degrees
     std::vector<float> z;
     bool parse(const std::string& text);
     float sample(double lat, double lon) const;  // cubic B-spline
+    void soften(float metres);                   // evens out what is smaller than this: houses and trees
     bool holds(double lat, double lon) const {   // with a cell to spare on every side
         return lon > x0 + cs && lon < x0 + (nc - 2) * cs && lat > y0 + cs && lat < y0 + (nr - 2) * cs;
     }

@@ -38,6 +38,8 @@ No computador ou no telemóvel, sem instalar nada. / On a computer or a phone, w
 | ![O parque infantil e os plátanos do jardim / The playground and the planes of the park](docs/images/park.jpg) | ![A capela de Santo António no seu adro / The chapel of Santo António in its yard](docs/images/chapel.jpg) |
 | ![A capela do Senhor do Ribeiro / The small chapel of Senhor do Ribeiro](docs/images/ribeiro.jpg) | ![A academia de música, a antiga cadeia / The music academy, once the jail](docs/images/academy.jpg) |
 | ![Uma casa antiga com a pintura a cair, na Praça de Santo António / An old house losing its paint on Praça de Santo António](docs/images/street.jpg) | ![A Praça da República vista de cima / Praça da República from above](docs/images/roofs.jpg) |
+| ![O prédio ocre na curva da Avenida Marechal Humberto Delgado / The ochre building on the bend of Avenida Marechal Humberto Delgado](docs/images/bend.jpg) | ![A casa de lavoura de granito em Cagide / The granite farmhouse in Cagide](docs/images/farm.jpg) |
+| ![As casas em banda da Rua Prof. José Bento Morais Soares / The terrace in Rua Prof. José Bento Morais Soares](docs/images/terrace.jpg) | ![As moradias do outro lado da mesma rua / The villas on the other side of the same street](docs/images/villas.jpg) |
 | ![O monumento aos mortos da Grande Guerra / The memorial to the dead of the Great War](docs/images/memorial.jpg) | ![A praça da biblioteca à noite, à luz dos candeeiros / The square of the library at night, lit by its lamps](docs/images/night.jpg) |
 
 ![A vila e o vale do Homem, com as serras ao fundo / The town and the valley of the Homem, the hills behind](docs/images/overview.jpg)
@@ -46,14 +48,15 @@ No computador ou no telemóvel, sem instalar nada. / On a computer or a phone, w
 
 Vila Verde como modelo 3D à escala real: uma unidade no programa é um metro na vila.
 
-O modelo é um círculo com 2,75 km de raio à volta da biblioteca, em todas as direções: 24 km², com 7456 edifícios e 189 km de
+O modelo é um círculo com 2,75 km de raio à volta da biblioteca, em todas as direções: 24 km², com 7543 edifícios e 189 km de
 ruas. Apanha a vila toda e partes das freguesias vizinhas: Loureira, Turiz, Sabariz, Gême, Esqueiros, e Soutelo com o
 Santuário de Nossa Senhora do Alívio. A nascente passa o rio Homem e entra no concelho de Amares. À volta, até 36 km, estão as
 serras e os vales, com o relevo verdadeiro e as cores do que lá existe.
 
 **O centro e o resto não têm o mesmo rigor.** No centro, os 56 hectares da «zona central» que a câmara municipal definiu em
-2022, os edifícios foram feitos um a um a partir do que se vê na rua e do ar. O santuário também. Nas outras zonas, a posição e o
-contorno das casas são reais, mas as fachadas são típicas da região e não cópias das verdadeiras. Está tudo explicado em
+2022, os edifícios foram feitos um a um a partir do que se vê na rua e do ar. O santuário também, e desde a versão 3.2.0 o bairro a
+nascente do centro, entre a Avenida Marechal Humberto Delgado e Cagide. Nas outras zonas, a posição e o contorno das casas são
+reais, mas as fachadas são típicas da região e não cópias das verdadeiras. Está tudo explicado em
 [O que é real e o que é estimado](#o-que-é-real-e-o-que-é-estimado).
 
 Está escrito em C++17 com OpenGL. Pode sobrevoar a vila ou andar pelas ruas, ler a história dos sítios por onde passa, mudar
@@ -73,7 +76,7 @@ para cada língua. Enquanto carrega, borda uma videira e conta factos da histór
 | | Ficheiro | Como se abre |
 |---|---|---|
 | **Na internet** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Abre logo no navegador, sem descarregar nem instalar nada. Num computador abre o círculo inteiro. Num telemóvel ou tablet abre uma edição mais leve, com a vila até 900 m da biblioteca e com comandos para os dedos. Funciona num iPhone 17. Se um aparelho não aguentar tanto, a página volta a abrir só com o centro, até 380 m. |
-| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 34 MB | Duplo clique. Não se instala nada. Precisa do Windows 10 ou 11 de 64 bits e de uma placa gráfica com OpenGL 3.3. |
+| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 35 MB | Duplo clique. Não se instala nada. Precisa do Windows 10 ou 11 de 64 bits e de uma placa gráfica com OpenGL 3.3. |
 | **Navegador** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 29 MB | Abra o `.zip` e faça duplo clique na página que está lá dentro. Funciona no Chrome, no Edge e no Firefox, mesmo sem internet. O Safari ainda não foi experimentado. |
 
 Estes dois links dão sempre a versão mais recente. As versões numeradas, com os links de cada uma e o que mudou, estão em
@@ -99,17 +102,17 @@ Só é contado o que está numa fonte, e quando as fontes não chegam, o texto d
 | Parte do modelo | De onde vem |
 |---|---|
 | Limite do modelo | Um círculo com 2,75 km de raio à volta da biblioteca, o suficiente para apanhar o Santuário do Alívio. O centro, feito casa a casa, é a «zona central» do programa estratégico de reabilitação urbana de Vila Verde, de novembro de 2022, lida à vista no mapa da câmara à escala 1:5000. |
-| Terreno do centro | **Medido por topógrafos.** 889 altitudes lidas nas plantas da câmara: 787 num levantamento à escala 1:1000, com um erro até 40 cm, e 102 num mapa à escala 1:10 000, nas zonas a que o primeiro não chega. Outras 621, em dez sítios, foram estimadas em imagens da rua. Metade do terreno do modelo fica a menos de 10 cm dos pontos do levantamento e nove em cada dez a menos de 46 cm. |
-| Terreno à volta | **Medido por satélites.** O modelo europeu EU-DEM, do programa Copernicus, com um ponto a cada 25 m. As serras ao longe vêm de dados da NASA. |
-| Contornos e telhados de 1328 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
-| Contornos dos outros 6128 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap. A posição é real. A altura e o telhado são estimados. |
-| Fachadas de 425 edifícios, quase todos no centro | **Vistas uma a uma no Street View** e apontadas abertura a abertura: pisos e respetivas alturas, janelas, portas, montras, varandas e o tipo de guarda, molduras de granito, azulejos, cores, beirais, toldos, desgaste. As 24 casas dos dois lados da Praça da República, as 15 do lado nascente da Praça 5 de Outubro e o quarteirão da Rua 24 de Outubro em frente à câmara foram medidos em imagens da rua, com um erro de cerca de 10 cm, e desenhados peça a peça. Uma delas, o Edifício Gomes, é nova: os pisos de cima seguem a imagem que o construtor publicou. Os lados que não se veem da rua são estimados. |
+| Terreno do centro | **Medido por topógrafos.** 787 altitudes lidas num levantamento da câmara à escala 1:1000, com um erro até 40 cm. Metade do terreno do modelo fica a menos de 12 cm desses pontos e nove em cada dez a menos de 46 cm. Outras 781 altitudes foram estimadas em imagens da rua, nas ruas a que o levantamento não chega. |
+| Terreno à volta | **Medido por satélites e corrigido com o mapa da câmara.** O modelo europeu EU-DEM, do programa Copernicus, tem um ponto a cada 25 m, mas aqui erra em média 3 m, e até 19 m nos montes. Por isso foi acertado por 476 altitudes do mapa da câmara à escala 1:10 000, até onde este chega. As serras ao longe vêm de dados da NASA. |
+| Contornos e telhados de 1450 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
+| Contornos dos outros 6093 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap. A posição é real. A altura e o telhado são estimados. |
+| Fachadas de 551 edifícios, no centro e a nascente dele | **Vistas uma a uma no Street View** e apontadas abertura a abertura: pisos e respetivas alturas, janelas, portas, montras, varandas e o tipo de guarda, molduras de granito, azulejos, cores, beirais, toldos, desgaste. Em cerca de 120 deles as fachadas foram medidas em imagens da rua e desenhadas peça a peça: as 24 casas dos dois lados da Praça da República, as 15 do lado nascente da Praça 5 de Outubro e o quarteirão da Rua 24 de Outubro em frente à câmara, com um erro de cerca de 10 cm, e mais de 70 edifícios do bairro a nascente do centro, com um erro de cerca de 30 cm. Uma delas, o Edifício Gomes, é nova: os pisos de cima seguem a imagem que o construtor publicou. Os lados que não se veem da rua são estimados. |
 | Fachadas dos outros edifícios | **Estimadas.** Fora do centro, as janelas, as varandas, as cores e os materiais são os habituais na região e não os de cada casa. No centro, os anexos, armazéns e casas que não se veem de nenhuma rua ficam com as paredes lisas, tal como duas casas que o Street View tem desfocadas. |
 | Biblioteca, câmara municipal, tribunal, solar de granito, igreja matriz, igreja velha, Casa do Conhecimento, academia de música, capelas de Santo António e do Senhor do Ribeiro, portal antigo, café e posto de turismo, posto de combustível, quartel dos bombeiros, os dois prédios em frente ao hospital, Praça do Município, avenida dos plátanos, jardim, monumentos e fontes; no Alívio, a igreja, a capela, o adro, a alameda e o parque | **Modelados um a um** a partir de imagens do Street View de 2024 e 2026. As alturas e os pormenores foram medidos à vista, com um erro de cerca de meio metro junto ao chão e de um ou dois metros nas torres. |
 | Obras de artistas vivos ou recentes: o relevo do tribunal, a estátua do Professor Machado Vilela, o monumento aos Lenços de Namorados, o casal em bronze, a boneca do parque infantil com as suas pinturas, a fonte de aço entrançado da rotunda, as lâminas de aço junto à escola secundária, o bombeiro, a imagem do nicho e as imagens de Nossa Senhora no Alívio | **De desenho próprio.** Estão no sítio certo, com o tamanho, o material e o tema dos verdadeiros, mas não são cópias. |
 | Ruas, caminhos, ribeiros, paragens de autocarro, nomes | **Do mapa.** OpenStreetMap. A largura das ruas segue o tipo de rua, menos nas que foram medidas na fotografia aérea. |
 | Pavimento, passeios, lugares de estacionamento, muros, gradeamentos, sebes, portões e jardins | **Vistos em imagens ao nível da rua** em parte das ruas e colocados sobre a fotografia aérea. Nas outras seguem o que é habitual na região. Os cruzamentos do centro foram desenhados um a um sobre a fotografia aérea, e depois tudo o que há entre as ruas, quadrado a quadrado: quintais, pátios, acessos, anexos. Fora do centro, quase tudo isto é estimado. |
-| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2184 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
+| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2279 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
 | Campos e bosques à volta | **Da carta oficial** de uso do solo de 2025, que diz o que há em cada terreno: pinhal, eucaliptal, vinha, milho, prado. As 240 000 árvores são postas pelo programa. |
 | Materiais das paredes, dos telhados e do chão | **Digitalizações de materiais iguais**, com a cor de cada casa. Não são fotografias das próprias paredes. |
 | Carros, pessoas, candeeiros, bancos, plantas dos jardins privados | **Estimados.** É o programa que os coloca. Os carros não são de nenhuma marca e as pessoas não são ninguém em particular. |
@@ -250,7 +253,7 @@ secundária está na lista «Ir para».
 
 Este comando compara o modelo com as distâncias no elipsoide WGS84, o mesmo que o GPS usa, para os 13 661 pontos do mapa. O maior
 erro é de 20 cm, na borda, a 2,75 km da biblioteca. Compara também o terreno já acabado, com as ruas niveladas, com 787 pontos do
-levantamento topográfico: o desvio típico é de 30 cm. Anda encostado a 18 655 fachadas e mede quanto a vista se afasta de uma
+levantamento topográfico: o desvio típico é de 32 cm. Anda encostado a 18 629 fachadas e mede quanto a vista se afasta de uma
 linha reta. Depois percorre 176 km a pé e 280 km no ar em direções ao acaso, aos saltos e a correr, e confirma que nunca se
 entra num edifício nem se fica preso. Por fim, vê se algum carro parado está dentro de outro ou de uma casa, se as rodas assentam
 no chão e se os carros que andam tocam nalgum. `ctest --test-dir build` faz a mesma verificação.
@@ -351,7 +354,7 @@ Cada versão ocupa cerca de 60 MB no ramo `downloads`. Para obter só o código,
 | `src/roads.cpp` | Ruas, passeios, lancis, marcas, passadeiras, pontes, água; nivela o terreno à volta |
 | `src/town.cpp`, `src/buildings.cpp` | Decidem o que é cada edifício; pavilhões, edifícios públicos e telhados |
 | `src/front.cpp`, `src/yards.cpp` | Fachadas a partir dos apontamentos feitos na rua; muros, gradeamentos, sebes, portões e árvores talhadas |
-| `src/elevation.cpp`, `data/fronts.txt` | As fachadas das praças da República e 5 de Outubro e da Rua 24 de Outubro, peça a peça, a partir das suas medidas |
+| `src/elevation.cpp`, `data/fronts.txt` | As fachadas das praças da República e 5 de Outubro, da Rua 24 de Outubro e do bairro a nascente do centro, peça a peça, a partir das suas medidas |
 | `src/library.cpp`, `src/court.cpp`, `src/pavilion.cpp` | Biblioteca; tribunal; café e posto de turismo |
 | `src/townhall.cpp`, `src/civic.cpp`, `src/square.cpp`, `src/bank.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Câmara municipal; academia de música; Praça do Município; o prédio do banco na esquina da praça; igreja matriz e o seu adro; outras igrejas |
 | `src/chapel.cpp`, `src/park.cpp`, `src/gateway.cpp`, `src/fountain.cpp`, `src/station.cpp`, `src/carve.h` | As duas capelas; monumentos, fontes, parque infantil e canteiros do jardim; o portal antigo; a fonte de aço da rotunda; o posto de combustível e o que está à beira da estrada; o que ajuda a talhar pedra e ferro |
@@ -375,7 +378,7 @@ Cada versão ocupa cerca de 60 MB no ramo `downloads`. Para obter só o código,
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | O trabalho feito à parte enquanto se anda: pormenores, paredes e caminhos do que está à frente; os materiais feitos de antemão; a memória repartida pelos processadores no navegador |
 | `src/film.cpp` | Os passeios para filmar |
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | O limite de imagens por segundo; o que fica guardado de uma vez para a outra; um ensaio do limite com ecrãs de muitos tipos |
-| `web/` | Página à volta da versão para o navegador, com o seu próprio ecrã de carregamento; `isolate.js`, que lhe dá todos os processadores |
+| `web/` | Página à volta da versão para o navegador, com o seu próprio ecrã de carregamento; `isolate.js`, que lhe dá todos os processadores; `pages/`, a apresentação do modelo em português e em inglês e o `llms.txt` |
 | `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Criam e publicam uma versão; juntam a versão para o navegador num só ficheiro; preparam a página da internet; reduzem os dados à parte que cabe nas edições para telemóveis; comprimem os dados maiores |
 | `tools/clip_region.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Recortam dados novos do mapa para esta área; criam os materiais a partir das digitalizações; criam as pessoas; esculpem as estátuas; bordam o brasão; desenham o ícone |
 
@@ -417,14 +420,15 @@ ponto de interesse.
 
 Vila Verde as a 3D model at real size: one unit in the program is one metre in the town.
 
-The model is a circle, 2.75 km around the library in every direction: 24 km² with 7,456 buildings and 189 km of streets. It takes in
+The model is a circle, 2.75 km around the library in every direction: 24 km² with 7,543 buildings and 189 km of streets. It takes in
 the whole town and parts of the parishes around it: Loureira, Turiz, Sabariz, Gême, Esqueiros, and Soutelo with the sanctuary of
 Nossa Senhora do Alívio. In the east it crosses the river Homem into the municipality of Amares. Around it, as far as 36 km, lie the
 hills and valleys, with their true relief and the colours of what is there.
 
 **The centre and the rest are not equally exact.** In the centre, the 56 hectares of the "central zone" that the town council set
-in 2022, the buildings were made one by one from what can be seen from the street and from the air. So was the sanctuary. Everywhere
-else the position and outline of the houses are real, but their fronts are typical of the region and not copies of the real ones.
+in 2022, the buildings were made one by one from what can be seen from the street and from the air. So was the sanctuary, and since
+version 3.2.0 the quarter east of the centre, between Avenida Marechal Humberto Delgado and Cagide. Everywhere else the position and
+outline of the houses are real, but their fronts are typical of the region and not copies of the real ones.
 [What is real and what is estimated](#what-is-real-and-what-is-estimated) has the details.
 
 Written in C++17 with OpenGL. You can fly over the town or walk through its streets, read the story of the places you pass,
@@ -444,7 +448,7 @@ each one are in [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
 | | File | How to open it |
 |---|---|---|
 | **On the web** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Opens straight in the browser, with nothing to download or install. On a computer it opens the whole circle. On a phone or tablet it opens a lighter edition, with the town up to 900 m from the library and controls for fingers. It works on an iPhone 17. If a device cannot take that much, the page opens again with the centre alone, up to 380 m. |
-| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 34 MB | Double click. Nothing is installed. Needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3. |
+| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 35 MB | Double click. Nothing is installed. Needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3. |
 | **Browser** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 29 MB | Open the `.zip` and double click the page inside it. Works in Chrome, Edge and Firefox, even without an internet connection. Safari has not been tried yet. |
 
 These two links always give the newest version. The numbered versions, each with its own links and what changed, are in
@@ -470,17 +474,17 @@ Only what a source says is told, and where the sources fall short, the text says
 | Part of the model | Where it comes from |
 |---|---|
 | Edge of the model | A circle, 2.75 km around the library, just wide enough to take in the sanctuary of Alívio. The centre, which was made house by house, is the "zona central" of the strategic programme for the urban renewal of Vila Verde, November 2022, read by eye from the council's map at 1:5,000. |
-| Ground of the centre | **Measured by surveyors.** 889 heights read from the council's plans: 787 in a survey at 1:1,000, good to 40 cm, and 102 on a map at 1:10,000 where the first does not reach. Another 621, in ten places, were judged on street pictures. Half of the model's ground is within 10 cm of the survey's points and nine in ten within 46 cm. |
-| Ground around it | **Measured by satellites.** The European model EU-DEM of the Copernicus programme, with a point every 25 m. The hills in the distance come from NASA data. |
-| Outlines and roofs of 1,328 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
-| Outlines of the other 6,128 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap. Their position is real. Height and roof are estimated. |
-| Fronts of 425 buildings, nearly all in the centre | **Looked at one by one in Street View** and noted opening by opening: floors and their heights, windows, doors, shop windows, balconies and the kind of railing, granite frames, tiles, colours, eaves, awnings, wear. The 24 houses on both sides of Praça da República, the 15 on the east side of Praça 5 de Outubro and the block on Rua 24 de Outubro opposite the town hall were measured on street pictures, to about 10 cm, and drawn piece by piece. One of them, Edifício Gomes, is new: its upper storeys follow the picture that its builder published. Sides that cannot be seen from a street are estimated. |
+| Ground of the centre | **Measured by surveyors.** 787 heights read from a survey of the council at 1:1,000, good to 40 cm. Half of the model's ground is within 12 cm of its points and nine in ten within 46 cm. Another 781 heights were judged on street pictures, in streets that the survey does not reach. |
+| Ground around it | **Measured by satellites and corrected with the council's map.** The European model EU-DEM of the Copernicus programme has a point every 25 m, but it is 3 m off on average here, and up to 19 m on the hills. So it was put right with 476 heights from the council's map at 1:10,000, as far as that map goes. The hills in the distance come from NASA data. |
+| Outlines and roofs of 1,450 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
+| Outlines of the other 6,093 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap. Their position is real. Height and roof are estimated. |
+| Fronts of 551 buildings, in the centre and east of it | **Looked at one by one in Street View** and noted opening by opening: floors and their heights, windows, doors, shop windows, balconies and the kind of railing, granite frames, tiles, colours, eaves, awnings, wear. The fronts of about 120 of them were measured on street pictures and drawn piece by piece: the 24 houses on both sides of Praça da República, the 15 on the east side of Praça 5 de Outubro and the block on Rua 24 de Outubro opposite the town hall, to about 10 cm, and more than 70 buildings of the quarter east of the centre, to about 30 cm. One of them, Edifício Gomes, is new: its upper storeys follow the picture that its builder published. Sides that cannot be seen from a street are estimated. |
 | Fronts of the other buildings | **Estimated.** Outside the centre, the windows, balconies, colours and materials are those usual in the region, not those of each house. In the centre, the annexes, sheds and houses that no street has a view of keep plain walls, like two houses that are blurred in Street View. |
 | Library, town hall, court, granite manor, parish church, old church, House of Knowledge, music academy, chapels of Santo António and Senhor do Ribeiro, old gateway, café and tourist office, filling station, fire station, the two buildings opposite the hospital, Praça do Município, plane avenue, park, monuments and fountains; at Alívio the church, the chapel, the yard, the avenue and the park | **Modelled one by one** after Street View pictures of 2024 and 2026. Heights and details were measured by eye, good to about half a metre near the ground and one or two metres on the towers. |
 | Works of living or recent artists: the relief on the courthouse, the statue of Professor Machado Vilela, the memorial to the lovers' handkerchiefs, the bronze couple, the doll in the playground with her paintings, the woven steel fountain of the roundabout, the steel blades by the secondary school, the fireman, the picture in the shrine and the images of Our Lady at Alívio | **Of our own design.** They stand in the right place, with the size, material and subject of the real ones, but they are not copies. |
 | Streets, paths, streams, bus stops, names | **Mapped.** OpenStreetMap. Street widths follow the type of street, except where they were measured on the aerial photo. |
 | Road surfaces, pavements, parking bays, walls, railings, hedges, gates and gardens | **Seen on street pictures** in part of the streets and placed on the aerial photo. In the others they follow what is usual in the region. The junctions of the centre were drawn one by one on the aerial photo, and then everything between the streets, square by square: gardens, yards, drives, annexes. Outside the centre nearly all of this is estimated. |
-| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,184 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
+| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,279 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
 | Fields and woods around | **From the official map** of land use of 2025, which tells what is on each piece of land: pines, eucalyptus, vines, maize, meadow. The 240,000 trees are placed by the program. |
 | Materials of walls, roofs and ground | **Scans of the same kind of material**, in the colour of each house. They are not photos of the walls themselves. |
 | Cars, people, lamps, benches, plants in private gardens | **Estimated.** The program places them. The cars are of no make and the people are nobody in particular. |
@@ -620,7 +624,7 @@ list "Go to".
 
 This compares the model with distances on the WGS84 ellipsoid, the one GPS uses, for all 13,661 map points. The largest error is
 20 cm, at the edge, 2.75 km from the library. It also compares the finished ground, with its levelled streets, with 787 points of
-the survey: the typical difference is 30 cm. It walks along 18,655 fronts and measures how far the view strays from a straight line.
+the survey: the typical difference is 32 cm. It walks along 18,629 fronts and measures how far the view strays from a straight line.
 Then it goes 176 km on foot and 280 km through the air in random directions, running and jumping, and makes sure that it never
 ends up inside a building and never gets stuck. Last, it looks whether any parked car stands in another one or in a house, whether
 its wheels are on the ground and whether the driving cars touch any. `ctest --test-dir build` runs the same check.
@@ -722,7 +726,7 @@ Each version takes about 60 MB in the branch `downloads`. To get the code alone,
 | `src/roads.cpp` | Streets, pavements, kerbs, markings, crossings, bridges, water; levels the ground around them |
 | `src/town.cpp`, `src/buildings.cpp` | Decide what each building is; halls, public buildings and roofs |
 | `src/front.cpp`, `src/yards.cpp` | House fronts from the notes taken in the street; walls, railings, hedges, gates and clipped trees |
-| `src/elevation.cpp`, `data/fronts.txt` | The fronts of Praça da República, Praça 5 de Outubro and Rua 24 de Outubro, piece by piece, from their measurements |
+| `src/elevation.cpp`, `data/fronts.txt` | The fronts of Praça da República, Praça 5 de Outubro, Rua 24 de Outubro and the quarter east of the centre, piece by piece, from their measurements |
 | `src/library.cpp`, `src/court.cpp`, `src/pavilion.cpp` | Library; courthouse; café and tourist office |
 | `src/townhall.cpp`, `src/civic.cpp`, `src/square.cpp`, `src/bank.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Town hall; music academy; Praça do Município; the bank building at the corner of the square; the parish church with its terrace; other churches |
 | `src/chapel.cpp`, `src/park.cpp`, `src/gateway.cpp`, `src/fountain.cpp`, `src/station.cpp`, `src/carve.h` | The two chapels; monuments, fountains, playground and beds of the park; the old gateway; the steel fountain of the roundabout; the filling station and what stands beside the road; tools for carving stone and iron |
@@ -746,7 +750,7 @@ Each version takes about 60 MB in the branch `downloads`. To get the code alone,
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | The work that is done on the side while one moves: details, walls and ways of what lies ahead; the materials made ahead; memory shared out among the processors in a browser |
 | `src/film.cpp` | The walks to be filmed |
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | The limit of pictures a second; what is remembered from one time to the next; a trial of the limit with screens of many kinds |
-| `web/` | The page around the browser version, with a loading screen of its own; `isolate.js`, which gives it all processors |
+| `web/` | The page around the browser version, with a loading screen of its own; `isolate.js`, which gives it all processors; `pages/`, the text about the model in Portuguese and English, and `llms.txt` |
 | `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Make and publish a version; pack the browser version into one file; put the web page together; cut the data down to the part that the editions for phones hold; squeeze the larger data |
 | `tools/clip_region.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Cut fresh map data for the area; build the materials from the scans; make the people; sculpt the statues; embroider the coat of arms; draw the icon |
 

@@ -83,8 +83,8 @@ them, and its list `COVER` tells what the numbers mean. Where nobody has mapped 
 
 ## Traced by eye on the aerial photo of 2025
 
-`data/traced.geojson` has 8,639 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
-Direção-Geral do Território publishes under CC BY 4.0: 1,321 building outlines with their roofs, 2,184 single trees, car
+`data/traced.geojson` has 9,297 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
+Direção-Geral do Território publishes under CC BY 4.0: 1,459 building outlines with their roofs, 2,279 single trees, car
 parks, lawns, fields, vineyards, pools, solar panels, garden walls, and the beds, walls and paving strips of Praça do
 Município. The photo itself was not copied into the repository.
 
@@ -100,7 +100,7 @@ the changes at the next start. Useful properties of a building:
 
 ### House fronts
 
-610 buildings carry notes, opening by opening. 330 of them come from street pictures; the other 280 stand where no street sees
+783 buildings carry notes, opening by opening. 465 of them come from street pictures; the other 318 stand where no street sees
 them, are marked `unseen` and have plain walls. The other buildings of the model have no notes: the program gives them a height, a
 roof, windows, doors, balconies, colours and materials after what is usual in the region, by their size and by what the land-use map
 says about the place. `src/front.h` explains the notation. An example:
@@ -117,12 +117,12 @@ share one long balcony of iron scrolls, and another tall window.
 |---|---|
 | `storeys` | Height of each floor in metres, from the ground up |
 | `side0`, `side1` … | Pattern of each side, floor by floor, from left to right as seen from outside. `side0` is the first edge of the outline |
-| `walls`, `walls1` … | Material and colour for each floor; with a number, for one side only. `plaster`, `rough`, `tile`, `tile15`, `glazedbrick`, `mosaic`, `azulejo`, `slabs`, `brick`, `ashlar`, `rubble`, `split`, `granite`, `concrete`, `metal`, `panel`, `wood` |
+| `walls`, `walls1` … | Material and colour for each floor; with a number, for one side only. `plaster`, `rough`, `tile`, `tile15`, `glazedbrick`, `mosaic`, `azulejo`, `slabs`, `brick`, `ashlar`, `sawn` (long sawn blocks), `rubble`, `split`, `pointed` and `pointedrubble` (blocks and rubble with their joints filled with white mortar, which goes grey with `wear`), `crazy` (flat stones of every shape), `facing` (slim bricks), `granite`, `concrete`, `metal`, `ribs` (sheets with upright ribs), `panel`, `wood` |
 | `stone`, `base` | Frames of the openings: material, width, `quoins`, `course`; height and material of the plinth |
 | `frames`, `shutters` | Colour and division of the windows; `roller` or `leaves`, colour, share that is closed |
 | `balconies` | `bars`, `lattice`, `scrolls`, `flat`, `tubes`, `glass`, or `solid` and `low` with a material; colour, depth, `rail`, `slab`; `hung` for baskets of bars without a floor of their own |
 | `eaves`, `arcade`, `attic` | `tiles`, `slab`, `stone`, `parapet`, `wood`; depth and columns; top floor that stands back: how far, how high, how much higher its roof is at the rear, its material and colour, `front` if only on the side of the street, `blind` without windows |
-| `signs`, `awnings`, `pipes`, `doors`, `panels`, `accent2` | Colours; `awnings` with `front` hang on the side of the street only |
+| `signs`, `awnings`, `pipes`, `doors`, `panels`, `accent2` | Colours; `awnings` with `front` hang on the side of the street only; `pipes` = `none`: no gutters and no rain pipes |
 | `jetty` | The upper storeys stand out over the street: how far, how far they hang down below their floor, the colour of the boards underneath, and the sides, such as `.55 .55 #683e2a s0 s1` |
 | `bands` | Material of the strips below and above the windows of the upper floors, with their heights |
 | `louvres` | Flat sunshades over the windows: colour and depth |
@@ -135,16 +135,18 @@ share one long balcony of iron scrolls, and another tall window.
 | `level` | Metres east and north of the library: the heights of all drawn sides count from the ground at that place. With `=` before it, a height above the sea |
 | `crown` | Corners of the tiled roof, metres east and north of the library, where it covers only part of the building; the rest is flat |
 | `fall` | A roof with a single slope: heading in which it falls, and by how many metres |
+| `planes`, `soffit` | A roof told plane by plane: the corners of each as `u,w,z`, along the front from its left end, into the depth of the house and above the level its heights count from; planes are kept apart by `;` and may begin with `metal#…` or `concrete#…`. The walls rise to the tiles. Colour underneath and thickness of the roof |
+| `yard`, `plot` | What parts the garden from the street, in the words of a `fence`, with `gate`, `door` and `side` for the walls towards the neighbours; what lies in the garden: `lawn`, `paved` or `none` |
 | `row` | Houses with the same word share one roof |
 
 A balcony written as `B5!` has a tray of concrete above it, the shape of the balcony once more.
 
 ### Fronts drawn piece by piece
 
-Thirty-nine houses and a whole block follow `data/fronts.txt` instead of such notes: thirteen on the west side of Praça da República, from the
+130 outlines follow `data/fronts.txt` instead of such notes: thirteen houses on the west side of Praça da República, from the
 pharmacy to the pastry shop at the northern corner, eleven on its east side, from Edifício Gomes to Praça 5 de Outubro, and
-fifteen on the east side of Praça 5 de Outubro, from the corner opposite the filling station to Beco da Oliveira; and the block on
-Rua 24 de Outubro opposite the town hall, on all four sides. There every
+fifteen on the east side of Praça 5 de Outubro, from the corner opposite the filling station to Beco da Oliveira; the block on
+Rua 24 de Outubro opposite the town hall, on all four sides; and 82 in the quarter east of the centre, where some houses are made of two or three parts. There every
 frame, leaf, railing, step, gutter and lantern has its own place in metres: first along the front from its left end, then above
 the pavement. A building takes a front with the property `drawn0` = its name, for the first side of its outline, `drawn1` for
 the second and so on, and `drawnA` for the top floor that stands back; the other sides and the roof keep their notes.
@@ -171,19 +173,27 @@ Praça 5 de Outubro is shown as it was in June 2026, when numbers 84 to 90 had j
 of clean granite, a storey of ribbed metal and a roof terrace behind them. The corner house opposite the filling station stood
 under scaffolding that month and is shown as it was in June 2022.
 
+The quarter east of the centre lies between Avenida Marechal Humberto Delgado, Rua Fausto Feio, Rua Rainha Santa Isabel, Rua Dr.
+Domingos da Silva Pereira, Cachada and Cagide. Its fronts were measured on pictures of May 2024, most of them on two or three taken
+from different places. They are good to about 30 cm. The place that a picture states for its camera is not exact: in Rua Prof. José
+Bento Morais Soares all of them are 1.3 m out in the same direction. Such an error shows when the same window is measured from two
+places, or when doors come out lower than doors are, and was put right before anything was drawn. One house at 94 Avenida do
+Autarca, one in Beco da Cachada and one in Rua de Fáfias are blurred in the pictures and keep plain walls. The old house at 746 Rua
+António Augusto Costa is shown as it stands, with part of its roof gone.
+
 | Word | What it makes |
 |---|---|
 | `front NAME LENGTH` | Begins a front: `top`, the height of its walls; `foot`, how far it reaches below the pavement; `wear` |
 | `skin u0 u1 z0 z1 o FACE` | A wall: from where to where, how high, how far it stands out. Openings are cut out of it by themselves |
-| `window`, `door`, `shop`, `shutter`, `vent`, `void`, `hole` | An opening `u0 u1 z0 z1`. `in` is how deep it sits, `trim` the width of its frame of stone, `proud` how far that stands out; `rise` makes an arch, `cols`, `rows`, `fan`, `bars` divide it, `blind` closes part of it, `leaves` and `panels` belong to doors, `look` and `kind` choose what is behind the glass |
+| `window`, `door`, `shop`, `shutter`, `vent`, `void`, `hole` | An opening `u0 u1 z0 z1`. `in` is how deep it sits, `trim` the width of its frame of stone, `proud` how far that stands out; `rise` makes an arch, `cols`, `rows`, `fan`, `bars` divide it, `blind` closes part of it, `leaves` and `panels` belong to doors, `look` and `kind` choose what is behind the glass. A `void` with `open` = `l`, `r` or `lr` has no wall on that side |
 | `slats`, `open` on a `shop` | A blind behind the glass, its colour and how far it is up |
-| `box`, `plate`, `mould`, `knob` | A block; a flat piece with a free outline, torn if it has `rag`; a profile that runs along the front, such as a cornice; a turned stone ball or button |
+| `box`, `plate`, `mould`, `knob` | A block, which with `joint` = height, length and `1` shows joints between its stones, unbonded; a flat piece with a free outline, torn if it has `rag`; a profile that runs along the front, such as a cornice; a turned stone ball or button |
 | `course z0 z1 FACE : a,b …` | A row of single stones from `a` to `b`, each with a shade of its own and uneven edges |
-| `balcony`, `rail` | A slab with its profile and railing; a railing alone. `round` takes the corners off a slab, `way` gives its outline corner by corner, `horn` and `swell` bend a railing outwards |
+| `balcony`, `rail` | A slab with its profile and railing; a railing alone. `round` takes the corners off a slab, `way` gives its outline corner by corner, `open` leaves a gap in its railing from here to there, `horn` and `swell` bend a railing outwards |
 | `grime u0 u1 z0 z1 FACE` | Dirt that runs down a wall from an edge: its two colours, `much` of it, and in how many `runs`; `grime` on a balcony does it for its slab |
 | `iron NAME`, `stroke` | The pattern of a railing, one cell of it, as strokes of flat iron |
 | `letters`, `awning`, `lamp`, `leaf`, `cooler` | Words in plain letters; awnings, with `stripes` if they have some; lanterns on a bracket; louvred shutters that stand open; air conditioners |
-| `pipe`, `gutter`, `tiles`, `wire` | Downpipes; gutters; a row of roof tiles; cables from one point to another |
+| `pipe`, `gutter`, `tiles`, `wire`, `tube` | Downpipes; gutters; a row of roof tiles; cables from one point to another; a round bar from one point to another, which may lead away from the wall |
 | `stone`, `joinery`, `doors`, `irons`, `pointing`, `wear` | What the pieces after them are made of |
 | `plane` | Moves the pieces after it in or out |
 | `again N du= dz= { … }` | Repeats what stands in the braces, one step further each time |
@@ -196,7 +206,7 @@ courses.
 
 | Kind | What it does |
 |---|---|
-| `street` | Changes an OpenStreetMap way: `width` of the carriageway, `walk` of the pavement, `bays` such as `left 5 18 144` (side, depth, from and to in metres along the way; `5.4/33` lets the bays slant by 33 degrees, `@2.8` sets the distance from one to the next), `surface`, `laid` for the direction of the setts, `moved` if the line itself, with all its corners, replaces the mapped one, `posts` = `0` where the houses carry the lanterns, `middle` = `solid` for an unbroken line in the middle |
+| `street` | Changes an OpenStreetMap way: `width` of the carriageway, `walk` of the pavement, `bays` such as `left 5 18 144` (side, depth, from and to in metres along the way; `5.4/33` lets the bays slant by 33 degrees, `@2.8` sets the distance from one to the next), `surface`, `laid` for the direction of the setts, `moved` if the line itself, with all its corners, replaces the mapped one, `posts` = `0` if the program puts no lamps there, `a` behind the depth of a bay for bays of asphalt with painted lines, `middle` = `solid` for an unbroken line in the middle |
 | `cubes` | Shade of the granite cubes on the pavements inside it |
 | `paved`, `bed`, `island`, `mark` | Yards of concrete, tiles, setts or asphalt; small lawns with an edge, with `rim` one of granite as wide as it says, and with `look` = `soil` bare earth; traffic islands; painted lines with a `dash` |
 | `inset`, `sign` | Cubes of another colour let into a street, for crossings, or other paving: `look` is `white`, `concrete`, `slabs`, `asphalt` or `cubes`; the sign beside a crossing |
@@ -205,17 +215,20 @@ courses.
 | `lane`, `pavement` | The carriageway and the raised pavements of such a junction |
 | `terrace`, `pit` | Ground raised or sunk to the height `level`, with its walls |
 | `zebra` | A crossing from kerb to kerb: `length` along the street, `step` from stripe to stripe, `stripe` its width, `turn` its heading; `paint` = `0` if the stripes are of white cubes, drawn as `inset` |
-| `fence` | A garden wall, railing or clipped hedge with its gates, or `chain`: posts of rough granite with a chain between them; `src/yards.cpp` lists the words |
+| `fence` | A garden wall, railing or clipped hedge with its gates, or `chain`: posts of rough granite with a chain between them. The railing may be one of those in `data/fronts.txt`; `over` lets brambles or vines lean over the wall. `src/yards.cpp` lists the words |
 | `litter` | Trodden earth under old trees, with leaves on it |
-| `tree` | `species` and `crown` in metres; `cedar` is a true cedar; `umbrella`, `ball` and `cone` are clipped trees; `ginkgo` may have a trunk clad in ivy up to `ivy` metres and a `hedge` round its foot; `plum` has purple leaves |
+| `tree` | `species` and `crown` in metres; `cedar` is a true cedar; `umbrella`, `ball` and `cone` are clipped trees; `ginkgo` may have a trunk clad in ivy up to `ivy` metres and a `hedge` round its foot; `plum` has purple leaves; `pollard` is cut back to its stumps every year |
 | `planting`, `inlay`, `lowwall` | On Praça do Município only: clipped hedges (a line with its `width`), beds of flowers (an area) and round bushes (a point with its `size`), each of a `plant`; what is let into the slabs, by its `look`: `brick`, `soil`, `buff`, `slot` for a gutter, `grate`; low walls and stone benches |
 | `lawn`, `verge` | Grass, with an edge of granite where a pavement meets it; a strip of it beside a carriageway. `look` = `worn` lets bare soil show |
 | `platform` | A raised floor at `top` metres above the sea, on a wall of `look`; `rail` lists the edges that have a railing |
 | `roofbox`, `solar`, `pool`, `canopy` | What stands on a roof; solar panels, which lie flat on a sloping roof; swimming pools; roofs on posts |
-| `monument` | Something with a model of its own, `model`, that looks to the compass heading `turn`: `war memorial`, `fountain`, `doll`, `woven fountain`, `old gateway`, `fireman`, `post box`, `flight` (an outside stair, `turn` is the way up, `up` the height at which it begins, `wall` the side with a wall), `glass terrace`, `rope terrace`, `corner awning` (sheets on a frame that goes round the corner of a house, with the tables below it), `zone sign`, `name board`, `way signs`, `arrow sign`, `crossing light`, `twin lamp`, `phone box`, `waste drum`, `no entry`, `stairwell` (steps down along `line` to `depth`, with a railing), `tables` (café tables with their chairs), `drum bin`, `granite table`, `notice pillar`, `old steps`, `lady fountain`, `plate` (a sign, or letters on a wall if its `colour` is `none`) and others at the end of `src/park.cpp`, `src/street.cpp`, `src/kerbside.cpp`, `src/station.cpp` and `src/alivio.cpp` |
+| `monument` | Something with a model of its own, `model`, that looks to the compass heading `turn`: `war memorial`, `fountain`, `doll`, `woven fountain`, `old gateway`, `fireman`, `post box`, `flight` (an outside stair, `turn` is the way up, `up` the height at which it begins, `wall` the side with a wall), `glass terrace`, `rope terrace`, `corner awning` (sheets on a frame that goes round the corner of a house, with the tables below it), `zone sign`, `name board`, `way signs`, `arrow sign`, `crossing light`, `twin lamp`, `phone box`, `waste drum`, `no entry`, `stairwell` (steps down along `line` to `depth`, with a railing), `tables` (café tables with their chairs), `drum bin`, `granite table`, `notice pillar`, `old steps`, `lady fountain`, `plate` (a sign, or letters on a wall if its `colour` is `none`), `lattice mast`, `granite post` and others at the end of `src/park.cpp`, `src/street.cpp`, `src/kerbside.cpp`, `src/station.cpp` and `src/alivio.cpp` |
 | `hedge`, `shrubs`, `lilies`, `flowers` | Clipped hedges, along a line or over a whole area; loose bushes, with `bloom` = `spikes` acanthus; beds of flowers |
 | `path` | A path `width` metres wide along a line; with a `look` it is paved so, and `raised` = `1` lays it as high as a kerb |
-| `lamp`, `bench`, `bin`, `cable` | Single lamps, benches and bins; slim posts with a wire between them |
+| `lamp`, `bench`, `bin`, `cable` | Single lamps, benches and bins; slim posts with a wire between them. A lamp's `look` is `tall`, `flat`, `globe` (a ball of glass, silvered above) or, without the word, the one with two discs |
+| `poles` | Concrete poles from one to the next with their cables: `lamps` and `posts`, a 0 or 1 for each, tell which carry a lamp and which are left out because the line ends on a house, at `ends` metres; `turn`, the heading of the lamps; `wires`, how many |
+| `vineyard` | Rows of vines; `row` is their angle, counted from east against the clock |
+| `traced` | An area in which only traced and mapped buildings count, none of the machine-traced outlines |
 | `noway`, `nosign` | No street, or no sign and no bus stop, is put here by the program |
 | `node` | Moves a point of the map |
 
@@ -304,38 +317,40 @@ copies. What is behind the building, as far as no picture shows it, and everythi
 
 ## Ground
 
-`data/heights.csv` has 1,510 heights inside and around the centre and at the sanctuary: longitude, latitude, metres above the sea and the scale of the
-map they come from. 889 were read by eye from the public planning documents of the town council:
+`data/heights.csv` has 2,044 heights: longitude, latitude, metres above the sea and the scale of the map they come from, or a number that
+tells how they were found. 1,263 were read by eye from the public planning documents of the town council:
 
 - **787 at 1:1,000.** Survey by Infoportugal, approved by the Direção-Geral do Território on 16 June 2017, on the plans of the
   detailed plan for the area of the fire station (*Plano de Pormenor da área envolvente ao Quartel dos Bombeiros*). The survey
   states an accuracy of 0.30 m in plan and 0.40 m in height.
-- **102 at 1:10,000**, from the municipal map on page 8 of the same document, for the parts the survey does not reach. Its
-  heights are given to half a metre.
+- **476 at 1:10,000**, from the municipal map on page 8 of the same document, for the parts the survey does not reach. Its
+  heights are given to half a metre. 101 of them lie in the centre (scale 10000); the other 375 lie further out, up to 1.6 km from
+  the library (10001), and correct the relief measured from space there.
 
-Another 366, marked with the scale 5000, were judged on street pictures. 120 of them lie round the sanctuary of Alívio, 18 round the chapel of Santo António, where the
-ground rises by a metre and a half between two points of the survey. 49 lie round the green with the old gateway, which the
-survey does not reach: seen from Rua Dr. João Macedo da Cunha, the foot of the gateway is three metres higher than the street.
-38 lie round the old church and its terrace, and 21 on the main street before the granite manor, whose pavement rises 37 cm from
-the kerb to the wall in pictures taken from three places. 81 lie round the fire station, whose yard stands more than a metre
-above both streets, and 27 in the lane behind Avenida Dr. Bernardo Brito Ferreira, which climbs two and a half
-metres from the avenue to its upper end. Twelve lie on the streets round Praça do Município: the avenue falls by only 30 cm along the
-square, where the map at 1:10,000 let it fall by more than a metre.
+The other 781 were judged on street pictures:
 
-Fifty-six of the 105 marked 5001 lie along the main road and at the feet of the houses between Praça 5 de Outubro and Avenida Dr. Bernardo
-Brito Ferreira. The map at 1:10,000 has 88.5 m at the mouth of Beco da Oliveira, a metre lower than the street pictures show it
-beside the houses. These heights move the ground right there and leave what lies more than fifteen metres away as it is. The
-other 49 lie on Rua do Município, which falls by four metres in its first hundred south-west of Rua 24 de Outubro, and in the lane behind
-the houses.
+| Number | How many | What they are, and how far they reach |
+|---|---|---|
+| 5000 | 366 | Places in the centre that the survey leaves out: the sanctuary of Alívio (120), the fire station, whose yard stands more than a metre above both streets (81), the green with the old gateway (49), the old church and its terrace (38), the lane behind Avenida Dr. Bernardo Brito Ferreira (27), the main street before the granite manor (21), the chapel of Santo António (18), the streets round Praça do Município (12) |
+| 5001 | 153 | The main road and the feet of the houses between Praça 5 de Outubro and Avenida Dr. Bernardo Brito Ferreira, Rua do Município and the lane behind it (116); the avenue between the square of the courthouse and the café (37). They move the ground right there and leave what lies more than about twenty metres away as it is |
+| 5002 | 150 | The pavement, the bays and the yard round the block on Rua 24 de Outubro. They move only the four metres round them |
+| 10002 | 96 | Streets of the quarter east of the centre, whose slope was worked out from one height of the council's map to the next. They count like the heights of the map |
+| 10003 | 16 | The same, but only for the four metres round them; among them gardens that lie higher than the street, behind their walls |
 
-The last 150, marked 5002, lie round the block on Rua 24 de Outubro: its pavement, the bays before it and the yard behind it. They move
-only the four metres round them.
+A street picture gives the slope of a street because the camera stands 2.5 m above the road: the height at which a wall, a window or a
+kerb further on is met by the level line of the picture tells how far the road has climbed. Several places in a row, each with
+something that the next one sees too, lead from one known height to another. The address of a picture also states how high its camera
+stands, in whole metres. This served to check the result, and in Rua Prof. José Bento Morais Soares, where no height of the map is
+near, to settle the level of the whole street. On the hill behind the health centre, along Rua
+Monsenhor Manuel Gonçalves Diogo, the map at 1:10,000 is older than the houses and streets, and the ground was up to eight metres too
+low there before.
 
 Around each spot of the ground the program lays a small plane through the nearest points, with less weight for the coarser map.
 A height judged on a picture counts for the ground right beside it, and streets are levelled only as far as their kerbs there.
-Between 60 and 150 m from the nearest point it goes over to the relief measured from space. It then levels the streets and pitches a
-little, so that they are not bumpy. `--check` compares the result with the points of the survey: half of them are met within
-10 cm, nine in ten within 46 cm.
+Between 60 and 150 m from the nearest point it goes over to the relief measured from space, which has first been moved to meet the
+heights of the council's map and of the streets: the difference at those points is spread smoothly between them. It then levels the
+streets and pitches a little, so that they are not bumpy. `--check` compares the result with the points of the survey: half of them are
+met within 12 cm, nine in ten within 46 cm.
 
 Three plain ESRI grids, which any GIS program opens, give the relief everywhere else, each wider and coarser than the one before:
 
@@ -347,7 +362,9 @@ Three plain ESRI grids, which any GIS program opens, give the relief everywhere 
 
 `tools/clip_region.py dem` cuts them. EU-DEM is a model of the Copernicus programme with a point every 25 m: *produced with funding by the
 European Union, © European Union, Copernicus Land Monitoring Service, European Environment Agency (EEA)*. SRTM is in the public domain.
-Compared with the survey, relief measured from space is off by about a metre on average and by up to five.
+Compared with the survey, relief measured from space is off by about a metre on average and by up to five in the centre. Compared with the
+council's map around it, it is three metres off on average, too high in some places and too low in others, and up to nineteen on the
+steep wooded hills.
 
 The heights were compared with known places in the same tile: the library is at 81.5 m, Bom Jesus do Monte at 413 m, Sameiro
 at 564 m and Braga cathedral at 192 m.
@@ -358,8 +375,8 @@ Google Maps was used for looking, with the satellite view and Street View pictur
 together with photographs found on the web. They decided:
 
 - the shape, heights and materials of the landmarks, listed below;
-- the fronts of about 170 buildings around Praça da República, along the avenue, round the library and in the larger blocks
-  further out: floors, openings, colours, tiles, balconies, shops, wear;
+- the fronts of the buildings around Praça da República, along the avenue, round the library and in the larger blocks
+  further out, and of the whole quarter east of the centre: floors, openings, colours, tiles, balconies, shops, wear;
 - what the streets and pavements of the centre are made of, how the stones are laid, kerbs, parking bays and markings;
 - garden walls, stairs, lamps, benches, hedges and the kinds of trees in the squares, along the avenue and round the library;
 - the outline of the chapel of Santo António, its yard and stairs, and that of the granite manor beside it;
@@ -455,6 +472,7 @@ metres on the towers.
 | Eleven houses on the east side of Praça da República | Every opening, frame, balcony, railing, sign and awning, measured on street pictures of June 2022 and June 2024 to about 10 cm: the two jewellers, the bookshop with the granite stair beside it, the bank, the residence of the Misericórdia, the pastry shop with the awning round its corner, the white corner block with its glass balconies, the tavern of big granite blocks, the optician, the flats behind it; the kept front of Edifício Gomes | What stands behind the glass; most backs; the new storeys of Edifício Gomes, known only from the picture of its builder and from the air |
 | Fifteen houses on the east side of Praça 5 de Outubro | Every opening, frame, balcony, railing, sign and awning, measured on street pictures of June 2022 and June 2026 to about 10 cm, from the white corner house to the one with the metal letters and its side in Beco da Oliveira, among them the pink house with the dark attic, the ochre one, the pharmacy, the restored house in green tiles, the house whose plaster falls off, the granite house beside the stair, the bazaar and the house in dotted tiles with its arches; the stair and the porch at its top; phone box, signs, ticket machines, containers | What stands behind the glass; the backs, which are known only from the air |
 | Block on Rua 24 de Outubro opposite the town hall | All four sides, measured on street pictures of May 2024 and June 2026 to about 10 cm: the building with glazed bricks and small tiles at the eastern corner, the three white houses with their long balconies, the recesses between them, the end walls, the backs with their balconies, doors and gates; the tiled roof and the flat lids over the stairs; the street before it with bays, beds, crossing, café tables, lamps and the stair to the basement | What stands behind the glass; the yard behind, seen only in part |
+| More than 70 buildings of the quarter east of the centre | Every opening, frame, balcony, railing, roof edge and gate that the pictures show, measured on street pictures of May 2024 to about 30 cm: the flats and terraces of Rua Fausto Feio and Rua António Augusto Costa, the ochre building on the bend of the avenue, the health centre and the parish council, the rows of brick houses, the houses of Cachada and Cagide, the terrace and the villas of Rua Prof. José Bento Morais Soares; poles, lamps, garden walls and gates | Rear sides, and what hedges and trees hide; the lettering behind glass |
 | Plane avenue | Two rows of old plane trees on grass verges, carriageway of setts 7.6 m wide, crossings of red and light cubes, promenade of slabs, hedges, lamps, benches | Shape of each single tree |
 | Old church of São Paio | Front of big irregular blocks under a gable edged with round tiles, green panelled door, window with a flat arch, tower with corner piers, belfry with its bell and yoke, stone spire with a weathercock, low chancel, sacristy; the terrace with its wall, lamps and setts; from pictures of May 2024 taken from two places in the lane | The sides that no picture shows; the inside |
 | House of Knowledge | Long skin of dark green glass, zinc band that rises towards the east, vines on wires, doors, courtyard with its tree, from two pictures of May 2024 and the aerial photo | The rear; what stands behind the glass |

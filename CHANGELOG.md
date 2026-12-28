@@ -9,6 +9,51 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.2.0
+
+2026-12-28 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.2.0/vila-verde-3.2.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.2.0/vila-verde-3.2.0-windows.exe)
+
+**Português**
+
+- O bairro a nascente do centro tem agora as fachadas verdadeiras: mais de 70 edifícios medidos em imagens da rua de maio de 2024 e
+  desenhados peça a peça. São as ruas Fausto Feio, António Augusto Costa, Dr. Domingos Oliveira, Abreu de Regalado, Dr. Domingos da Silva Pereira e
+  Prof. José Bento Morais Soares, a Avenida Marechal Humberto Delgado com o prédio ocre da curva, o centro de saúde, a junta de
+  freguesia, a Cachada e Cagide.
+- Nesse bairro, todas as casas foram comparadas com a fotografia aérea. Cerca de cem contornos estavam um a cinco metros fora do sítio, e
+  faltavam cerca de sessenta casas, garagens e anexos. Está corrigido.
+- À volta do centro, o terreno era o que os satélites mediram, com erros até 19 m. Foi acertado com mais 375 altitudes lidas no mapa da
+  câmara e, nas ruas do bairro, com as inclinações que se veem nas imagens. A encosta atrás do centro de saúde estava até oito metros
+  baixa demais.
+- O bairro tem os seus postes de betão com os cabos, os candeeiros de globo e os outros, os muros com silvas, os portões, as grades e os
+  lugares de estacionamento, e telhados com a forma verdadeira.
+- Diante do tribunal, a calçada atravessava os degraus da praça. A avenida estava ali até 40 cm alta demais e os degraus acabavam cedo
+  demais. Seguem agora ao longo de toda a praça, até ao canto do candeeiro, como na realidade. O café em frente desceu 30 cm.
+- O site tem agora uma apresentação do modelo em português e em inglês, com imagens e respostas às perguntas mais comuns. Os motores
+  de busca e os assistentes de inteligência artificial também a conseguem ler.
+- Nas outras zonas fora do centro, as fachadas continuam a ser as habituais na região e não as de cada casa.
+
+**English**
+
+- The quarter east of the centre now has its real house fronts: more than 70 buildings measured on street pictures of May 2024 and drawn
+  piece by piece. They stand in the streets Fausto Feio, António Augusto Costa, Dr. Domingos Oliveira, Abreu de Regalado, Dr. Domingos da Silva
+  Pereira and Prof. José Bento Morais Soares, in Avenida Marechal Humberto Delgado with the ochre building on its bend, at the health
+  centre and the parish council, in Cachada and in Cagide.
+- Every house of that quarter was compared with the aerial photo. About a hundred outlines were one to five metres out of place, and some
+  sixty houses, garages and sheds were missing. This is put right.
+- Around the centre, the ground was what satellites had measured, up to 19 m off. It was corrected with 375 more heights read on the
+  council's map and, in the streets of the quarter, with the slopes that the pictures show. The hillside behind the health centre was up
+  to eight metres too low.
+- The quarter has its concrete poles with their cables, the globe lamps and the others, walls with brambles, gates, railings and parking
+  bays, and roofs of their true shape.
+- In front of the courthouse, the pavement cut through the steps of the square. The avenue was up to 40 cm too high there, and the steps
+  ended too early. They now run along the whole square to the corner with the lantern, as they really do. The café opposite stands 30 cm
+  lower.
+- The web site now has a page about the model in Portuguese and English, with pictures and answers to common questions. Search engines and
+  AI assistants can read it too.
+- In the other parts outside the centre, the fronts are still those usual in the region, not those of each house.
+
 ## 3.1.0
 
 2026-12-28 ·

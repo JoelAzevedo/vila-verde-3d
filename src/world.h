@@ -51,6 +51,7 @@ struct Road {
         float side, depth, from, to;  // 1 left, -1 right; metres, the last two along the street
         float lean = 0;               // slanting bays: metres along the street for each metre away from it
         float each = 0;               // from one bay to the next, where it was measured
+        bool tar = false;             // asphalt with painted lines instead of setts and pale stones
         float step() const { return each > 0 ? each : depth < 3 ? 5.6f : 2.45f * std::sqrt(1 + lean * lean); }
     };
     std::vector<Bay> bays;  // parking between the carriageway and the pavement
@@ -230,13 +231,17 @@ enum IT : int {
     I_LINDEN,   // limes that were kept low and grew wide
     I_SAPLING,  // a young plane with a bare stem
     I_PLUM,     // purple-leaved plums, cut into broad low crowns
+    I_POLLARD,  // street trees cut back to stumps every year: a thick forked trunk, a few feathery sprays
     I_TREES,
     I_VINE = I_TREES,
     I_LAMP,
     I_LAMP2,
     I_POLE,
     I_TOWER,
-    I_CARS,  // eleven models in the order of cars.h
+    I_LAMP3,     // slim post with one flat head
+    I_POST,      // concrete pole of the low-voltage lines in the streets
+    I_POSTLAMP,  // the same with a lamp on an arm
+    I_CARS,      // eleven models in the order of cars.h
     I_VAN = I_CARS + CAR_VAN,
     I_COACH = I_CARS + CAR_COACH,
     I_BENCH,
@@ -249,6 +254,7 @@ enum IT : int {
     I_YIELD,    // give way
     I_TERRACE,  // table, chairs and a parasol outside a café
     I_LITTER,   // small bin
+    I_GLOBE,    // slim post with a globe of glass, silvered above
     I_COUNT
 };
 inline bool isCar(IT t) { return t >= I_CARS && t < I_CARS + CAR_TYPES; }
@@ -405,6 +411,7 @@ public:
         float h;
         bool fine;   // from the survey at 1:1000
         bool close;  // judged on street pictures: true for the ground right there, not for what lies around
+        bool sure;   // along a street of the wider circle, worked out on its pictures
     };
     std::vector<Height> measured;
     std::vector<LandPatch> patches;

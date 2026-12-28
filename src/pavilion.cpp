@@ -9,8 +9,9 @@ namespace {
 
 const vec2 CORNER(.73f, 91.98f), ALONG(.9634f, -.2683f), INTO(.2683f, .9634f);  // u along its front, v into it
 vec2 at(float u, float v) { return CORNER + ALONG * u + INTO * v; }
-const float FLOOR = 82.f, UNDER = 85.06f, TOP = 85.38f;  // of the floor, below and above the slab, metres above the sea
-const float ROOF = 33.6f, END = 34.9f, DEEP = 10.2f;     // where the slab and the box end, how deep both are
+const float FLOOR = 81.7f, UNDER = 84.76f,
+            TOP = 85.08f;                             // of the floor, below and above the slab, metres above the sea
+const float ROOF = 33.6f, END = 34.9f, DEEP = 10.2f;  // where the slab and the box end, how deep both are
 const float GLASS = 2.25f, CAFE = 16.3f, HALL = 18.5f, BOX = 21.4f;
 const Color CAST(206, 202, 192), PALE(214, 210, 201), BOARDS(158, 106, 84), BLACK(34, 35, 37), ALU(196, 198, 200);
 
@@ -106,10 +107,10 @@ void meshPavilion(const World& w, const Building&, Mesh& m) {
               at(END + .05f, DEEP + .3f), at(-.35f, DEEP + .3f)},
              80.4f, FLOOR, M_CONCRETE, PALE, PALE, M_CONCRETE);
     for (int k = 1; k <= 5; k++) {
-        const float v0 = -1.45f - .6f * float(k - 1), v1 = v0 - .6f, z = FLOOR - .16f * float(k);
+        const float v0 = -1.45f - .38f * float(k - 1), v1 = v0 - .38f, z = FLOOR - .16f * float(k);
         const Wall q(at(-.7f, v1), at(END + 1.6f, v1));
         const Color c = PALE.scale(k & 1 ? .95f : .99f);
-        q.slab(m, 0, q.L, z - 1.2f, z, -.62f, 0, M_CONCRETE, c);
+        q.slab(m, 0, q.L, z - 1.2f, z, -.4f, 0, M_CONCRETE, c);
         q.slab(m, 0, q.L, z - .012f, z + .002f, -.05f, .004f, M_CONCRETE, c.scale(.8f));  // worn edge
     }
     for (float v : {-1.44f}) {

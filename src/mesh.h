@@ -72,7 +72,10 @@ enum Mat : uint8_t {
     M_CARVED,
     M_DOTTED,    // tiles again: cream with a blue lozenge each
     M_STANDING,  // glazed tiles set on end, 10 x 20 cm, every second row of them half a tile higher
-    M_SLIM       // slim ones, 7 x 20 cm, in straight rows
+    M_SLIM,      // slim ones, 7 x 20 cm, in straight rows
+    M_POINTED,   // M_BLOCKS and M_RUBBLE with their joints filled flush with white mortar
+    M_POINTED2,
+    M_CRAZY  // flat stones of every shape and colour set in pale mortar, the facing of the seventies
 };
 
 struct Vertex {  // 28 bytes

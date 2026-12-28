@@ -562,8 +562,8 @@ inline const char* const OBJ_FS = R"GLSL(
     bool is(int a, int b) { return vM == a || vM == b; }
     void main() {
         gGrid = vMat == 51;
-        bool slabs = vMat == 52, dotted = vMat == 60;
-        vM = gGrid || vMat >= 60 ? 23 : slabs ? 2 : vMat;
+        bool slabs = vMat == 52, dotted = vMat == 60, pointed = vMat == 63 || vMat == 64, crazy = vMat == 65;
+        vM = vMat == 63 ? 31 : vMat == 64 ? 24 : slabs || crazy ? 2 : gGrid || vMat >= 60 ? 23 : vMat;
         vec3 P = vP, N = normalize(vN), V = normalize(uEye - P);
         vec3 dp1 = dFdx(P), dp2 = dFdy(P);
         vec2 st = vUV;
@@ -571,7 +571,7 @@ inline const char* const OBJ_FS = R"GLSL(
             float an = vC.a * PI, ca = cos(an), sa = sin(an);
             st = vec2(ca * st.x + sa * st.y, ca * st.y - sa * st.x);
         }
-        if (vMat > 60) st = st.yx;  // tiles set on end
+        if (vMat == 61 || vMat == 62) st = st.yx;  // tiles set on end
         vec2 d1 = dFdx(st), d2 = dFdy(st);
         if (vMat == 61) st.x += .1 * mod(floor(st.y / .12), 2.);
 #ifdef INST
@@ -664,6 +664,41 @@ inline const char* const OBJ_FS = R"GLSL(
                 alb *= (1. - .1 * low * h21(id + 3.)) *
                        (1. - .55 * max(l.x, l.y) * min(1., .02 / max(max(px.x, px.y), .02) * 1.6));
                 gloss = .3 + .12 * r;
+            }
+            if (pointed) {  // mortar pressed into the joints and spread a little over the edges of the stones
+                float lod = log2(max(length(gx), length(gy)) * float(textureSize(uAlb, 0).x)),
+                      w = textureLod(uAlb, vec3(uv, layer), max(lod, 2.)).a,
+                      m = ss(.62, .4, min(t.a, w) + (n3 - .5) * .22) * ss(4.6, 2.6, lod);
+                m = mix(.17, m, ss(5., 3.2, lod));  // too far off to tell the joints apart
+                alb = mix(
+                    alb,
+                    mix(vec3(.6, .585, .54), vec3(.27, .262, .235), ss(.55, .95, (1. - vC.a) * 1.25)) * (.8 + .4 * n3),
+                    m * .92);
+                b.xy = mix(b.xy, vec2(.5), m * .8);
+                b.zw = mix(b.zw, vec2(1., .05), m * .85);
+                t.a = mix(t.a, .9, m);
+            }
+            if (crazy) {
+                vec2 q = vUV / .27 + (vec2(n3, textureLod(uNoise, vUV * .23, 0.).g) - .5) * .9, c = floor(q);
+                float f1 = 9., f2 = 9., id = 0.;
+                for (int j = -1; j < 2; j++)
+                    for (int i = -1; i < 2; i++) {
+                        vec2 o = c + vec2(i, j), h = o + .15 + .7 * vec2(h21(o), h21(o + 17.3)) - q;
+                        float d = dot(h, h);
+                        if (d < f1) f2 = f1, f1 = d, id = h21(o + 5.1);
+                        else f2 = min(f2, d);
+                    }
+                float px = max(fw.x, fw.y) / .27, edge = sqrt(f2) - sqrt(f1), far = ss(.25, .9, px),
+                      m = ss(.13 + px, .07 - px * .5, edge + (n3 - .5) * .05);
+                vec3 k = id < .3    ? vec3(.3, .235, .17)
+                         : id < .55 ? vec3(.4, .385, .36)
+                         : id < .8  ? vec3(.52, .47, .38)
+                                    : vec3(.6, .57, .5);
+                k *= (.45 + .9 * lum(t.rgb)) * (.85 + .3 * fract(id * 7.)) * (.82 + .3 * ss(.1, .35, edge));
+                alb = mix(mix(k, vec3(.6, .565, .49) * (.8 + .4 * n3), m), vec3(.47, .43, .365), far) * col * 1.25;
+                b.xy = mix(b.xy, vec2(.5), .5);
+                b.z = mix(1., .8, ss(.2, .1, abs(edge - .13)) * (1. - far));
+                gloss = .12;
             }
             // tiles the size of a thumb: their many edges scatter what a large one would mirror
             if (vM == 23)

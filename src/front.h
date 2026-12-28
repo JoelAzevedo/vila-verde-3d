@@ -49,6 +49,7 @@ struct Look {  // what all the fronts of a house share
     std::vector<Color> tints;  // colours of the balcony fronts, floor by floor
     float atticIn = 0, atticH = 0;
     Face attic{M_PLASTER, {232, 230, 224}, 1, 1};
+    bool pipes = true;        // gutters and rain pipes on its walls
     bool atticFront = false;  // it stands back on the side of the street only
     bool atticBlind = false;  // no windows in it
     float atticSlope = -1;    // how far the tiles before it reach; the rest is a terrace

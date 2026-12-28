@@ -642,19 +642,29 @@ void umbrellaTree(const Site& s) {
     }
     clippedBlock(s, g, 0, 0, {1.25f, 2.45f}, 1.28f, 2.95f, 3.4f, 6, Color(74, 96, 60), 62);
 }
-void leafDrum(const Site& s) {  // as high as two men, cut round and flat
+void leafDrum(const Site& s, float size,
+              bool box) {  // as high as two men, cut round and flat; of box, round at the top
     Rng g = seeded(s);
-    const Color core(196, 208, 112);
-    s.turned(0, 0, {{1.28f, 0}, {1.34f, .5f}, {1.35f, 2.1f}, {1.26f, 2.38f}, {1.05f, 2.5f}, {0, 2.54f}},
-             s.fine ? 36 : 16, M_HEDGE, core,
+    const std::vector<vec2> flat = {{1.28f, 0}, {1.34f, .5f}, {1.35f, 2.1f}, {1.26f, 2.38f}, {1.05f, 2.5f}, {0, 2.54f}},
+                            round = {{1.2f, 0},     {1.33f, .6f},  {1.35f, 1.8f}, {1.26f, 2.2f},
+                                     {1.02f, 2.5f}, {.62f, 2.66f}, {0, 2.7f}};
+    std::vector<vec2> cut = box ? round : flat;
+    for (vec2& q : cut) q.x *= size;
+    s.turned(0, 0, cut, s.fine ? 36 : 16, M_HEDGE, box ? Color(112, 138, 84) : Color(196, 208, 112),
              [&](float a, float z) { return 1 + .02f * std::sin(a * 7 + z * 3) + .015f * std::sin(a * 13); });
+    const float top = cut.back().y - .04f, edge = box ? 1.8f : 2.1f;
     for (int n = s.fine ? 1500 : 150; n > 0; n--) {
         const float a = g.f() * 2 * PI, z = g.range(.05f, 2.9f);
-        const bool top = z > 2.45f;
-        const float r = top ? std::sqrt(g.f()) * 1.2f : 1.36f - (z > 2.1f ? (z - 2.1f) * .5f : 0.f);
-        twig(s.m, g, s.P(r * std::cos(a), r * std::sin(a), top ? 2.52f : z),
-             top ? vec3(0, 1, 0) : normalize(s.D(std::cos(a), std::sin(a), .15f)),
-             (s.fine ? .13f : .3f) * g.range(.8f, 1.2f), 1, clampv(.6f + .16f * z, .5f, 1.f));
+        const bool up = z > top - .07f;
+        float r = up ? std::sqrt(g.f()) * (box ? .75f : 1.2f) : 1.36f;
+        if (!up && z > edge) {
+            const float t = (z - edge) / .95f;
+            r = box ? 1.36f * std::sqrt(std::max(0.f, 1 - t * t)) : 1.36f - (z - edge) * .5f;
+        }
+        r *= size;
+        twig(s.m, g, s.P(r * std::cos(a), r * std::sin(a), up ? top + .02f : z),
+             up ? vec3(0, 1, 0) : normalize(s.D(std::cos(a), std::sin(a), .15f + (box && z > edge ? z - edge : 0.f))),
+             (s.fine ? .13f : .3f) * g.range(.8f, 1.2f), box ? 15 : 1, clampv(.6f + .16f * z, .5f, 1.f));
     }
 }
 void flowerBench(const Site& s) {  // a box of geraniums between two seats on legs of iron
@@ -1120,7 +1130,10 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "glass terrace") glassTerrace(s, f ? f->num("length", 8) : 8, f ? f->num("depth", 3.4f) : 3.4f);
     else if (model == "hoops") hoops(s, f ? f->num("length", 2.4f) : 2.4f);
     else if (model == "steel bollard") steelBollard(s, f ? f->num("height", .9f) : .9f);
-    else if (model == "plate") plate(s, f);
+    else if (model == "granite post") {  // an old post of split granite beside a field
+        const float h = f ? f->num("height", 2.2f) : 2.2f;
+        s.box(0, 0, .085f, .11f, -.4f, h, M_GRANITE, Color(150, 142, 128), true);
+    } else if (model == "plate") plate(s, f);
     else if (model == "flight") flight(s, f);
     else if (model == "stairwell") stairwell(s, f);
     else if (model == "parking sign") parkingSign(s, f ? f->get("text") : "");
@@ -1149,7 +1162,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "cafe terrace") cafeTerrace(s);
     else if (model == "timber planter") timberPlanter(s);
     else if (model == "umbrella tree") umbrellaTree(s);
-    else if (model == "leaf drum") leafDrum(s);
+    else if (model == "leaf drum") leafDrum(s, f ? f->num("size", 1) : 1, f && f->is("plant", "box"));
     else if (model == "two stones") twoStones(s);
     else if (model == "flower bench") flowerBench(s);
     else if (model == "gowned man") gownedMan(s);

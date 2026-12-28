@@ -200,6 +200,17 @@ void World::cover(Ground& gr) {
         }
     for (auto& l : lots) {
         float r = hash2(int(l.seed & 0xffff), 3);
+        const auto& notes = buildings[size_t(l.building)].notes;
+        if (const auto plot = notes.find("plot");
+            plot != notes.end()) {  // what covers the ground, if it has been noted
+            const std::string& p = plot->second;
+            paint(l.r, p == "paved"    ? G_PAVED
+                       : p == "soil"   ? G_SOIL
+                       : p == "dry"    ? G_DRY
+                       : p == "meadow" ? G_MEADOW
+                                       : G_LAWN);
+            continue;
+        }
         paint(l.r, l.urban ? (r < .66f   ? G_LAWN
                               : r < .86f ? G_PAVED
                                          : G_DRY)
@@ -355,8 +366,8 @@ void World::cover(Ground& gr) {
 }
 
 void World::add(IT t, vec2 p, float s, float yaw, float tint, float a, float b, float lift) {
-    static const std::set<int> STREET = {I_LAMP,  I_LAMP2, I_BENCH,   I_BINS,  I_BUSSTOP,
-                                         I_ZEBRA, I_YIELD, I_TERRACE, I_LITTER};
+    static const std::set<int> STREET = {I_LAMP,    I_LAMP2, I_LAMP3, I_POST,    I_POSTLAMP, I_BENCH, I_BINS,
+                                         I_BUSSTOP, I_ZEBRA, I_YIELD, I_TERRACE, I_LITTER,   I_GLOBE};
     addAt(t, toWorld(p, (STREET.count(t) ? paveAt(p) : floorAt(p)) + lift), s, yaw, tint, a, b);
 }
 void World::addAt(IT t, vec3 p, float s, float yaw, float tint, float a, float b) {
@@ -594,6 +605,7 @@ void World::vegetation() {
             IT t = I_OAK;
             if (d.f->is("species", "ginkgo")) t = I_GINKGO;
             else if (d.f->is("species", "plum")) t = I_PLUM;
+            else if (d.f->is("species", "pollard")) t = I_POLLARD;
             else if (d.f->is("species", "avenue")) t = I_AVENUE;
             else if (d.f->is("species", "orange")) t = I_ORANGE;
             else if (d.f->is("species", "olive")) t = I_OLIVE;
@@ -685,7 +697,8 @@ void World::props() {
             if (tall) side = -side;
             if (occ.get(q) & (OC_ROAD | OC_BUILD | OC_TREE)) q += d * 2.f;
             if ((occ.get(q) & (OC_ROAD | OC_BUILD)) || inside(plaza, q) || redrawn(q)) continue;
-            lamp(q, -n, tall && length(q - vec2(5, -40)) > 130 ? I_LAMP : I_LAMP2);
+            const float off = length(q - vec2(5, -40));  // lamps with two discs stand in the centre alone
+            lamp(q, -n, tall && off > 130 ? I_LAMP : off > 240 ? I_LAMP3 : I_LAMP2);
         }
     }
     bool own = false;  // drawn one by one
@@ -699,7 +712,12 @@ void World::props() {
         own = true;
         const float t = d.f->num("turn", 0) * PI / 180;
         const vec2 f(std::sin(t), std::cos(t));  // to its front
-        if (l) lamp(d.c, f, I_LAMP2);
+        if (l)
+            lamp(d.c, f,
+                 d.f->is("look", "tall")    ? I_LAMP
+                 : d.f->is("look", "flat")  ? I_LAMP3
+                 : d.f->is("look", "globe") ? I_GLOBE
+                                            : I_LAMP2);
         else if (b) add(I_BENCH, d.c, 1, std::atan2(-f.x, f.y));
         else add(I_LITTER, d.c, 1, std::atan2(-f.x, f.y));
     }
@@ -1042,6 +1060,42 @@ void World::power() {
                         wires.push_back({v});
                     }
                     prev = v;
+                }
+            }
+        }
+    }
+    // The low-voltage lines that run along the streets from one concrete pole to the next (kind "poles"): a thick
+    // twisted cable at the top and thinner ones of the telephone below it. `lamps` tells which poles carry a lamp,
+    // `turn` where these look, `posts` leaves out the poles at which the line ends on a house, at `ends` metres.
+    for (auto& d : drawn) {
+        if (d.kind != "poles") continue;
+        const std::string &lamps = d.f->get("lamps"), &posts = d.f->get("posts");
+        const float t = d.f->num("turn", 0) * PI / 180;
+        const vec2 f(std::sin(t), std::cos(t));
+        const int n = int(d.f->num("wires", 4));
+        const float ends = d.f->num("ends", 5.5f);
+        auto stands = [&](size_t i) { return i >= posts.size() || posts[i] != '0'; };
+        for (size_t i = 0; i < d.r.size(); i++)
+            if (stands(i) && in(d.r[i], 1)) {
+                const bool l = i < lamps.size() && lamps[i] == '1';
+                add(l ? I_POSTLAMP : I_POST, d.r[i], 1, std::atan2(f.y, f.x));
+            }
+        for (size_t i = 0; i + 1 < d.r.size(); i++) {
+            const vec2 p = d.r[i], q = d.r[i + 1];
+            if (!in(p) || !in(q)) continue;
+            const float L = length(q - p), zp = floorAt(p), zq = floorAt(q);
+            const vec2 side = perpL((q - p) * (1 / std::max(L, .1f)));
+            for (int k = 0; k < n; k++) {
+                const float r = h01(uint64_t(k) + 3, int(p.x * 7), int(q.y * 7)), off = (k & 1 ? .13f : -.13f),
+                            sag = L * L * (.0007f + .0005f * r), up = 8.45f - .27f * float(k) + .1f * r;
+                vec3 last;
+                for (int s = 0; s <= 12; s++) {
+                    const float u = float(s) / 12;
+                    const float z = lerp(zp + (stands(i) ? up : ends - .1f * float(k)),
+                                         zq + (stands(i + 1) ? up : ends - .1f * float(k)), u);
+                    const vec3 v = toWorld(mix(p, q, u) + side * off, z - 4 * sag * u * (1 - u));
+                    if (s) wires.push_back({last}), wires.push_back({v});
+                    last = v;
                 }
             }
         }

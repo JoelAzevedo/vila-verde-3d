@@ -279,6 +279,45 @@ void stonePost(const Site& s, float h) {
     s.box(0, 0, .24f, .24f, h - .12f, h, M_GRANITE, c.scale(1.04f), true, true);
 }
 
+// A slim lattice of zinc-coated angle iron: `arms` crossbars with insulators for a power line, or `dishes` for a mast
+// of a telephone company.
+void latticeMast(const Site& s, float H, float foot, float head, int arms, bool aerials) {
+    const Color zinc(172, 177, 180), dark(96, 44, 34), pale(226, 228, 228);
+    const int sides = s.fine ? 4 : 3;
+    auto half = [&](float z) { return lerp(foot, head, z / H) / 2; };
+    const float corner[5][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}, {-1, -1}};
+    for (int k = 0; k < 4; k++)
+        s.bar(s.P(corner[k][0] * half(0), corner[k][1] * half(0), -.4f),
+              s.P(corner[k][0] * half(H), corner[k][1] * half(H), H), .04f, .03f, sides, M_STEEL, zinc);
+    std::vector<float> z{.25f};
+    while (z.back() < H - .5f) z.push_back(std::min(H, z.back() + std::max(.45f, half(z.back()) * 2 * .95f)));
+    for (size_t i = 0; i + 1 < z.size(); i++)
+        for (int k = 0; k < 4; k++) {
+            const float a = half(z[i]), b = half(z[i + 1]);
+            const bool turn = (i + size_t(k)) % 2 == 0;
+            const float *p = corner[turn ? k : k + 1], *q = corner[turn ? k + 1 : k];
+            s.bar(s.P(p[0] * a, p[1] * a, z[i]), s.P(q[0] * b, q[1] * b, z[i + 1]), .016f, .016f, 3, M_STEEL, zinc);
+        }
+    for (int k = 0; k < arms; k++) {
+        const float up = H - .25f - float(k) * 1.5f, reach = k ? .75f : 1.25f;
+        s.box(0, 0, .05f, reach, up, up + .1f, M_STEEL, zinc);
+        s.box(half(up) + .04f, 0, .04f, reach * .7f, up - .32f, up - .25f, M_STEEL, zinc);
+        for (float y : {-reach + .08f, 0.f, reach - .08f}) {
+            s.bar(s.P(0, y, up + .1f), s.P(0, y, up + .46f), .025f, .025f, 5, M_PLAIN, zinc);
+            if (s.fine)
+                for (float t : {.18f, .27f, .36f})
+                    s.bar(s.P(0, y, up + t), s.P(0, y, up + t + .05f), .075f, .06f, 9, M_PLAIN, dark);
+        }
+    }
+    if (aerials)
+        for (int k = 0; k < 6; k++) {
+            const float a = float(k % 3) * 2.094f + .4f, up = H - 1.9f - float(k / 3) * 3.4f,
+                        r = half(up) * 1.5f + .22f, x = r * std::cos(a), y = r * std::sin(a);
+            s.bar(s.P(x * .4f, y * .4f, up + .5f), s.P(x, y, up + .5f), .025f, .025f, 4, M_STEEL, zinc);
+            s.box(x, y, .1f, .13f, up - .6f, up + 1.1f, M_PLAIN, pale);
+        }
+}
+
 }  // namespace
 
 bool kerbside(const Site& s, const std::string& model, const GeoFeature* f) {
@@ -288,6 +327,9 @@ bool kerbside(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "tables") tableSets(s, f);
     else if (model == "no entry") noEntry(s);
     else if (model == "stone post") stonePost(s, num("height", 1.5f));
+    else if (model == "lattice mast")
+        latticeMast(s, num("height", 17), num("foot", .95f), num("head", .4f), int(num("arms", 2)),
+                    num("aerials", 0) > 0);
     else if (model == "yucca") trough(s, 0, 0, 0, num("width", .5f) / 2, num("height", .5f), num("size", .55f));
     else if (model == "timber post")
         s.box(0, 0, .075f, .075f, -.2f, num("height", 1.05f), M_WOOD, Color(142, 120, 96), true);

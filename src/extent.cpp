@@ -32,28 +32,82 @@ void World::readRelief() {
         }
 }
 
-// The satellites saw the ground every 25 m and are some metres off; surveyors measured points about 12 m apart.
-// Where such points are near, a small plane is laid through those round each spot of the grid.
+// The satellites saw the ground every 25 m, with what stands on it, and are some metres off, on a hill by up to twenty.
+// The map of the council has a height about every eighty metres. How far the satellites are off at each of these is
+// spread over the ground between them, so that a hill keeps the shape that they saw and gets its true height (kriging,
+// with a covariance that falls to a tenth within 230 m). `more` is added to it.
+template <class F>
+static void spread(Terrain& ter, const std::vector<vec2>& at, const std::vector<float>& miss, size_t sure, F&& more) {
+    const size_t n = at.size();
+    constexpr float RANGE = 60, STEP = 12.5f, REACH = 480;
+    auto alike = [](float d) { return (1 + d / RANGE) * std::exp(-d / RANGE); };
+    // Cholesky; the small number on the diagonal allows for heights that are given to half a metre. The first `sure`
+    // points are known better.
+    std::vector<double> m(n * n), w(miss.begin(), miss.end());
+    for (size_t j = 0; j < n; j++) {
+        for (size_t i = 0; i <= j; i++) {
+            double s = double(alike(length(at[i] - at[j]))) + (i != j ? 0 : i < sure ? .004 : .02);
+            for (size_t k = 0; k < i; k++) s -= m[j * n + k] * m[i * n + k];
+            m[j * n + i] = i == j ? std::sqrt(s) : s / m[i * n + i];
+        }
+        for (size_t k = 0; k < j; k++) w[j] -= m[j * n + k] * w[k];
+        w[j] /= m[j * n + j];
+    }
+    for (size_t j = n; j--;) {
+        w[j] /= m[j * n + j];
+        for (size_t k = 0; k < j; k++) w[k] -= m[j * n + k] * w[j];
+    }
+    vec2 lo = at[0], hi = lo;
+    for (vec2 p : at) lo = {std::min(lo.x, p.x), std::min(lo.y, p.y)}, hi = {std::max(hi.x, p.x), std::max(hi.y, p.y)};
+    lo = lo - vec2(REACH, REACH), hi = hi + vec2(REACH, REACH);
+    const int W = int((hi.x - lo.x) / STEP) + 2, H = int((hi.y - lo.y) / STEP) + 2;
+    std::vector<float> field(size_t(W) * size_t(H));
+    inBands(H, [&](int from, int to) {
+        for (int j = from; j < to; j++)
+            for (int i = 0; i < W; i++) {
+                const vec2 p = lo + vec2(float(i), float(j)) * STEP;
+                double s = 0;
+                for (size_t k = 0; k < n; k++)
+                    if (const vec2 o = at[k] - p; dot(o, o) < REACH * REACH) s += w[k] * double(alike(length(o)));
+                field[size_t(j) * size_t(W) + size_t(i)] = float(s) + more(p);
+            }
+    });
+    ter.eachAtOnce(lo, hi - vec2(STEP, STEP), [&](vec2 p, float& ground) {
+        const float u = (p.x - lo.x) / STEP, v = (p.y - lo.y) / STEP;
+        const int i = int(u), j = int(v);
+        if (u < 0 || v < 0 || i + 1 >= W || j + 1 >= H) return;
+        const float* f = &field[size_t(j) * size_t(W) + size_t(i)];
+        ground += lerp(lerp(f[0], f[1], u - float(i)), lerp(f[W], f[W + 1], u - float(i)), v - float(j));
+    });
+}
+
+// Surveyors measured points about 12 m apart in the middle of the town. Where such points are near, a small plane is
+// laid through those round each spot of the grid.
 void World::trustSurvey() {
     using Point = Height;
     std::vector<Point>& all = measured;
     all.clear();
     std::vector<Point> late,
-        close;  // judged on street pictures; those of the second list move only the metres round them
+        close,  // judged on street pictures; those of this list move only the metres round them
+        wider,  // of the council's map, where nothing else has been measured, and along streets between its points
+        last;   // like `close`, for places in the wider circle
     std::istringstream text(surveyed);
     for (std::string row; std::getline(text, row);) {
         double lon, lat, h;
         int scale;
         if (std::sscanf(row.c_str(), "%lf,%lf,%lf,%d", &lon, &lat, &h, &scale) == 4)
-            (scale == 5001   ? late
-             : scale == 5002 ? close
-                             : all)
-                .push_back({proj.toMap(lat, lon), float(h), scale <= 1000, scale / 10 == 500});
+            (scale == 5001    ? late
+             : scale == 5002  ? close
+             : scale == 10003 ? last
+             : scale > 10000  ? wider
+                              : all)
+                .push_back({proj.toMap(lat, lon), float(h), scale <= 1000, scale / 10 == 500, scale == 10002});
     }
     if (all.empty()) return;
     // how far the satellite is off on the whole, so that both meet without a step
     float off = 0;
-    for (auto& q : all) off += (q.h - ter.at(q.p)) / float(all.size());
+    for (auto* some : {&all, &wider})
+        for (auto& q : *some) off += (q.h - ter.at(q.p)) / float(all.size() + wider.size());
     for (float& h : ter.h) h += off;
     shift = off;
     constexpr float BOX = 40, FAR = 150;  // beyond FAR metres from every point the satellite is all there is
@@ -82,12 +136,16 @@ void World::trustSurvey() {
                  k < first[size_t(j) * size_t(W) + size_t(i1) + 1]; k++)
                 if (const float d = length(sorted[k].p - p); d < r) f(sorted[k], d);
     };
-    ter.eachAtOnce(from - vec2(FAR, FAR), to + vec2(FAR, FAR), [&](vec2 p, float& ground) {
-        float nearest = FAR;
-        for (float r = BOX; nearest == FAR; r = std::min(FAR, r * 2)) {
-            around(p, r, [&](const Point&, float d) { nearest = std::min(nearest, d); });
+    auto toNearest = [&](vec2 p) {  // FAR if there is none
+        float d = FAR;
+        for (float r = BOX; d == FAR; r = std::min(FAR, r * 2)) {
+            around(p, r, [&](const Point&, float o) { d = std::min(d, o); });
             if (r >= FAR) break;
         }
+        return d;
+    };
+    ter.eachAtOnce(from - vec2(FAR, FAR), to + vec2(FAR, FAR), [&](vec2 p, float& ground) {
+        const float nearest = toNearest(p);
         if (nearest >= FAR) return;
         // least squares for h = a + b x + c y: close points count most, and the plane is flatter the farther it is
         // from anything measured
@@ -132,6 +190,33 @@ void World::trustSurvey() {
     move(late, 40, .08f, 20);
     for (int k = 0; k < 2; k++) move(close, 3.2f, .03f, 6);
     all.insert(all.end(), late.begin(), late.end());
+    if (wider.empty()) return;
+    // The rest of the circle. Away from everything measured so far, what the satellites saw loses the bumps that houses
+    // and trees make in it; then the heights of the wider circle correct it, and what has been measured stays.
+    Dem calm = relief[0];
+    calm.soften(40);
+    auto calmer = [&](vec2 p) {
+        const float seen = smoothst(FAR, 60, toNearest(p));
+        double lat, lon;
+        proj.toGeo(p, lat, lon);
+        return seen < 1 && calm.holds(lat, lon) ? (calm.sample(lat, lon) - relief[0].sample(lat, lon)) * (1 - seen) : 0;
+    };
+    std::vector<vec2> at;
+    std::vector<float> miss;
+    std::stable_partition(wider.begin(), wider.end(), [](const Point& q) { return q.sure; });
+    const size_t sure = size_t(std::count_if(wider.begin(), wider.end(), [](const Point& q) { return q.sure; }));
+    for (auto& q : wider) at.push_back(q.p), miss.push_back(q.h - ter.at(q.p) - calmer(q.p));
+    for (float apart : {10.f, 35.f})
+        for (auto& q : all) {
+            if ((apart > 20) == (!q.fine && !q.close)) continue;
+            bool alone = true;
+            for (vec2 p : at) alone &= length(p - q.p) > apart;
+            if (alone) at.push_back(q.p), miss.push_back(0);
+        }
+    spread(ter, at, miss, sure, calmer);
+    for (int k = 0; k < 2; k++) move(last, 3.2f, .03f, 6);
+    all.insert(all.end(), wider.begin(), wider.end());
+    all.insert(all.end(), last.begin(), last.end());
 }
 
 }  // namespace vv

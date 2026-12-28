@@ -100,7 +100,7 @@ void shift(Piece& p, float du, float dz) {  // which numbers of a piece are plac
         {"leaf", "uuzz"}, {"shutter", "uuzz"}, {"shop", "uuzz"}, {"vent", "uuzz"},   {"box", "uuzz"},
         {"mould", "uuz"}, {"balcony", "uuz"},  {"rail", "uuz"},  {"awning", "uuz"},  {"gutter", "uuz"},
         {"tiles", "uuz"}, {"letters", "uz"},   {"lamp", "uz"},   {"knob", "uz"},     {"cooler", "uz"},
-        {"pipe", "uzz"},  {"wire", "uzuz"}};
+        {"pipe", "uzz"},  {"wire", "uzuz"},    {"tube", "uzuz"}};
     const auto a = AXES.find(p.kind);
     if (a != AXES.end())
         for (size_t i = 0; i < a->second.size() && i < p.n.size(); i++) p.n[i] += a->second[i] == 'u' ? du : dz;
@@ -163,7 +163,12 @@ const Book& book() {
                 iron = &b.irons[w.size() > 1 ? w[1] : ""];
                 iron->cell = p.at(0, .3f), iron->top = p.nums("top", iron->top), iron->low = p.nums("low", iron->low);
                 const std::string far = p.str("far", "scrolls");
-                iron->far = far == "bars" ? R_BARS : far == "lattice" ? R_LATTICE : far == "flat" ? R_FLAT : R_SCROLLS;
+                iron->far = far == "bars"      ? R_BARS
+                            : far == "glass"   ? R_GLASS
+                            : far == "lattice" ? R_LATTICE
+                            : far == "flat"    ? R_FLAT
+                            : far == "tubes"   ? R_TUBES
+                                               : R_SCROLLS;
             } else if (p.kind == "stroke" && iron) iron->strokes.push_back({p.at(0, .012f), p.line});
             else all.push_back(p);
         }
@@ -273,6 +278,16 @@ private:
             const float l = length(z - a);
             if (l < .002f) continue;
             const vec2 n = perpR((z - a) * (1 / l));  // away from what lies on the left
+            if (std::fabs(z.y - a.y) >
+                std::fabs(z.x - a.x)) {  // an upright edge: rows of bricks go on round the corner
+                const uint32_t k = m.vert(P(a.x, a.y, o0), D * n.x + vec3(0, n.y, 0), f.mat, o0 * f.su, a.y * f.sv, c);
+                m.vert(P(z.x, z.y, o0), D * n.x + vec3(0, n.y, 0), f.mat, o0 * f.su, z.y * f.sv, c);
+                m.vert(P(z.x, z.y, o1), D * n.x + vec3(0, n.y, 0), f.mat, o1 * f.su, z.y * f.sv, c);
+                m.vert(P(a.x, a.y, o1), D * n.x + vec3(0, n.y, 0), f.mat, o1 * f.su, a.y * f.sv, c);
+                m.tri(k, k + 1, k + 2);
+                m.tri(k, k + 2, k + 3);
+                continue;
+            }
             m.quad(P(a.x, a.y, o0), P(z.x, z.y, o0), P(z.x, z.y, o1), P(a.x, a.y, o1), D * n.x + vec3(0, n.y, 0), f.mat,
                    c, {run * f.su, 0}, {(run + l) * f.su, (o1 - o0) * f.sv});
             run += l;
@@ -295,7 +310,8 @@ private:
             for (auto& h : p.holes) rim(h, o0, o1, f, c);
         }
     }
-    void joints(float u0, float u1, float z0, float z1, float o, float dz, float du) {  // between blocks of stone
+    void joints(float u0, float u1, float z0, float z1, float o, float dz, float du,
+                bool stacked = false) {  // between blocks of stone
         if (!fine) return;
         auto line = [&](float a, float c, float lo, float hi) {
             m.quad(P(a, lo, o), P(c, lo, o), P(c, hi, o), P(a, hi, o), N, M_PLAIN, pointing, {0, 0}, {1, 1});
@@ -307,7 +323,8 @@ private:
             const float lo = z0 + (z1 - z0) * float(k) / float(n), hi = z0 + (z1 - z0) * float(k + 1) / float(n);
             if (k) line(u0, u1, lo - half, lo + half);
             if (du < .05f) continue;
-            for (float u = u0 + du * (row & 1 ? .5f : 1.f); u < u1 - .1f; u += du) line(u - half, u + half, lo, hi);
+            for (float u = u0 + du * (row & 1 && !stacked ? .5f : 1.f); u < u1 - .1f; u += du)
+                line(u - half, u + half, lo, hi);
         }
     }
 
@@ -817,7 +834,9 @@ private:
         const Face left = face(p, 0, {M_PLASTER, {232, 230, 224}, 1, 1}), right = named(p, "right", left),
                    top = named(p, "ceiling", {M_PLASTER, {236, 234, 228}, 1, 1}),
                    floor = named(p, "floor", {M_CONCRETE, {188, 184, 174}, 1, 1});
+        const std::string open = p.str("open");  // the sides without a wall: "l", "r" or both
         for (int k = 0; k < 2; k++) {
+            if (open.find(k ? 'r' : 'l') != std::string::npos) continue;
             const Face& f = k ? right : left;
             const float l = std::hypot(d, lean[size_t(k)]);
             const vec3 n = normalize(D * (k ? -d : d) + N * lean[size_t(k)]);
@@ -833,46 +852,7 @@ private:
 
     // ---- iron
     void ironwork(vec3 a, vec3 z, float h, const std::string& kind, Color c) {
-        const float L = length(z - a);
-        if (L < .04f) return;
-        const vec3 t = (z - a) / L, up(0, 1, 0), n = normalize(cross(t, up));
-        const auto& known = book().irons;
-        const auto i = known.find(kind);
-        if (kind == "glass" || !fine || i == known.end()) {
-            const int code = kind == "glass" ? R_GLASS : i != known.end() ? i->second.far : R_BARS;
-            m.quad(a, z, z + up * h, a + up * h, n, M_RAIL, (code == R_GLASS ? Color(156, 184, 190) : c).withA(code),
-                   {0, 0}, {L, h});
-            const bool bare =
-                code == R_GLASS && c.r == iron.r && c.g == iron.g && c.b == iron.b;  // no rail along its edge
-            if (fine)
-                m.tube(a + up * h, z + up * h, bare ? .008f : .02f, bare ? .008f : .02f, 5, bare ? M_PLAIN : M_STEEL,
-                       bare ? Color(178, 200, 194) : c);
-            return;
-        }
-        const Ironwork& k = i->second;
-        auto strip = [&](vec3 p, vec3 r, float wide, float deep_) {
-            const vec3 d = r - p, v = normalize(cross(n, d)) * (wide / 2), o = n * (deep_ / 2);
-            const Mat mt = c.r + c.g + c.b > 420 ? M_PLAIN : M_STEEL;
-            m.quad(p - v + o, r - v + o, r + v + o, p + v + o, n, mt, c, {0, 0}, {1, 1});
-            m.quad(r - v - o, p - v - o, p + v - o, r + v - o, -n, mt, c, {0, 0}, {1, 1});
-            m.quad(p + v + o, r + v + o, r + v - o, p + v - o, normalize(v), mt, c, {0, 0}, {1, 1});
-            m.quad(p - v - o, r - v - o, r - v + o, p - v + o, normalize(v) * -1.f, mt, c, {0, 0}, {1, 1});
-        };
-        const int cells = std::max(1, int(L / k.cell + .5f));
-        const float w1 = L / float(cells), sx = w1 / k.cell;
-        for (int x = 0; x <= cells; x++)
-            for (auto& st : k.strokes) {
-                bool post = true;
-                for (vec2 p : st.second) post &= std::fabs(p.x) < 1e-4f;
-                if (x == cells && !post) continue;
-                for (size_t j = 0; j + 1 < st.second.size(); j++) {
-                    const vec2 p = st.second[j], r = st.second[j + 1];
-                    strip(a + t * (w1 * float(x) + p.x * sx) + up * (p.y * h),
-                          a + t * (w1 * float(x) + r.x * sx) + up * (r.y * h), st.first, .009f);
-                }
-            }
-        strip(a + up * h, z + up * h, k.top[1], k.top[0]);
-        if (k.low[0] > 0) strip(a + up * k.low[0], z + up * k.low[0], k.low[1], .02f);
+        ironRailing(m, a, z, h, kind, c, fine, iron);
     }
     void balcony(const Piece& p) {
         const float u0 = p.at(0), u1 = p.at(1), z = p.at(2), out = p.at(3, .8f), thick = p.at(4, .15f),
@@ -929,6 +909,9 @@ private:
         const std::vector<vec2> way = outline(0, 0);
         std::vector<vec2> prof = p.line;
         if (prof.size() < 2) prof = {{0, -thick}, {0, 0}};
+        // `open` = 1,0: so many stretches of its edge, from either end, have neither parapet nor railing
+        const auto open = p.nums("open", {0, 0});
+        const int o0 = int(open[0]), o1 = int(open[1]);
         grime = grimeOf(p, z - thick, z + solid);
         mould(way, prof, z, f, false);
         level(outline(prof[0].x, 0), z + prof[0].y, false, under);
@@ -936,9 +919,9 @@ private:
         float at = z;
         if (solid > 0) {
             const float t = p.num("thick", .1f), low = p.num("skirt", 0);
-            mould(way, {{0, -low}, {0, solid}}, z, para, false);
+            mould(way, {{0, -low}, {0, solid}}, z, para, false, o0, o1);
             grime.much = 0;
-            mould(way, {{0, solid}, {-t, solid}, {-t, 0}}, z, para, false);
+            mould(way, {{0, solid}, {-t, solid}, {-t, 0}}, z, para, false, o0, o1);
             if (horn > 0 && arc)  // the parapet is higher where it is round
                 for (int side = 0; side < 2; side++) {
                     const auto from = side ? way.end() - arc - 1 : way.begin();
@@ -953,7 +936,7 @@ private:
         const float in = p.num("inset", solid > 0 ? .05f : .03f), top = h - (at - z);
         const Color c = named(p, "iron", {M_STEEL, iron, 1, 1}).c;
         const std::vector<vec2> r = outline(-in, p.num("back", 0));
-        for (size_t k = 0; k + 1 < r.size(); k++)
+        for (size_t k = size_t(o0); k + 1 + size_t(o1) < r.size(); k++)
             ironwork(P(r[k].x, at, r[k].y), P(r[k + 1].x, at, r[k + 1].y), top, kind, c);
     }
     void louvred(const Piece& p) {  // a leaf of a shutter: a frame round fields of slats
@@ -1078,8 +1061,8 @@ private:
             if (p.has("cut")) r = subtract(r, cuts[level()]);
             sheet(r, p.at(4), p.at(5), f);
             if (p.has("joint")) {
-                const auto a = p.nums("joint", {.5f, 0});
-                joints(p.at(0), p.at(1), std::max(0.f, p.at(2)), p.at(3), p.at(5) + .0015f, a[0], a[1]);
+                const auto a = p.nums("joint", {.5f, 0, 0});  // height of the rows, length of the blocks, 1: unbonded
+                joints(p.at(0), p.at(1), std::max(0.f, p.at(2)), p.at(3), p.at(5) + .0015f, a[0], a[1], a[2] > 0);
             }
         } else if (k == "plate") {
             Paths r = {toPath(p.has("rag") ? ragged(p.line, p.num("rag", .05f)) : p.line)};
@@ -1153,6 +1136,11 @@ private:
             for (int i = 0; i < 4; i++)
                 m.tube(P(p.at(0), p.at(1) + at[i] * r, o), P(p.at(0), p.at(1) + at[i + 1] * r, o), w1[i] * r,
                        w1[i + 1] * r, fine ? 8 : 4, M_STEEL, c);
+        } else if (k ==
+                   "tube") {  // a straight one, such as the handrail of a stair; `to` is how far its end stands out
+            const float r = p.num("r", .02f), o = p.num("o", .05f);
+            m.tube(P(p.at(0), p.at(1), o), P(p.at(2), p.at(3), p.num("to", o)), r, r, fine ? 6 : 3, M_STEEL,
+                   face(p, 0, {M_STEEL, iron, 1, 1}).c);
         } else if (k == "wire" && fine) {
             const float sag = p.num("sag", .08f), o = p.num("o", .05f);
             vec3 last = P(p.at(0), p.at(1), o);
@@ -1168,6 +1156,50 @@ private:
 }  // namespace
 
 const Elevation* elevationOf(const Building& b, int side) { return elevationOf(b, std::to_string(side)); }
+// A railing between two points, of one of the patterns in data/fronts.txt.
+bool isIron(const std::string& kind) { return book().irons.count(kind) > 0; }
+void ironRailing(Mesh& m, vec3 a, vec3 z, float h, const std::string& kind, Color c, bool fine, Color own) {
+    const float L = length(z - a);
+    if (L < .04f) return;
+    const vec3 t = (z - a) / L, up(0, 1, 0), n = normalize(cross(t, up));
+    const auto& known = book().irons;
+    const auto i = known.find(kind);
+    if (kind == "glass" || !fine || i == known.end()) {
+        const int code = kind == "glass" ? R_GLASS : i != known.end() ? i->second.far : R_BARS;
+        m.quad(a, z, z + up * h, a + up * h, n, M_RAIL, (code == R_GLASS ? Color(156, 184, 190) : c).withA(code),
+               {0, 0}, {L, h});
+        const bool bare = code == R_GLASS && c.r == own.r && c.g == own.g && c.b == own.b;  // no rail along its edge
+        if (fine)
+            m.tube(a + up * h, z + up * h, bare ? .008f : .02f, bare ? .008f : .02f, 5, bare ? M_PLAIN : M_STEEL,
+                   bare ? Color(178, 200, 194) : c);
+        return;
+    }
+    const Ironwork& k = i->second;
+    auto strip = [&](vec3 p, vec3 r, float wide, float deep_) {
+        const vec3 d = r - p, v = normalize(cross(n, d)) * (wide / 2), o = n * (deep_ / 2);
+        const Mat mt = c.r + c.g + c.b > 420 ? M_PLAIN : M_STEEL;
+        m.quad(p - v + o, r - v + o, r + v + o, p + v + o, n, mt, c, {0, 0}, {1, 1});
+        m.quad(r - v - o, p - v - o, p + v - o, r + v - o, -n, mt, c, {0, 0}, {1, 1});
+        m.quad(p + v + o, r + v + o, r + v - o, p + v - o, normalize(v), mt, c, {0, 0}, {1, 1});
+        m.quad(p - v - o, r - v - o, r - v + o, p - v + o, normalize(v) * -1.f, mt, c, {0, 0}, {1, 1});
+    };
+    const int cells = std::max(1, int(L / k.cell + .5f));
+    const float w1 = L / float(cells), sx = w1 / k.cell;
+    for (int x = 0; x <= cells; x++)
+        for (auto& st : k.strokes) {
+            bool post = true;
+            for (vec2 p : st.second) post &= std::fabs(p.x) < 1e-4f;
+            if (x == cells && !post) continue;
+            for (size_t j = 0; j + 1 < st.second.size(); j++) {
+                const vec2 p = st.second[j], r = st.second[j + 1];
+                strip(a + t * (w1 * float(x) + p.x * sx) + up * (p.y * h),
+                      a + t * (w1 * float(x) + r.x * sx) + up * (r.y * h), st.first, .009f);
+            }
+        }
+    strip(a + up * h, z + up * h, k.top[1], k.top[0]);
+    if (k.low[0] > 0) strip(a + up * k.low[0], z + up * k.low[0], k.low[1], .02f);
+}
+
 const Elevation* elevationOf(const Building& b, const std::string& side) {
     if (b.notes.empty()) return nullptr;
     const auto i = b.notes.find("drawn" + side);
