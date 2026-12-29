@@ -9,6 +9,41 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.4.0
+
+2026-12-29 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.4.0/vila-verde-3.4.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.4.0/vila-verde-3.4.0-windows.exe)
+
+**Português**
+
+- Há três formas de andar pela vila, com três botões na barra ou com a tecla `F`: a pé, com um drone e de carro. No computador também se
+  começa agora a pé, em frente à biblioteca.
+- O carro aparece na rua mais próxima e conduz-se com `W` `A` `S` `D`. Demora a ganhar velocidade, inclina-se ao travar e a curvar, e a subir
+  custa-lhe mais. Param-no as paredes, as árvores, os carros e as pessoas, e os outros condutores contam com ele. A tecla `C` mostra a rua
+  vista do lugar do condutor, e um painel diz a que velocidade vai.
+- O drone levanta voo do sítio onde se está, mantém a altura olhe-se para onde se olhar, desliza até parar e vai mais depressa quanto mais
+  alto está.
+- Num telemóvel, o mesmo círculo serve para andar, voar e conduzir.
+- Os carros da vila viram as rodas da frente, mergulham ao travar e acendem as luzes de travagem. De noite, os faróis já não encandeiam o que
+  têm logo à frente.
+- Nas ruas calcetadas, os paralelos das duas metades encaixam uns nos outros a meio da faixa, como na realidade. Antes acabavam numa linha
+  reta.
+
+**English**
+
+- There are three ways to go about in the town, with three buttons in the bar or with the key `F`: on foot, with a drone and by car. On a
+  computer you now begin on foot as well, in front of the library.
+- The car appears in the nearest street and is driven with `W` `A` `S` `D`. It takes time to gather speed, leans when it brakes and turns, and
+  works harder uphill. Walls, trees, cars and people stop it, and the other drivers reckon with it. The key `C` shows the street from the
+  driver's seat, and a panel tells how fast you go.
+- The drone takes off from where you are, keeps its height whatever way you look, glides to a stop, and goes faster the higher it is.
+- On a phone, the same circle walks, flies and drives.
+- The cars of the town steer their front wheels, dip their noses when they brake and light their brake lamps. At night, head lamps no longer
+  dazzle on what stands right before them.
+- In streets of setts, the stones of the two halves reach into each other in the middle, as they really do. They used to end in a straight
+  line.
+
 ## 3.3.0
 
 2026-12-29 ·

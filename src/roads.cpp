@@ -676,6 +676,26 @@ static Clipper2Lib::Path64 beside(const std::vector<vec2>& l, float a, float b, 
     makeCCW(q);
     return toPath(q);
 }
+// The left half of a street whose setts lie in a herringbone: in the middle they reach into those of the other half.
+static Clipper2Lib::Path64 toothed(const std::vector<vec2>& l, float reach, float longer) {
+    constexpr float TOOTH = .22f;  // the length of a sett
+    Ring q;
+    for (size_t i = l.size(); i--;) {
+        const vec2 d = i + 1 == l.size() ? normalize(l[i] - l[i - 1]) : i ? vec2(0, 0) : normalize(l[0] - l[1]);
+        q.push_back(l[i] + miter(l, i) * reach + d * longer);
+    }
+    bool in = false;
+    for (size_t i = 0; i + 1 < l.size(); i++) {
+        const vec2 e = normalize(l[i + 1] - l[i]);
+        const float from = i ? 0 : -longer, to = length(l[i + 1] - l[i]) + (i + 2 == l.size() ? longer : 0);
+        const int n = std::max(1, int(std::lround((to - from) / TOOTH)));
+        for (int k = 0; k < n; k++, in = !in)
+            q.push_back(l[i] + e * lerp(from, to, float(k) / float(n)) + perpL(e) * (in ? TOOTH / 2 : -TOOTH / 2));
+        if (i + 2 == l.size()) q.push_back(l[i] + e * to);
+    }
+    makeCCW(q);
+    return toPath(q);
+}
 static int turned(float angle) {  // for the alpha of paving: 0..254 is half a turn
     float t = angle / PI;
     t -= std::floor(t);
@@ -705,7 +725,9 @@ void World::pave(const Paths& p, std::vector<Mesh>& out, Mat m, Color c, float l
             const bool two = carriageway && !a.across;
             for (int side = 1; side >= (two ? -1 : 1); side -= 2) {
                 const float reach = carriageway ? a.half + 1.6f : a.reach;
-                const Paths z{beside(a.l, two ? 0 : -reach, two ? float(side) * reach : reach, .4f)};
+                const Paths z{two && side > 0 && !SMALLEST ? toothed(a.l, reach, .4f)
+                                                           : beside(a.l, two ? .15f - float(side) * .15f : -reach,
+                                                                    two ? float(side) * reach : reach, .4f)};
                 const Paths hit = intersect(rest, z);
                 if (hit.empty()) continue;
                 rest = subtract(rest, z);

@@ -10,7 +10,7 @@ namespace vv {
 
 class Toolbar {
 public:
-    enum Tool { NONE = -1, PLACES, STORIES, WALK, HOUR, NAMES, SOURCE, MEASURE, LIMIT, MOUSE };
+    enum Tool { NONE = -1, PLACES, STORIES, FOOT, DRONE, CAR, HOUR, NAMES, SOURCE, MEASURE, LIMIT, MOUSE };
     struct State {
         bool on[MOUSE + 1] = {};  // which of them are in use
         float hours = 12;

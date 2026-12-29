@@ -537,6 +537,20 @@ void cabin(Builder& b, const Design& d) {  // what one sees through the windows
     const float front = f.screen.foot.x - d.dash, back = d.backView == TOP ? f.back.foot.x : f.back.foot.x + .05f;
     sheet(m, {back, floor_, half}, {front + .5f, floor_, half}, {front + .5f, floor_, -half}, {back, floor_, -half},
           hard);
+    // the doors from inside: a panel up to the windows, and an arm rest
+    for (float sz : {1.f, -1.f}) {
+        const float from = std::max(back, d.seats[1] > -8 ? d.seats[1] - .1f : d.seats[0] - .5f), to = front + .4f;
+        constexpr int N = 10;
+        for (int i = 0; i < N; i++) {
+            const float x0 = lerp(from, to, float(i) / N), x1 = lerp(from, to, float(i + 1) / N);
+            const vec3 a(x0, f.deck(x0) - .012f, sz * half), c(x1, f.deck(x1) - .012f, sz * half),
+                lo0(x0, floor_, sz * half), lo1(x1, floor_, sz * half);
+            const vec3 e(x0, a.y, sz * (f.side(x0, a.y) - .02f)), g(x1, c.y, sz * (f.side(x1, c.y) - .02f));
+            sheet(m, lo0, lo1, c, a, hard);
+            sheet(m, a, c, g, e, hard);
+        }
+        blob(m, {d.seats[0] + .28f, d.hip + .16f, sz * (half - .02f)}, {.24f, .035f, .045f}, .4f, seat, 5);
+    }
     // dashboard, with the hood over the dials and the screen in the middle
     const float top = f.deck(f.screen.foot.x) - .035f;
     blob(m, {front + .2f, top - .13f, 0}, {.27f, .15f, half + .03f}, .3f, hard, 8);
@@ -1596,9 +1610,11 @@ const CarFacts& carFacts(CarType type) {
             const float zh = h.x * .94f, zr = std::min(r.x * .92f, s.W * .44f);
             o[size_t(t)] = {s.L,
                             s.W,
+                            s.H,
                             s.fa,
                             s.ra,
                             s.R,
+                            s.side(s.fa, s.R + (s.R + s.arch - .001f) * .9f) - .012f - s.tyre / 2,
                             {s.L / 2 - s.nose(h.y) - zh * zh * (s.noseA + s.noseB * zh * zh), h.y, zh},
                             {-s.L / 2 + s.tail(r.y) + zr * zr * (s.tailA + s.tailB * zr * zr), r.y, zr},
                             {d.seats[0], d.hip, -s.W * .205f}};

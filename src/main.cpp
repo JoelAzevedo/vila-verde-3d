@@ -1,4 +1,5 @@
 // Vila Verde 3D render - window, input, camera, on-screen information and offscreen screenshots.
+#include "driving.h"
 #include "film.h"
 #include "onfoot.h"
 #include "pace.h"
@@ -15,6 +16,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <mutex>
+#include <sstream>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #include <emscripten/html5.h>
@@ -93,6 +95,9 @@ static void pixelSize(GLFWwindow* win, int& w, int& h) { glfwGetFramebufferSize(
 // How far the camera may go, and how far there is ground under it.
 static constexpr float EDGE = MODEL_RADIUS, FAR_OUT = EDGE * 2.2f;
 
+// How one goes about: in the order in which the key F takes them.
+enum class Way { Foot, Drone, Car };
+
 struct App {
     GLFWwindow* win = nullptr;
     World world;
@@ -100,7 +105,7 @@ struct App {
     Camera cam;
     Env env;
     bool ready = false, stats = false;
-    bool walk = false, help = false, mini = true, uiOn = true, drag = false, touch = false;
+    bool help = false, mini = true, uiOn = true, drag = false, touch = false;
     int labelMode = 0, measure = 0;
     vec3 mA, mB;
     int samples = 24;  // frames averaged into a saved picture
@@ -121,11 +126,18 @@ struct App {
     bool clockRun = false;
 
     Stories stories;
-    bool onCard = false, landing = false;  // the button went down on a card; the flight ends on foot
+    bool onCard = false;                      // the button went down on a card
+    Way way = Way::Drone, then = Way::Drone;  // now, and where the flight ends
+    bool walks() const { return way == Way::Foot; }
+    bool rides() const { return way == Way::Car; }
+    Way going() const { return fly ? then : way; }
     OnFoot foot;
+    Driving car;
+    Chase chase;
     bool leap = false, near = false;  // the key for a jump went down; the right button brings things closer
     float lens = LENS, close = 26;    // vertical angle of the view on foot, and while things are closer
-    vec3 drift;                       // speed in the air
+    float zoom = 0, wide = 62;  // how far it has been brought closer in the air and in the car; the usual angle there
+    vec3 drift;                 // speed in the air
     static constexpr float LENS = 66;
 
     void say(const std::string& s, float seconds = 2.6f) {
@@ -170,39 +182,42 @@ struct App {
     void go(int k) {
         if (!ready || k < 0 || k >= NPLACES) return;
         const Place& p = PLACES[k];
-        const bool down = k && (walk || landing);  // whoever is on foot gets to a place in the street
-        Camera c = placeCam(k);
-        if (down) {
-            const bool own = length(p.foot) > 0;
-            const vec2 at = world.solid.nearest(own ? p.foot : p.at, ROOM, 60);
-            c = aim(at, world.footAt(at) - world.groundAt(at) + OnFoot::EYES, own ? p.look : p.target,
-                    own ? p.lookH : p.th, LENS);
-            c.pitch = clampv(c.pitch, -.2f, .35f);
-        }
-        flyTo(c);
-        landing = down;
+        const Way as = k ? going() : Way::Drone;  // whoever is on foot or drives gets to a place in the street
         say(tr(p.en, p.pt));
+        if (as == Way::Foot) return flyTo(footCam(k), as);
+        const bool own = length(p.foot) > 0;
+        const vec2 at = own ? p.foot : p.at, d = (own ? p.look : p.target) - at;
+        if (as != Way::Car || !drive(at, std::atan2(d.x, d.y), 0)) flyTo(placeCam(k), Way::Drone);
+    }
+    Camera footCam(int k) const {  // of somebody who stands there
+        const Place& p = PLACES[k];
+        const bool own = length(p.foot) > 0;
+        const vec2 at = world.solid.nearest(own ? p.foot : p.at, ROOM, 60);
+        Camera c = aim(at, world.footAt(at) - world.groundAt(at) + OnFoot::EYES, own ? p.look : p.target,
+                       own ? p.lookH : p.th, LENS);
+        c.pitch = clampv(c.pitch, -.2f, .35f);
+        return c;
     }
     // To the place of a story, which then stands in the part of the picture that its card leaves free.
     void visit(int k) {
         if (!ready || k < 0 || k >= int(stories.all.size())) return;
         const Stories::Story& s = stories.all[size_t(k)];
-        const bool down = walk || landing;
+        const Way as = going() == Way::Drone ? Way::Drone : Way::Foot;  // out of the car, to look at something
         Camera c = aim(s.eye, s.h, s.target, s.th);
         const float focal = float(fbH) / 2 / std::tan(opened(c.fov) * PI / 360);
         if (float(fbW) / ui < 620) c.pitch -= std::atan(.24f * float(fbH) / focal);
         else c.yaw -= std::atan(std::min(209 * ui, .22f * float(fbW)) / focal);
-        flyTo(c);
-        landing = down;
+        flyTo(c, as);
     }
-    void flyTo(const Camera& c) {
+    void flyTo(const Camera& c, Way after) {
         from = cam;
         to = c;
         const float d = length(to.eye - from.eye);
         fly = true;
         flyT = 0;
         flyD = clampv(.9f + d / 900, 1.1f, 3.6f);
-        walk = landing = false;
+        way = Way::Drone;
+        then = after;
         // high enough to pass over the houses on the way
         flyUp = 0;
         for (int i = 1; i < 80; i++) {
@@ -216,24 +231,114 @@ struct App {
         while (to.yaw - from.yaw < -PI) to.yaw += 2 * PI;
     }
     static constexpr float ROOM = .34f;  // round whoever is put down somewhere
-    void setWalk(bool on) {
-        walk = on;
-        landing = false;
+    void walkOn() {
+        const bool out = rides();
+        way = Way::Foot;
         drift = vec3();
-        if (!on) return;
-        // The view of a place from the air: down to where somebody on foot sees it well, and not to what lies below.
-        for (int k = 1; k < NPLACES; k++)
-            if (length(PLACES[k].foot) > 0 && length(cam.eye - placeCam(k).eye) < 1) return go(k);
-        const vec2 here = toMap(cam.eye),
-                   p = world.solid.nearest(world.in(here, 2) ? here : nearestInside(here), ROOM, 60);
         lens = LENS;
-        if (length(p - here) < .8f && cam.eye.y - world.footAt(p) < 18) return foot.fall(world, p, cam.eye);
+        zoom = 0;
+        // The view of a place from the air: down to where somebody on foot sees it well, and not to what lies below.
+        for (int k = 1; k < NPLACES && !out; k++)
+            if (length(PLACES[k].foot) > 0 && length(cam.eye - placeCam(k).eye) < 1) return flyTo(footCam(k), way);
+        const vec2 here = out ? toMap(car.place({-1.7f, 0, -1.6f})) : toMap(cam.eye),  // by the door of the driver
+            p = world.solid.nearest(world.in(here, 2) ? here : nearestInside(here), ROOM, 60);
+        if (!out && length(p - here) < .8f && cam.eye.y - world.footAt(p) < 3) return foot.fall(world, p, cam.eye);
         Camera c = cam;  // from high up, or from above a roof, down into the nearest street
         c.eye = toWorld(p, world.footAt(p) + OnFoot::EYES);
-        c.pitch = clampv(cam.pitch, -.2f, .2f);
+        c.pitch = out ? 0 : clampv(cam.pitch, -.2f, .2f);
+        if (out) c.yaw = car.yaw() + .35f;  // the car stays in view
         c.fov = LENS;
-        flyTo(c);
-        landing = true;
+        c.roll = 0;
+        flyTo(c, way);
+    }
+    // Up from the street, to where one looks over the walls and into the gardens, and out of the trees.
+    void rise() {
+        fly = false;
+        way = Way::Drone;
+        drift = vec3();
+        zoom = 0;
+        wide = 62;
+        const vec2 here = toMap(cam.eye), ahead(std::sin(cam.yaw), std::cos(cam.yaw));
+        const float g = world.land(here);
+        if (cam.eye.y - g > 7) return;
+        float top = g + 12;
+        for (float back : {0.f, 5.f, 9.f}) top = std::max(top, r.crowns(world, here - ahead * back, 2) + 2);
+        top = std::min(top, g + 36);
+        Camera c = cam;
+        c.eye = aloft(cam.eye, toWorld(here, top));
+        c.eye = aloft(c.eye, c.eye - toWorld(ahead, 0) * 9.f);
+        c.pitch = -clampv(.32f + (top - g - 12) * .018f, .32f, .7f);
+        c.fov = wide;
+        c.roll = 0;
+        flyTo(c, way);
+    }
+    Driving::Others others() const {
+        return [this](vec2 p, float half) { return r.around(p, half, true); };
+    }
+    // Into a car: the one that was left close by, or else one in the nearest street. False where there is none.
+    bool drive(vec2 near, float yaw, float close) {
+        if (!(car.on && length(car.p - near) < close) && !car.start(world, near, yaw, others())) return false;
+        chase.begin(car);
+        drift = vec3();
+        zoom = 0;
+        flyTo(chase.step(world, car, 0), Way::Car);
+        return true;
+    }
+    // For a picture: in the street nearest to a place, after some seconds of full gas.
+    void pose(vec2 near, float yaw, float seconds, bool inside) {
+        if (!car.start(world, near, yaw, nullptr)) return;
+        way = Way::Car;
+        chase.inside = inside;
+        chase.begin(car);
+        Driving::Wish k;
+        for (float t = -2; t < seconds; t += 1 / 60.f) {
+            k.gas = t > 0 ? 1.f : 0.f;
+            if (t > 0) car.step(world, k, 1 / 60.f, nullptr);
+            cam = chase.step(world, car, 1 / 60.f);
+        }
+    }
+    void take(Way w) {
+        if (!ready) return;
+        if (w == Way::Foot && going() != w) walkOn();
+        if (w == Way::Drone && going() != w) rise();
+        if (w == Way::Car && going() != w && !drive(toMap(cam.eye), cam.yaw, 25))
+            return say(tr("There is no street near here for the car", "Não há nenhuma rua aqui perto para o carro"));
+        hold(true);
+    }
+    // For tests and pictures: what somebody does from the start on, like "F:2 F:2 W:3 WD:1.5 @40,-5:1". Keys and how
+    // many seconds they are held, ^ for Shift, _ for the space bar; after @ degrees to the right and up that the view
+    // turns.
+    std::vector<int> pressed;
+    void play(const std::string& what) {
+        std::istringstream in(what);
+        for (std::string word; in >> word;) {
+            const size_t colon = word.find(':');
+            const float seconds = colon < word.size() ? float(std::atof(word.c_str() + colon + 1)) : 0;
+            const int n = int(seconds * 60);
+            float right = 0, up = 0;
+            if (word[0] == '@') std::sscanf(word.c_str() + 1, "%f,%f", &right, &up);
+            else
+                for (char c : word.substr(0, colon)) {
+                    const int k = c == '^' ? GLFW_KEY_LEFT_SHIFT : c == '_' ? GLFW_KEY_SPACE : std::toupper(c);
+                    pressed.push_back(k);
+                    key(k, 0);
+                }
+            for (int i = 0; i < n; i++) {
+                const vec2 turned = vec2(right, up) * (PI / 180 / float(n));
+                if (rides()) chase.turn(turned.x, turned.y);
+                else cam.yaw += turned.x, cam.pitch += turned.y;
+                move(1 / 60.f);
+                accompany();
+                r.pass(world, cam, env, timeS += 1 / 60.f, 1 / 60.f);
+            }
+            pressed.clear();
+        }
+    }
+    void leave() {  // a car that stands where somebody has left it is there as long as it may be seen
+        if (!car.on || going() == Way::Car) return;
+        const vec3 at = car.place({0, .9f, 0}), d = at - cam.eye;
+        const float far = length(d);
+        if (far > 14 && (dot(d, cam.dir()) < far * .3f || far > 400 || !world.sees(cam.eye, at))) car.on = false;
     }
 
     // The mouse belongs to the view while one walks, as in any first-person game: it looks around without a button.
@@ -260,7 +365,7 @@ struct App {
             if (!std::exchange(taught, true))
                 say(tr("The mouse looks around now, Esc gives it back", "Agora o rato olha em volta, Esc devolve-o"),
                     6);
-        } else if (walk && !regain)
+        } else if (!regain)
             say(page > 0 ? tr("Click to look around again", "Clique para voltar a olhar em volta")
                          : tr("Click to look around again, Esc once more to quit",
                               "Clique para voltar a olhar em volta, Esc outra vez para sair"),
@@ -270,6 +375,7 @@ struct App {
     void turn(float dx, float dy, bool raw) {  // by what the mouse moved, in its own steps or in points of the screen
         if (fly) return;
         const float s = (raw ? .0012f : .0017f) * mouseSpeed * std::tan(cam.fov * PI / 360) / std::tan(LENS * PI / 360);
+        if (rides()) return chase.turn(dx * s, -dy * s);
         cam.yaw += dx * s;
         cam.pitch = clampv(cam.pitch - dy * s, -1.5f, 1.5f);
     }
@@ -357,16 +463,20 @@ struct App {
         if (k >= GLFW_KEY_0 && k <= GLFW_KEY_9) go(k - GLFW_KEY_0);
         switch (k) {
             case GLFW_KEY_F: {
-                const bool on = !(walk || landing);
-                fly = false;
-                setWalk(on);
-                if (on) hold(true);
-                else say(tr("Flying", "A voar"));
+                const Way w = Way((int(going()) + (sh ? 2 : 1)) % 3);
+                take(w);
+                if (going() == w)
+                    say(w == Way::Foot    ? tr("On foot", "A pé")
+                        : w == Way::Drone ? tr("Drone", "Drone")
+                                          : tr("By car", "De carro"));
                 break;
             }
-            case GLFW_KEY_SPACE: leap = walk; break;
+            case GLFW_KEY_SPACE: leap = walks(); break;
+            case GLFW_KEY_C:
+                if (rides() && !r.q.carFrom(car.type)) chase.change();  // phones may lack its inside
+                break;
             case GLFW_KEY_E:
-                if (walk) use();
+                if (way != Way::Drone) use();
                 break;
             case GLFW_KEY_B:
                 foot.sway = !foot.sway;
@@ -455,7 +565,9 @@ struct App {
                     if (place >= 0) go(place);
                     return;
                 case Toolbar::STORIES: return key(GLFW_KEY_I, 0);
-                case Toolbar::WALK: return key(GLFW_KEY_F, 0);
+                case Toolbar::FOOT: return take(Way::Foot);
+                case Toolbar::DRONE: return take(Way::Drone);
+                case Toolbar::CAR: return take(Way::Car);
                 case Toolbar::NAMES: return key(GLFW_KEY_L, 0);
                 case Toolbar::SOURCE: return key(GLFW_KEY_V, 0);
                 case Toolbar::MEASURE: return key(GLFW_KEY_R, 0);
@@ -477,8 +589,9 @@ struct App {
         }
     }
     void look(float dx, float dy) {
-        if (fly && landing) return;  // on the way down to the street
+        if (fly && then != Way::Drone) return;  // on the way down to the street
         float s = .0042f * cam.fov / 62;
+        if (rides()) return chase.turn(dx * s, -dy * s);
         cam.yaw += dx * s;
         cam.pitch = clampv(cam.pitch - dy * s, -1.55f, 1.4f);
         fly = false;
@@ -514,6 +627,12 @@ struct App {
         }
         return a;
     }
+    void accompany() {  // what the others in the town have to know
+        env.onFoot = walks();
+        leave();
+        const bool left = going() != Way::Car;
+        r.guest(car.guest(left || (rides() && chase.inside), left));
+    }
     static vec2 beside(const Ring& r, vec2 p, float d) {  // the closest point that lies d outside an outline
         float best = 1e9f;
         vec2 at = p, n(0, 0);
@@ -541,7 +660,10 @@ struct App {
             6);
     }
     void move(float dt) {
-        auto K = [&](int k) { return win && glfwGetKey(win, k) == GLFW_PRESS; };
+        auto K = [&](int k) {
+            return (win && glfwGetKey(win, k) == GLFW_PRESS) ||
+                   std::find(pressed.begin(), pressed.end(), k) != pressed.end();
+        };
         vec3 f = cam.dir(), rt = normalize(cross(f, {0, 1, 0})), in(0);
         float fw = (K(GLFW_KEY_W) || K(GLFW_KEY_UP)) - (K(GLFW_KEY_S) || K(GLFW_KEY_DOWN)) + axes[1],
               sd = (K(GLFW_KEY_D) || K(GLFW_KEY_RIGHT)) - (K(GLFW_KEY_A) || K(GLFW_KEY_LEFT)) + axes[0],
@@ -555,21 +677,37 @@ struct App {
             float d = length(b - a);
             p.y += std::sin(PI * s) * (std::min(220.f, d * .16f) + flyUp);
             vec2 m = toMap(p);
-            p.y = std::max(p.y, world.land(m) + 1.6f + std::sin(PI * s) * 14);
+            p.y = std::max(p.y, world.land(m) + 1.6f + std::sin(PI * s) * std::min(14.f, d * .25f));
             cam.eye = p;
             cam.yaw = lerp(from.yaw, to.yaw, s);
             cam.pitch = lerp(from.pitch, to.pitch, s);
             cam.fov = lerp(from.fov, to.fov, s);
+            cam.roll = lerp(from.roll, to.roll, s);
             if (t >= 1) {
                 fly = false;
                 cam = to;
-                if (landing) setWalk(true);
+                wide = to.fov;
+                if (then == Way::Foot) walkOn();
+                else way = then;
             }
-            if ((fw || sd || up) && !landing) fly = false;
+            if ((fw || sd || up) && then == Way::Drone) fly = false;
             drift = vec3();
             return;
         }
-        if (walk) {
+        const float closer = 1 - std::exp(-dt * 12);
+        if (way != Way::Foot) zoom += ((near ? 1.f : 0.f) - zoom) * closer;
+        if (rides()) {
+            Driving::Wish k;
+            k.gas = fw;
+            k.wheel = sd;
+            k.hand = K(GLFW_KEY_SPACE);
+            k.hurry = fast || (touch && axes[1] > .97f);
+            car.step(world, k, dt, others());
+            cam = chase.step(world, car, dt, [this](vec2 p) { return r.covered(p); });
+            cam.fov = lerp(cam.fov, std::min(close, cam.fov), zoom);
+            return;
+        }
+        if (walks()) {
             OnFoot::Wish k;
             k.go = {sd, fw};
             k.yaw = cam.yaw;
@@ -584,14 +722,21 @@ struct App {
             const float angle = near ? close : lens + (foot.running() && foot.speed() > 5 ? 5.f : 0.f);
             cam.fov += (angle - cam.fov) * (1 - std::exp(-dt * (near ? 16 : 9)));
         } else {
+            // The drone keeps its height whatever way it looks. It takes a moment to gather speed and glides to a stop,
+            // and the higher it is the faster it goes.
             vec2 m = toMap(cam.eye);
-            float g = world.land(m), h = std::max(2.f, cam.eye.y - g),
-                  v = clampv(h * .85f, 7.f, 700.f) * speed * (fast ? 3.5f : 1.f);
-            vec3 d = f * fw + rt * sd + vec3(0, 1, 0) * up;
-            float l = length(d);
-            if (l > 1) d = d / l;
-            drift = drift + (d * v - drift) * (1 - std::exp(-dt * 9));
-            if (l < .01f && length(drift) < .05f) drift = vec3();
+            const float h = std::max(2.f, cam.eye.y - world.land(m)),
+                        v = clampv(5 + h * .4f, 6.f, 260.f) * speed * (fast ? 2.8f : 1.f), l = std::hypot(fw, sd);
+            vec3 want = (vec3(std::sin(cam.yaw), 0, -std::cos(cam.yaw)) * fw + rt * sd) * (v / std::max(1.f, l));
+            want.y = clampv(up, -1.f, 1.f) * v * .6f;
+            const vec3 pull = want - drift;
+            drift += pull * (1 - std::exp(-dt * (length(want) > .01f ? 2.2f : 2.8f)));
+            if (length(want) < .01f && length(drift) < .04f) drift = vec3();
+            const float lean =
+                foot.sway ? clampv((dot(drift, rt) * .7f + dot(pull, rt) * .6f) / v, -1.f, 1.f) * .06f : 0;
+            cam.roll += (lean - cam.roll) * (1 - std::exp(-dt * 5));
+            if (std::fabs(cam.roll) < 1e-4f && !lean) cam.roll = 0;
+            cam.fov = lerp(wide, std::min(close, wide), zoom);
             const vec3 before = cam.eye;
             cam.eye = aloft(before, before + drift * dt);
             if (length(cam.eye - before - drift * dt) > .02f) drift = (cam.eye - before) / std::max(dt, 1e-3f);
@@ -648,7 +793,7 @@ struct App {
                               touch ? vec2(-1, -1) : mouse,
                               dt,
                               !fly && cam.eye.y - world.land(toMap(cam.eye)) < 9,
-                              held && walk};
+                              held};
         std::vector<Stories::Box> used = {{0, 0, 330 * S, (under + 12) * S}, {W - 220 * S, 0, W, 80 * S}};
         if (mini && !touch) used.push_back({W - 210 * S, H - 282 * S, W, H});
         stories.panel(u, v, used);
@@ -695,9 +840,10 @@ struct App {
         }
         float g = world.land(m);
         std::string slope;
-        if (walk) {  // of the way one looks along
+        if (way != Way::Drone) {  // of the way one looks along
             const vec2 look = vec2(std::sin(cam.yaw), std::cos(cam.yaw)) * 3.f;
-            steep += ((world.land(m + look) - world.land(m - look)) / 6 - steep) * (1 - std::exp(-5 * dt));
+            const float now = rides() ? car.climb() : (world.land(m + look) - world.land(m - look)) / 6;
+            steep += (now - steep) * (1 - std::exp(-5 * dt));
             if (const long k = std::lround(std::fabs(steep) * 100); k > 1)
                 slope = fmt(steep > 0 ? tr("  ·  climbs %ld %%", "  ·  sobe %ld %%")
                                       : tr("  ·  falls %ld %%", "  ·  desce %ld %%"),
@@ -708,19 +854,38 @@ struct App {
                                         : tr("Outside the model", "Fora do modelo"),
                     s = fmt(tr("%.5f° N  %.5f° W", "%.5f° N  %.5f° O"), la, -lo),
                     s3 = length(m) > EDGE ? fmt(tr("%.0f m from the library", "a %.0f m da biblioteca"), length(m))
-                         : walk           ? fmt(tr("%.0f m above sea level", "%.0f m acima do nível do mar"), g) + slope
-                                          : fmt(tr("%.0f m above ground, %.0f m above sea",
-                                                   "%.0f m acima do solo, %.0f m de altitude"),
-                                                cam.eye.y - g, cam.eye.y);
-        float pw = std::max({r.text.width(t, 19 * S), touch ? 0 : r.text.width(s, 12.5f * S, 1),
-                             touch ? 0 : r.text.width(s3, 12.5f * S, 1)}) +
-                   28 * S;
+                         : way != Way::Drone
+                             ? fmt(tr("%.0f m above sea level", "%.0f m acima do nível do mar"), g) + slope
+                             : fmt(tr("%.0f m above ground, %.0f m above sea",
+                                      "%.0f m acima do solo, %.0f m de altitude"),
+                                   cam.eye.y - g, cam.eye.y) +
+                                   (length(drift) > .4f ? fmt("  ·  %.0f km/h", double(length(drift)) * 3.6) : "");
+        // the panel does not get wider and narrower with every number
+        const auto wide_ = [&](std::string l) {
+            for (char& c : l)
+                if (std::isdigit((unsigned char)c)) c = '0';
+            return touch ? 0 : r.text.width(l, 12.5f * S, 1);
+        };
+        float pw = std::max({r.text.width(t, 19 * S), wide_(s), wide_(s3)}) + 28 * S;
         if (!low || !stories.reading()) {
             u.box(14 * S, 14 * S, pw, (under - 14) * S, 10 * S, panel);
             u.text(28 * S, 40 * S, 19 * S, t, ink);
             if (!touch) {
                 u.text(28 * S, 59 * S, 12.5f * S, s, dim, 0, 1);
                 u.text(28 * S, 76 * S, 12.5f * S, s3, dim, 0, 1);
+            }
+        }
+        if (rides()) {  // how fast it goes
+            const std::string n = fmt("%.0f", double(std::fabs(car.v)) * 3.6);
+            const float size = (touch ? 21 : 34) * S, high = (under - 14) * S, w = (touch ? 84 : 86) * S,
+                        x = narrow ? W - 14 * S - w : 22 * S + pw, base = 14 * S + (touch ? 28 : 42) * S;
+            u.box(x, 14 * S, w, high, 10 * S, panel);
+            if (touch) {
+                u.text(x + 40 * S - r.text.width(n, size), base, size, n, ink);
+                u.text(x + 45 * S, base, 12 * S, "km/h", dim, 0, 1);
+            } else {
+                u.text(x + (w - r.text.width(n, size)) / 2, base, size, n, ink);
+                u.text(x + (w - r.text.width("km/h", 12.5f * S, 1)) / 2, 76 * S, 12.5f * S, "km/h", dim, 0, 1);
             }
         }
         // clock
@@ -775,7 +940,9 @@ struct App {
         if (!page && bar) {
             Toolbar::State t;
             t.on[Toolbar::STORIES] = stories.reading();
-            t.on[Toolbar::WALK] = walk || landing;
+            t.on[Toolbar::FOOT] = going() == Way::Foot;
+            t.on[Toolbar::DRONE] = going() == Way::Drone;
+            t.on[Toolbar::CAR] = going() == Way::Car;
             t.on[Toolbar::NAMES] = labelMode < 2;
             t.on[Toolbar::SOURCE] = env.source;
             t.on[Toolbar::MEASURE] = measure > 0;
@@ -793,7 +960,7 @@ struct App {
         if (mini && !narrow && !touch) {
             const bool above = page > 0 ? W / S < 1565 : tools.right > W - 214 * S;  // the bar would touch it
             float R = 84 * S, x = W - R - 20 * S, y = H - R - (above ? barHigh + 20 : 20) * S,
-                  span = walk || cam.eye.y - g < 40 ? 260.f : clampv((cam.eye.y - g) * 2.2f, 330.f, EDGE * 1.03f);
+                  span = cam.eye.y - g < 40 ? 260.f : clampv((cam.eye.y - g) * 2.2f, 330.f, EDGE * 1.03f);
             u.ring(x, y, R + 4 * S, R + 4 * S, Color(16, 24, 26, 210));
             vec2 centre = span > EDGE * .7f || length(m) > EDGE ? mid : m;
             if (length(m) > EDGE) span = EDGE * 1.03f;
@@ -813,11 +980,11 @@ struct App {
             u.text(x + n.x - r.text.width("N", 11 * S) / 2, y + n.y + 4 * S, 11 * S, "N", ink);
         }
         if (!low || !stories.reading()) {  // the credit the map's licence asks for, wherever there is room
-            const std::string credit =
-                tr("Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU "
-                   "Copernicus",
-                   "Mapa © colaboradores do OpenStreetMap, Overture Maps, Microsoft; terreno e uso do solo © DGT, serras "
-                   "© UE Copernicus");
+            const std::string credit = tr(
+                "Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU "
+                "Copernicus",
+                "Mapa © colaboradores do OpenStreetMap, Overture Maps, Microsoft; terreno e uso do solo © DGT, serras "
+                "© UE Copernicus");
             const float size = 11.5f * S;
             const size_t cut = r.text.width(credit, size, 1) > W - 30 * S ? credit.find("; ") : credit.size();
             float y = !bar || W / S >= WIDE ? H - 18 * S : (under + (narrow && env.source ? 110 : 18)) * S;
@@ -832,12 +999,19 @@ struct App {
         }
         if (bar && !touch && !help) {  // how to move, over the bar that has the keys of the tools
             const std::string k =
-                walk
-                    ? tr("WASD walk, Shift run, Space jump, C crouch, right button closer, E story, H all the keys",
-                         "WASD andar, Shift correr, Espaço saltar, C baixar, botão direito aproximar, E história, H "
-                         "todas as teclas")
-                    : tr("WASD fly, Q E down and up, drag to look around, wheel closer, H all the keys",
-                         "WASD voar, Q E descer e subir, arrastar para olhar em volta, roda aproximar, H todas as teclas");
+                going() == Way::Foot
+                    ? tr("WASD walk, Shift run, Space jump, C crouch, right button closer, E story, F drone, H all "
+                         "the keys",
+                         "WASD andar, Shift correr, Espaço saltar, C baixar, botão direito aproximar, E história, "
+                         "F drone, H todas as teclas")
+                : going() == Way::Car
+                    ? tr("WASD drive, Shift faster, Space handbrake, C view from inside, E story, F on foot, H all the "
+                         "keys",
+                         "WASD conduzir, Shift mais depressa, Espaço travão de mão, C vista de dentro, E história, F a "
+                         "pé, H todas as teclas")
+                    : tr("WASD fly, E Q up and down, Shift faster, right button or wheel closer, F car, H all the keys",
+                         "WASD voar, E Q subir e descer, Shift mais depressa, botão direito ou roda aproximar, F carro, "
+                         "H todas as teclas");
             const float w = r.text.width(k, 12.5f * S, 1);
             if (w < W - 44 * S) {
                 u.box((W - w) / 2 - 10 * S, H - (barHigh + 26) * S, w + 20 * S, 21 * S, 7 * S, Color(16, 24, 26, 140));
@@ -846,18 +1020,19 @@ struct App {
         }
         if (help) {
             const char* L[][2] = {
-                {"F", tr("Walk or fly", "Andar a pé ou voar")},
-                {"W A S D", tr("Move (arrow keys too)", "Mover (também com as setas)")},
+                {"F, Shift F", tr("On foot, drone, car, or back again", "A pé, drone, carro, ou ao contrário")},
+                {"W A S D", tr("Move, fly or drive (arrow keys too)", "Andar, voar ou conduzir (também com as setas)")},
                 {tr("Mouse", "Rato"),
-                 tr("Look around; in the air with a button down", "Olhar em volta; no ar, com um botão premido")},
-                {"Shift", tr("Run, or fly faster", "Correr, ou voar mais depressa")},
-                {tr("Space, C", "Espaço, C"), tr("Jump, crouch", "Saltar, baixar")},
-                {tr("Right button", "Botão direito"), tr("On foot: closer", "A pé: ver mais perto")},
-                {tr("Q  E, wheel", "Q  E, roda"),
-                 tr("In the air: down and up, closer or away", "No ar: descer e subir, aproximar ou afastar")},
-                {"E", tr("On foot: story of what is ahead", "A pé: história do que está à frente")},
-                {"+  -", tr("Speed of the mouse on foot", "Velocidade do rato a pé")},
-                {"B", tr("Head moves with the steps or not", "A cabeça mexe com os passos ou não")},
+                 tr("Look around, after a click into the town", "Olhar em volta, depois de clicar na vila")},
+                {"Shift", tr("Run, or go faster", "Correr, ou ir mais depressa")},
+                {tr("Space, C", "Espaço, C"), tr("On foot: jump, crouch. Car: handbrake, view",
+                                                 "A pé: saltar, baixar. Carro: travão de mão, vista")},
+                {"E  Q", tr("Drone: up and down", "Drone: subir e descer")},
+                {"E", tr("On foot, by car: story of what is ahead", "A pé, de carro: história do que está à frente")},
+                {tr("Right button", "Botão direito"), tr("See things closer", "Ver mais de perto")},
+                {tr("Wheel", "Roda"), tr("Closer or further away", "Aproximar ou afastar")},
+                {"+  -", tr("Speed of the mouse", "Velocidade do rato")},
+                {"B", tr("Head and drone sway or keep still", "Cabeça e drone balançam ou ficam parados")},
                 {tr("1 to 9, 0", "1 a 9, 0"),
                  tr("Go to a landmark, 0 for the overview", "Ir para um local, 0 para a vista geral")},
                 {tr("I, Enter", "I, Enter"),
@@ -877,17 +1052,19 @@ struct App {
                 {"F11", tr("Full screen", "Ecrã inteiro")},
                 {"Esc", tr("Free the mouse, quit", "Libertar o rato, sair")}};
             int n = int(sizeof L / sizeof *L) - (page > 0 ? 3 : 0);
-            float w = 420 * S, h = (n * 23 + 58) * S, x = (W - w) / 2, y = (H - h) / 2;
+            const float room = H / S - (bar ? barHigh : 0), row = std::min(23.f, (room - 74) / float(n)), w = 420 * S,
+                        h = (float(n) * row + 58) * S, x = (W - w) / 2, y = (room * S - h) / 2;
             u.box(x, y, w, h, 14 * S, Color(16, 24, 26, 236));
             const std::string v = std::string(tr("Version ", "Versão ")) + VV_VERSION;
             u.text(x + 22 * S, y + 34 * S, 18 * S, tr("Controls", "Controlos"), ink);
             u.text(x + w - 22 * S - r.text.width(v, 12 * S, 1), y + 34 * S, 12 * S, v, dim, 0, 1);
             for (int i = 0; i < n; i++) {
-                u.text(x + 22 * S, y + (62 + i * 23) * S, 13 * S, L[i][0], ink);
-                u.text(x + 142 * S, y + (62 + i * 23) * S, 13 * S, L[i][1], dim, 0, 1);
+                const float at = y + (62 + float(i) * row) * S, size = std::min(13.f, row * .62f) * S;
+                u.text(x + 22 * S, at, size, L[i][0], ink);
+                u.text(x + 142 * S, at, size, L[i][1], dim, 0, 1);
             }
         }
-        if (stories.reading()) toast = std::min(toast, .4f);
+        if (stories.reading() || help) toast = std::min(toast, .4f);
         word(dt, bar);
     }
     void word(float dt, bool bar = true) {  // a word on what has just been done
@@ -1038,7 +1215,8 @@ struct App {
     Crew crew;
     void lookAhead() {
         world.solid.collect();
-        const vec3 eye = fly ? to.eye : cam.eye;
+        vec3 eye = fly ? to.eye : cam.eye;
+        if (rides()) eye += toWorld(car.d * (car.v * 2), 0);
         const vec2 at = toMap(eye);
         const float h = eye.y - world.land(at);
         // A web page does it itself between two pictures. Little of it while somebody walks, for then a picture that
@@ -1046,7 +1224,7 @@ struct App {
         const bool rests = !fly && length(cam.eye - lookedFrom) < 1e-3f;
         lookedFrom = cam.eye;
         const double left = pace.limit ? 1. / pace.limit - workMs / 1000 - .004 : 0;
-        const double until = clockTime() + (rests ? clampv(left, .0035, .01) : walk ? .0035 : .007);
+        const double until = clockTime() + (rests ? clampv(left, .0035, .01) : walks() ? .0035 : .007);
         crew.work(until - clockTime());
         while (crew.idle() && clockTime() < until) {
             Chore c = h < 60 ? world.solid.next(at, 70) : nullptr;  // whoever walks needs that first of all
@@ -1113,12 +1291,15 @@ struct App {
         return work < .5f ? .7 : clampv(taken / double(work), .02, 20.);
     }
     void welcome() {
-        if (touch) setWalk(true);  // fingers begin on foot, in front of the library
+        cam = footCam(1);  // one begins on foot, in front of the library
+        way = Way::Foot;
+        lens = LENS;
+        foot.stand(world, toMap(cam.eye));
         say(touch
                 ? tr("Tap a number to read the story of that place", "Toque num número para ler a história desse local")
-                : tr("Press F to walk. Click a number to read the story of that place.",
-                     "Prima F para andar a pé. Clique num número para ler a história desse local."),
-            9);
+                : tr("Click to look around with the mouse, and walk with W A S D. F changes to the drone and the car.",
+                     "Clique para olhar em volta com o rato e ande com W A S D. F muda para o drone e para o carro."),
+            10);
     }
     int handed = 0;
     bool hand() {  // the finished town to the graphics card, a part a call; false after the last one
@@ -1351,7 +1532,7 @@ struct App {
             hold(false);
         } else if (regain && !stories.reading()) {
             regain = false;
-            if (walk || landing) hold(true);
+            hold(true);
         }
         if (held) mouse = vec2(float(fbW), float(fbH)) / 2;
         move(dt);
@@ -1360,7 +1541,7 @@ struct App {
         const float jump = std::fabs(env.hours - drawnHours);
         if (std::min(jump, 24 - jump) > .9f) r.restart();  // nothing of the old light may linger in the new picture
         drawnHours = env.hours;
-        env.onFoot = walk;
+        accompany();
         const double begun = clockTime();
         r.perPart = stats;
         r.watch(true);
@@ -1549,13 +1730,14 @@ struct App {
         }
     };
     // Renders one picture of any size, averaged over several frames.
-    bool save(const std::string& file, int W, int H, bool withUi) {
+    bool save(const std::string& file, int W, int H, bool withUi,
+              bool now = false) {  // `now`: with everybody where he is
         Canvas canvas(W, H);
         const int ow = std::exchange(fbW, W), oh = std::exchange(fbH, H);
         const float ou = std::exchange(ui, std::max(1.f, float(H) / 900.f));
         canvas.begin();
         r.restart();
-        for (int k = 0; k < (live > 0 ? 1 : samples); k++) r.draw(world, cam, env, W, H, timeS, .016f, true);
+        for (int k = 0; k < (live > 0 ? 1 : samples); k++) r.draw(world, cam, env, W, H, timeS, now ? 0 : .016f, !now);
         for (int k = 0; k < int(live * 60); k++) r.draw(world, cam, env, W, H, timeS += 1 / 60.f, 1 / 60.f, false);
         posing = true;
         if (withUi) hud(0);
@@ -1918,7 +2100,54 @@ static int check() {
     }
     const float often = 100.f * float(touch) / float(std::max(seen, 1));
     logf("Driving cars\n  looked at %d times: %.2f %% of them touch another car\n", seen, often);
-    return worst < .25 && rms < .75 && !inside_ && walls < 5 && shake < .02f && !close && wheel < .1f && often < .3f
+    // somebody who drives anyhow, over kerbs and against walls
+    double driven = 0;
+    int into = 0, stuck = 0;
+    for (int t = 0; t < 60; t++) {
+        const float a = g.range(0, 2 * PI), far = EDGE * .95f * std::sqrt(g.f());
+        Driving c;
+        if (!c.start(w, {far * std::cos(a), far * std::sin(a)}, g.range(-PI, PI), nullptr)) continue;
+        const CarFacts& f = carFacts(c.type);
+        Driving::Wish k;
+        vec2 seen = c.p;
+        for (int i = 0; i < 60 * 45; i++) {
+            if (i % 50 == 0) {
+                k.gas = g.chance(.72f) ? g.range(.3f, 1) : g.range(-1, 0);
+                k.wheel = g.chance(.4f) ? 0 : g.range(-1, 1);
+                k.hand = g.chance(.05f);
+                k.hurry = g.chance(.3f);
+            }
+            const vec2 was = c.p;
+            c.step(w, k, 1 / 60.f, nullptr);
+            driven += double(length(c.p - was)) / 1000;
+            for (float x : {-.48f, 0.f, .48f})
+                for (float y : {-.45f, .45f})
+                    if (const vec2 q = c.p + c.d * (x * f.length) + perpR(c.d) * (y * f.width);
+                        within(q, c.z + 1) && into++ < 5)
+                        logf("  drives into a building at %.1f east, %.1f north\n", double(q.x), double(q.y));
+            if (i % 480 != 479) continue;
+            float out = length(c.p - seen);  // else it tries every way out
+            for (int z = 0; z < 6 && out < 1.2f; z++) {
+                Driving other = c;
+                Driving::Wish away;
+                for (int q = 0; q < 240; q++) {
+                    away.gas = (z & 1) == (q < 120) ? 1.f : -1.f;
+                    away.wheel = (float(z / 2) - 1) * (q < 120 ? 1.f : -1.f);
+                    other.step(w, away, 1 / 60.f, nullptr);
+                    out = std::max(out, length(other.p - c.p));
+                }
+            }
+            if (out < 1) {
+                if (stuck++ < 5) logf("  the car is stuck at %.1f east, %.1f north\n", double(c.p.x), double(c.p.y));
+                break;
+            }
+            seen = c.p;
+        }
+    }
+    logf("The visitor's car\n  %.1f km driven anyhow: %d times inside a building, %d times stuck in something\n",
+         driven, into, stuck);
+    return worst < .25 && rms < .75 && !inside_ && walls < 5 && shake < .02f && !close && wheel < .1f && often < .3f &&
+                   !into && stuck < 3
                ? 0
                : 2;
 }
@@ -1955,8 +2184,8 @@ static void onButton(GLFWwindow* w, int b, int a, int) {
             int ww, wh;
             windowSize(w, ww, wh);
             const vec2 at(float(x * app.fbW / std::max(1, ww)), float(y * app.fbH / std::max(1, wh)));
-            // on foot a click into the town takes the mouse again
-            if (app.walk && b == GLFW_MOUSE_BUTTON_LEFT && !app.measure && !app.stories.reading() &&
+            // a click into the town takes the mouse again
+            if (b == GLFW_MOUSE_BUTTON_LEFT && !app.measure && !app.stories.reading() &&
                 !(app.uiOn && (app.stories.covers(at) || app.tools.covers(at))))
                 app.hold(true);
             else app.click(at);
@@ -1998,7 +2227,15 @@ static void onMove(GLFWwindow* w, double x, double y) {
 }
 static void onWheel(GLFWwindow*, double, double y) {
     if (!app.ready || (app.uiOn && app.stories.wheel(app.mouse, y))) return;
-    if (app.walk) {
+    if (app.rides()) {
+        app.chase.reach = clampv(app.chase.reach * std::pow(.92f, float(clampv(y, -3., 3.))), .75f, 2.4f);
+        return;
+    }
+    if (app.near && !app.walks()) {
+        app.close = clampv(app.close - float(y) * 2.5f, 9.f, 45.f);
+        return;
+    }
+    if (app.walks()) {
         if (app.near) app.close = clampv(app.close - float(y) * 2.5f, 9.f, 45.f);
         else if (!app.held) app.lens = clampv(app.lens - float(y) * 3, 22.f, 80.f);
         return;
@@ -2034,7 +2271,11 @@ EMSCRIPTEN_KEEPALIVE void vv_held(int on) {
 EMSCRIPTEN_KEEPALIVE void vv_turn(float x, float y, int raw) {
     if (app.ready && app.held) app.turn(x, y, raw);
 }
-EMSCRIPTEN_KEEPALIVE void vv_jump() { app.leap = app.walk; }
+EMSCRIPTEN_KEEPALIVE void vv_jump() {  // the upper button for the other thumb
+    app.leap = app.walks();
+    if (app.rides()) app.key(GLFW_KEY_C, 0);
+}
+EMSCRIPTEN_KEEPALIVE void vv_way(int k) { app.take(Way(clampv(k, 0, 2))); }
 EMSCRIPTEN_KEEPALIVE void vv_settings(float mouse, int still, int fps) {
     app.mouseSpeed = clampv(mouse, .15f, 8.f);
     app.foot.sway = !still;
@@ -2060,8 +2301,8 @@ EMSCRIPTEN_KEEPALIVE void vv_language(int portuguese) { app.choose(portuguese); 
 EMSCRIPTEN_KEEPALIVE int vv_state() {
     return app.failed() ? -1
            : app.ready && !app.r.warming()
-               ? 1 | (app.walk || app.landing ? 2 : 0) | (app.env.source ? 4 : 0) | (app.measure ? 8 : 0) |
-                     (app.labelMode << 4) | (app.stories.reading() ? 64 : 0)
+               ? 1 | (app.env.source ? 4 : 0) | (app.measure ? 8 : 0) | (app.labelMode << 4) |
+                     (app.stories.reading() ? 64 : 0) | (int(app.going()) << 7)
                : 0;
 }
 }
@@ -2145,7 +2386,7 @@ int main(int argc, char** argv) {
             return 0;
         } else {
             logf(
-                "Vila Verde 3D render, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --check-hidden N      draw N places with and without what houses hide and compare\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --version\n");
+                "Vila Verde 3D render, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --check-hidden N      draw N places with and without what houses hide and compare\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --cam car:E,N,YAW[,SECONDS[,1]]   behind a car in the street there, after so many seconds of gas; 1: inside\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --version\n");
             return a == "--help" || a == "-h" ? 0 : 1;
         }
     }
@@ -2230,13 +2471,21 @@ int main(int argc, char** argv) {
         }
         auto one = [&](const std::string& file, const std::string& v, const std::string& c) {
             app.stories.close();
-            if (v[0] == 's') {  // the story of a place, its card open
+            app.way = Way::Drone;
+            app.car.on = app.fly = false;
+            const bool keys = c.rfind("keys:", 0) == 0;
+            if (keys) app.welcome(), app.play(c.substr(5));
+            else if (c.rfind("car:", 0) == 0) {
+                float q[5] = {0, 0, 0, 0, 0};
+                std::sscanf(c.c_str() + 4, "%f,%f,%f,%f,%f", q, q + 1, q + 2, q + 3, q + 4);
+                app.pose({q[0], q[1]}, q[2] * PI / 180, q[3], q[4] > 0);
+            } else if (v[0] == 's') {  // the story of a place, its card open
                 app.fbW = W, app.fbH = H, app.ui = std::max(1.f, float(H) / 900.f);
                 app.stories.open(std::atoi(v.c_str() + 1) - 1);
                 if (app.stories.reading()) app.visit(std::atoi(v.c_str() + 1) - 1), app.cam = app.to, app.fly = false;
                 else app.stories.list();
             } else if (!v.empty()) app.cam = app.placeCam(clampv(std::atoi(v.c_str()), 0, NPLACES - 1));
-            if (!c.empty()) {
+            if (!c.empty() && !keys && !app.rides()) {
                 float q[6] = {0, 0, 50, 0, 0, 62};
                 std::sscanf(c.c_str(), "%f,%f,%f,%f,%f,%f", q, q + 1, q + 2, q + 3, q + 4, q + 5);
                 app.cam.eye = toWorld({q[0], q[1]},
@@ -2245,8 +2494,9 @@ int main(int argc, char** argv) {
                 app.cam.pitch = q[4] * PI / 180;
                 app.cam.fov = q[5];
             }
+            app.accompany();
             double t = clockTime();
-            if (!app.save(file, W, H, !noUi)) complain("Could not write " + file);
+            if (!app.save(file, W, H, !noUi, keys)) complain("Could not write " + file);
             logf("%s  %.1f s, %d draws, %zu triangles\n", file.c_str(), clockTime() - t, app.r.drawn, app.r.trisDrawn);
         };
         if (views) return app.checkHidden(views, W, H);
@@ -2256,7 +2506,7 @@ int main(int argc, char** argv) {
             float h = -1;
             if (std::sscanf(b.c_str(), "%255[^;];%255[^;];%f", f, c, &h) >= 2) {
                 if (h >= 0) app.env.hours = h;
-                bool cam = std::strchr(c, ',');
+                const bool cam = std::strpbrk(c, ",:");
                 one(f, cam ? "" : c, cam ? c : "");
             }
         }

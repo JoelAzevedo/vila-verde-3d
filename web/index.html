@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Vila Verde 3D render</title>
-<meta name="description" content="Interactive 3D model of Vila Verde, Braga, Portugal at real scale: a circle of 2.75 km around the library, as far as the sanctuary of Alívio. Fly or walk through the streets, jump to landmarks, change the time of day, measure distances and see which building outlines are mapped. A C++ program compiled to WebAssembly.">
+<meta name="description" content="Interactive 3D model of Vila Verde, Braga, Portugal at real scale: a circle of 2.75 km around the library, as far as the sanctuary of Alívio. Walk through the streets, drive a car or fly a drone, jump to landmarks, change the time of day, measure distances and see which building outlines are mapped. A C++ program compiled to WebAssembly.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Inter;font-weight:500;src:url(Inter-Medium-latin.ttf)}
@@ -55,7 +55,12 @@ html.touch:not(.held) .bar{flex-wrap:wrap;justify-content:center;overflow:visibl
 #tipSee{right:calc(18px + env(safe-area-inset-right));text-align:right}
 .touch.on.tips:not(.reading,.more) .tip{opacity:1;visibility:visible;transition:opacity .5s}
 .touch.on.went #tipGo,.touch.on.saw #tipSee{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
-.lift span{font-size:13px}html:not(.foot) .lift span,.foot .lift i,.foot #down{display:none}.lift i{font-style:normal}
+.lift span{display:none;font-size:13px}.foot .lift .f,.car .lift .c{display:inline}:is(.foot,.car) :is(.lift i,#down){display:none}.lift i{font-style:normal}
+/* on foot, drone, car: words for a mouse, pictures for fingers */
+.ways{display:flex;gap:2px;border-radius:9px;background:rgba(255,255,255,.07)}
+.ways svg{display:none;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.touch .ways span{display:none}.touch .ways svg{display:block}.touch .ways button{padding:0 8px}
+@media(max-width:400px){.touch .bar{gap:1px;padding:5px}.touch .bar button,.touch .pick{padding-left:8px;padding-right:8px}.touch .pick{padding-right:0}.touch .ways button{padding:0 7px}.touch .bar select{padding-right:22px;background-position:right 7px center}.touch #place{width:70px}}
 #said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #start{position:fixed;inset:0;background:#d6c8ac;color:#342a24;transition:opacity .7s;overflow:hidden}
 .on #start{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
@@ -103,7 +108,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
 </style>
 </head>
 <body>
-<canvas id="canvas" tabindex="0" aria-label="3D view of Vila Verde. F to walk, W A S D to move, mouse to look." data-pt-label="Vista 3D de Vila Verde. F para andar a pé, W A S D para mover, rato para olhar."></canvas>
+<canvas id="canvas" tabindex="0" aria-label="3D view of Vila Verde. W A S D to move, mouse to look, F for the drone and the car." data-pt-label="Vista 3D de Vila Verde. W A S D para mover, rato para olhar, F para o drone e o carro."></canvas>
 <div id="start">
   <canvas id="table" aria-hidden="true"></canvas><canvas id="cards" aria-hidden="true"></canvas>
   <h1>Vila Verde 3D render</h1>
@@ -118,14 +123,14 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
   </div>
 </div>
 <div class="stick" id="stick" aria-hidden="true"><i></i></div>
-<div class="lift"><button id="up" aria-label="Go up, or jump" data-pt-label="Subir, ou saltar"><i>↑</i><span data-pt="Saltar">Jump</span></button><button id="down" aria-label="Go down, or crouch" data-pt-label="Descer, ou baixar"><i>↓</i><span data-pt="Baixar">Duck</span></button></div>
+<div class="lift"><button id="up" aria-label="Go up, jump, or change the view" data-pt-label="Subir, saltar, ou mudar a vista"><i>↑</i><span class="f" data-pt="Saltar">Jump</span><span class="c" data-pt="Vista">View</span></button><button id="down" aria-label="Go down" data-pt-label="Descer"><i>↓</i></button></div>
 <p class="tip" id="tipGo" data-pt="Mova o círculo para andar">Move the circle to walk</p><p class="tip" id="tipSee" data-pt="Arraste a imagem para olhar em volta">Drag the picture to look around</p>
 <div class="bar" id="bar" role="toolbar" aria-label="Controls" data-pt-label="Controlos">
   <label class="pick"><kbd aria-hidden="true">1-9</kbd><select id="place" aria-label="Go to a place" data-pt-label="Ir para um local">
     <option value="" data-pt="Ir para">Go to</option><option value="1" data-pt="Biblioteca">Library</option><option value="2" data-pt="Praça do Município">Town square</option><option value="3" data-pt="Igreja nova">New parish church</option><option value="4" data-pt="Capela de Santo António">Chapel of Santo António</option><option value="5">Praça da República</option><option value="6" data-pt="Campo da Feira">Fairground</option><option value="7" data-pt="Quartel dos Bombeiros">Fire station</option><option value="8" data-pt="Hospital da Misericórdia">Hospital</option><option value="9" data-pt="Santuário do Alívio">Alívio sanctuary</option><option value="10" data-pt="Escola Secundária">Secondary school</option><option value="0" data-pt="Vista geral">Overview</option>
   </select></label>
   <button id="stories" aria-pressed="false"><kbd aria-hidden="true">I</kbd><span data-pt="Histórias">Stories</span></button>
-  <button id="walk" aria-pressed="false"><kbd aria-hidden="true">F</kbd><span data-pt="A pé">Walk</span></button>
+  <div class="ways" role="group" aria-label="How to go about" data-pt-label="Como andar"><button id="foot" aria-pressed="true" aria-label="On foot" data-pt-label="A pé"><kbd aria-hidden="true">F</kbd><svg viewBox="0 0 24 24"><circle cx="13" cy="4.2" r="1.9" fill="currentColor" stroke="none"/><path d="M12.6 8.2l-1.4 5.6 3.2 2.9.9 4.6M11 14.2L9.4 17.6l-2 3.6M12.4 8.4L8.8 10.2l-.7 3.2M13 9.2l2.1 2.6 2.7.6"/></svg><span data-pt="A pé">On foot</span></button><button id="drone" aria-pressed="false" aria-label="Drone"><svg viewBox="0 0 24 24"><path d="M2.5 6.5h7M14.5 6.5h7M6 6.5v4.5h12V6.5M8.5 11v2.5a1.5 1.5 0 001.5 1.5h4a1.5 1.5 0 001.5-1.5V11M7 15l-1.5 3.5M17 15l1.5 3.5"/><circle cx="12" cy="17.3" r="1.5"/></svg><span>Drone</span></button><button id="car" aria-pressed="false" aria-label="Car" data-pt-label="Carro"><svg viewBox="0 0 24 24"><path d="M4.8 16.5H2.7v-3.7l2-1.2 2.3-4.3h8l3.3 4.2 3 1.1v3.9h-2M9.2 16.5h5.7M5 11.6h13"/><circle cx="7" cy="16.7" r="2"/><circle cx="17" cy="16.7" r="2"/></svg><span data-pt="Carro">Car</span></button></div>
   <label class="time rest"><kbd aria-hidden="true">T</kbd><input id="hour" type="range" min="0" max="23.95" step="0.05" value="10.6" aria-label="Time of day" data-pt-label="Hora do dia"><output id="clock">10:36</output></label>
   <button id="names" class="rest" aria-pressed="true"><kbd aria-hidden="true">L</kbd><span data-pt="Nomes">Names</span></button>
   <button id="real" class="rest" aria-pressed="false" title="Blue: front seen from the street. Orange: seen only from the air, walls left plain. Green dots: height measured by surveyors." data-pt-title="Azul: fachada vista da rua. Laranja: visto só do ar, paredes deixadas lisas. Pontos verdes: altura medida por topógrafos."><kbd aria-hidden="true">V</kbd><span data-pt="O que é real">What is real</span></button>
@@ -138,7 +143,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
 <div id="said" role="status" aria-live="polite"></div>
 <script>
 {
-const $=i=>document.getElementById(i),root=document.documentElement,cv=$('canvas'),K={F:70,I:73,L:76,V:86,R:82};
+const $=i=>document.getElementById(i),root=document.documentElement,cv=$('canvas'),K={I:73,L:76,V:86,R:82};
 let touch=matchMedia('(pointer:coarse)').matches;   // fingers rather than a mouse; see fingers()
 const facts=[/*history*/];                    // data/history.json, put here by web/page.cmake
 // The web site has two more programs next to the first, for phones and tablets and for computers with little memory: one holds the
@@ -434,9 +439,9 @@ const rates=()=>{const e=$('fps'),all=[];for(let k=0,v;(v=Module._vv_choice(k))>
   if(e.all!==String(all)){e.all=String(all);e.replaceChildren(...all.map(v=>new Option(v?tr('Max ','Máx. ')+v+' FPS':tr('No FPS limit','Sem limite de FPS'),v)))}
   if(document.activeElement!==e||e.value==='')e.value=Module._vv_limit()};
 $('fps').onchange=e=>{if(up)Module._vv_fps(+e.target.value);cv.focus()};
-const poll=setInterval(()=>{if(!up)return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();Module._vv_bar(innerHeight-$('bar').getBoundingClientRect().top);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on','tips');if(ask('speed'))key(71);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>diary.put(tr('in the town for ','na vila há ')+Math.round((performance.now()-begun)/1000)+' s',1),4e3)});press($('walk'),!!(s&2));root.classList.toggle('foot',!!(s&2));press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
+const poll=setInterval(()=>{if(!up)return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();Module._vv_bar(innerHeight-$('bar').getBoundingClientRect().top);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on','tips');if(ask('speed'))key(71);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>diary.put(tr('in the town for ','na vila há ')+Math.round((performance.now()-begun)/1000)+' s',1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
 const key=k=>up&&Module._vv_key(k,0);
-$('stories').onclick=()=>key(K.I);$('walk').onclick=()=>key(K.F);$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);
+$('stories').onclick=()=>key(K.I);['foot','drone','car'].forEach((w,k)=>$(w).onclick=()=>up&&Module._vv_way(k));$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);
 $('place').onchange=e=>{if(up&&e.target.value!=='')Module._vv_go(+e.target.value);e.target.value='';cv.focus()};
 $('hour').oninput=e=>{if(up)Module._vv_hours(+e.target.value);clock(+e.target.value)};$('hour').onchange=()=>$('hour').blur();
 for(const b of document.querySelectorAll('.bar button'))b.addEventListener('click',()=>cv.focus());

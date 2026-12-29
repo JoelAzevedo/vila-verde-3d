@@ -15,9 +15,12 @@ namespace vv {
 
 struct Camera {
     vec3 eye{0, 120, 0};
-    float yaw = 0, pitch = 0, fov = 62;
+    float yaw = 0, pitch = 0, fov = 62, roll = 0;
     vec3 dir() const { return {std::sin(yaw) * std::cos(pitch), std::sin(pitch), -std::cos(yaw) * std::cos(pitch)}; }
-};  // yaw clockwise from north, radians
+    vec3 up() const {  // hints at it: nothing has to be at right angles
+        return {std::cos(yaw) * std::sin(roll), std::cos(roll), std::sin(yaw) * std::sin(roll)};
+    }
+};  // yaw clockwise from north, radians; so is roll, seen from behind
 struct Env {
     int month = 6, day = 13;
     float hours = 10.6f;
@@ -63,7 +66,9 @@ struct Quality {
         return q;
     }
     static int suits(const std::string& gpu);  // the level for a graphics card, by the name that OpenGL gives
-    static Quality of(int level) {             // below 0: how much is spared
+    // The first model of a car that is needed: phones get the closest one, with its inside, only for the visitor's own.
+    int carFrom(int type) const { return carClose > 0 || (type == Traffic::OWN && !spare) ? 0 : 1; }
+    static Quality of(int level) {  // below 0: how much is spared
         Quality q = level < 1 ? light() : level > 1 ? ultra() : Quality();
         q.spare = std::max(0, -level);
         if (q.spare > 1) {
@@ -166,7 +171,11 @@ public:
         walkers.crossing.clear();
         anew = true;
     }
-    vec2 around(vec2 p, float r) const;  // moves somebody on foot out of the way of cars and people
+    // Moves a round body out of the way of cars and people; `driving`: it belongs to the visitor's own car.
+    vec2 around(vec2 p, float r, bool driving = false) const;
+    void guest(const Traffic::Guest& g) { traffic.guest = g; }
+    float crowns(const World& w, vec2 p, float r) const;  // the top of the highest tree that reaches so close
+    float covered(vec2 p) const;                          // how high a van or a coach rises there, 0 where none is
     mat4 viewProj;
     SunInfo sun;
     People people;

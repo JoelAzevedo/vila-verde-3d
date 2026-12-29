@@ -249,7 +249,7 @@ inline const char* const COMMON = R"GLSL(
                 vec3 D = uBeamD[k - 4].xyz;  // dipped: hardly anything goes above the lamps
                 e = ss(.78, .985, -dot(d, D)) * mix(.06, 1., ss(.03, -.01, -d.y - .01)) * sat(1. - r2 / 3000.);
             }
-            e *= e * L.w / (r2 + 2.);
+            e *= e * L.w / (r2 + (k < 4 ? 2. : 90.));  // no glare on what stands right before a car
             if (e < 2e-5) continue;
 #ifdef PROBE
             if (k < 4) {  // not through houses
@@ -441,7 +441,9 @@ inline const char* const OBJ_VS = R"GLSL(
     uniform vec2 uLod;
     uniform int uKind;
     uniform float uSway;
-    uniform vec3 uEyeV, uAxle;  // where the axles of a car are, front and rear, and the radius of its wheels
+    uniform vec3 uEyeV;
+    uniform vec4 uAxle;  // where the axles of a car are, front and rear, the radius of its wheels, and how far they are
+                         // from its middle
     uniform float uTimeV;
     flat out vec4 vI;
     vec2 sway(vec3 l, float t) {  // of a tree in the wind: the crown leans, the leaves tremble
@@ -476,13 +478,29 @@ inline const char* const OBJ_VS = R"GLSL(
             if (n.y < 0.) n.xz = (1. - abs(n.zx)) * vec2(n.x < 0. ? -1. : 1., n.z < 0. ? -1. : 1.);
             n = normalize(n);
         }
-        if (uKind == 1) {  // a car; what would be its size tells how far the wheels have turned
+        float tint = iB.y, lamps = 0.;
+        if (uKind == 1) {  // a car: see carInst(). What would be its size tells how far the wheels have rolled, and how
+                           // it leans on its springs; the colour also which lamps are on and how far it steers
             size = 1.;
+            float t = iA.w - 1., k = floor(t / 8.), code = floor(iB.y);
+            t -= 8. * k;
+            tint -= code;
+            lamps = floor((code + 64.) / 128.);
             if (aM == 56u || aM == 57u) {
-                float t = iA.w - 1., ct = cos(t), st = sin(t);
-                vec2 m = vec2(p.x > 0. ? uAxle.x : uAxle.y, uAxle.z), q = p.xy - m;
+                bool front = p.x > 0.;
+                float ct = cos(t), st = sin(t);
+                vec2 m = vec2(front ? uAxle.x : uAxle.y, uAxle.z), q = p.xy - m;
                 p.xy = m + vec2(ct * q.x + st * q.y, ct * q.y - st * q.x);
                 n.xy = vec2(ct * n.x + st * n.y, ct * n.y - st * n.x);
+                if (front) {
+                    t = (code - 128. * lamps) * .01, ct = cos(t), st = sin(t);
+                    m = vec2(uAxle.x, p.z > 0. ? uAxle.w : -uAxle.w), q = p.xz - m;
+                    p.xz = m + vec2(ct * q.x - st * q.y, st * q.x + ct * q.y);
+                    n.xz = vec2(ct * n.x - st * n.z, st * n.x + ct * n.z);
+                }
+            } else {
+                vec2 lean = mod(vec2(k, floor(k / 64.)) + 32., 64.) - 32.;
+                p.y += .0015 * (lean.y * p.z - lean.x * p.x);
             }
         }
         vec3 l = p * size;
@@ -503,7 +521,7 @@ inline const char* const OBJ_VS = R"GLSL(
             o.xz += sway(l, uTimeWas);
 #endif
         }
-        vI = vec4(iB.y, iB.z, iB.w, iA.w);
+        vI = vec4(tint, iB.z, iB.w, lamps);
         float d = distance(iA.xyz, uEyeV) * (.92 + .16 * fract(iA.x * .37 + iA.z * .71));
         p = iA.xyz + w;
         n = N;
@@ -1210,6 +1228,16 @@ inline const char* const OBJ_FS = R"GLSL(
     }
     else if (vM == 53) {
         gloss = vC.a * .95;
+#ifdef INST
+        if (uKind == 1 && vI.w > 0.) {  // the lamps of a car that somebody drives: 1, and 2 for the brakes, 4 in
+                                        // reverse
+            float brakes = step(1.5, mod(vI.w, 4.)), back = step(3.5, vI.w);
+            if (vC.r > .5 && vC.g < .1)
+                emi = vec3(1., .008, .004) * (vC.r - .3) * (.6 * uNight + brakes * mix(3.2, 1.8, uNight));
+            else if (a8 == 240. && vC.b > .7) emi = vec3(2.4) * back;
+            else if (a8 == 180. && vC.r > .9) emi = vec3(1.6, 1.7, 1.8);
+        }
+#endif
     }
     else if (vM == 54) {
         gloss = vC.a * .95;

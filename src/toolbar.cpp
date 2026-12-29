@@ -26,7 +26,8 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
     };
     std::vector<Item> items = {
         {PLACES, "1-9", tr("Go to", "Ir para")}, {STORIES, "I", tr("Stories", "Histórias")},
-        {WALK, "F", tr("Walk", "A pé")},         {HOUR, "T", s.clock},
+        {FOOT, "F", tr("On foot", "A pé")},      {DRONE, "", tr("Drone", "Drone")},
+        {CAR, "", tr("Car", "Carro")},           {HOUR, "T", s.clock},
         {NAMES, "L", tr("Names", "Nomes")},      {SOURCE, "V", tr("What is real", "O que é real")},
         {MEASURE, "R", tr("Measure", "Medir")},  {LIMIT, "X", s.limit}};
     if (s.held) items.push_back({MOUSE, "Esc", tr("Use the mouse here", "Usar o rato aqui")});
@@ -38,7 +39,7 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
     auto measure = [&] {
         total = 12 * Z + 4 * Z * float(items.size() - 1);
         for (auto& i : items) {
-            const float key = std::max(20 * Z, f.width(i.key, 11.5f * Z) + 11 * Z) + 7 * Z;
+            const float key = *i.key ? std::max(20 * Z, f.width(i.key, 11.5f * Z) + 11 * Z) + 7 * Z : 0;
             const float word = i.what == HOUR ? 42 * Z : f.width(i.word, 14.5f * Z);
             i.w = 22 * Z + key + word + (i.what == HOUR && scale ? 141 * Z : 0) + (i.what == PLACES ? 15 * Z : 0);
             total += i.w;
@@ -68,7 +69,7 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
         else if (over) u.box(x, yc - h / 2, i.w, h, 9 * Z, Color(255, 255, 255, 40));
         else if (i.what == MOUSE) u.box(x, yc - h / 2, i.w, h, 9 * Z, Color(255, 255, 255, 26));
         float px = x + 11 * Z;
-        px += cap(u, f, px, yc, Z, i.key, on) + 7 * Z;
+        if (*i.key) px += cap(u, f, px, yc, Z, i.key, on) + 7 * Z;
         if (i.what == HOUR && scale) {  // from night to night, as the light changes
             const float w = 128 * Z, n = 32;
             static const Color sky[] = {Color(38, 52, 92),    Color(38, 52, 92),    Color(224, 154, 90),

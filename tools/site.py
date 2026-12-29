@@ -19,8 +19,8 @@ ADDRESS = "https://joelazevedo.github.io/vila-verde-3d-render/"
 REPOSITORY = "https://github.com/JoelAzevedo/vila-verde-3d-render"
 NAME = "Vila Verde 3D render"
 TITLE = "Modelo 3D de Vila Verde (Braga) à escala real | Vila Verde 3D render"
-ABOUT = ("Ande a pé por Vila Verde (Braga), à escala real, sem instalar nada. "
-         "Walk through Vila Verde (Braga, Portugal) at real scale, with nothing to install.")
+ABOUT = ("Ande por Vila Verde (Braga) a pé, de carro ou com um drone, à escala real, sem instalar nada. "
+         "Walk, drive or fly through Vila Verde (Braga, Portugal) at real scale, with nothing to install.")
 PICTURES = ("library", "alivio", "town", "praca", "overview")  # of docs/images, on the pages about the model
 MONTHS = {"pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(),
           "en": "January February March April May June July August September October November December".split()}
@@ -173,7 +173,7 @@ def main():
     page = page.replace(f"<title>{NAME}</title>\n", f"<title>{TITLE}</title>\n<link rel=\"icon\" href=\"data:image/svg+xml,{icon}\">\n"
                         + head(ADDRESS, TITLE, ABOUT, "pt_PT", knowledge(version, day)))
     page = re.sub(r'(<meta name="description" content=").*?"',
-                  r'\1Modelo 3D interativo de Vila Verde (Braga), à escala real: ande a pé pelas ruas, no navegador, sem instalar nada. '
+                  r'\1Modelo 3D interativo de Vila Verde (Braga), à escala real: ande a pé, de carro ou com um drone, no navegador, sem instalar nada. '
                   r'Interactive 3D model of Vila Verde, Braga, Portugal, free and open source."', page, count=1)
     page = page.replace(ask, ask[:-5] + '<small id="about"><a href="sobre/" hreflang="pt-PT" lang="pt-PT">Sobre o modelo</a>&ensp;·&ensp;'
                         '<a href="about/" hreflang="en">About the model</a></small></p>\n')

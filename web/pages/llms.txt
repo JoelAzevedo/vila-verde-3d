@@ -5,7 +5,7 @@
 - Extent: a circle of 2.75 km around the municipal library, 24 km², 7,547 buildings, 189 km of streets, as far as the sanctuary of Nossa Senhora do Alívio in Soutelo.
 - Ground: from the laser survey (LiDAR) of the Direção-Geral do Território, bare earth without houses or trees; hills beyond the circle from satellites.
 - Accuracy: the centre, the quarter east of it and the sanctuary were made building by building from street pictures and the official aerial photo of 2025. Elsewhere the outlines of the houses are real and their fronts are typical of the region.
-- What visitors can do: walk or fly through the town, read @STORIES@ stories of its places with their sources, change the time of day, measure distances.
+- What visitors can do: walk through the town, drive a car or fly a drone, read @STORIES@ stories of its places with their sources, change the time of day, measure distances.
 - Editions: web page for computers and phones, program for Windows, one page that works offline.
 - Technology: C++17, OpenGL 3.3, WebGL 2 and WebAssembly.
 - Version @VERSION@, @DATE@. Program under the MIT licence; the data keep licences of their own.

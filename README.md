@@ -61,8 +61,8 @@ nascente do centro, entre a Avenida Marechal Humberto Delgado e Cagide. Nas outr
 reais, mas as fachadas são típicas da região e não cópias das verdadeiras. Está tudo explicado em
 [O que é real e o que é estimado](#o-que-é-real-e-o-que-é-estimado).
 
-Está escrito em C++17 com OpenGL. Pode sobrevoar a vila ou andar pelas ruas, ler a história dos sítios por onde passa, mudar
-a hora e a data e medir distâncias. Há pessoas nos passeios e nas esplanadas e carros a circular. Tal como na rua, não se
+Está escrito em C++17 com OpenGL. Pode andar pelas ruas a pé ou de carro, voar com um drone, ler a história dos sítios por onde passa,
+mudar a hora e a data e medir distâncias. Há pessoas nos passeios e nas esplanadas e carros a circular. Tal como na rua, não se
 passa através de paredes, muros, árvores, carros nem pessoas.
 
 Ao abrir, o programa mostra o brasão da vila e pergunta se quer continuar em português ou em inglês: há um lenço de namorados
@@ -143,7 +143,7 @@ as casas fazem sombra a essa luz, os faróis dos carros clareiam a rua à frente
 quarto com paredes, móveis e um candeeiro no teto.
 
 Os carros são onze modelos sem marca, do citadino ao autocarro, calculados a partir de poucas curvas. Os vidros deixam ver
-o interior e quem vai ao volante, e as rodas giram. As pessoas são dezasseis figuras de oito idades e feitios. As cores e
+o interior e quem vai ao volante, as rodas giram e viram, as luzes de travagem acendem, e o carro mergulha ao travar. As pessoas são dezasseis figuras de oito idades e feitios. As cores e
 os padrões da roupa mudam de uma para outra, e nos meses frios há menos mangas curtas. Escolhem um destino, seguem pelos
 passeios e pelas passadeiras, esperam pelos carros, desviam-se umas das outras e param nas montras. Os carros param para as
 deixar passar, cedem a passagem uns aos outros nos cruzamentos e desviam-se dos que estão estacionados.
@@ -188,13 +188,20 @@ testado com o Wine, ainda não num PC com Windows. Em macOS ainda não foi exper
 
 ### Controlos
 
-Em baixo há uma barra com as ferramentas e a tecla de cada uma. A voar, use-a com o rato. A pé, o rato serve para olhar em volta: use as
-teclas, ou carregue em `Esc` para ter o rato de volta.
+Há três formas de andar pela vila, e a tecla `F` passa de uma para a seguinte: **a pé**, em frente à biblioteca, que é como se começa,
+com um **drone** ou de **carro**. Um clique na vila prende o rato, que passa a olhar em volta; `Esc` solta-o. Em baixo há uma barra com as
+ferramentas e a tecla de cada uma.
+
+| A pé | Drone | Carro |
+|---|---|---|
+| ![A pé, em frente à biblioteca](docs/images/way-foot.jpg) | ![Com o drone, por cima da Praça do Município](docs/images/way-drone.jpg) | ![De carro, na Praça da República](docs/images/way-car.jpg) |
 
 | Tecla | Ação |
 |---|---|
-| `F` | Andar a pé ou voar |
-| `W` `A` `S` `D` ou setas | Mover |
+| `F`, `Shift` `F` | A pé, drone, carro; ou pela ordem contrária |
+| `W` `A` `S` `D` ou setas | Andar, voar ou conduzir |
+| Rato | Olhar em volta |
+| Botão direito | Ver mais de perto |
 | `1` a `9`, `0` | Ir para um ponto de interesse; `0` mostra tudo |
 | `T`, `Shift` `T` | Mais tarde ou mais cedo no dia |
 | `Y`, `Shift` `Y` | Uma semana depois ou antes. O sol fica onde está em Vila Verde nessa data |
@@ -208,6 +215,7 @@ teclas, ou carregue em `Esc` para ter o rato de volta.
 | `G` | Velocidade do desenho e tempo de cada parte do trabalho |
 | Clique numa marca verde | Ler a história do sítio |
 | `I`, `Enter` | Lista das histórias; ir para a seguinte |
+| `+`, `-` | Velocidade do rato; também com `--mouse 1.5` ao iniciar o programa |
 | `H` | Mostrar estes controlos |
 | `F11`, `Esc` | Ecrã inteiro; fechar o cartão, soltar o rato, depois sair |
 
@@ -217,32 +225,42 @@ barra diz quanto a rua sobe ou desce.
 
 | Tecla | Ação |
 |---|---|
-| Rato | Olhar em volta. `Esc` solta o rato e um clique volta a prendê-lo |
 | `Shift`, `Espaço`, `C` | Correr, saltar, baixar-se |
-| Botão direito | Ver mais de perto |
 | `E` ou um clique | Ler a história do sítio que está à frente |
-| `+`, `-` | Velocidade do rato; também com `--mouse 1.5` ao iniciar o programa |
 | `B` | A cabeça acompanha os passos, ou não |
 
-**A voar**, passa-se por cima dos telhados, mas não através das casas.
+**O drone** levanta voo do sítio onde se está. Mantém a altura, olhe-se para onde se olhar, ganha velocidade aos poucos e desliza até parar.
+Quanto mais alto está, mais depressa vai. Passa por cima dos telhados, mas não através das casas.
 
 | Tecla | Ação |
 |---|---|
-| Arrastar com o rato | Olhar em volta |
-| `Q` `E` | Descer e subir |
+| `E`, `Q` | Subir e descer |
 | `Shift` | Mais depressa |
 | Roda do rato | Avançar ou recuar |
 
-**Num telemóvel ou tablet**, na página da internet, começa-se a pé em frente à biblioteca.
+**O carro** aparece do lado direito da rua mais próxima. Conduz-se como um carro pequeno: demora a ganhar velocidade, precisa de curvas mais
+largas quanto mais depressa vai, inclina-se ao travar e a curvar, e a subir custa-lhe mais. Param-no as paredes, as árvores, os outros carros e
+as pessoas. Os outros condutores contam com ele e esperam atrás.
+
+| Tecla | Ação |
+|---|---|
+| `W`, `S` | Acelerar; travar e fazer marcha-atrás |
+| `A`, `D` | Virar |
+| `Shift`, `Espaço` | Pé a fundo; travão de mão |
+| `C` | Ver do lugar do condutor, ou de trás |
+| Roda do rato | Câmara mais perto ou mais longe |
+| `E` ou um clique | Ler a história do sítio por onde se passa |
+
+**Num telemóvel ou tablet**, na página da internet, também se começa a pé em frente à biblioteca.
 
 | Gesto | Ação |
 |---|---|
-| Mover o círculo à esquerda | Andar; até à borda, correr |
+| Mover o círculo à esquerda | Andar, voar ou conduzir; até à borda, mais depressa |
 | Arrastar a imagem | Olhar em volta |
 | Tocar numa marca verde | Ler a história do sítio |
-| Botão à direita | Saltar; no ar, subir e descer |
+| Botão à direita | A pé, saltar; no drone, subir e descer; no carro, mudar a vista |
 | Dois dedos | Ver mais de perto ou de mais longe |
-| Barra em baixo | Ir para um local, histórias, andar ou voar; em «Mais» estão a hora e as outras ferramentas |
+| Barra em baixo | Ir para um local, histórias, a pé, drone ou carro; em «Mais» estão a hora e as outras ferramentas |
 
 Os pontos de interesse são a biblioteca (1), a Praça do Município (2), a igreja matriz (3), a capela de Santo António (4),
 a Praça da República (5), o Campo da Feira (6), o quartel dos bombeiros (7), o hospital (8) e o Santuário do Alívio (9). A escola
@@ -257,8 +275,8 @@ secundária está na lista «Ir para».
 Este comando compara o modelo com as distâncias no elipsoide WGS84, o mesmo que o GPS usa, para os 13 661 pontos do mapa. O maior
 erro é de 20 cm, na borda, a 2,75 km da biblioteca. Compara também o terreno já acabado, com as ruas niveladas, com 787 pontos do
 levantamento topográfico: metade fica a menos de 12 cm. Anda encostado a 18 570 fachadas e mede quanto a vista se afasta de uma
-linha reta. Depois percorre 165 km a pé e 274 km no ar em direções ao acaso, aos saltos e a correr, e confirma que nunca se
-entra num edifício nem se fica preso. Por fim, vê se algum carro parado está dentro de outro ou de uma casa, se as rodas assentam
+linha reta. Depois percorre 165 km a pé, 274 km no ar e 3 km de carro em direções ao acaso, aos saltos, a correr e contra os
+muros, e confirma que nunca se entra num edifício nem se fica preso. Por fim, vê se algum carro parado está dentro de outro ou de uma casa, se as rodas assentam
 no chão e se os carros que andam tocam nalgum. `ctest --test-dir build` faz a mesma verificação.
 
 `./build/vila_verde --check-hidden 60` desenha 60 sítios, junto às esquinas das casas, com e sem o que elas escondem, e confirma que
@@ -369,7 +387,7 @@ Cada versão ocupa cerca de 66 MB no ramo `downloads`. Para obter só o código,
 | `src/cars.cpp`, `src/bodywork.h`, `src/traffic.cpp` | Os modelos dos carros, a partir das suas curvas; o trânsito |
 | `src/people.cpp`, `src/walkers.cpp`, `src/ways.cpp` | As figuras das pessoas e os seus movimentos; o que fazem; por onde vão |
 | `src/solid.cpp`, `src/outline.cpp` | Tudo em que se pode esbarrar e as escadas que se podem subir; as linhas exatas à volta de cada coisa |
-| `src/onfoot.cpp` | Andar, correr, saltar e deslizar ao longo das paredes |
+| `src/onfoot.cpp`, `src/driving.cpp` | Andar, correr, saltar e deslizar ao longo das paredes; conduzir o carro, e a câmara que o segue |
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp` | Cor do céu, nuvens, posição do sol |
 | `src/surround.cpp` | Quanto céu se vê de cada sítio e quanta luz lhe devolve o que está à volta |
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/shaders*.h` | Desenho: sombras, reflexos, neblina, fusão de fotogramas, curva de tons |
@@ -438,8 +456,8 @@ version 3.2.0 the quarter east of the centre, between Avenida Marechal Humberto 
 outline of the houses are real, but their fronts are typical of the region and not copies of the real ones.
 [What is real and what is estimated](#what-is-real-and-what-is-estimated) has the details.
 
-Written in C++17 with OpenGL. You can fly over the town or walk through its streets, read the story of the places you pass,
-change the time and date, and measure distances. There are people on the pavements and outside the cafés, and cars on the road.
+Written in C++17 with OpenGL. You can walk or drive through the streets, fly a drone over them, read the story
+of the places you pass, change the time and date, and measure distances. There are people on the pavements and outside the cafés, and cars on the road.
 As in the street, nobody passes through walls, fences, trees, cars or people.
 
 When it opens, the program shows the arms of the town and asks whether to go on in Portuguese or in English: there is a lovers'
@@ -518,8 +536,8 @@ of the crown. Lawns have clover and dry patches. At dusk every street lamp shine
 light, the headlights of cars brighten the road ahead, and behind a lit window one sees a room with walls, furniture and a
 lamp under the ceiling.
 
-The cars are eleven models without a make, from a city car to a coach, worked out from a few curves each. One can see the
-inside and the driver through their windows, and the wheels turn. The people are sixteen figures of eight ages and builds.
+The cars are eleven models without a make, from a city car to a coach, worked out from a few curves each. One can see the inside and the driver through their
+windows, the wheels turn and steer, the brake lights come on, and the nose goes down when a car brakes. The people are sixteen figures of eight ages and builds.
 The colours and patterns of their clothes change from one to the next, and there are fewer short sleeves in the cold months.
 They choose where to go, follow pavements and crossings, wait for cars, step around each other and stop at shop windows.
 Cars stop to let them cross, give way to one another at junctions and steer past the parked ones.
@@ -564,13 +582,20 @@ Windows PC yet. It has not been tried on macOS.
 
 ### Controls
 
-At the bottom there is a bar with the tools and the key of each. In the air, use it with the mouse. On foot the mouse looks around: use the
-keys, or press `Esc` to have the mouse back.
+There are three ways to go about in the town, and the key `F` changes from one to the next: **on foot**, in front of the library, which is
+how you begin, with a **drone**, or by **car**. A click into the town takes the mouse, which then looks around; `Esc` frees it. At the bottom
+there is a bar with the tools and the key of each.
+
+| On foot | Drone | Car |
+|---|---|---|
+| ![On foot, in front of the library](docs/images/way-foot.jpg) | ![With the drone, over Praça do Município](docs/images/way-drone.jpg) | ![By car, on Praça da República](docs/images/way-car.jpg) |
 
 | Key | Action |
 |---|---|
-| `F` | Walk or fly |
-| `W` `A` `S` `D` or arrows | Move |
+| `F`, `Shift` `F` | On foot, drone, car; or the other way round |
+| `W` `A` `S` `D` or arrows | Walk, fly or drive |
+| Mouse | Look around |
+| Right button | Look closer |
 | `1` to `9`, `0` | Go to a landmark; `0` is the view of everything |
 | `T`, `Shift` `T` | Later or earlier in the day |
 | `Y`, `Shift` `Y` | A week later or earlier. The sun stands where it does in Vila Verde on that date |
@@ -584,6 +609,7 @@ keys, or press `Esc` to have the mouse back.
 | `G` | Drawing speed, and the time that each part of the work takes |
 | Click a green marker | Read the story of the place |
 | `I`, `Enter` | List of the stories; go to the next one |
+| `+`, `-` | Speed of the mouse; also with `--mouse 1.5` when starting the program |
 | `H` | Show these controls |
 | `F11`, `Esc` | Full screen; close the card, free the mouse, then quit |
 
@@ -593,32 +619,42 @@ uphill and a little faster downhill, and the bar says how much the street climbs
 
 | Key | Action |
 |---|---|
-| Mouse | Look around. `Esc` frees the mouse and a click takes it back |
 | `Shift`, `Space`, `C` | Run, jump, crouch |
-| Right button | Look closer |
 | `E` or a click | Read the story of the place in front of you |
-| `+`, `-` | Speed of the mouse; also with `--mouse 1.5` when starting the program |
 | `B` | Your head moves with your steps, or not |
 
-**In the air** you pass over the roofs, but not through the houses.
+**The drone** takes off from where you are. It keeps its height whatever way you look, gathers speed little by little and glides to a stop. The
+higher it is, the faster it goes. It passes over the roofs, but not through the houses.
 
 | Key | Action |
 |---|---|
-| Drag with the mouse | Look around |
-| `Q` `E` | Down and up |
+| `E`, `Q` | Up and down |
 | `Shift` | Faster |
 | Wheel | Move forward or back |
 
-**On a phone or tablet**, on the web page, you begin on foot in front of the library.
+**The car** appears on the right-hand side of the nearest street. It drives like a small car: it takes time to gather speed, needs wider bends
+the faster it goes, leans when it brakes and turns, and works harder uphill. Walls, trees, other cars and people stop it. The other drivers
+reckon with it and wait behind it.
+
+| Key | Action |
+|---|---|
+| `W`, `S` | Go; brake, and drive backwards |
+| `A`, `D` | Turn |
+| `Shift`, `Space` | Pedal right down; handbrake |
+| `C` | See from the driver's seat, or from behind |
+| Wheel | Camera closer or further away |
+| `E` or a click | Read the story of the place you pass |
+
+**On a phone or tablet**, on the web page, you begin on foot in front of the library as well.
 
 | Gesture | Action |
 |---|---|
-| Move the circle on the left | Walk; to its edge, run |
+| Move the circle on the left | Walk, fly or drive; to its edge, faster |
 | Drag the picture | Look around |
 | Tap a green marker | Read the story of the place |
-| Button on the right | Jump; in the air, up and down |
+| Button on the right | On foot, jump; with the drone, up and down; in the car, change the view |
 | Two fingers | Closer or further away |
-| Bar at the bottom | Go to a place, stories, walk or fly; "More" has the time of day and the other tools |
+| Bar at the bottom | Go to a place, stories, on foot, drone or car; "More" has the time of day and the other tools |
 
 The landmarks are the library (1), Praça do Município (2), the new parish church (3), the chapel of Santo António (4), Praça da
 República (5), the fairground (6), the fire station (7), the hospital (8) and the sanctuary of Alívio (9). The secondary school is in the
@@ -633,8 +669,8 @@ list "Go to".
 This compares the model with distances on the WGS84 ellipsoid, the one GPS uses, for all 13,661 map points. The largest error is
 20 cm, at the edge, 2.75 km from the library. It also compares the finished ground, with its levelled streets, with 787 points of
 the survey: half of them are met within 12 cm. It walks along 18,570 fronts and measures how far the view strays from a straight line.
-Then it goes 165 km on foot and 274 km through the air in random directions, running and jumping, and makes sure that it never
-ends up inside a building and never gets stuck. Last, it looks whether any parked car stands in another one or in a house, whether
+Then it goes 165 km on foot, 274 km through the air and 3 km by car in random directions, running, jumping and driving into walls,
+and makes sure that it never ends up inside a building and never gets stuck. Last, it looks whether any parked car stands in another one or in a house, whether
 its wheels are on the ground and whether the driving cars touch any. `ctest --test-dir build` runs the same check.
 
 `./build/vila_verde --check-hidden 60` draws 60 places, by the corners of houses, with and without what these hide, and makes sure
@@ -746,7 +782,7 @@ Each version takes about 66 MB in the branch `downloads`. To get the code alone,
 | `src/cars.cpp`, `src/bodywork.h`, `src/traffic.cpp` | The models of the cars, from their curves; the traffic |
 | `src/people.cpp`, `src/walkers.cpp`, `src/ways.cpp` | The figures of the people and how they move; what they do; which way they take |
 | `src/solid.cpp`, `src/outline.cpp` | Everything one can bump into and the stairs one can climb; the exact lines round each thing |
-| `src/onfoot.cpp` | Walking, running, jumping and gliding along walls |
+| `src/onfoot.cpp`, `src/driving.cpp` | Walking, running, jumping and gliding along walls; driving the car, and the camera that follows it |
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp` | Colour of the sky, clouds, position of the sun |
 | `src/surround.cpp` | How much sky each place sees and how much light its surroundings throw back |
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/shaders*.h` | Drawing: shadows, mirror images, haze, frame blending, tone curve |

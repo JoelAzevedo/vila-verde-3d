@@ -208,7 +208,7 @@ Renderer::Mix Renderer::make(int k) const {
         return o;
     }
     if ((k -= int(things().size())) < CAR_TYPES)
-        for (int l = q.carClose > 0 ? 0 : 1; l < 4; l++) {
+        for (int l = q.carFrom(k); l < 4; l++) {
             CarMesh m = carMesh(CarType(k), l);
             o.meshes.push_back(std::move(m.body));
             if (l == 0) o.meshes.push_back(std::move(m.glass));
@@ -276,7 +276,7 @@ bool Renderer::textureStep() {
     k -= int(things().size());
     Prop& c = props[I_CARS + k];
     size_t at = 0;
-    for (int l = q.carClose > 0 ? 0 : 1; l < 4; l++) {
+    for (int l = q.carFrom(k); l < 4; l++) {
         c.lod[l] = makeMesh(o.meshes[at++]);
         if (l == 0) c.glass = makeMesh(o.meshes[at++]);
     }
@@ -846,7 +846,7 @@ static void instPointers(GLuint buf, uint32_t first, size_t each = sizeof(Inst))
 
 static void turn(const Program& p, CarType t) {  // the axles, for the wheels
     const CarFacts& f = carFacts(t);
-    p.set("uAxle", vec3(f.front, f.rear, f.radius));
+    p.set("uAxle", vec4{f.front, f.rear, f.radius, f.track});
 }
 void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& pl, vec3 eye, For use, float far) {
     static std::vector<Inst> by[I_COUNT][4], pictures;
@@ -1248,6 +1248,7 @@ void Renderer::pass(const World& w, const Camera& c, const Env& e, float time, f
 void Renderer::go(const World& w, const Camera& c, const Env& e, float time, float dt, bool still) {
     const vec2 me = toMap(c.eye);
     const float height = std::max(.5f, c.eye.y - w.ter.at(me));
+    if (!e.traffic) return traffic.alone();
     traffic.step(w, c.eye, height, e.hours, dt, still, walkers.crossing);
     walkers.step(w, {c.eye, height, e.hours, time, dt, e.month, q.crowd, e.onFoot ? &me : nullptr, still},
                  traffic.bodies);
@@ -1265,7 +1266,7 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
     for (auto& a : shown)
         for (auto& f : a)
             for (auto& r : f) r = {};
-    if (!e.traffic) return;
+    if (!e.traffic && !traffic.guest.on) return;
     allThere();
     go(w, c, e, time, dt, still);
     const float rad = 38;
@@ -1279,8 +1280,11 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
             Range& r = l < 4 ? moved[t][l] : shade[t];
             r.first = uint32_t(v.size());
             for (auto& i : traffic.cars[t]) {
-                const float away = length(i.p - c.eye);
-                const int level = away < q.carClose ? 0 : away < q.carNear ? 1 : away < q.carMid ? 2 : 3;
+                const float away = length(i.p - c.eye),
+                            close = traffic.guest.on && t == Traffic::OWN && &i == &traffic.cars[t][0] && !q.carFrom(t)
+                                        ? std::max(q.carClose, 16.f)
+                                        : q.carClose;
+                const int level = away < close ? 0 : away < q.carNear ? 1 : away < q.carMid ? 2 : 3;
                 if (l < 4 ? level != l || !pl.holds(i.p + vec3(0, .8f, 0), reach + 1) ||
                                 hidden.post(toMap(i.p), reach, i.p.y + 4)
                           : std::fabs(i.p.x - at.x) > rad * 1.6f || std::fabs(i.p.z - at.z) > rad * 1.6f)
@@ -1306,14 +1310,15 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
         for (size_t k = 0; k < std::min<size_t>(lit.size(), 6); k++) {
             const Mover& i = *lit[k].second;
             const vec3 d(std::cos(i.yaw), 0, -std::sin(i.yaw)), at_ = i.p + d * 2.1f + vec3(0, .66f, 0);
-            beamAt.push_back({at_.x, at_.y, at_.z, 130.f});
+            beamAt.push_back({at_.x, at_.y, at_.z, 170.f});
             beamTo.push_back({d.x, -(i.a * d.x + i.b * d.z) - .012f, d.z, 0});
         }
     }
     // somebody sits at the wheel
     for (auto& b : traffic.bodies) {
         const Mover& i = traffic.cars[b.type][size_t(b.number)];
-        if (length(i.p - c.eye) > q.carClose * 1.15f) continue;
+        const float close = traffic.guest.on && !b.number && b.type == Traffic::OWN ? 16 : 0;
+        if (b.empty || q.carFrom(b.type) || length(i.p - c.eye) > std::max(q.carClose, close) * 1.15f) continue;
         static const int WHO[] = {0, 3, 4, 7, 9, 10, 13, 3, 4, 7, 10, 6};
         const vec3 s = carFacts(b.type).seat;
         const float cs = std::cos(i.yaw), sn = std::sin(i.yaw), x = cs * s.x + sn * s.z, z = cs * s.z - sn * s.x;
@@ -1411,8 +1416,9 @@ void Renderer::person(const Program& p, bool shadow) {
         }
     }
 }
-vec2 Renderer::around(vec2 p, float r) const {
-    for (auto& c : traffic.bodies) {
+vec2 Renderer::around(vec2 p, float r, bool driving) const {
+    for (size_t k = driving && traffic.guest.on ? 1 : 0; k < traffic.bodies.size(); k++) {  // the first is one's own
+        const Traffic::Body& c = traffic.bodies[k];
         const vec2 q = p - c.p;
         const float a = dot(q, c.d), s = cross(c.d, q), x = std::fabs(a) - c.half, y = std::fabs(s) - c.wide;
         if (x > r || y > r) continue;
@@ -1429,6 +1435,29 @@ vec2 Renderer::around(vec2 p, float r) const {
         if (i != walkers.self && l < need) p += (l > 1e-3f ? q / l : vec2(1, 0)) * (need - l);
     }
     return p;
+}
+float Renderer::crowns(const World& w, vec2 p, float r) const {
+    float top = -1e9f;
+    for (const Chunk& c : w.chunks) {
+        const float R = r + 12;
+        if (!c.used || p.x < c.lo.x - R || p.x > c.hi.x + R || p.y < c.lo.y - R || p.y > c.hi.y + R) continue;
+        for (size_t t = 0; t < size_t(I_TREES); t++)
+            for (uint32_t i = c.inst[t].first, end = i + c.inst[t].count; i < end; i++)
+                if (const Inst& o = w.inst[i]; length(toMap(o.p) - p) < r + props[t].wide * o.s)
+                    top = std::max(top, o.p.y + props[t].tall * o.s);
+    }
+    return top;
+}
+float Renderer::covered(vec2 p) const {
+    float h = 0;
+    for (size_t k = traffic.guest.on ? 1 : 0; k < traffic.bodies.size(); k++) {
+        const Traffic::Body& c = traffic.bodies[k];
+        const vec2 q = p - c.p;
+        if (carFacts(c.type).height > 1.9f && std::fabs(dot(q, c.d)) < c.half + .3f &&
+            std::fabs(cross(c.d, q)) < c.wide + .3f)
+            h = std::max(h, carFacts(c.type).height);
+    }
+    return h;
 }
 void Renderer::movers(const Program& p, bool shadow) {
     p.set("uKind", 1);
@@ -1466,7 +1495,7 @@ void Renderer::panes(const World& w, const Camera& c, const Env& e, const View& 
     }
     glBindVertexArray(gStat.vao);
     trisDrawn += far.draw();
-    if (q.carClose <= 0) return;
+    if (q.carClose <= 0 && !moved[Traffic::OWN][0].count) return;
     common(pPane, v.moved, c.eye, e, time, 0);
     pPane.set("uKind", 1);
     pPane.set("uSway", 0.f);
@@ -1811,8 +1840,8 @@ void Renderer::draw(const World& w, const Camera& c, const Env& e, int outW, int
     v.tanY = std::tan(c.fov * PI / 360);
     v.tanX = v.tanY * asp;
     v.pixel = 2 * v.tanY / float(H);
-    v.turn = lookDir({0, 0, 0}, c.dir(), {0, 1, 0});
-    const mat4 V = lookDir(c.eye, c.dir(), {0, 1, 0});
+    v.turn = lookDir({0, 0, 0}, c.dir(), c.up());
+    const mat4 V = lookDir(c.eye, c.dir(), c.up());
     mat4 P = perspective(c.fov * PI / 180, asp, v.near, v.far);
     viewProj = v.plain = P * V;
     if (offline || post.blended == 0) was = v.plain, timeWas = time;

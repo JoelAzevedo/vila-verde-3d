@@ -8,6 +8,15 @@
 
 namespace vv {
 
+struct CarPose {
+    float roll = 0;                                     // how far the wheels have turned, 0 to 2 pi
+    float wheel = 0;                                    // how far the front ones steer to the right
+    float nod = 0, sway = 0;                            // on its springs: the nose goes down, the right side goes up
+    bool driven = false, brakes = false, back = false;  // somebody is in it; the lamps for the other two
+};
+// For the shader, which takes it apart again; `slope` is how the ground climbs to the east and to the north.
+Inst carInst(vec3 p, float yaw, float tint, vec2 slope, const CarPose& o);
+
 class Traffic {
 public:
     void build(const World& w);
@@ -22,8 +31,19 @@ public:
         CarType type;
         int number;  // its place in `cars`
         float who;   // stays the same for as long as the car drives
+        bool empty;  // nobody is to be seen at the wheel
     };
+    // The car of whoever looks at the model, see driving.h. The others keep clear of it.
+    static constexpr CarType OWN = CAR_COMPACT;
+    struct Guest {
+        bool on = false, empty = false;
+        CarType type = OWN;
+        vec2 p, d;
+        float v = 0, who = 0;
+        Inst look;
+    } guest;
     // `still`: places the cars for a picture without moving time on.
+    void alone();  // nobody else drives
     void step(const World& w, vec3 eye, float height, float hours, float dt, bool still,
               const std::vector<OnFoot>& people);
     std::array<std::vector<Mover>, CAR_TYPES> cars;
@@ -39,8 +59,8 @@ private:
         std::vector<Link> via;  // via[k] leads from way[k] to way[k + 1]
         vec2 p, d;
         float v = 0, tint = 0, wait = 0, who = 0, spin = 0;  // the last: how far it has turned lately
-        float roll = 0;                                      // of the wheels
-        std::vector<Berth> path;                             // the ground it needs next
+        CarPose pose;
+        std::vector<Berth> path;  // the ground it needs next
         struct Gate {
             float line, leave;  // metres to where it waits before a junction, and to where it has left it
         };
@@ -60,6 +80,7 @@ private:
     std::vector<float> span;                         // half the width of a junction, 0 where only one street goes on
     std::vector<Car> all;
     bool begun = false;
+    Was guestWas;
     struct Turn {
         size_t first;  // the car that goes first
         bool now;

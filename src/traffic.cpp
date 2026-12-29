@@ -2,6 +2,13 @@
 
 namespace vv {
 
+Inst carInst(vec3 p, float yaw, float tint, vec2 slope, const CarPose& o) {
+    auto step = [](float a) { return float(clampv(int(std::lround(a / .0015f)), -31, 31) & 63); };
+    return {p,        1 + o.roll + 8 * (step(o.nod) + 64 * step(o.sway)),
+            yaw,      tint + std::round(o.wheel / .01f) + 128 * float(o.driven + 2 * o.brakes + 4 * o.back),
+            -slope.x, slope.y};
+}
+
 void Traffic::build(const World& w) {
     out.assign(w.rv.size(), {});
     span.assign(w.rv.size(), 0);
@@ -152,6 +159,7 @@ bool Traffic::place(const World& w, Car& c, vec2 eye, float nearest, float farth
         c.p = mix(q0, q1, g.f());
         bool free = true;
         for (auto& o : all) free &= &o == &c || !o.on || length(o.p - c.p) > 14;
+        free &= !guest.on || length(guest.p - c.p) > 14;
         if (!free) continue;
         c.v = first.limit * .8f;
         c.wait = 0;
@@ -325,7 +333,8 @@ void Traffic::drive(const World& w, Car& c, float dt, const std::vector<OnFoot>&
             continue;
         want = std::min(want, std::max(0.f, (a - 2.4f) * .9f));
     }
-    c.v += clampv(want - c.v, -7.f * dt, 1.9f * dt);
+    const float gain = clampv(want - c.v, -7.f * dt, 1.9f * dt);
+    c.v += gain;
     c.wait = c.v < .3f ? c.wait + dt : 0;
     // steer: a car cannot turn on the spot
     const float turn = std::atan2(cross(c.d, to), dot(c.d, to)),
@@ -339,15 +348,43 @@ void Traffic::drive(const World& w, Car& c, float dt, const std::vector<OnFoot>&
     }
     c.p += c.d * (c.v * dt);
     c.stop -= c.v * dt;
-    c.roll = std::fmod(c.roll + c.v * dt / carFacts(c.type).radius, 2 * PI);
+    const CarFacts& f = carFacts(c.type);
+    const float ease = 1 - std::exp(-dt * 7);
+    if (c.v > .2f)
+        c.pose.wheel += (clampv(-std::atan((f.front - f.rear) * y / (c.v * dt)), -.6f, .6f) - c.pose.wheel) * ease;
+    c.pose.nod += (clampv(-gain / dt * .0034f, -.012f, .03f) * std::min(1.f, c.v) - c.pose.nod) * ease;
+    c.pose.sway += (clampv(-c.v * y / dt * .0058f, -.04f, .04f) - c.pose.sway) * ease;
+    c.pose.roll = std::fmod(c.pose.roll + c.v * dt / f.radius, 2 * PI);
+    c.pose.driven = true;
+    c.pose.brakes = c.v < .3f || gain < -.8f * dt;
     if (!w.in(c.p, 3)) c.on = false;
 }
 
-void Traffic::step(const World& w, vec3 eye, float height, float hours, float dt, bool still,
-                   const std::vector<OnFoot>& people) {
+void Traffic::alone() {
     for (auto& k : cars) k.clear();
     bodies.clear();
+    if (!guest.on) {
+        guestWas = {};
+        return;
+    }
+    const CarFacts& f = carFacts(guest.type);
+    Mover o;
+    static_cast<Inst&>(o) = guest.look;
+    o.was.next({o.p, o.yaw}, guestWas);
+    cars[guest.type].push_back(o);
+    bodies.push_back({guest.p, guest.d, guest.v, f.length / 2, f.width / 2, guest.type, 0, guest.who, guest.empty});
+}
+
+void Traffic::step(const World& w, vec3 eye, float height, float hours, float dt, bool still,
+                   const std::vector<OnFoot>& walkers) {
+    alone();
     const vec2 at = toMap(eye);
+    std::vector<OnFoot> people = walkers;
+    if (guest.on) {
+        const CarFacts& f = carFacts(guest.type);
+        for (float k : {-1.7f, -.9f, 0.f, .9f})  // whoever comes up behind it leaves some room
+            people.push_back({guest.p + guest.d * (k * (f.length - f.width) / 2), f.width / 2});
+    }
     const float reach = clampv(520 + height * 4, 520.f, 1900.f),
                 busy = lerp(.22f, 1.f, smoothst(5.5f, 8.f, hours) * smoothst(24.f, 20.5f, hours));
     near.clear();
@@ -398,9 +435,10 @@ void Traffic::step(const World& w, vec3 eye, float height, float hours, float dt
         }
         const vec3 m = w.ter.normal(c.p);
         bodies.push_back({c.p, c.d, c.v, carFacts(c.type).length / 2, carFacts(c.type).width / 2, c.type,
-                          int(cars[c.type].size()), c.who});
+                          int(cars[c.type].size()), c.who, false});
         Mover o;
-        static_cast<Inst&>(o) = {toWorld(c.p, z + .012f), 1 + c.roll, std::atan2(c.d.y, c.d.x), c.tint, m.x, m.z};
+        static_cast<Inst&>(o) =
+            carInst(toWorld(c.p, z + .012f), std::atan2(c.d.y, c.d.x), c.tint, vec2(-m.x, m.z), c.pose);
         o.was.next({o.p, o.yaw}, c.was);
         cars[c.type].push_back(o);
     }

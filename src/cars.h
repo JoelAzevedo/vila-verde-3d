@@ -27,10 +27,11 @@ struct CarMesh {
 CarMesh carMesh(CarType type, int lod);
 
 struct CarFacts {
-    float length, width;
-    float front, rear, radius;  // axles and wheels, for the wheels to turn
-    vec3 head, tail;            // lamps on the right-hand side
-    vec3 seat;                  // the hips of whoever drives
+    float length, width, height;
+    float front, rear, radius,
+        track;        // axles and wheels, for these to turn; the last: from its middle to the front ones
+    vec3 head, tail;  // lamps on the right-hand side
+    vec3 seat;        // the hips of whoever drives
 };
 const CarFacts& carFacts(CarType type);
 
