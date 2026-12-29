@@ -3,7 +3,8 @@
 
     python3 tools/light_data.py data build-phone/data 900
 
-Everything whose nearest point lies beyond that circle (MODEL_RADIUS in src/core.h) and a margin is left out, the textures shrink.
+Everything whose nearest point lies beyond that circle (MODEL_RADIUS in src/core.h) and a margin is left out, the textures shrink, and
+half of the people stay at home.
 Needs `pip install pillow`. Files that have not changed since the last time are left alone.
 """
 
@@ -11,6 +12,7 @@ import json
 import math
 import os
 import shutil
+import struct
 import sys
 import xml.etree.ElementTree as ET
 
@@ -20,6 +22,7 @@ LAT0, LON0 = 41.64925280, -8.43605065  # the library, as in src/osm.h
 KX, KY = 83300.4, 111070.6
 REACH = float(sys.argv[3]) + 90  # metres
 TEXTURE = 256 if REACH < 500 else 512
+PEOPLE = (1, 2, 4, 5, 6, 8, 12, 15, 17, 18, 22, 23)  # those of tools/make_people.py who walk about there, FIGURES in src/people.h
 
 
 def far(lon, lat):
@@ -112,11 +115,35 @@ def ground(old, new):
         f.write(make_ground.pack(kept, shift))
 
 
+def people(old, new):
+    """Half of the people. The file is written by tools/make_people.py: how many of what there is, the movements, the figures."""
+    with open(old, "rb") as f:
+        d = f.read()
+    count, moves, bones, recorded = struct.unpack_from("<4I", d, 4)
+    at = 20 + bones
+    for _ in range(moves):
+        at += 16 + struct.unpack_from("<H", d, at + 2)[0] * (6 + 8 * recorded)
+    head, own = struct.pack("<4s4I", d[:4], len(PEOPLE), moves, bones, recorded) + d[20:at], []
+    for _ in range(count):
+        start = at
+        at += 28 + 12 * bones + 16 * recorded
+        for _ in range(3):
+            corners, triangles, _ = struct.unpack_from("<3I", d, at)
+            at += 12 + 22 * corners + 6 * triangles
+        own.append(d[start:at])
+    if at != len(d):
+        sys.exit(f"{old} is not what tools/make_people.py writes")
+    with open(new, "wb") as f:
+        f.write(head + b"".join(own[k] for k in PEOPLE))
+
+
 def texture(old, new):
     from PIL import Image
     im = Image.open(old)
-    if max(im.size) > TEXTURE:
-        im = im.resize((im.width * TEXTURE // max(im.size), im.height * TEXTURE // max(im.size)), Image.LANCZOS)
+    name = os.path.basename(old)  # sizes as in Quality::of and Renderer::init
+    edge = min(TEXTURE, 384 if name.startswith("folk_") else 256 if name.startswith("leaf_") and name.endswith("_n.jpg") else 512)
+    if max(im.size) > edge:
+        im = im.resize((im.width * edge // max(im.size), im.height * edge // max(im.size)), Image.LANCZOS)
         im.save(new, quality=84, subsampling=0 if old.endswith(("_n.jpg", "_h.jpg")) else 2)
     else:
         shutil.copy(old, new)
@@ -129,6 +156,11 @@ def main():
         os.makedirs(to, exist_ok=True)
         for name in files:
             old, new = os.path.join(folder, name), os.path.join(to, name)
+            if name.startswith("folk_"):  # the picture of a person: they get other numbers, and have no relief
+                who, what = name[5:-4].split("_")
+                if int(who) not in PEOPLE or what == "n":
+                    continue
+                new = os.path.join(to, f"folk_{PEOPLE.index(int(who))}_{what}.jpg")
             newest = max(os.path.getmtime(old), os.path.getmtime(__file__))
             if os.path.exists(new) and os.path.getmtime(new) >= newest:
                 continue
@@ -140,6 +172,8 @@ def main():
                 heights(old, new)
             elif name == "ground.bin":
                 ground(old, new)
+            elif name == "people.bin":
+                people(old, new)
             elif name.endswith(".jpg"):
                 texture(old, new)
             else:

@@ -1,5 +1,6 @@
 #pragma once
 #include <chrono>
+#include <unordered_map>
 
 #include "ahead.h"
 #include "hidden.h"
@@ -30,10 +31,12 @@ struct Env {
 };
 struct Quality {
     int shadow = 2048, tex = 1024, impostor = 256;
+    int folk = 512;                                      // edge of the picture of a person
     float detail = 230;                                  // metres within which buildings are drawn with real windows
     float treeClose = 20, treeNear = 62, treeMid = 200;  // where simpler models of a tree take over
     float carClose = 18, carNear = 62, carMid = 130;     // and of a car
     float folkClose = 10, folkNear = 38, crowd = 1;      // and of a person; how many people there are
+    int cube = 192;                                      // edge of the picture that paint and glass mirror
     bool grass = true, soft = true, relief = true, probe = true;
     int skyW = 3072, skyH = 640, skySteps = 64, seen = 1024;
     PostSettings post;
@@ -53,6 +56,8 @@ struct Quality {
         q.carClose = 32;
         q.carNear = 120;
         q.carMid = 220;
+        q.cube = 384;
+        q.folk = 1024;
         q.folkClose = 18;
         q.folkNear = 70;
         q.crowd = 1.25f;
@@ -65,6 +70,7 @@ struct Quality {
         q.post.touch = 14;
         return q;
     }
+    int leafFace() const { return std::min(tex, LIGHT ? 256 : 512); }  // edge of the picture that says how leaves lie
     static int suits(const std::string& gpu);  // the level for a graphics card, by the name that OpenGL gives
     // The first model of a car that is needed: phones get the closest one, with its inside, only for the visitor's own.
     int carFrom(int type) const { return carClose > 0 || (type == Traffic::OWN && !spare) ? 0 : 1; }
@@ -78,6 +84,7 @@ struct Quality {
         }
         if (LIGHT) {  // phones close a page that takes too much memory
             q.tex = SMALLEST ? 256 : 512;
+            q.folk = SMALLEST ? 256 : 384;
             q.detail = std::min(q.detail, SMALLEST ? 60.f : 100.f);
             q.carClose = 0;
             q.seen = 256;
@@ -237,6 +244,12 @@ private:
     Walkers walkers;
     GLuint bFolk = 0, tMoves = 0;
     GpuMesh folk[FIGURES][3];
+    GLuint tFolk = 0, tFolkN = 0;  // their pictures, a layer each
+    std::vector<float> bones;      // of everybody in the picture, a row each
+    struct {                       // the same in the picture before
+        std::vector<float> bones, lines;
+        std::unordered_map<uint64_t, int> now, was;  // who has which row
+    } before;
     Range shown[2][FIGURES][3];  // of bFolk: for the picture, and for the shadows
     uint64_t frame = 0;
     GLuint clocks[4][PARTS] = {};

@@ -421,11 +421,23 @@ one that says which way each leaf faces and how much light it lets through; the 
 
 ## People
 
-`data/people.bin` was made with `tools/make_people.py`. Nobody in it exists: the sixteen figures are blends of the basic body
-shapes in [MakeHuman](https://github.com/makehumancommunity/makehuman) (base mesh, shapes, skeleton and weights; CC0, see
-`LICENSE.ASSETS.md` there). The clothes are cut out of the loose layer round that body, and the hair grows out of its scalp.
-Walking follows the usual curves of the hip, the knee, the ankle and the toes over one stride, and the length of the stride is
-measured on the foot that stands on the ground, so that feet do not slide.
+`data/people.bin` and the pictures `data/textures/folk_*.jpg` were made with `tools/make_people.py` from the
+[Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) (© 2020 Microsoft, MIT licence; see
+[LICENSE-DATA.md](../LICENSE-DATA.md)). The library is described in M. Gonzalez-Franco et al., *The Rocketbox library and the utility of freely
+available rigged avatars*, Frontiers in Virtual Reality, 2020, [10.3389/frvir.2020.561558](https://doi.org/10.3389/frvir.2020.561558). None of the
+people stands for anybody of the town.
+
+| | |
+|---|---|
+| Figures | 24: twelve men, ten women, a girl and a boy, all in everyday or working clothes |
+| Models | Three of each: 7,000 to 9,000 triangles close by, 2,300 a few steps away, 900 further off |
+| Pictures | Skin, clothes and hair of a figure on one picture of 1,024 pixels, the face larger than the rest; a second one marks skin, cloth and hair, a third the folds and wrinkles |
+| Bones | 26 of the 80 in the library; the fingers are bent once, as in a hand at rest |
+| Movements | 23 recordings of real people: walking, waiting, looking around, talking, listening, sitting, a phone call |
+
+Cloth and hair can be dyed: the program takes the brightness from the picture and the colour from a list, so that the same figure does not come round
+twice. It works out how far a step leads from the recording, blends one movement into the next, sets each foot on the slope or the step that is there,
+sits people on the seat that is there, and turns the heads towards whoever speaks. Hands of drivers follow the steering wheel.
 
 What they do is not based on any count: where they go, how many there are at each hour and who sits outside which café is made
 up by the program.

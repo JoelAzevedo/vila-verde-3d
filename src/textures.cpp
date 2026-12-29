@@ -58,6 +58,8 @@ void keepMaterials() {
         for (const char* end : {"_c.jpg", "_h.jpg"}) keepFile(std::string("textures/") + s.file + end);
     for (const char* s : LEAVES)
         for (const char* end : {"_c.jpg", "_a.jpg", "_n.jpg"}) keepFile(std::string("textures/leaf_") + s + end);
+    for (int k = 0; k < FIGURES; k++)
+        for (const char* end : {"_c.jpg", "_a.jpg", "_n.jpg"}) keepFile("textures/folk_" + std::to_string(k) + end);
 }
 float texMetres(int layer) { return SCANS[layer].metres; }
 float texRelief(int layer) { return SCANS[layer].depth; }
@@ -211,6 +213,20 @@ void makeLeafFaces(int layer, int n, std::vector<uint8_t>& out) {
         for (size_t k = 0; k < 3; k++) out[q * 4 + k] = f[q * 3 + k];
         out[q * 4 + 3] = 255;
     }
+}
+
+void makePerson(int layer, int n, std::vector<uint8_t>& out, int n2, std::vector<uint8_t>& xy) {
+    const std::string name = "folk_" + std::to_string(layer);
+    const std::vector<uint8_t> c = picture(name + "_c", n, 3), a = picture(name + "_a", n, 1);
+    out.resize(a.size() * 4);
+    for (size_t q = 0; q < a.size(); q++) {
+        for (size_t k = 0; k < 3; k++) out[q * 4 + k] = c[q * 3 + k];
+        out[q * 4 + 3] = a[q];
+    }
+    if (!n2) return;
+    const std::vector<uint8_t> f = picture(name + "_n", n2, 3);
+    xy.resize(f.size() / 3 * 2);
+    for (size_t q = 0; q < f.size() / 3; q++) xy[q * 2] = f[q * 3], xy[q * 2 + 1] = f[q * 3 + 1];
 }
 
 void makeNoise(int n, std::vector<uint8_t>& o) {

@@ -185,6 +185,8 @@ def main():
     (target / "index.html").write_text(page, encoding="utf-8")
     shutil.copy(root / "docs/images/preview.jpg", target)
     shutil.copy(root / "data/fonts/Inter-LICENSE.txt", target)
+    (target / "licences.txt").write_text("\n\n".join((root / n).read_text(encoding="utf-8") for n in ("LICENSE", "LICENSE-DATA.md")),
+                                         encoding="utf-8")
     (target / ".nojekyll").touch()  # GitHub is to serve the files as they are
     print(f"{target}: {sum(f.stat().st_size for f in target.rglob('*') if f.is_file()) / 1e6:.1f} MB")
 

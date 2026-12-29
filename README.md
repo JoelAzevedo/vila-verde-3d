@@ -25,7 +25,7 @@ No computador ou no telemóvel, sem instalar nada. / On a computer or a phone, w
 | ![O lado nascente da Praça 5 de Outubro / The east side of Praça 5 de Outubro](docs/images/cinco.jpg) | ![A casa de azulejo verde da Praça 5 de Outubro, já restaurada / The house with green tiles on Praça 5 de Outubro, as restored](docs/images/tiles.jpg) |
 | ![A Praça do Município com os canteiros, a câmara municipal e a biblioteca / Praça do Município with its beds, the town hall and the library](docs/images/town.jpg) | ![A avenida ao anoitecer / The avenue at dusk](docs/images/evening.jpg) |
 | ![Uma esplanada junto à biblioteca / Café tables by the library](docs/images/people.jpg) | ![A rotunda junto à biblioteca, com os muros, as sebes e os jardins das casas / The roundabout by the library with the walls, hedges and gardens of the houses](docs/images/crossing.jpg) |
-| ![O hospital, com as lâminas brancas à frente das janelas / The hospital with its white fins](docs/images/hospital.jpg) | ![Carros numa rua calcetada / Cars in a street of granite setts](docs/images/cars.jpg) |
+| ![O hospital, com as lâminas brancas à frente das janelas / The hospital with its white fins](docs/images/hospital.jpg) | ![Pessoas e carros na Praça da República / People and cars on Praça da República](docs/images/cars.jpg) |
 | ![O tribunal, com a entrada, o relevo e o topo norte / The courthouse with its entrance, the relief and the north end](docs/images/court.jpg) | ![A estátua do Professor Machado Vilela / The statue of Professor Machado Vilela](docs/images/statue.jpg) |
 | ![A descida para o parque de estacionamento debaixo da Praça do Município / The way down to the car park under Praça do Município](docs/images/carpark.jpg) | ![Os degraus à volta do prédio junto à rotunda do hospital / The steps round the flats by the roundabout near the hospital](docs/images/platform.jpg) |
 | ![A boneca do parque infantil / The doll of the playground](docs/images/doll.jpg) | ![O casal em bronze da Praça do Município / The bronze couple on Praça do Município](docs/images/couple.jpg) |
@@ -78,8 +78,8 @@ para cada língua. Enquanto carrega, borda uma videira e conta factos da histór
 | | Ficheiro | Como se abre |
 |---|---|---|
 | **Na internet** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Abre logo no navegador, sem descarregar nem instalar nada. Num computador abre o círculo inteiro. Num telemóvel ou tablet abre uma edição mais leve, com a vila até 900 m da biblioteca e com comandos para os dedos. Funciona num iPhone 17. Se um aparelho não aguentar tanto, a página volta a abrir só com o centro, até 380 m. |
-| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 36 MB | Duplo clique. Não se instala nada. Precisa do Windows 10 ou 11 de 64 bits e de uma placa gráfica com OpenGL 3.3. |
-| **Navegador** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 30 MB | Abra o `.zip` e faça duplo clique na página que está lá dentro. Funciona no Chrome, no Edge e no Firefox, mesmo sem internet. O Safari ainda não foi experimentado. |
+| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 42 MB | Duplo clique. Não se instala nada. Precisa do Windows 10 ou 11 de 64 bits e de uma placa gráfica com OpenGL 3.3. |
+| **Navegador** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 36 MB | Abra o `.zip` e faça duplo clique na página que está lá dentro. Funciona no Chrome, no Edge e no Firefox, mesmo sem internet. O Safari ainda não foi experimentado. |
 
 Estes dois links dão sempre a versão mais recente. As versões numeradas, com os links de cada uma e o que mudou, estão em
 [CHANGELOG.md](CHANGELOG.md). O número da versão aparece no programa ao carregar em `H`.
@@ -142,11 +142,15 @@ para dentro da copa. A relva tem trevo e manchas secas. Ao anoitecer, cada cande
 as casas fazem sombra a essa luz, os faróis dos carros clareiam a rua à frente deles, e atrás das janelas acesas vê-se um
 quarto com paredes, móveis e um candeeiro no teto.
 
-Os carros são onze modelos sem marca, do citadino ao autocarro, calculados a partir de poucas curvas. Os vidros deixam ver
-o interior e quem vai ao volante, as rodas giram e viram, as luzes de travagem acendem, e o carro mergulha ao travar. As pessoas são dezasseis figuras de oito idades e feitios. As cores e
-os padrões da roupa mudam de uma para outra, e nos meses frios há menos mangas curtas. Escolhem um destino, seguem pelos
-passeios e pelas passadeiras, esperam pelos carros, desviam-se umas das outras e param nas montras. Os carros param para as
-deixar passar, cedem a passagem uns aos outros nos cruzamentos e desviam-se dos que estão estacionados.
+Os carros são onze modelos de desenho próprio, sem marca, do citadino ao autocarro, calculados a partir de poucas curvas. O emblema de
+todos é um coração dos lenços de namorados. De perto veem-se as juntas da chapa, as nervuras dos farolins, as letras dos pneus e, pelos
+vidros, o interior e quem vai ao volante. As rodas giram e viram, as luzes de travagem acendem, e o carro mergulha ao travar. Os carros param para
+deixar passar as pessoas, cedem a passagem uns aos outros nos cruzamentos e desviam-se dos que estão estacionados.
+
+As pessoas são vinte e quatro figuras pintadas a partir de fotografias. Os seus movimentos foram gravados com pessoas a sério: andam, esperam,
+olham em volta, conversam, ouvem, telefonam e sentam-se. Pestanejam, e mexem os lábios quando falam. As cores da roupa e do cabelo mudam de
+umas para outras, e nos meses frios há menos mangas curtas. Escolhem um destino, seguem pelos passeios e pelas passadeiras, esperam pelos
+carros, desviam-se umas das outras e param nas montras.
 
 Há três níveis de qualidade: 0 para máquinas modestas, 1 para o uso normal e 2 para placas gráficas rápidas. O programa
 escolhe o nível pela placa gráfica, baixa a resolução quando ela não acompanha e volta a subi-la quando pode. A tecla `G`
@@ -240,7 +244,8 @@ Quanto mais alto está, mais depressa vai. Passa por cima dos telhados, mas não
 
 **O carro** aparece do lado direito da rua mais próxima. Conduz-se como um carro pequeno: demora a ganhar velocidade, precisa de curvas mais
 largas quanto mais depressa vai, inclina-se ao travar e a curvar, e a subir custa-lhe mais. Param-no as paredes, as árvores, os outros carros e
-as pessoas. Os outros condutores contam com ele e esperam atrás.
+as pessoas. Os outros condutores contam com ele e esperam atrás. Do lugar do condutor veem-se as próprias mãos no volante, os ponteiros das
+rotações e da velocidade, e nos espelhos a rua que fica para trás.
 
 | Tecla | Ação |
 |---|---|
@@ -250,6 +255,8 @@ as pessoas. Os outros condutores contam com ele e esperam atrás.
 | `C` | Ver do lugar do condutor, ou de trás |
 | Roda do rato | Câmara mais perto ou mais longe |
 | `E` ou um clique | Ler a história do sítio por onde se passa |
+
+![Do lugar do condutor, na Praça da República](docs/images/way-seat.jpg)
 
 **Num telemóvel ou tablet**, na página da internet, também se começa a pé em frente à biblioteca.
 
@@ -363,7 +370,7 @@ início passam a dar a versão nova e as anteriores mantêm os seus. A página n
 [Releases](https://github.com/JoelAzevedo/vila-verde-3d-render/releases). `tools/release.sh --build` só cria os ficheiros, na
 pasta `dist`. As ferramentas de que precisa estão no início do script.
 
-Cada versão ocupa cerca de 66 MB no ramo `downloads`. Para obter só o código, use `git clone --single-branch`.
+Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código, use `git clone --single-branch`.
 
 ### O código
 
@@ -384,8 +391,8 @@ Cada versão ocupa cerca de 66 MB no ramo `downloads`. Para obter só o código,
 | `src/firestation.cpp`, `src/avenue.cpp` | Quartel dos bombeiros; os dois prédios em frente ao hospital |
 | `src/street.cpp`, `src/kerbside.cpp`, `src/doll.cpp`, `src/blades.cpp`, `src/figures.cpp`, `data/figures.bin` | Candeeiros, sinais, contentores, esplanadas e canteiros à volta da biblioteca e na Praça da República; a boneca do parque infantil; as lâminas de aço junto à escola; estátuas e relevos |
 | `src/nature.cpp`, `src/models.cpp` | Campos, bosques, mobiliário urbano e nomes; árvores, candeeiros e bancos |
-| `src/cars.cpp`, `src/bodywork.h`, `src/traffic.cpp` | Os modelos dos carros, a partir das suas curvas; o trânsito |
-| `src/people.cpp`, `src/walkers.cpp`, `src/ways.cpp` | As figuras das pessoas e os seus movimentos; o que fazem; por onde vão |
+| `src/cars.cpp`, `src/cabin.cpp`, `src/carparts.h`, `src/bodywork.h`, `src/traffic.cpp` | Os modelos dos carros, a partir das suas curvas; o que têm por dentro; as peças; a chapa; o trânsito |
+| `src/people.cpp`, `data/people.bin`, `src/walkers.cpp`, `src/ways.cpp` | As figuras das pessoas e os seus movimentos; o que fazem; por onde vão |
 | `src/solid.cpp`, `src/outline.cpp` | Tudo em que se pode esbarrar e as escadas que se podem subir; as linhas exatas à volta de cada coisa |
 | `src/onfoot.cpp`, `src/driving.cpp` | Andar, correr, saltar e deslizar ao longo das paredes; conduzir o carro, e a câmara que o segue |
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp` | Cor do céu, nuvens, posição do sol |
@@ -401,12 +408,13 @@ Cada versão ocupa cerca de 66 MB no ramo `downloads`. Para obter só o código,
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | O limite de imagens por segundo; o que fica guardado de uma vez para a outra; um ensaio do limite com ecrãs de muitos tipos |
 | `web/` | Página à volta da versão para o navegador, com o seu próprio ecrã de carregamento; `isolate.js`, que lhe dá todos os processadores; `pages/`, a apresentação do modelo em português e em inglês e o `llms.txt` |
 | `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Criam e publicam uma versão; juntam a versão para o navegador num só ficheiro; preparam a página da internet; reduzem os dados à parte que cabe nas edições para telemóveis; comprimem os dados maiores |
-| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Recortam dados novos do mapa para esta área; fazem o ficheiro do terreno a partir do levantamento por laser; criam os materiais a partir das digitalizações; criam as pessoas; esculpem as estátuas; bordam o brasão; desenham o ícone |
+| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Recortam dados novos do mapa para esta área; fazem o ficheiro do terreno a partir do levantamento por laser; criam os materiais a partir das digitalizações; preparam as pessoas e leem os ficheiros de onde vêm; esculpem as estátuas; bordam o brasão; desenham o ícone |
 
 ### Dados e licenças
 
 O código é livre, com a [licença MIT](LICENSE): pode usá-lo, mudá-lo e partilhá-lo, desde que mantenha o aviso com o nome do autor. Os
-dados mantêm as licenças de quem os fez. [LICENSE-DATA.md](LICENSE-DATA.md) diz qual é a de cada ficheiro.
+dados mantêm as licenças de quem os fez. [LICENSE-DATA.md](LICENSE-DATA.md) diz qual é a de cada ficheiro. O programa mostra essa lista com
+`--licences`, e a versão para o navegador traz-la em `licences.txt`.
 
 - Dados do mapa © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright), com a licença
   [Open Database License](https://opendatacommons.org/licenses/odbl/). Se partilhar o modelo ou imagens dele, mantenha
@@ -425,9 +433,10 @@ dados mantêm as licenças de quem os fez. [LICENSE-DATA.md](LICENSE-DATA.md) di
 - Limites das freguesias e cores da paisagem à volta: OpenStreetMap, com a mesma licença do mapa.
 - Materiais: digitalizações fotográficas do [ambientCG](https://ambientcg.com), CC0. Ramos e casca de árvore do
   [ez-tree](https://github.com/dgreenheck/ez-tree), licença MIT.
-- Pessoas e estátuas: os corpos vêm do modelo base do [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. A
-  roupa, o cabelo e os movimentos são criados por `tools/make_people.py`, as figuras de bronze e de pedra por
-  `tools/make_figures.py`.
+- Pessoas: as figuras e os movimentos vêm da [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), © 2020
+  Microsoft, licença MIT, e são preparados por `tools/make_people.py`.
+- Estátuas: os corpos vêm do modelo base do [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. O que vestem e têm nas mãos é
+  criado por `tools/make_figures.py`.
 - Brasão: desenhado por `tools/make_arms.py` a partir da descrição heráldica publicada pela
   [Câmara Municipal](https://www.cm-vilaverde.pt/visitar/cultura/heraldica/). Nenhum desenho existente foi copiado.
 - O Google Maps e o Street View serviram apenas para consulta visual. Não há neste repositório nenhuma imagem, nenhum
@@ -473,8 +482,8 @@ each one are in [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
 | | File | How to open it |
 |---|---|---|
 | **On the web** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Opens straight in the browser, with nothing to download or install. On a computer it opens the whole circle. On a phone or tablet it opens a lighter edition, with the town up to 900 m from the library and controls for fingers. It works on an iPhone 17. If a device cannot take that much, the page opens again with the centre alone, up to 380 m. |
-| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 36 MB | Double click. Nothing is installed. Needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3. |
-| **Browser** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 30 MB | Open the `.zip` and double click the page inside it. Works in Chrome, Edge and Firefox, even without an internet connection. Safari has not been tried yet. |
+| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 42 MB | Double click. Nothing is installed. Needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3. |
+| **Browser** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 36 MB | Open the `.zip` and double click the page inside it. Works in Chrome, Edge and Firefox, even without an internet connection. Safari has not been tried yet. |
 
 These two links always give the newest version. The numbered versions, each with its own links and what changed, are in
 [CHANGELOG.md](CHANGELOG.md). Press `H` in the program to see its version number.
@@ -536,11 +545,15 @@ of the crown. Lawns have clover and dry patches. At dusk every street lamp shine
 light, the headlights of cars brighten the road ahead, and behind a lit window one sees a room with walls, furniture and a
 lamp under the ceiling.
 
-The cars are eleven models without a make, from a city car to a coach, worked out from a few curves each. One can see the inside and the driver through their
-windows, the wheels turn and steer, the brake lights come on, and the nose goes down when a car brakes. The people are sixteen figures of eight ages and builds.
-The colours and patterns of their clothes change from one to the next, and there are fewer short sleeves in the cold months.
-They choose where to go, follow pavements and crossings, wait for cars, step around each other and stop at shop windows.
-Cars stop to let them cross, give way to one another at junctions and steer past the parked ones.
+The cars are eleven models of our own design, without a make, from a city car to a coach, worked out from a few curves each. The badge of all of them is
+a heart from the lovers' handkerchiefs. Close up one sees the joints of the panels, the ribs in the tail lamps, the letters on the tyres and, through the
+windows, the inside and the driver. The wheels turn and steer, the brake lights come on, and the nose goes down when a car brakes. Cars stop to let
+people cross, give way to one another at junctions and steer past the parked ones.
+
+The people are twenty-four figures painted from photographs. Their movements were recorded from real people: they walk, wait, look around, talk, listen,
+make phone calls and sit. They blink, and their lips move when they speak. The colours of clothes and hair change from one to the next, and there are
+fewer short sleeves in the cold months. They choose where to go, follow pavements and crossings, wait for cars, step around each other and stop at
+shop windows.
 
 There are three levels of quality: 0 for modest hardware, 1 as the usual and 2 for fast graphics cards. The program picks
 the level by the graphics card, lowers the resolution when the card cannot keep up and raises it again when it can. The `G`
@@ -634,7 +647,8 @@ higher it is, the faster it goes. It passes over the roofs, but not through the 
 
 **The car** appears on the right-hand side of the nearest street. It drives like a small car: it takes time to gather speed, needs wider bends
 the faster it goes, leans when it brakes and turns, and works harder uphill. Walls, trees, other cars and people stop it. The other drivers
-reckon with it and wait behind it.
+reckon with it and wait behind it. From the driver's seat you see your own hands on the wheel, the needles for revs and speed, and in the
+mirrors the street behind you.
 
 | Key | Action |
 |---|---|
@@ -644,6 +658,8 @@ reckon with it and wait behind it.
 | `C` | See from the driver's seat, or from behind |
 | Wheel | Camera closer or further away |
 | `E` or a click | Read the story of the place you pass |
+
+![From the driver's seat, on Praça da República](docs/images/way-seat.jpg)
 
 **On a phone or tablet**, on the web page, you begin on foot in front of the library as well.
 
@@ -758,7 +774,7 @@ At the end the script pushes the tag of the version, from which its page under
 [Releases](https://github.com/JoelAzevedo/vila-verde-3d-render/releases) is made. `tools/release.sh --build` only makes the
 files, in the folder `dist`. The tools it needs are listed at the top of the script.
 
-Each version takes about 66 MB in the branch `downloads`. To get the code alone, use `git clone --single-branch`.
+Each version takes about 78 MB in the branch `downloads`. To get the code alone, use `git clone --single-branch`.
 
 ### The code
 
@@ -779,8 +795,8 @@ Each version takes about 66 MB in the branch `downloads`. To get the code alone,
 | `src/firestation.cpp`, `src/avenue.cpp` | Fire station; the two buildings opposite the hospital |
 | `src/street.cpp`, `src/kerbside.cpp`, `src/doll.cpp`, `src/blades.cpp`, `src/figures.cpp`, `data/figures.bin` | Lanterns, signs, containers, terraces and beds round the library and on Praça da República; the doll of the playground; the steel blades by the school; statues and reliefs |
 | `src/nature.cpp`, `src/models.cpp` | Fields, woods, street furniture and names; trees, lamps and benches |
-| `src/cars.cpp`, `src/bodywork.h`, `src/traffic.cpp` | The models of the cars, from their curves; the traffic |
-| `src/people.cpp`, `src/walkers.cpp`, `src/ways.cpp` | The figures of the people and how they move; what they do; which way they take |
+| `src/cars.cpp`, `src/cabin.cpp`, `src/carparts.h`, `src/bodywork.h`, `src/traffic.cpp` | The models of the cars, from their curves; what is inside them; their parts; the bodywork; the traffic |
+| `src/people.cpp`, `data/people.bin`, `src/walkers.cpp`, `src/ways.cpp` | The figures of the people and how they move; what they do; which way they take |
 | `src/solid.cpp`, `src/outline.cpp` | Everything one can bump into and the stairs one can climb; the exact lines round each thing |
 | `src/onfoot.cpp`, `src/driving.cpp` | Walking, running, jumping and gliding along walls; driving the car, and the camera that follows it |
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp` | Colour of the sky, clouds, position of the sun |
@@ -796,12 +812,13 @@ Each version takes about 66 MB in the branch `downloads`. To get the code alone,
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | The limit of pictures a second; what is remembered from one time to the next; a trial of the limit with screens of many kinds |
 | `web/` | The page around the browser version, with a loading screen of its own; `isolate.js`, which gives it all processors; `pages/`, the text about the model in Portuguese and English, and `llms.txt` |
 | `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Make and publish a version; pack the browser version into one file; put the web page together; cut the data down to the part that the editions for phones hold; squeeze the larger data |
-| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Cut fresh map data for the area; make the file of the ground from the laser survey; build the materials from the scans; make the people; sculpt the statues; embroider the coat of arms; draw the icon |
+| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Cut fresh map data for the area; make the file of the ground from the laser survey; build the materials from the scans; prepare the people and read the files they come from; sculpt the statues; embroider the coat of arms; draw the icon |
 
 ### Data and licences
 
 The code is free, under the [MIT licence](LICENSE): use it, change it and share it, as long as you keep the notice with the author's name.
-The data keeps the licences of those who made it. [LICENSE-DATA.md](LICENSE-DATA.md) tells which one each file has.
+The data keeps the licences of those who made it. [LICENSE-DATA.md](LICENSE-DATA.md) tells which one each file has. The program shows
+that list with `--licences`, and the browser version brings it along as `licences.txt`.
 
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the
   [Open Database License](https://opendatacommons.org/licenses/odbl/). If you share the model or pictures of it, keep
@@ -820,9 +837,10 @@ The data keeps the licences of those who made it. [LICENSE-DATA.md](LICENSE-DATA
 - Limits of the parishes and the colours of the country around: OpenStreetMap, under the same licence as the map.
 - Materials: photo scans from [ambientCG](https://ambientcg.com), CC0. Twigs and bark from
   [ez-tree](https://github.com/dgreenheck/ez-tree), MIT licence.
-- People and statues: the bodies come from the basic model of [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0.
-  Their clothes, hair and movements are made by `tools/make_people.py`, the figures of bronze and stone by
-  `tools/make_figures.py`.
+- People: the figures and their movements come from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox),
+  © 2020 Microsoft, MIT licence, and are prepared by `tools/make_people.py`.
+- Statues: the bodies come from the basic model of [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. What they wear and hold
+  is made by `tools/make_figures.py`.
 - Coat of arms: drawn by `tools/make_arms.py` from the heraldic description on the website of the
   [town council](https://www.cm-vilaverde.pt/visitar/cultura/heraldica/). No existing drawing was copied.
 - Google Maps and Street View were only looked at. No Google image, map tile or 3D model is in this repository.

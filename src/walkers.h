@@ -44,7 +44,9 @@ private:
     };
     struct One {
         int figure = 0, lead = -1;  // whom they walk with
+        int walk = 0, rest = 0;     // the recordings that they walk and stand like
         float seed = 0, pace = 1.3f, stride = 1.4f, side = 0;
+        float look = 0, ahead = 0, cant = 0;  // where the head is turned to, and the slope under the feet
         vec2 p, d{0, 1}, face;
         float v = 0, z = 0, phase = 0, stand = 0, pause = 0, stuck = 0, wait = 0;
         std::vector<vec2> way;
@@ -72,6 +74,9 @@ private:
     bool met = false;
     Rng g{1931};
     int figure(int month, bool child, bool sits);
+    void feel(const World& w, One& o, float dt) const;     // the ground
+    void glance(const Scene& s, One& o, float dt) const;   // at whoever comes near
+    void live(const Scene& s, float seed, Pose& p) const;  // eyes that close now and then
     void dress(One& o, int month, bool child);
     Goal* goal(vec2 from, float nearest, float farthest, vec2 ahead);
     bool onward(One& o);  // to the next place

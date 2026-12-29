@@ -13,7 +13,7 @@ namespace glsl {
 inline const char* const COMMON = R"GLSL(
 #define PI 3.14159265
     uniform vec3 uEye, uSun, uSunCol, uSH[9], uWallE, uProbeC;
-    uniform float uTime, uNight, uFrame, uProbeOn;
+    uniform float uTime, uNight, uFrame, uProbeOn, uProbeFine;
     uniform mat4 uShM[5];
     uniform float uMove;  // 1 while cars drive nearby
     uniform vec4 uShTexel;
@@ -303,14 +303,14 @@ inline const char* const COMMON = R"GLSL(
         if (uProbeOn > 0.) {
             float t = rough < .4 ? meets(P + gFace * .25, R) : 24.;
             vec3 d = P + R * (t > 0. ? t : 160.) - uProbeC;
-            vec4 c = textureLod(uProbe, d, rough * 5. + max(rough - .3, 0.) * 9.);
+            vec4 c = textureLod(uProbe, d, rough * 5. + max(rough - .3, 0.) * 9. + uProbeFine * min(rough * 5., 1.));
             if (rough < .4 && t > 0.) {  // hidden from the eye? Then a plain wall in the light of the street
                 float far_ = textureLod(uProbe, d, 0.).a, l = length(d);
                 vec3 q = P + R * t;
                 float floor_ = fract(q.y / 3.05),
                       win = step(.32, floor_) * step(floor_, .78) * step(.52, fract(dot(q.xz, vec2(.31, .43))));
                 vec3 wall = (uWallE * .55 + uSunCol * .035) * mix(1., .28, win);
-                c.rgb = mix(c.rgb, wall, ss(.8, .6, far_ / l) * step(1.5, far_));
+                c.rgb = mix(c.rgb, wall, ss(.8, .6, far_ / l) * step(1.5, far_) * ss(1.5, 5., length(P - uProbeC)));
             }
             far = mix(far, c.rgb, uProbeOn);
         }
@@ -442,6 +442,8 @@ inline const char* const OBJ_VS = R"GLSL(
     uniform int uKind;
     uniform float uSway;
     uniform vec3 uEyeV;
+    uniform vec3 uColumn;  // the middle of its steering wheel
+    uniform vec3 uTurns;   // how much farther than the front wheels that turns; and the two needles, radians
     uniform vec4 uAxle;  // where the axles of a car are, front and rear, the radius of its wheels, and how far they are
                          // from its middle
     uniform float uTimeV;
@@ -469,7 +471,7 @@ inline const char* const OBJ_VS = R"GLSL(
         vec3 p = aP, n = max(vec3(ivec3(aN.xyz << 24) >> 24) / 127., -1.);
         vUV = aUV;
         vC = aC;
-        vMat = int(aM);
+        vMat = aM > 65u ? 53 : int(aM);  // what turns inside a car is trim like the rest of it
 #ifdef INST
         float c = cos(iB.x), s = sin(iB.x), size = iA.w;
         vec3 X = vec3(c, 0, -s), Z = vec3(s, 0, c);
@@ -499,6 +501,15 @@ inline const char* const OBJ_VS = R"GLSL(
                     n.xz = vec2(ct * n.x - st * n.z, st * n.x + ct * n.z);
                 }
             } else {
+                if (aM > 65u) {  // the steering wheel, and the needles of the two dials behind it: see cabin.cpp
+                    bool wheel = aM == 66u;
+                    vec3 up = wheel ? vec3(.4232, .906, 0) : vec3(.3192, .9477, 0),
+                         q = p - uColumn - (wheel ? vec3(0) : vec3(.258, .02, p.z < uColumn.z ? -.083 : .083));
+                    float a = wheel ? (code - 128. * lamps) * uTurns.x : p.z < uColumn.z ? uTurns.y : uTurns.z,
+                          ca = cos(a) - 1., sa = sin(a), u = dot(q, up), m = dot(n, up);
+                    p += up * (u * ca - q.z * sa) + vec3(0, 0, u * sa + q.z * ca);
+                    n += up * (m * ca - n.z * sa) + vec3(0, 0, m * sa + n.z * ca);
+                }
                 vec2 lean = mod(vec2(k, floor(k / 64.)) + 32., 64.) - 32.;
                 p.y += .0015 * (lean.y * p.z - lean.x * p.x);
             }
@@ -1214,7 +1225,7 @@ inline const char* const OBJ_FS = R"GLSL(
     }
     else if (vM == 40) {
         if (!gl_FrontFacing && a8 > 128.) {  // the back of the sheet, seen through the windows
-            alb = vec3(.045, .046, .05);
+            alb = mix(vec3(.05, .05, .054), vec3(.3, .29, .27), ss(.4, .8, vN.y));  // light cloth under the roof
             ao = .7;
         } else {
 #ifdef INST
@@ -1228,12 +1239,20 @@ inline const char* const OBJ_FS = R"GLSL(
     }
     else if (vM == 53) {
         gloss = vC.a * .95;
+        if (a8 == 246.) {  // tail lamps: ribs behind red glass
+            float x = vC.b * 82.35, far_ = sat(fwidth(x) * 1.4 - .2);
+            alb = vec3(vC.r * vC.r, .0006, .0012) * mix(mix(.4, 1.15, ss(.1, .4, abs(fract(x) - .5))), .85, far_);
+        }
 #ifdef INST
+        if (uKind == 1 && a8 == 251.) emi = alb * mix(1.7, .3, uNight);  // dials and screens
         if (uKind == 1 && vI.w > 0.) {  // the lamps of a car that somebody drives: 1, and 2 for the brakes, 4 in
                                         // reverse
             float brakes = step(1.5, mod(vI.w, 4.)), back = step(3.5, vI.w);
-            if (vC.r > .5 && vC.g < .1)
-                emi = vec3(1., .008, .004) * (vC.r - .3) * (.6 * uNight + brakes * mix(3.2, 1.8, uNight));
+            if (vC.r > .3 && vC.g < .1 && a8 > 243.) {  // the lamp in the roof burns for the brakes only
+                float k = a8 == 246. ? alb.r * 1.3 : vC.r - .3;
+                emi = vec3(1., .008, .004) * k *
+                      (.6 * uNight * step(.5, abs(a8 - 244.)) + brakes * mix(3.2, 1.8, uNight));
+            }
             else if (a8 == 240. && vC.b > .7) emi = vec3(2.4) * back;
             else if (a8 == 180. && vC.r > .9) emi = vec3(1.6, 1.7, 1.8);
         }
@@ -1266,8 +1285,17 @@ inline const char* const OBJ_FS = R"GLSL(
         ao = mix(.3, 1., open);
     }
     else if (vM == 56) {
+        // tyres: red tells how dark they are, blue how far a point is from the rim to the tread, alpha where along the round
+        float h = vC.b, u = vC.a, fine = 1. - sat(fwidth(u) * 90. - .3), id = floor(u * 84.), t = fract(u * 84.),
+              arc = fract(u * 2.);
         gloss = .16;
-        alb *= .85 + .5 * textureLod(uNoise, P.xz * .7 + P.y * .4, 0.).r;
+        alb = vec3(vC.r * vC.r) * (.85 + .5 * textureLod(uNoise, P.xz * .7 + P.y * .4, 0.).r);
+        alb *= mix(1., .3, ss(.15, .1, abs(fract(u * 62.) - .5)) * ss(.8, .85, h) * fine);
+        alb *= 1. - .4 * fine * (ss(.02, .008, abs(h - .27)) + ss(.02, .008, abs(h - .72)));
+        float letter = ss(.4, .43, h) * ss(.63, .6, h) * step(.06, arc) * step(arc, .4) * step(.3, h21(vec2(id, 7.))) *
+                       step(.15, t) * step(t, .85) * step(.25, abs(fract(h * 9. + h21(vec2(id, 3.)) * 2.) - .5) + step(t, .4));
+        alb += .012 * letter * fine;
+        gloss += .12 * letter * fine;
     }
     else if (vM == 41) {
         vec2 g = abs(fract(vUV / vec2(1., 1.65)) - .5);
@@ -1393,7 +1421,8 @@ inline const char* const PANE_FS = R"GLSL(
         bool sheet = vMat == 37;  // both faces of a free-standing sheet mirror, and it is a little smoky
         float nv = max(dot(N, V), 1e-3), f0 = sheet ? .1 : .04, a = sheet ? .36 : vC.a,
               fr = (f0 + (1. - f0) * pow(1. - nv, 5.)) * (inside && !sheet ? .35 : 1.);
-        vec3 m = mirrored(vP, reflect(-V, N), .02) * fr;
+        vec3 m = vec3(0);  // from the inside a window shows the dark things in the car, that is nothing
+        if (!inside || sheet) m = mirrored(vP, reflect(-V, N), .02) * fr;
         if (uSunCol.g > .0004 && !inside) {
             float nh = max(dot(N, normalize(V + uSun)), 0.), b = nh * nh * (.0004 - 1.) + 1.;
             m += uSunCol * min(.0004 / max(b * b, 1e-8) * .06, 60.) * max(dot(N, uSun), 0.) * sunlit(vP) * cloudShade(vP);
@@ -1401,246 +1430,152 @@ inline const char* const PANE_FS = R"GLSL(
         oC = vec4(min(m, vec3(4000.)), (1. - fr) * (1. - a));
     })GLSL";
 
-// ---------------------------------------------------------------- people: a skin over bones, in clothes that follow
-// from one number
+// ---------------------------------------------------------------- people: a skin over bones, painted from photographs
 inline const char* const FOLK_VS = R"GLSL(
     layout(location = 0) in vec3 aP;
     layout(location = 1) in vec3 aN;
-    layout(location = 2) in vec2 aR;  // which part of the figure, and how much light its folds let in
+    layout(location = 2) in float aPart;
     layout(location = 3) in uvec4 aB;
     layout(location = 4) in vec4 aW;
     layout(location = 5) in vec4 iA;  // feet, direction
-    layout(location = 6) in vec4 iB;  // two pictures of movements, how far from the first to the second, the number
+    layout(location = 6) in vec4 iB;  // row of the bones, size, width, the number
     uniform mat4 uVP;
-    uniform sampler2D uMoves;
-    uniform int uBody;
+    uniform sampler2D uMoves;  // three rows of every bone's matrix; everybody has a line, and further on one of the picture before
 #ifndef DARK
     layout(location = 7) in vec4 iC;  // feet and direction in the picture before
+    layout(location = 8) in vec2 aT;
+    layout(location = 9) in vec4 iTop;     // how garments and hair are dyed: roots of the colour, how much
+    layout(location = 10) in vec4 iBottom;
+    layout(location = 11) in vec4 iHair;
+    layout(location = 12) in vec4 iSkin;
     uniform mat4 uWas;
-    out vec3 vHere, vThere;
-    out vec3 vP;
-    out vec3 vN;
-    out vec3 vR;
-    out float vShade;
+    uniform vec3 uMean;  // how bright top, bottom and hair are in the picture
+    out vec3 vHere, vThere, vP, vN;
+    out vec2 vT;
+    out float vLow;
+    flat out vec4 vDye;
+    flat out float vMean;
+    flat out vec3 vSkin;
     flat out int vPart;
-    flat out float vSeed;
 #endif
-    vec4 m0 = vec4(0), m1 = vec4(0), m2 = vec4(0);
-    void add(int row, float w) {
+    void main() {
+        int row = int(iB.x + .5);
+        vec4 m0 = vec4(0), m1 = vec4(0), m2 = vec4(0), p = vec4(aP * 2., 1);
+#ifdef BEFORE
+        vec3 q2 = vec3(0);  // where the skin was in the picture before
+#endif
         for (int k = 0; k < 4; k++) {
             if (aW[k] <= 0.) continue;
             int b = int(aB[k]) * 3;
-            float q = aW[k] * w;
-            m0 += texelFetch(uMoves, ivec2(b, row), 0) * q;
-            m1 += texelFetch(uMoves, ivec2(b + 1, row), 0) * q;
-            m2 += texelFetch(uMoves, ivec2(b + 2, row), 0) * q;
+            m0 += texelFetch(uMoves, ivec2(b, row), 0) * aW[k];
+            m1 += texelFetch(uMoves, ivec2(b + 1, row), 0) * aW[k];
+            m2 += texelFetch(uMoves, ivec2(b + 2, row), 0) * aW[k];
+#ifdef BEFORE
+            q2 += vec3(dot(texelFetch(uMoves, ivec2(b, row + BEFORE), 0), p),
+                       dot(texelFetch(uMoves, ivec2(b + 1, row + BEFORE), 0), p),
+                       dot(texelFetch(uMoves, ivec2(b + 2, row + BEFORE), 0), p)) * aW[k];
+#endif
         }
-    }
-    int later(int f) { return f < 24 ? (f + 1) % 24 : f < 88 ? 24 + (f - 24) / 16 * 16 + (f - 23) % 16 : f; }
-    void moved(float at, float w) {
-        if (w <= .001) return;
-        int f = int(at), row = uBody * 89;
-        float t = at - float(f);
-        add(row + f, w * (1. - t));
-        if (t > .01) add(row + later(f), w * t);
-        else add(row + f, w * t);
-    }
-    void main() {
-        moved(iB.x, 1. - iB.z);
-        moved(iB.y, iB.z);
-        vec4 p = vec4(aP * 2., 1);
-        float size = .96 + .075 * fract(iB.w * 57.31), c = cos(iA.w), s = sin(iA.w);
-        vec3 q = vec3(dot(m0, p), dot(m1, p), dot(m2, p)) * size, X = vec3(c, 0, -s), Z = vec3(s, 0, c),
-             P = iA.xyz + X * q.x + vec3(0, q.y, 0) + Z * q.z;
+        vec3 wide = vec3(iB.z, 1, iB.z) * iB.y, q = vec3(dot(m0, p), dot(m1, p), dot(m2, p)) * wide;
+        float c = cos(iA.w), s = sin(iA.w);
+        vec3 X = vec3(c, 0, -s), Z = vec3(s, 0, c), P = iA.xyz + X * q.x + vec3(0, q.y, 0) + Z * q.z;
 #ifndef DARK
-        vec3 n = vec3(dot(m0.xyz, aN), dot(m1.xyz, aN), dot(m2.xyz, aN));
+        vec3 n = vec3(dot(m0.xyz, aN), dot(m1.xyz, aN), dot(m2.xyz, aN)) / wide;
         vP = P;
         vN = X * n.x + vec3(0, n.y, 0) + Z * n.z;
-        vR = p.xyz;
-        vShade = aR.y / 255.;
-        vPart = int(aR.x + .5);
-        vSeed = iB.w;
-        vec3 o = P;
-        if (iC.w < 1e8)
-            o = iC.xyz + vec3(cos(iC.w), 0, -sin(iC.w)) * q.x + vec3(0, q.y, 0) + vec3(sin(iC.w), 0, cos(iC.w)) * q.z;
+        vT = aT;
+        vLow = q.y;
+        vPart = int(aPart + .5);
+        vec4 dye = vPart == 1 ? iTop : vPart == 2 ? iBottom : vPart == 3 || vPart == 4 ? iHair : vec4(0);
+        vMean = max(vPart == 1 ? uMean.x : vPart == 2 ? uMean.y : uMean.z, .004);
+        vDye = vec4(dye.rgb * dye.rgb, dye.a);
+        vSkin = iSkin.rgb * 2.;
+        vec4 was = iC.w < 1e8 ? iC : iA;
+#ifdef BEFORE
+        q = q2 * wide;
+#endif
+        vec3 o = was.xyz + vec3(cos(was.w), 0, -sin(was.w)) * q.x + vec3(0, q.y, 0) + vec3(sin(was.w), 0, cos(was.w)) * q.z;
         vHere = (uWas * vec4(P, 1)).xyw;
         vThere = (uWas * vec4(o, 1)).xyw;
 #endif
         gl_Position = uVP * vec4(P, 1);
+#ifndef DARK
+        if (iB.w < 0. && vPart > 2) gl_Position = vec4(2, 2, 2, 1);  // nobody sees their own head
+#endif
     })GLSL";
 inline const char* const FOLK_FS = R"GLSL(
     in vec3 vP;
     in vec3 vN;
-    in vec3 vR;  // the same spot on the figure when it stands still
-    in float vShade;
+    in vec2 vT;
+    in float vLow;  // height above the feet
+    flat in vec4 vDye;
+    flat in float vMean;  // how bright the picture is there
+    flat in vec3 vSkin;
     flat in int vPart;
-    flat in float vSeed;
-    uniform int uFigure;
-    uniform vec2 uWho;  // height, share of grey hair
-    float dice(float k) { return fract(sin(vSeed * 91.17 + k * 17.31) * 4375.85); }
-    vec3 dye(float t) {  // cloth, the common colours more than once
-        int k = int(t * 22.);
-        return k < 3     ? vec3(.7, .69, .66)
-               : k < 5   ? vec3(.018, .026, .062)
-               : k < 7   ? vec3(.02, .02, .022)
-               : k < 9   ? vec3(.2, .205, .21)
-               : k == 9  ? vec3(.27, .39, .55)
-               : k == 10 ? vec3(.15, .016, .028)
-               : k == 11 ? vec3(.1, .11, .045)
-               : k == 12 ? vec3(.47, .39, .28)
-               : k == 13 ? vec3(.55, .29, .3)
-               : k == 14 ? vec3(.045, .11, .3)
-               : k == 15 ? vec3(.22, .3, .22)
-               : k == 16 ? vec3(.42, .24, .045)
-               : k == 17 ? vec3(.38, .028, .028)
-               : k == 18 ? vec3(.6, .55, .44)
-               : k == 19 ? vec3(.028, .15, .16)
-               : k == 20 ? vec3(.5, .16, .09)
-                         : vec3(.11, .07, .2);
-    }
-    vec3 trousers(float t) {
-        int k = int(t * 12.);
-        return k < 4     ? vec3(.05, .078, .145)
-               : k < 6   ? vec3(.02, .028, .055)
-               : k == 6  ? vec3(.17, .235, .33)
-               : k < 9   ? vec3(.016, .016, .018)
-               : k == 9  ? vec3(.29, .225, .14)
-               : k == 10 ? vec3(.13, .13, .135)
-                         : vec3(.085, .06, .038);
-    }
-    vec3 raised(vec3 P, vec3 N, float h) {  // a surface with this height above the plain one
-        vec3 a = dFdx(P), b = dFdy(P), r = cross(b, N), t = cross(N, a);
-        float d = dot(a, r);
-        return normalize(abs(d) * N - sign(d) * (dFdx(h) * r + dFdy(h) * t));
-    }
+    uniform float uFigure;
+    uniform int uThin;
+    uniform sampler2DArray uFolk;  // colour; the last: skin, cloth to dye, hair or a gap, as tools/make_people.py says
+#ifdef RELIEF
+    uniform sampler2DArray uFolkN;
+#endif
     void main() {
         vec3 P = vP, N = normalize(vN), V = normalize(uEye - P), F = cross(dFdx(P), dFdy(P));
-        if (dot(F, V) * dot(F, N) < 0. && dot(N, V) < .1) N = -N;  // inside a sleeve
+        vec4 t = texture(uFolk, vec3(vT, uFigure));
+        if (uThin == 1) {
+            float edge = clamp((t.a - .5) / max(fwidth(t.a), .05) + .5, 0., 1.);
+            if (vPart == 6) edge = .25 + .75 * t.a;  // lenses let through most of what is behind them
+#ifdef PLAIN
+            if (edge < .5) discard;
+#else
+            if (edge < grain() * .98 + .01) discard;
+#endif
+            if (dot(N, V) < 0.) N = -N;  // strands have two sides
+        } else if (dot(F, V) * dot(F, N) < 0. && dot(N, V) < .1) N = -N;  // inside a sleeve
         gFace = N;
-        float far = distance(P, uEye), close = ss(16., 5., far), H = uWho.x, y = vR.y / H, side = abs(vR.x) / H;
-        // round the body, and along the arms, which hang aslant when the figure stands still
-        bool arm = side > .118 && y > .5;
-        vec2 u = arm ? vec2(vR.z, (side * H - vR.y) * .7) : vec2(atan(vR.x, vR.z) * .15, vR.y);
-        float n1 = textureLod(uNoise, u * vec2(1.7, .5) + vSeed * 3., 0.).r,
-              n2 = textureLod(uNoise, u * 3.1 + vSeed, 0.).g, fine = textureLod(uNoise, u * 23., 0.).a;
-        vec3 alb = vec3(.5);
-        float gloss = .16, f0 = .03, soft = 0., folds = 0., skin = 0.;
-        if (vPart == 2) {  // shirts, blouses, dresses
-            float t = dice(1.), what = dice(3.);
-            bool shirt = uFigure == 1 || uFigure == 4 || uFigure == 5 || uFigure == 6,
-                 dress = uFigure == 8 || uFigure == 11, blouse = uFigure == 10 || uFigure == 12 || uFigure == 13;
-            alb = dye(t);
-            vec3 other = lum(alb) > .2 ? dye(.15 + .2 * dice(4.)) : dye(.9 * dice(5.));
-            if (abs(lum(other) - lum(alb)) < .08) other = lum(alb) > .2 ? vec3(.03, .04, .08) : vec3(.62, .6, .56);
-            float w = max(fwidth(u.x) + fwidth(u.y), 1e-4);
-            if (shirt) {
-                if (what > .55) {  // checks
-                    vec2 c = abs(fract(u / .052) - .5), l = ss2(vec2(.30) + w * 12., vec2(.30) - w * 12., c);
-                    alb = mix(alb, other, (l.x + l.y) * .3);
-                    alb = mix(alb, vec3(.6, .57, .5),
-                              .35 * ss(.03 + w * 9., .0, abs(c.y - .42)) + .35 * ss(.03 + w * 9., .0, abs(c.x - .42)));
-                } else if (what > .3)
-                    alb = mix(alb, other, .55 * ss(.12, .06, abs(fract(u.x / .017) - .5)) * ss(.012, .004, w));
-                else if (what < .18) alb = vec3(.62, .66, .7);
-                if (vR.z > 0. && !arm) {  // the strip with the buttons
-                    alb *= 1. - .35 * close * ss(.0022, .0008, abs(abs(vR.x) - .014));
-                    alb = mix(alb, vec3(.5),
-                              .8 * close * ss(.0052, .0035, length(vec2(vR.x, (fract(vR.y / .085) - .5) * .085))));
-                }
-            } else if ((dress && what > .3) || (blouse && what > .5)) {  // flowers, or dots
-                vec2 q = u / (what > .75 ? .06 : .04), c = floor(q), o = fract(q) - .5;
-                float r = h21(c + 7.);
-                o += (vec2(h21(c), h21(c + 3.)) - .5) * .5;
-                float a = atan(o.y, o.x) + r * 6., b = length(o) * (what > .65 ? 1. + .28 * cos(a * 5.) : 1.35);
-                float s_ = w * 14.;
-                alb = mix(alb, other, ss(.27 + s_, .23 - s_, b) * step(.25, r));
-                if (what > .65) alb = mix(alb, vec3(.55, .42, .1), ss(.08 + s_, .06 - s_, b) * step(.25, r));
-            } else if (!shirt && !blouse && !dress) {
-                if (what < .16) alb = mix(alb, other, ss(.1 + w * 16., .1 - w * 16., abs(fract(u.y / .034) - .5)));
-                else if (what < .28) alb = mix(alb, other, ss(.004, -.004, abs(y - .735) * H - .055) * (arm ? 0. : 1.));
-                else if (what < .42 && vR.z > 0.) {  // a print on the chest
-                    vec2 c = vec2(vR.x, (y - .735) * H) / .085;
-                    alb = mix(alb, mix(other, dye(dice(6.)), step(.1, c.y) * .8),
-                              ss(1.05, .95, max(abs(c.x), abs(c.y) * 1.3)) * ss(.35, .5, n2 + .3 * dice(7.)) * .85);
-                } else if (what < .5 && arm) alb = other;
-                alb *= 1. - .16 * close * ss(.003, .001, abs(side * H - (.118 * H)));
-            }
-            folds = 1.;
-            soft = .5;
-        } else if (vPart == 3) {  // trousers, skirts, and the flat cap
-            alb = trousers(dice(2.));
-            if (uFigure == 12) alb = dye(.15 + .5 * dice(2.)) * .8;
-            if (lum(alb) > .02 && alb.b > alb.r * 1.5) {  // jeans: worn on the thighs, darker along the seams
-                alb = mix(alb, vec3(.3, .37, .46), .5 * ss(.02, .09, vR.z) * ss(.24, .36, y) * ss(.52, .42, y) * (.4 + n1));
-                alb *= .82 + .4 * n2;
-                alb *= 1. - .3 * close * ss(.004, .001, abs(vR.z + .01)) * step(.05, side);
-            }
-            folds = .8;
-            soft = .35;
-        } else if (vPart == 0 || vPart == 8) {
-            float t = dice(8.);
-            alb = t < .34   ? vec3(.58, .37, .28)
-                  : t < .68 ? vec3(.5, .31, .225)
-                  : t < .88 ? vec3(.41, .245, .165)
-                  : t < .96 ? vec3(.29, .165, .105)
-                            : vec3(.1, .052, .034);
-            alb *= .93 + .16 * n2;
-            alb = mix(alb, alb * vec3(1.1, .84, .8), ss(.45, .7, n1) * .5);
-            if (vPart == 8) alb *= uFigure < 7 || uFigure == 14 ? vec3(.86, .62, .6) : vec3(.88, .45, .46);
-            gloss = vPart == 8 ? .5 : .4;
-            f0 = .028;
-            skin = 1.;
-        } else if (vPart == 1) {
-            float t = dice(9.), print_ = length(fwidth(vR)), lod = max(log2(4600. * print_), 0.);
-            vec2 q = vec2(atan(vR.x, vR.z + .02), vR.y);  // strands run down from the crown
-            float strand = textureLod(uNoise, q * vec2(1.6, .3) + vSeed, lod).r * .6 +
-                           textureLod(uNoise, q * vec2(3.7, .5), lod + 1.2).g * .4;
-            alb = t < .3    ? vec3(.016, .011, .009)
-                  : t < .62 ? vec3(.034, .02, .012)
-                  : t < .84 ? vec3(.07, .038, .02)
-                  : t < .92 ? vec3(.1, .038, .016)
-                            : vec3(.24, .16, .075);
-            alb = mix(alb, vec3(.42, .41, .39), sat(uWho.y * 1.4 - .4 * dice(10.)));
-            alb *= .45 + 1.1 * strand;
-            N = raised(P, N, (strand - .5) * .006 * ss(14., 3., far));
-            gloss = .3;
-            f0 = .04;
-            soft = .2;
+        float far = distance(P, uEye), a = t.a;
+        vec3 alb = t.rgb;
+        float skin = 0., cloth = 0., hair = 0., gloss = .15, f0 = .03;
+        if (vPart <= 2) {
+            skin = ss(.42, .08, a);
+            cloth = ss(.58, .92, a) * vDye.a;
+            gloss = mix(vPart == 0 ? .38 : .14, .36, skin);
+        } else if (vPart == 3) {
+            hair = ss(.3, .7, a);
+            skin = 1. - hair;
+            cloth = hair * vDye.a;
+            gloss = mix(.37, .3, hair);
         } else if (vPart == 4) {
-            float t = dice(11.);
-            alb = t < .3 ? vec3(.6, .6, .58) : t < .55 ? vec3(.02) : t < .8 ? vec3(.09, .048, .024) : vec3(.05, .06, .09);
-            gloss = .4;
-            f0 = .04;
-        } else if (vPart == 5) {
-            alb = dice(11.) < .55 ? vec3(.6, .59, .56) : vec3(.035, .03, .026);
-            gloss = .25;
-        } else if (vPart == 6) {
-            alb = vec3(.55, .53, .5);
-            gloss = .93;
-            f0 = .035;
-        } else if (vPart == 7) {
-            alb = dice(12.) < .8 ? vec3(.022, .012, .007) : vec3(.05, .075, .08);
-            gloss = .95;
-            f0 = .035;
-        } else if (vPart == 9) alb = vec3(.012);
-        else {
-            float t = dice(13.);
-            alb = t < .4 ? vec3(.02) : t < .7 ? vec3(.13, .062, .028) : t < .85 ? vec3(.035, .05, .11) : vec3(.27, .2, .13);
-            gloss = .42;
-            f0 = .04;
+            hair = 1.;
+            cloth = vDye.a;
+            gloss = .3;
+        } else if (vPart == 5) gloss = .96, f0 = .035;
+        else if (vPart == 6) gloss = .9, f0 = .05;
+        else gloss = .5;
+        float bright = lum(alb) / vMean;
+        if (hair > .5) bright = min(pow(bright, .62), 1.5);  // white hair has softer shadows than black hair has lights
+        alb = mix(alb, min(bright * vDye.rgb, vec3(.86)), cloth);
+        alb = mix(alb, alb * vSkin, skin);
+#ifdef RELIEF
+        if (far < 26. && vPart != 5) {
+            vec2 n = texture(uFolkN, vec3(vT, uFigure)).rg * 2. - 1., d1 = dFdx(vT), d2 = dFdy(vT);
+            vec3 r = cross(dFdy(P), N), s = cross(N, dFdx(P)), T = r * d1.x + s * d2.x, B = r * d1.y + s * d2.y;
+            float m = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
+            n *= ss(26., 12., far) * (skin > .5 ? .8 : 1.15);
+            N = normalize(T * m * n.x + B * m * n.y + N * sqrt(max(1. - dot(n, n), .05)));
         }
-        if (folds > 0.) {
-            float near = ss(30., 8., far);
-            N = raised(P, N, ((n1 - .5) * .021 + (n2 - .5) * .006) * folds * near);
-            alb *= 1. + (fine - .5) * .16 * close;
-        }
-        float ao = vShade;
-        alb *= mix(.55, 1., ao);
+#endif
+        float ao = mix(.62, 1., ss(-.1, .75, vLow));  // the ground takes light from the legs
         vec3 c = shade(P, N, V, alb, gloss, f0, ao, 0.);
         float nv = sat(dot(N, V)), nl = dot(N, uSun);
-        c += alb * gLight * soft * pow(1. - nv, 3.) * ao;  // the nap of cloth and hair
-        c += alb * vec3(.6, .15, .06) * uSunCol * gSunlit * skin * .5 * ss(0., .2, nl) *
+        c += alb * gLight * (1. - skin) * (vPart == 5 ? 0. : .35) * pow(1. - nv, 3.) * ao;  // the nap of cloth and hair
+        c += alb * vec3(.62, .16, .07) * uSunCol * gSunlit * skin * .5 * ss(0., .2, nl) *
              ss(.7, .1, nl);  // light that went through skin
+        if (vPart == 4) {  // light finds its way through hair, also to the side that lies in the shade of the head
+            gSky *= .35;
+            float back = max(-dot(N, uSun), 0.) * .4 + pow(sat(dot(-V, uSun)), 3.) * .5;
+            if (uSunCol.g > .0004 && back > .02)
+                c += alb * vec3(1.25, .95, .7) * uSunCol * sunlit(P) * cloudShade(P) * back;
+        }
         if (uMode == 1) c = mix(c, vec3(lum(c)), .75);
         put(c, N);
     })GLSL";

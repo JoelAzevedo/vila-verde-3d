@@ -19,8 +19,8 @@ public:
     float yaw() const { return std::atan2(d.x, d.y); }  // clockwise from north, as the camera has it
     vec3 place(vec3 q) const;                           // from the frame of the car: x ahead, y up, z to the right
     // Nobody is to be seen in it, or nobody is in it.
-    Traffic::Guest guest(bool empty, bool left) const;  // for the others and for the picture
-    float climb() const { return dot(lean, d); }        // of the street, metres up for each metre ahead
+    Traffic::Guest guest(bool left, bool own) const;  // for the others and for the picture
+    float climb() const { return dot(lean, d); }      // of the street, metres up for each metre ahead
 
     bool on = false;  // there is one
     vec2 p, d{0, 1};  // the middle between its ends; where it points

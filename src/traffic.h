@@ -29,17 +29,19 @@ public:
         vec2 p, d;
         float v, half, wide;  // speed, half its length and width
         CarType type;
-        int number;  // its place in `cars`
-        float who;   // stays the same for as long as the car drives
-        bool empty;  // nobody is to be seen at the wheel
+        int number;        // its place in `cars`
+        float who;         // stays the same for as long as the car drives
+        bool empty;        // nobody is to be seen at the wheel
+        float wheel = 0;   // how far the front ones steer to the right
+        bool own = false;  // the visitor sits in it and looks out
     };
     // The car of whoever looks at the model, see driving.h. The others keep clear of it.
     static constexpr CarType OWN = CAR_COMPACT;
     struct Guest {
-        bool on = false, empty = false;
+        bool on = false, empty = false, own = false;  // own: the visitor looks out of it
         CarType type = OWN;
         vec2 p, d;
-        float v = 0, who = 0;
+        float v = 0, who = 0, wheel = 0;
         Inst look;
     } guest;
     // `still`: places the cars for a picture without moving time on.

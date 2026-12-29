@@ -372,7 +372,8 @@ void Traffic::alone() {
     static_cast<Inst&>(o) = guest.look;
     o.was.next({o.p, o.yaw}, guestWas);
     cars[guest.type].push_back(o);
-    bodies.push_back({guest.p, guest.d, guest.v, f.length / 2, f.width / 2, guest.type, 0, guest.who, guest.empty});
+    bodies.push_back({guest.p, guest.d, guest.v, f.length / 2, f.width / 2, guest.type, 0, guest.who, guest.empty,
+                      guest.wheel, guest.own});
 }
 
 void Traffic::step(const World& w, vec3 eye, float height, float hours, float dt, bool still,
@@ -435,7 +436,7 @@ void Traffic::step(const World& w, vec3 eye, float height, float hours, float dt
         }
         const vec3 m = w.ter.normal(c.p);
         bodies.push_back({c.p, c.d, c.v, carFacts(c.type).length / 2, carFacts(c.type).width / 2, c.type,
-                          int(cars[c.type].size()), c.who, false});
+                          int(cars[c.type].size()), c.who, false, c.pose.wheel});
         Mover o;
         static_cast<Inst&>(o) =
             carInst(toWorld(c.p, z + .012f), std::atan2(c.d.y, c.d.x), c.tint, vec2(-m.x, m.z), c.pose);

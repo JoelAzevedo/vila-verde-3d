@@ -32,7 +32,10 @@ struct CarFacts {
         track;        // axles and wheels, for these to turn; the last: from its middle to the front ones
     vec3 head, tail;  // lamps on the right-hand side
     vec3 seat;        // the hips of whoever drives
+    vec3 wheel;       // and the middle of the steering wheel
+    float rim;        // its radius
 };
+constexpr float STEERING = 9;  // so much farther than the front wheels does it turn
 const CarFacts& carFacts(CarType type);
 
 struct CarChoice {

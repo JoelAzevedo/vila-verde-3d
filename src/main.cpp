@@ -631,7 +631,7 @@ struct App {
         env.onFoot = walks();
         leave();
         const bool left = going() != Way::Car;
-        r.guest(car.guest(left || (rides() && chase.inside), left));
+        r.guest(car.guest(left, rides() && chase.inside));
     }
     static vec2 beside(const Ring& r, vec2 p, float d) {  // the closest point that lies d outside an outline
         float best = 1e9f;
@@ -1165,9 +1165,9 @@ struct App {
     double begunAt = 0, readyAt = 0;
     float drawnHours = 0;
     std::mutex spentLock;
-    std::vector<std::pair<std::string, double>> spent;              // seconds that each part of the start took
-    static constexpr int MIXES = TEX_LAYERS + LEAF_LAYERS;          // pictures of materials, which come before all else
-    static constexpr float MIX = 3.8f, COMPILE = .6f, LIGHT = .6f;  // seconds of these on an ordinary computer
+    std::vector<std::pair<std::string, double>> spent;                // seconds that each part of the start took
+    static constexpr int MIXES = TEX_LAYERS + LEAF_LAYERS + FIGURES;  // pictures, which come before all else
+    static constexpr float MIX = 3.8f, COMPILE = .6f, LIGHT = .6f;    // seconds of these on an ordinary computer
 
     void choose(int language) {
         lang = language ? Lang::Portuguese : Lang::English;
@@ -2384,9 +2384,15 @@ int main(int argc, char** argv) {
         else if (a == "--version") {
             logf("%s\n", VERSION);
             return 0;
+        } else if (a == "--licences") {
+            for (const std::string name : {"LICENSE", "LICENSE-DATA.md"}) {
+                const std::string p = findData(name);
+                logf("%s\n\n", readFile(p.empty() ? findData("../" + name) : p).c_str());
+            }
+            return 0;
         } else {
             logf(
-                "Vila Verde 3D render, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --check-hidden N      draw N places with and without what houses hide and compare\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --cam car:E,N,YAW[,SECONDS[,1]]   behind a car in the street there, after so many seconds of gas; 1: inside\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --version\n");
+                "Vila Verde 3D render, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --check-hidden N      draw N places with and without what houses hide and compare\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --cam car:E,N,YAW[,SECONDS[,1]]   behind a car in the street there, after so many seconds of gas; 1: inside\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --licences            whose work is in here, and under which licences\n  --version\n");
             return a == "--help" || a == "-h" ? 0 : 1;
         }
     }

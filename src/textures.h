@@ -1,6 +1,7 @@
 // Materials and leaves from free photo scans: data/textures, made by tools/make_textures.py.
 #pragma once
 #include "mesh.h"
+#include "people.h"
 
 namespace vv {
 constexpr int TEX_LAYERS = MAT_TEXTURED, LEAF_LAYERS = 11;
@@ -25,5 +26,7 @@ void makeTexture(int layer, int size, std::vector<uint8_t>& albedo, std::vector<
 void makeLeaf(int layer, int size, std::vector<uint8_t>& rgba);
 // Which way every leaf of the twig faces (right, up), and how much light comes through it.
 void makeLeafFaces(int layer, int size, std::vector<uint8_t>& rgba);
+// Somebody in the streets: colour, and what each spot is made of; below, which way it faces.
+void makePerson(int layer, int size, std::vector<uint8_t>& rgba, int size2, std::vector<uint8_t>& xy);
 void makeNoise(int size, std::vector<uint8_t>& rgba);  // tiling: smooth fbm, second fbm, white noise, cells
 }  // namespace vv

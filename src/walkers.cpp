@@ -4,25 +4,17 @@
 
 namespace vv {
 
-// Who is who among the figures: see tools/people.
-enum : int {
-    MAN_TEE,
-    MAN_PACK,
-    MAN_SHORTS,
-    FATHER_POLO,
-    FATHER_SHIRT,
-    OLD_CAP,
-    OLD_MAN,
-    WOMAN_TEE,
-    WOMAN_DRESS,
-    WOMAN_TOP,
-    MOTHER_BLOUSE,
-    MOTHER_DRESS,
-    OLD_SKIRT,
-    OLD_WOMAN,
-    BOY,
-    GIRL
+// How often one meets each of the figures, in the order of tools/make_people.py; whether they are dressed for winter
+// (-1) or summer (1).
+struct Habit {
+    float usual, warm;
+    bool sits;
 };
+static constexpr Habit HABITS[24] = {
+    {8, 1, true},   {7, -1, true},  {6, -1, true},   {6, 0, true},    {10, .3f, true}, {9, .7f, true},
+    {9, 0, true},   {8, .7f, true}, {6, -.6f, true}, {5, 0, true},    {6, 0, true},    {4, -.8f, true},
+    {9, .5f, true}, {8, 0, false},  {6, -.4f, true}, {7, -.6f, true}, {7, .4f, true},  {7, -.6f, true},
+    {7, 0, false},  {9, .7f, true}, {7, -.3f, true}, {5, 0, false},   {5, 0, true},    {5, 0, true}};
 
 static float yawTo(vec2 d) { return std::atan2(d.x, -d.y); }  // figures look along +z, which is south
 static vec2 turned(vec2 d, vec2 to, float most) {             // d turned towards `to`
@@ -116,7 +108,7 @@ void Walkers::survey(const World& w, int square) {
                 for (int k = 0; k < 4; k++) {
                     const float a = PI / 4 + float(k) * PI / 2 + (k & 1 ? .16f : -.1f), x = std::cos(a),
                                 z = std::sin(a);
-                    seat(x * .68f, z * .68f, -x, -z, k, 4, true);
+                    seat(x * .64f, z * .64f, -x, -z, k, 4, true);
                 }
             group++;
         }
@@ -148,31 +140,38 @@ float Walkers::settle(const World& w, vec2 at, float reach, bool all_) {
 }
 
 int Walkers::figure(int month, bool child, bool sits) {
-    if (child) return g.chance(.5f) ? BOY : GIRL;
-    static const float usual[] = {10, 8, 7, 9, 9, 6, 6, 11, 6, 7, 10, 5, 6, 7};
     const float warm = clampv(1 - (std::fabs(float(month) - 7.3f) - 2) / 2.2f, 0.f, 1.f);  // June to September: 1
-    float w[14], sum = 0;
-    for (int k = 0; k < 14; k++) {
-        const bool sleeves = k == MAN_PACK || k == FATHER_SHIRT || k == OLD_CAP || k == OLD_SKIRT ||
-                             k == MOTHER_BLOUSE || k == OLD_WOMAN;
-        const bool light = k == MAN_SHORTS || k == WOMAN_DRESS || k == WOMAN_TOP || k == MOTHER_DRESS;
-        w[k] = usual[k] * (sleeves ? lerp(2.2f, .8f, warm) : light ? lerp(.02f, 1, warm) : lerp(.35f, 1, warm));
-        if (sits && (k == MAN_PACK || k == WOMAN_DRESS || k == MOTHER_DRESS || k == OLD_SKIRT)) w[k] = 0;
+    float w[FIGURES] = {}, sum = 0;
+    const size_t n = std::min(figures->figures.size(), size_t(FIGURES));
+    for (size_t k = 0; k < n; k++) {
+        const Figure& f = figures->figures[k];
+        const Habit& h = HABITS[size_t(f.who) % 24];
+        if (f.child != child || (sits && !h.sits)) continue;
+        w[k] = h.usual * (h.warm > 0 ? lerp(1 - h.warm, 1, warm) : lerp(1, 1 + h.warm, warm)) + .05f;
         sum += w[k];
     }
     float x = g.f() * sum;
-    int k = 0;
-    while (k < 13 && (x -= w[k]) > 0) k++;
-    return k;
+    size_t last = 0;
+    for (size_t k = 0; k < n; k++) {
+        if (w[k] <= 0) continue;
+        last = k;
+        if ((x -= w[k]) <= 0) break;
+    }
+    return int(last);
 }
 
 void Walkers::dress(One& o, int month, bool child) {
-    static const float pace[PEOPLE_BODIES] = {1.38f, 1.28f, .9f, 1.3f, 1.2f, .82f, 1.3f, 1.28f};
     o.figure = figure(month, child, false);
     o.seed = g.f();
-    const int b = figures->figures[size_t(o.figure)].body;
-    o.pace = pace[b] * g.range(.9f, 1.1f);
-    o.stride = figures->stride[b] * sizeOf(o.seed);
+    const Figure& f = figures->figures[size_t(o.figure)];
+    const float old = ageOf(f, o.seed);
+    const std::vector<int>&walks = figures->of(f.woman, WALKING), &rests = figures->of(f.woman, STANDING);
+    // brisk, usual, slow
+    o.walk = walks[f.child ? 0 : old > 0 ? walks.size() - 1 : size_t(g.f() * 1.999f)];
+    o.rest = rests[size_t(g.u32() % rests.size())];
+    const Clip& c = figures->clips[size_t(o.walk)];
+    o.stride = c.way * f.leg / c.leg * looksOf(f, o.seed).size;
+    o.pace = o.stride / c.seconds * g.range(.94f, 1.08f) * (f.child ? 1.12f : 1 - .12f * old);
     o.phase = g.f();
 }
 
@@ -437,7 +436,7 @@ void Walkers::residents(const Scene& s, float reach, float busy) {
             if (q.cafe && (many > .72f * evening || share(own, 0) > .68f)) continue;
             g = Rng(own);
             const int f = figure(s.month, q.sits && !q.cafe && share(own, 2) < .05f, q.sits);
-            const float seed = g.f(), idle = s.time / 7.5f + g.f();
+            const float seed = g.f();
             // they speak in turns
             int first = q.number, of = q.of;
             if (q.sits) {  // who else is there?
@@ -460,17 +459,64 @@ void Walkers::residents(const Scene& s, float reach, float busy) {
                 const float in = smoothst(0, .16f, t - n);
                 talk = speaks(n) ? (speaks(n - 1) ? 1.f : in) : (speaks(n - 1) ? 1 - in : 0.f);
             }
-            const float t = (idle - std::floor(idle)) * IDLE_N;
+            const Figure& who = figures->figures[size_t(f)];
+            const Looks looks = looksOf(who, seed);
+            auto one = [&](Move m, float from) {  // of the recordings, somewhere in it
+                const std::vector<int>& all_ = figures->of(who.woman, m);
+                const int c = all_[size_t(from * 7919) % all_.size()];
+                return Pose::Layer{c, s.time / figures->clips[size_t(c)].seconds + from * 53};
+            };
             Shown o;
             o.p = toWorld(q.p, q.z);
             o.yaw = q.yaw;
-            o.a = float(q.sits ? MOVE_SIT : MOVE_STAND) + t;
-            o.b = float(q.sits ? MOVE_CHAT : MOVE_TALK) + t;
-            o.mix = talk;
             o.seed = seed;
+            Pose& b = o.pose;
+            if (q.sits) {
+                b.now = one(SITTING, seed);
+                b.arms = one(TALKING, seed);
+                b.busy = talk * .92f;
+                b.seat = .46f / looks.size;
+                if (of > 1 && !q.cafe) b.look = (first ? -1.f : 1.f) * (.25f + .3f * talk);  // side by side on a bench
+            } else {
+                b.now = one(of > 1 ? LISTENING : STANDING, seed);
+                b.next = one(TALKING, seed);
+                b.over = talk;
+            }
+            b.stoop = .3f * ageOf(who, seed);
+            if (talk > .3f) {  // words
+                const float beat = s.time * 9 + seed * 50;
+                b.speech = .075f * talk * std::max(0.f, std::sin(beat) * .6f + std::sin(beat * .37f + 1) * .6f);
+            }
+            live(s, seed, b);
             shown[size_t(f)].push_back(o);
             here.push_back({q.p, q.sits ? .3f : .24f});
         }
+}
+
+void Walkers::feel(const World& w, One& o, float dt) const {
+    constexpr float R = .34f;
+    const vec2 l = perpL(o.d) * (R * .5f), f = o.d * R;
+    // a kerb under one foot is no slope
+    const float a = clampv((w.footAt(o.p + f) - w.footAt(o.p - f)) / (2 * R), -.3f, .3f),
+                c = clampv((w.footAt(o.p + l) - w.footAt(o.p - l)) / R, -.2f, .2f), t = std::min(1.f, dt * 5);
+    o.ahead += (a - o.ahead) * t;
+    o.cant += (c - o.cant) * t;
+}
+
+void Walkers::glance(const Scene& s, One& o, float dt) const {
+    const float t = s.time * .13f + o.seed * 40, n = std::floor(t);
+    float to = .5f * (share(hashOf(int(o.seed * 1e6f), int(n), 5), 0) - .5f);  // a look around
+    if (s.visitor && o.seed * 7 - std::floor(o.seed * 7) < .65f) {
+        const vec2 r = *s.visitor - o.p;
+        const float l = length(r), a = std::atan2(cross(o.d, r), dot(o.d, r));
+        if (l < 5 && l > .4f && std::fabs(a) < 1.6f) to = clampv(a, -1.f, 1.f);
+    }
+    o.look += (to - o.look) * std::min(1.f, dt * 3);
+}
+
+void Walkers::live(const Scene& s, float seed, Pose& p) const {
+    const float t = s.time / (2.6f + 2.4f * seed) + seed * 71, in = (t - std::floor(t)) * (2.6f + 2.4f * seed);
+    p.lids = in < .16f ? .74f * std::sin(in / .16f * PI) : 0;
 }
 
 // Cars look out for the visitor too: for whoever is on the road, and for whoever is about to step on to it, sooner
@@ -541,9 +587,9 @@ void Walkers::step(const World& w, const Scene& s, const std::vector<Traffic::Bo
         for (size_t j = k + 1; j < n; j++) {  // not alone
             One& c = all[j];
             if (c.on || c.lead >= 0) continue;
-            const int b = figures->figures[size_t(o.figure)].body;
+            const bool parent = figures->figures[size_t(o.figure)].woman || g.chance(.3f);
             c = One();
-            dress(c, s.month, b != 0 && b != 3 && g.chance(.45f));
+            dress(c, s.month, parent && g.chance(.45f));
             c.lead = int(k);
             c.side = g.chance(.5f) ? 1.f : -1.f;
             c.p = o.p + perpR(o.d) * (c.side * .5f);
@@ -586,6 +632,8 @@ void Walkers::step(const World& w, const Scene& s, const std::vector<Traffic::Bo
             if (length(o.p - at) > reach * 1.2f || (k >= n && !w.sees(s.eye, toWorld(o.p, o.z + 1.3f)))) o.on = false;
             here[k] = {o.on ? o.p : vec2(1e6f, 1e6f), .24f};
             o.z += (w.footAt(o.p) - o.z) * std::min(1.f, dt * 9);
+            feel(w, o, dt);
+            glance(s, o, dt);
             o.stand = clampv(o.stand + (o.v < .25f ? 1.f : -1.f) * dt / .35f, 0.f, 1.f);
         }
     };
@@ -604,11 +652,15 @@ void Walkers::step(const World& w, const Scene& s, const std::vector<Traffic::Bo
         Shown q;
         q.p = toWorld(o.p, o.z);
         q.yaw = yawTo(o.d);
-        const float t = o.phase - std::floor(o.phase), idle = s.time / 7.5f + o.seed * 9;
-        q.a = MOVE_WALK + std::min(t, .9999f) * WALK_N;
-        q.b = MOVE_STAND + (idle - std::floor(idle)) * IDLE_N;
-        q.mix = smoothst(0, 1, o.stand);
         q.seed = o.seed;
+        q.pose.now = {o.walk, o.phase};
+        q.pose.next = {o.rest, s.time / figures->clips[size_t(o.rest)].seconds + o.seed * 53};
+        q.pose.over = smoothst(0, 1, o.stand);
+        q.pose.look = o.look;
+        q.pose.stoop = .3f * ageOf(figures->figures[size_t(o.figure)], o.seed);
+        q.pose.ahead = o.ahead;
+        q.pose.side = o.cant;
+        live(s, o.seed, q.pose);
         q.was.next({q.p, q.yaw}, o.was);
         shown[size_t(o.figure)].push_back(q);
     }

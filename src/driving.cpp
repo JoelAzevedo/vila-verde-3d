@@ -70,11 +70,12 @@ vec3 Driving::place(vec3 q) const {
     return toWorld(p + o, z + q.y - q.x * pose.nod + q.z * pose.sway + dot(lean, o));
 }
 
-Traffic::Guest Driving::guest(bool empty, bool left) const {
+Traffic::Guest Driving::guest(bool left, bool own) const {
     CarPose o = pose;
     o.driven = !left;
     if (left) o.brakes = o.back = false;
-    return {on, empty, type, p, d, v, who, carInst(toWorld(p, z + .012f), std::atan2(d.y, d.x), tint, lean, o)};
+    return {on, left, own, type,       p,
+            d,  v,    who, pose.wheel, carInst(toWorld(p, z + .012f), std::atan2(d.y, d.x), tint, lean, o)};
 }
 
 // The ground under the four wheels, of which tyres and springs take in `share` at a time.

@@ -4,163 +4,18 @@
 #include <memory>
 #include <unordered_map>
 
-#include "bodywork.h"
+#include "carparts.h"
 
 namespace vv {
 using namespace body;
 namespace {
 
-struct Post {  // a pillar between the side windows: where it stands on the belt line, where it ends, how wide it is
-    float low, high, width;
-};
-struct Lamp {
-    std::vector<vec3> outline;           // round the corner of the car: distance from the middle, height, radius
-    std::vector<vec3> eyes;              // projectors: distance, height, radius
-    std::vector<std::vector<vec2>> led;  // light strips
-};
-struct Area {
-    std::vector<vec3> outline;
-    Look look;
-    float in = 0;
-    bool mesh = false;
-};
-struct Design {
-    Shape s;
-    CarFacts facts;
-    float gap = .027f, frame = .045f;  // from the belt line to the glass; roof frame and pillars beside it
-    std::vector<vec3> windows;         // the side windows end here
-    std::vector<Post> posts;
-    bool chrome = false;
-    std::vector<std::vector<vec3>> doors;
-    std::vector<vec2> handles;
-    View screenView = TOP, backView = REAR;
-    vec2 screen{.02f, .955f}, back{.05f, .93f};  // which part of its sheet is glass
-    float screenSide = .05f, backSide = .07f;
-    float darkFrom = -9;  // tinted glass behind this
-    bool noBack = false;
-    Lamp head;
-    std::vector<vec3> tail, tailIn, tailBlink, tailBack;
-    std::vector<Area> front, rear, frontWrap, rearWrap, sides;
-    std::vector<std::vector<vec3>> lines, frontLines, rearLines;  // more shut lines: side view, round front and rear
-    float bonnet = .1f, bonnetSide = .13f;  // its front edge behind the nose, its sides inside the body's
-    vec2 plateF{.45f, 0}, plateR{.8f, 0};   // height
-    float dash = .3f, seats[2] = {-.05f, -.88f}, hip = .5f;
-    bool rails = false, cladding = false, fin = true, wiper = true;
-    int spokes = 5;
-    float rim = .68f;
-    Look rimLook{M_RIM, {176, 178, 181, 175}};
-    bool cover = false;  // plastic wheel cover
-    vec3 mirror{0, 0, 0};
-    std::function<void(Builder&, Mesh&)> more;
-};
-
-// ---- small solids
-// A rounded box, a cushion or an egg: e = 1 is an ellipsoid, smaller values have flatter sides.
-void blob(Mesh& m, vec3 c, vec3 half, float e, const Look& k, int n, float lean = 0, float turn = 0, float taper = 0) {
-    auto pw = [](float v, float p) { return (v < 0 ? -1.f : 1.f) * std::pow(std::fabs(v), p); };
-    const int U = n * 2, V = n;
-    const float cl = std::cos(lean), sl = std::sin(lean), ct = std::cos(turn), st = std::sin(turn);
-    const uint32_t b = uint32_t(m.v.size());
-    for (int j = 0; j <= V; j++)
-        for (int i = 0; i <= U; i++) {
-            const float v = PI * (float(j) / float(V) - .5f), u = 2 * PI * float(i) / float(U);
-            const float cv = std::cos(v), sv = std::sin(v), cu = std::cos(u), su = std::sin(u);
-            vec3 p(half.x * pw(cv, e) * pw(cu, e), half.y * pw(sv, e), half.z * pw(cv, e) * pw(su, e));
-            vec3 q = normalize(vec3(pw(cv, 2 - e) * pw(cu, 2 - e) / half.x, pw(sv, 2 - e) / half.y,
-                                    pw(cv, 2 - e) * pw(su, 2 - e) / half.z));
-            if (taper != 0) {  // smaller towards one end of z
-                const float s = 1 - std::fabs(taper) * smoothst(-1, 1, p.z / half.z * (taper < 0 ? -1.f : 1.f));
-                p.x *= s;
-                p.y *= s;
-                q = normalize(q + vec3(0, 0, taper * .5f * (1 - q.z * q.z)));
-            }
-            auto rot = [&](vec3 a) {
-                a = vec3(a.x * cl - a.y * sl, a.x * sl + a.y * cl, a.z);  // leans back
-                return vec3(a.x * ct + a.z * st, a.y, a.z * ct - a.x * st);
-            };
-            put(m, c + rot(p), rot(q), k);
-        }
-    for (int j = 0; j < V; j++)
-        for (int i = 0; i < U; i++) {
-            const uint32_t q = b + uint32_t(j * (U + 1) + i), r = q + uint32_t(U) + 1;
-            m.tri(q, r, r + 1);
-            m.tri(q, r + 1, q + 1);
-        }
-}
-// Turned on a lathe round an axle that points along z; the profile gives radius and z.
-void lathe(Mesh& m, vec3 c, const std::vector<vec2>& prof, int n, const Look& k, float sz = 1) {
-    for (size_t j = 0; j + 1 < prof.size(); j++) {
-        const vec2 a = prof[j], b = prof[j + 1], d = normalize(b - a);
-        auto dir = [&](size_t at) {  // smooth where the profile bends gently
-            vec2 o(d.y, -d.x);
-            if (at > 0 && at + 1 < prof.size()) {
-                const vec2 u = normalize(prof[at] - prof[at - 1]), v = normalize(prof[at + 1] - prof[at]);
-                if (dot(u, v) > .6f) o = normalize(vec2(u.y + v.y, -(u.x + v.x)));
-            }
-            return o;
-        };
-        const vec2 na = dir(j), nb = dir(j + 1);
-        const uint32_t f = uint32_t(m.v.size());
-        for (int i = 0; i <= n; i++) {
-            const float w = 2 * PI * float(i) / float(n), co = std::cos(w), si = std::sin(w);
-            put(m, c + vec3(co * a.x, si * a.x, sz * a.y), {co * na.x, si * na.x, sz * na.y}, k);
-            put(m, c + vec3(co * b.x, si * b.x, sz * b.y), {co * nb.x, si * nb.x, sz * nb.y}, k);
-        }
-        for (int i = 0; i < n; i++) {
-            const uint32_t q = f + uint32_t(i) * 2;
-            m.tri(q, q + 2, q + 3);
-            m.tri(q, q + 3, q + 1);
-        }
-    }
-}
-void pipe(Mesh& m, const std::vector<vec3>& p, float r, int n, const Look& k) {
-    uint32_t before = 0;
-    vec3 side(0, 0, 0);
-    for (size_t i = 0; i < p.size(); i++) {
-        const vec3 d = normalize((i + 1 < p.size() ? p[i + 1] : p[i]) - (i ? p[i - 1] : p[i]));
-        vec3 s = i ? normalize(side - d * dot(side, d))
-                   : normalize(cross(d, std::fabs(d.y) < .9f ? vec3(0, 1, 0) : vec3(1, 0, 0)));
-        side = s;
-        const vec3 t = cross(d, s);
-        const uint32_t f = uint32_t(m.v.size());
-        for (int j = 0; j <= n; j++) {
-            const float w = 2 * PI * float(j) / float(n);
-            const vec3 q = s * std::cos(w) + t * std::sin(w);
-            put(m, p[i] + q * r, q, k);
-        }
-        if (i)
-            for (int j = 0; j < n; j++) {
-                const uint32_t a = before + uint32_t(j), b = f + uint32_t(j);
-                m.tri(a, a + 1, b + 1);
-                m.tri(a, b + 1, b);
-            }
-        before = f;
-    }
-}
-void sheet(Mesh& m, vec3 a, vec3 b, vec3 c, vec3 d, const Look& k) {
-    const vec3 n = normalize(cross(b - a, d - a));
-    const uint32_t q = put(m, a, n, k);
-    put(m, b, n, k);
-    put(m, c, n, k);
-    put(m, d, n, k);
-    m.tri(q, q + 1, q + 2);
-    m.tri(q, q + 2, q + 3);
-}
-void crate(Mesh& m, vec3 lo, vec3 hi, const Look& k) {
-    const vec3 p[8] = {{lo.x, lo.y, lo.z}, {hi.x, lo.y, lo.z}, {hi.x, lo.y, hi.z}, {lo.x, lo.y, hi.z},
-                       {lo.x, hi.y, lo.z}, {hi.x, hi.y, lo.z}, {hi.x, hi.y, hi.z}, {lo.x, hi.y, hi.z}};
-    sheet(m, p[3], p[2], p[6], p[7], k);
-    sheet(m, p[1], p[0], p[4], p[5], k);
-    sheet(m, p[2], p[1], p[5], p[6], k);
-    sheet(m, p[0], p[3], p[7], p[4], k);
-    sheet(m, p[7], p[6], p[5], p[4], k);
-}
-
 // ---- wheels
 void wheel(Mesh& m, const Design& d, vec3 c, float sz, int lod) {
     const float R = d.s.R, w = d.s.tyre / 2, r = R * d.rim;
     const int n = lod == 0 ? 36 : lod == 1 ? 18 : 10;
-    const Look rubber{M_TYRE, {26, 26, 27, 55}}, groove{M_TYRE, {9, 9, 9, 10}};
+    const Look rubber{M_TYRE, {26, 26, 128, 0}}, groove{M_TYRE, {9, 9, 128, 0}};
+    const size_t first = m.v.size();
     const Look bright = d.rimLook, dark{M_RIM, {bright.c.scale(.5f).withA(90)}};
     if (lod) {
         lathe(m, c, {{r, w * .9f}, {R - .02f, w}, {R, w * .75f}, {R, -w * .75f}, {R - .02f, -w}}, n, rubber, sz);
@@ -193,6 +48,10 @@ void wheel(Mesh& m, const Design& d, vec3 c, float sz, int lod) {
         lathe(m, c, {{R, w * (g - .1f)}, {R, w * (g - .44f)}}, n, rubber, sz);
     }
     lathe(m, c, {{R, -w * .46f}, {R - .004f, -w * .8f}, {R - .03f, -w * .97f}, {r, -w * .9f}}, n, rubber, sz);
+    for (size_t k = first; k < m.v.size(); k++) {  // how far each point is from the rim to the tread
+        const vec3 q = m.v[k].p - c;
+        m.v[k].c.b = uint8_t(255 * clampv((std::hypot(q.x, q.y) - r) / (R - r), 0.f, 1.f));
+    }
     const float face = w * .86f;
     if (d.cover) {  // a plastic cover: shallow, with slots
         const int S = d.spokes;
@@ -397,18 +256,14 @@ void grille(Builder& b, const std::vector<vec3>& o, float in, bool wrapped, bool
     else b.place(rear ? REAR : FRONT, bars, SATIN, in * .35f);
 }
 
-void plate(Builder& b, bool rear, float y, float wide = .52f, float high = .11f) {
+// At a place on the car, facing n.
+void plate(Builder& b, vec3 at, vec3 n, float wide = .52f, float high = .11f) {
     Mesh& m = b.out.body;
-    const Spot s = b.lift(rear ? REAR : FRONT, .1f, y);
-    if (!s.ok) return;
-    const float dir = rear ? -1.f : 1.f;
-    vec3 n = normalize(vec3(s.n.x, s.n.y, 0)), up = normalize(vec3(0, 1, 0) - n * n.y), side = cross(up, n);
-    const vec3 c = vec3(s.p.x, s.p.y, 0) + n * (b.lod ? .012f : .016f);
+    const vec3 up = normalize(vec3(0, 1, 0) - n * n.y), side = cross(up, n), c = at + n * (b.lod ? .012f : .016f);
     auto rect = [&](float a0, float a1, float h0, float h1, float out, const Look& k) {
         const vec3 o = c + n * out;
         sheet(m, o + side * a0 + up * h0, o + side * a1 + up * h0, o + side * a1 + up * h1, o + side * a0 + up * h1, k);
     };
-    (void)dir;
     const Look white{M_TRIM, {214, 215, 212, 150}}, blue{M_TRIM, {16, 44, 132, 150}}, ink{M_TRIM, {14, 14, 15, 120}};
     const float hw = wide / 2, hh = high / 2;
     if (!b.lod) {
@@ -447,6 +302,7 @@ void plate(Builder& b, bool rear, float y, float wide = .52f, float high = .11f)
     }
 }
 
+const Look LENS{M_TRIM, {108, 4, 8, 246}};  // red glass with ribs: the shader knows it by its gloss
 void lamps(Builder& b, const Design& d) {
     const Paths64 h = {path(shape(d.head.outline))};
     Mesh& m = b.out.body;
@@ -520,76 +376,128 @@ void lamps(Builder& b, const Design& d) {
         }
     }
     if (d.tail.empty()) return;
-    b.wrap(true, {path(shape(d.tail))}, RED, b.lod ? 0 : -.004f, b.lod ? nullptr : &RED);
-    if (b.lod > 1) return;
-    if (!d.tailIn.empty()) b.wrap(true, {path(shape(d.tailIn))}, Look{M_TRIM, {205, 14, 16, 245}}, b.lod ? 0 : -.0046f);
-    if (!d.tailBlink.empty())
-        b.wrap(true, {path(shape(d.tailBlink))}, Look{M_TRIM, {214, 104, 22, 240}}, b.lod ? 0 : -.0046f);
-    if (!d.tailBack.empty())
-        b.wrap(true, {path(shape(d.tailBack))}, Look{M_TRIM, {206, 208, 210, 240}}, b.lod ? 0 : -.0046f);
+    const Paths64 tail = {path(shape(d.tail))};
+    if (b.lod) {
+        b.wrap(true, tail, Look{M_TRIM, {150, 5, 8, 245}});
+        if (b.lod > 1) return;
+        if (!d.tailIn.empty()) b.wrap(true, {path(shape(d.tailIn))}, Look{M_TRIM, {205, 14, 16, 245}});
+        if (!d.tailBlink.empty()) b.wrap(true, {path(shape(d.tailBlink))}, Look{M_TRIM, {214, 104, 22, 240}});
+        if (!d.tailBack.empty()) b.wrap(true, {path(shape(d.tailBack))}, Look{M_TRIM, {206, 208, 210, 240}});
+        return;
+    }
+    // red glass over ribs that throw the light back, the lamps behind it, and a dark joint round the whole
+    const Look shine{M_TRIM, {214, 14, 18, 245}};
+    b.wrap(true, grow(tail, .0045f), GAP);
+    b.wrap(true, tail, LENS, -.005f, &LENS);
+    if (d.guides) {
+        const Paths64 band = minus(grow(tail, -.010f), grow(tail, -.021f));
+        b.wrap(true, band, shine, -.0056f);
+    } else if (!d.tailIn.empty()) b.wrap(true, {path(shape(d.tailIn))}, shine, -.0056f);
+    if (!d.tailBlink.empty()) b.wrap(true, {path(shape(d.tailBlink))}, Look{M_TRIM, {196, 88, 16, 240}}, -.006f);
+    if (!d.tailBack.empty()) b.wrap(true, {path(shape(d.tailBack))}, Look{M_TRIM, {206, 208, 210, 240}}, -.006f);
 }
 
-void cabin(Builder& b, const Design& d) {  // what one sees through the windows
+// What the roof, the tailgate and the bumpers of a car carry.
+void outfit(Builder& b, const Design& d) {
     Mesh& m = b.out.body;
     const Shape& f = d.s;
-    const float half = std::min(f.W / 2, f.cab(f.screen.foot.x - .1f) + .04f) - .12f, floor_ = f.sill + .1f;
-    const Look seat = CLOTH, hard{M_TRIM, {26, 26, 28, 70}};
-    const float front = f.screen.foot.x - d.dash, back = d.backView == TOP ? f.back.foot.x : f.back.foot.x + .05f;
-    sheet(m, {back, floor_, half}, {front + .5f, floor_, half}, {front + .5f, floor_, -half}, {back, floor_, -half},
-          hard);
-    // the doors from inside: a panel up to the windows, and an arm rest
-    for (float sz : {1.f, -1.f}) {
-        const float from = std::max(back, d.seats[1] > -8 ? d.seats[1] - .1f : d.seats[0] - .5f), to = front + .4f;
-        constexpr int N = 10;
-        for (int i = 0; i < N; i++) {
-            const float x0 = lerp(from, to, float(i) / N), x1 = lerp(from, to, float(i + 1) / N);
-            const vec3 a(x0, f.deck(x0) - .012f, sz * half), c(x1, f.deck(x1) - .012f, sz * half),
-                lo0(x0, floor_, sz * half), lo1(x1, floor_, sz * half);
-            const vec3 e(x0, a.y, sz * (f.side(x0, a.y) - .02f)), g(x1, c.y, sz * (f.side(x1, c.y) - .02f));
-            sheet(m, lo0, lo1, c, a, hard);
-            sheet(m, a, c, g, e, hard);
+    const vec3 R(0, 0, 1), U(0, 1, 0);
+    auto up = [&](vec3 n) { return normalize(U - n * dot(U, n)); };
+    if (d.spoiler > 0) {  // the edge that the roof runs out in, with a brake lamp in its middle
+        const float x0 = f.back.top.x + .13f;
+        std::vector<Spot> on;
+        std::vector<float> at;
+        for (float z = 0; z < f.W / 2; z += .035f) {
+            const Spot s = b.lift(TOP, x0, std::max(z, .001f));
+            if (!s.ok || s.n.y < .8f) break;
+            on.push_back(s);
+            at.push_back(z);
         }
-        blob(m, {d.seats[0] + .28f, d.hip + .16f, sz * (half - .02f)}, {.24f, .035f, .045f}, .4f, seat, 5);
-    }
-    // dashboard, with the hood over the dials and the screen in the middle
-    const float top = f.deck(f.screen.foot.x) - .035f;
-    blob(m, {front + .2f, top - .13f, 0}, {.27f, .15f, half + .03f}, .3f, hard, 8);
-    blob(m, {front - .02f, top - .3f, 0}, {.13f, .3f, .15f}, .3f, hard, 6);
-    const float side = -f.W * .205f;
-    blob(m, {front - .03f, top + .005f, side}, {.09f, .05f, .17f}, .5f, hard, 6);
-    crate(m, {front - .075f, top - .05f, -.12f}, {front - .06f, top + .07f, .12f}, Look{M_TRIM, {8, 9, 11, 240}});
-    {  // steering wheel
-        std::vector<vec3> ring;
-        const vec3 c(front - .2f, top - .02f, side);
-        const float r = .185f;
-        for (int i = 0; i <= 28; i++) {
-            const float a = 2 * PI * float(i) / 28;
-            ring.push_back(c + vec3(std::cos(a) * r * .42f, std::cos(a) * r * .9f, std::sin(a) * r));
+        const float most = at.back();
+        constexpr int K = 6;
+        const Look under = SATIN;
+        for (float sz : {1.f, -1.f}) {
+            std::vector<uint32_t> before;
+            for (size_t i = 0; i < on.size(); i++) {
+                const vec3 n = on[i].n, t = normalize(vec3(-n.y, n.x, 0)), p0(on[i].p.x, on[i].p.y, on[i].p.z);
+                const float q = at[i] / most, len = .13f + d.spoiler * (1 - .55f * q * q * q * q);
+                auto side = [&](vec3 v) { return vec3(v.x, v.y, v.z * sz); };
+                std::vector<uint32_t> now;
+                for (int k = 0; k <= K; k++) {
+                    const float s = float(k) / K;
+                    const vec3 p =
+                        p0 + t * (len * s) + n * (.0005f + .012f * s * s * (3 - 2 * s) - .03f * s * s * s * q * q);
+                    now.push_back(put(m, side(p), side(normalize(n + t * (-.12f * s))), PAINT));
+                }
+                const vec3 e = p0 + t * len + n * (.0125f - .03f * q * q), low = e - n * .024f + t * .006f,
+                           in = p0 + t * (.12f) - n * .03f;
+                now.push_back(put(m, side(e), side(t), PAINT));
+                now.push_back(put(m, side(low), side(t), PAINT));
+                now.push_back(put(m, side(low), side(n * -1.f), under));
+                now.push_back(put(m, side(in), side(n * -1.f), under));
+                for (size_t k = 0; k + 1 < now.size() && i; k++) {
+                    if (k == size_t(K) || k == size_t(K) + 2) continue;
+                    if (sz > 0) m.tri(before[k], before[k + 1], now[k + 1]), m.tri(before[k], now[k + 1], now[k]);
+                    else m.tri(before[k], now[k + 1], before[k + 1]), m.tri(before[k], now[k], now[k + 1]);
+                }
+                if (i + 1 == on.size()) {  // its end
+                    const uint32_t c = put(m, side(low), side(R), PAINT);
+                    for (int k = 0; k <= K; k++) put(m, m.v[now[size_t(k)]].p, side(R), PAINT);
+                    for (uint32_t k = 0; k < uint32_t(K); k++) m.tri(c, c + 1 + k, c + 2 + k);
+                }
+                before = now;
+            }
         }
-        pipe(m, ring, .015f, 7, Look{M_TRIM, {16, 16, 17, 90}});
-        blob(m, c + vec3(.03f, -.02f, 0), {.035f, .06f, .075f}, .6f, hard, 5, -.4f);
-        for (float a : {-1.f, 1.f}) pipe(m, {c + vec3(.02f, -.01f, 0), c + vec3(0, -.01f, a * r)}, .014f, 5, hard);
+        const vec3 n = on[0].n, t = normalize(vec3(-n.y, n.x, 0)),
+                   e = vec3(on[0].p.x, on[0].p.y, 0) + t * (.13f + d.spoiler);
+        const vec3 v = up(t), c = e + n * .001f + t * .0045f;
+        sheet(m, c + R * .15f - v * .0055f, c - R * .15f - v * .0055f, c - R * .15f + v * .0055f,
+              c + R * .15f + v * .0055f, Look{M_TRIM, {168, 8, 12, 244}});
     }
-    auto chair = [&](float x, float z, float w, bool bench) {
-        const float y = d.hip;
-        blob(m, {x + .16f, y - .1f, z}, {.29f, .1f, w}, .42f, seat, 7, .1f);
-        blob(m, {x - .14f, y + .27f, z}, {.085f, .34f, w * .98f}, .42f, seat, 8, .3f);
-        const int heads = bench ? 3 : 1;
-        for (int i = 0; i < heads; i++)
-            blob(m, {x - .29f, y + .665f - (bench ? .03f : 0.f), z + (bench ? float(i - 1) * w * .66f : 0.f)},
-                 {.05f, .085f, .125f}, .5f, seat, 6, .2f);
-    };
-    chair(d.seats[0], side, .25f, false);
-    chair(d.seats[0], -side, .25f, false);
-    if (d.seats[1] > -8) {
-        chair(d.seats[1], 0, half - .06f, true);
-        const float shelf = f.deck(back) - .03f, from = d.seats[1] - .27f;
-        if (from > back + .1f)
-            sheet(m, {back, shelf, half}, {from, shelf, half}, {from, shelf, -half}, {back, shelf, -half}, hard);
+    if (d.rearWiper) {
+        const float y = f.back.foot.y + .045f;
+        std::vector<vec3> arm, blade;
+        for (int i = 0; i <= 8; i++) {
+            const float t = float(i) / 8, z = .46f * t;
+            const Spot s = b.lift(REAR, z, y + .035f * t);
+            if (!s.ok) continue;
+            const vec3 p(s.p.x, s.p.y, -z);
+            if (t < .7f) arm.push_back(p + s.n * (.024f - .012f * t));
+            if (t > .1f) blade.push_back(p + s.n * .008f);
+        }
+        if (arm.size() > 1) blob(m, arm[0], {.022f, .02f, .026f}, .7f, SATIN, 6), pipe(m, arm, .0065f, 6, SATIN);
+        if (blade.size() > 1) pipe(m, blade, .005f, 5, SATIN);
     }
-    // the mirror behind the windscreen
-    const vec2 t = f.screen.foot + f.st * (f.sl * .84f);
-    blob(m, {t.x - .06f, t.y - .02f, 0}, {.018f, .034f, .11f}, .5f, BLACK, 5);
+    for (float z : d.pipes) {
+        if (z == 0) continue;
+        const Spot s = b.lift(REAR, std::fabs(z), f.sill + .055f);
+        if (!s.ok) continue;
+        const vec3 e(s.p.x - .012f, f.sill + .02f, z), in(s.p.x + .1f, f.sill + .02f, z);
+        pipe(m, {in, e}, .031f, 16, CHROME);
+        pipe(m, {in, e + vec3(.0005f, 0, 0)}, .0275f, 16, DEEP);
+        const uint32_t c = put(m, e + vec3(.02f, 0, 0), {-1, 0, 0}, DEEP);
+        for (int i = 0; i <= 16; i++) {
+            const float a = 2 * PI * float(i) / 16;
+            put(m, e + vec3(.02f, std::sin(a) * .0275f, std::cos(a) * .0275f), {-1, 0, 0}, DEEP);
+            if (i) m.tri(c, c + uint32_t(i), c + uint32_t(i) + 1);
+        }
+        std::vector<vec3> rim;
+        for (int i = 0; i <= 18; i++) {
+            const float a = 2 * PI * float(i) / 18;
+            rim.push_back(e + vec3(0, std::sin(a) * .0292f, std::cos(a) * .0292f));
+        }
+        pipe(m, rim, .0026f, 5, CHROME);
+    }
+    for (int end = 0; end < 2; end++) {
+        if (d.badge[end] <= 0) continue;
+        Spot s;  // the next place further down that is not too slanted
+        for (float y = d.badge[end]; y > d.badge[end] - .09f; y -= .008f)
+            if (s = b.lift(end ? REAR : FRONT, .002f, y); s.ok && std::fabs(s.n.x) > (end ? .9f : .6f)) break;
+        if (!s.ok) continue;
+        const vec3 n = normalize(vec3(s.n.x + (end ? -.4f : .8f), s.n.y, 0)), v = up(n);  // it stands up a little
+        heart(m, vec3(s.p.x, s.p.y, 0) + n * .001f, cross(v, n), v, end ? .066f : .074f, CHROME,
+              Look{M_TRIM, {122, 6, 14, 250}});
+    }
 }
 
 void fittings(Builder& b, const Design& d) {
@@ -648,10 +556,7 @@ void fittings(Builder& b, const Design& d) {
                 std::vector<vec3> e;
                 for (vec2 q : bar(0, 0, half.z * .83f, half.y * .8f, .03f))
                     e.push_back(g + vec3(0, q.y * (tall ? 1.f : 1 - .3f * smoothst(-1, 1, q.x * sz / half.z)), q.x));
-                const uint32_t k = put(m, g, {-1, 0, 0}, glass);
-                for (vec3 q : e) put(m, q, {-1, 0, 0}, glass);
-                for (size_t i = 0; i < e.size(); i++)
-                    m.tri(k, k + 1 + uint32_t(i), k + 1 + uint32_t((i + 1) % e.size()));
+                looking(m, g, e, eyesIn(d), {-1, 0, sz * .1f}, .8f, glass);
                 const float in = f.side(d.mirror.x, f.deck(d.mirror.x) - .06f) - .03f;
                 blob(m, {c.x - .005f, c.y - half.y * .72f, sz * (in + d.mirror.z - half.z * .3f) / 2},
                      {.035f, .02f, (d.mirror.z - in) / 2 + .02f}, .6f, SATIN, lod ? 3 : 6);
@@ -673,7 +578,7 @@ void fittings(Builder& b, const Design& d) {
             const float z0 = k ? .06f : -.52f, z1 = k ? .6f : .02f;
             for (int i = 0; i <= 8; i++) {
                 const float t = float(i) / 8, z = lerp(z0, z1, t);
-                const float s = d.screen.x + .025f + .045f * t;
+                const float s = d.screen.x + .012f + .04f * t;
                 const vec2 q = f.screen.foot + f.st * (s * f.sl) + f.sn * (f.screen.bulge * 4 * s * (1 - s));
                 const float dx = f.screen.arc * z * z / std::max(f.sn.x, .2f);
                 Spot at = d.screenView == TOP ? b.lift(TOP, q.x - dx, std::fabs(z)) : b.lift(FRONT, std::fabs(z), q.y);
@@ -684,8 +589,8 @@ void fittings(Builder& b, const Design& d) {
                     arm.push_back(e + vec3(at.n.x, at.n.y, 0) * .014f +
                                   vec3(f.sn.x, -f.sn.y * .2f, 0) * (.05f * (1 - t / .56f)));
             }
-            if (blade.size() > 1) pipe(m, blade, .006f, 5, SATIN);
-            if (arm.size() > 1) pipe(m, arm, .008f, 5, SATIN);
+            if (blade.size() > 1) pipe(m, blade, .0045f, 5, SATIN);
+            if (arm.size() > 1) pipe(m, arm, .006f, 5, SATIN);
         }
     if (d.fin) {
         const float x = f.back.top.x + .22f;
@@ -753,6 +658,18 @@ CarMesh build(const Design& d, int lod, const Builder::Known* known) {
         b.line(SIDE, seam, .0045f);
     }
     windows(b, d);
+    if (d.splitter > 0) {  // the lower lip of the bumper is left unpainted
+        const float y = f.sill + d.splitter;
+        b.wrap(false,
+               {path(shape({{-.02f, .05f, 0},
+                            {-.02f, y, 0},
+                            {.5f, y, .1f},
+                            {.66f, y + .022f, .1f},
+                            {.95f, y + .015f, .1f},
+                            {1.25f, y - .02f, 0},
+                            {1.25f, .05f, 0}}))},
+               PLASTIC, lod ? 0 : .004f, lod ? nullptr : &PLASTIC);
+    }
     for (const Area& a : d.frontWrap) {
         if (a.mesh) grille(b, a.outline, a.in, true, false, BLACK);
         else b.wrap(false, {path(shape(a.outline))}, a.look, lod ? 0 : a.in, a.in != 0 && !lod ? &SATIN : nullptr);
@@ -771,6 +688,19 @@ CarMesh build(const Design& d, int lod, const Builder::Known* known) {
     for (const Area& a : d.rear)
         b.place(REAR, {path(shape(a.outline))}, a.look, lod ? 0 : a.in, a.in != 0 && !lod ? &SATIN : nullptr);
     lamps(b, d);
+    if (lod == 0) {
+        if (d.sensors)
+            for (View v : {FRONT, REAR})
+                for (float z : {.21f, .56f})
+                    if (const Spot q = b.lift(v, z, f.sill + .3f); q.ok) {
+                        b.place(v, {path(disc(z, f.sill + .3f, .0112f, 16))}, GAP);
+                        b.place(v, {path(disc(z, f.sill + .3f, .0095f, 16))}, Look{M_TRIM, {66, 66, 68, 130}}, .0006f);
+                    }
+        if (d.flap.x != 0) {
+            const Paths64 lid = {path(bar(d.flap.x, d.flap.y, .088f, .083f, .03f))};
+            b.place(b.ch[SIDE], minus(grow(lid, .002f), grow(lid, -.002f)), GAP);
+        }
+    }
     for (float x : {f.fa, f.ra})
         b.place(SIDE,
                 {path(disc(x, f.R, f.R + f.arch,
@@ -779,16 +709,23 @@ CarMesh build(const Design& d, int lod, const Builder::Known* known) {
                                       : 14))},
                 DEEP, .035f, d.cladding ? &PLASTIC : &PAINT, d.cladding ? -.004f : 0.f, true);
     b.finish();
-    if (lod < 2 && d.plateF.x > 0) plate(b, false, d.plateF.x);
-    if (lod < 2 && d.plateR.x > 0) plate(b, true, d.plateR.x);
+    if (lod < 2)
+        for (View v : {FRONT, REAR})
+            if (const float y = v == FRONT ? d.plateF.x : d.plateR.x; y > 0)
+                if (const Spot q = b.lift(v, .1f, y); q.ok)
+                    plate(b, {q.p.x, q.p.y, 0}, normalize(vec3(q.n.x, q.n.y, 0)));
     fittings(b, d);
-    if (lod == 0) cabin(b, d);
+    if (lod == 0) {
+        outfit(b, d);
+        cabin(b, d);
+    }
     if (d.more) d.more(b, b.out.body);
-    for (Vertex& v : b.out.body.v)  // road dust on the lower part
-        if (v.mat == M_CAR) {
+    for (Vertex& v : b.out.body.v)
+        if (v.mat == M_CAR) {  // road dust on the lower part
             const float k = smoothst(f.sill - .02f, f.sill + .42f, v.p.y);
             v.c = Color(int(lerp(206, 255, k)), int(lerp(199, 255, k)), int(lerp(188, 255, k)), v.c.a);
-        }
+        } else if (v.mat == M_TRIM && v.c.a == LENS.c.a)  // how far round the corner, for the ribs of the tail lamps
+            v.c.b = uint8_t(255 * clampv((std::fabs(v.p.z) + v.p.x + f.L / 2 - .3f) / 1.4f, 0.f, 1.f));
     return std::move(b.out);
 }
 
@@ -860,6 +797,11 @@ Design compact() {
     d.spokes = 25;
     d.seats[0] = -.08f, d.seats[1] = -.9f, d.hip = .52f;
     d.dash = .33f;
+    d.spoiler = .09f, d.rearWiper = d.guides = d.sensors = true;
+    d.pipes[0] = .52f;
+    d.badge[0] = .722f, d.badge[1] = .888f;
+    d.flap = {-1.64f, .855f};
+    d.splitter = .05f;
     return d;
 }
 
@@ -914,6 +856,9 @@ Design smallHatch() {
     d.spokes = 7;
     d.rim = .665f;
     d.seats[0] = -.1f, d.seats[1] = -.88f, d.hip = .54f;
+    d.spoiler = .085f;
+    d.badge[0] = .782f, d.badge[1] = .925f;
+    d.flap = {-1.55f, .88f};
     return d;
 }
 
@@ -970,6 +915,11 @@ Design city() {
     d.spokes = 8, d.cover = true, d.rim = .66f, d.rimLook = {M_RIM, {158, 160, 163, 110}};
     d.fin = false;
     d.seats[0] = -.12f, d.seats[1] = -.82f, d.hip = .55f, d.dash = .28f;
+    d.spoiler = .06f, d.guides = d.sensors = false;
+    d.pipes[0] = .4f;
+    d.badge[0] = .76f, d.badge[1] = .925f;
+    d.flap = {-1.36f, .88f};
+    d.splitter = 0;
     return d;
 }
 
@@ -1035,6 +985,11 @@ Design nineties() {
     d.spokes = 7, d.cover = true, d.rim = .63f, d.rimLook = {M_RIM, {140, 142, 144, 90}};
     d.fin = false;
     d.seats[0] = -.1f, d.seats[1] = -.86f, d.hip = .49f, d.dash = .26f;
+    d.spoiler = 0, d.guides = d.sensors = false;
+    d.pipes[0] = -.4f;
+    d.badge[0] = .628f, d.badge[1] = .845f;
+    d.flap = {-1.5f, .74f};
+    d.splitter = 0;
     return d;
 }
 
@@ -1095,6 +1050,10 @@ Design saloon() {
     d.spokes = 30;
     d.rim = .69f;
     d.seats[0] = .06f, d.seats[1] = -.8f, d.hip = .48f, d.dash = .36f;
+    d.spoiler = 0, d.rearWiper = false;
+    d.pipes[0] = .6f, d.pipes[1] = -.6f;
+    d.badge[0] = .665f, d.badge[1] = .905f;
+    d.flap = {-1.68f, .86f};
     return d;
 }
 
@@ -1139,6 +1098,9 @@ Design estate() {
     d.spokes = 10;
     d.seats[0] = .06f, d.seats[1] = -.78f;
     d.darkFrom = -1.2f;
+    d.spoiler = .09f;
+    d.badge[0] = .73f, d.badge[1] = .882f;
+    d.flap = {-1.62f, .84f};
     return d;
 }
 
@@ -1209,6 +1171,12 @@ Design crossover() {
     d.rim = .67f;
     d.seats[0] = -.06f, d.seats[1] = -.88f, d.hip = .66f, d.dash = .33f;
     d.darkFrom = -.25f;
+    d.spoiler = .1f;
+    d.pipes[0] = .56f, d.pipes[1] = -.56f;
+    d.badge[0] = .8f, d.badge[1] = .968f;
+    d.plateR = {.845f, 0};
+    d.flap = {-1.62f, .98f};
+    d.splitter = 0;
     return d;
 }
 
@@ -1266,6 +1234,12 @@ Design family() {
     d.spokes = 7, d.cover = true, d.rim = .66f, d.rimLook = {M_RIM, {150, 152, 155, 100}};
     d.seats[0] = .16f, d.seats[1] = -.72f, d.hip = .66f, d.dash = .42f;
     d.darkFrom = -1.12f;
+    d.spoiler = .05f, d.guides = d.sensors = false;
+    d.pipes[0] = 0;
+    d.badge[0] = .868f, d.badge[1] = .975f;
+    d.flap = {0, 0};
+    d.splitter = 0;
+    d.sides.push_back({{{-1.86f, .1f, 0}, {-1.86f, .55f, 0}, {-2.4f, .55f, 0}, {-2.4f, .1f, 0}}, PLASTIC, 0});
     return d;
 }
 
@@ -1345,6 +1319,8 @@ Design van() {
             sheet(m, {.5f, .4f, .93f}, {.5f, 2.3f, .7f}, {.5f, 2.3f, -.7f}, {.5f, .4f, -.93f},
                   Look{M_TRIM, {70, 71, 74, 40}});
     };
+    d.spoiler = 0, d.rearWiper = false;
+    d.badge[0] = 1.0f, d.badge[1] = 0;
     return d;
 }
 
@@ -1413,13 +1389,13 @@ Design pickup() {
         if (b.lod < 2) {
             const float x = -f.L / 2;
             blob(m, {x + .09f, .56f, 0}, {.1f, .085f, .86f}, .3f, SATIN, b.lod ? 5 : 9);
-            const Look white{M_TRIM, {214, 215, 212, 150}}, blue{M_TRIM, {16, 44, 132, 150}};
-            sheet(m, {x - .014f, .505f, -.26f}, {x - .014f, .505f, .26f}, {x - .014f, .615f, .26f},
-                  {x - .014f, .615f, -.26f}, white);
-            sheet(m, {x - .016f, .505f, -.26f}, {x - .016f, .505f, -.215f}, {x - .016f, .615f, -.215f},
-                  {x - .016f, .615f, -.26f}, blue);
+            plate(b, {x - .012f, .56f, 0}, {-1, 0, 0});
         }
     };
+    d.spoiler = 0, d.rearWiper = d.guides = d.sensors = false;
+    d.pipes[0] = d.pipes[1] = 0;
+    d.badge[0] = .9f, d.badge[1] = 1.02f;
+    d.flap = {-2.05f, 1.02f};
     return d;
 }
 
@@ -1504,6 +1480,7 @@ Design coach() {
                 }
         }
     };
+    d.badge[0] = 1.04f, d.badge[1] = 0;
     return d;
 }
 
@@ -1617,7 +1594,9 @@ const CarFacts& carFacts(CarType type) {
                             s.side(s.fa, s.R + (s.R + s.arch - .001f) * .9f) - .012f - s.tyre / 2,
                             {s.L / 2 - s.nose(h.y) - zh * zh * (s.noseA + s.noseB * zh * zh), h.y, zh},
                             {-s.L / 2 + s.tail(r.y) + zr * zr * (s.tailA + s.tailB * zr * zr), r.y, zr},
-                            {d.seats[0], d.hip, -s.W * .205f}};
+                            {d.seats[0], d.hip, -s.W * .205f},
+                            {s.screen.foot.x - d.dash - .28f, s.deck(s.screen.foot.x) - .055f, -s.W * .205f},
+                            .185f};
         }
         return o;
     }();

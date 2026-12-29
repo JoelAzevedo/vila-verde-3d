@@ -49,7 +49,8 @@ rm -rf dist
 emcmake cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build build-web
 python3 tools/standalone.py build-web "dist/${BROWSER%.zip}.html"
-(cd dist && python3 -m zipfile -c "$BROWSER" "${BROWSER%.zip}.html")  # GitHub would show an .html as text instead of saving it
+{ cat LICENSE; printf '\n\n'; cat LICENSE-DATA.md; } > dist/licences.txt
+(cd dist && python3 -m zipfile -c "$BROWSER" "${BROWSER%.zip}.html" licences.txt)  # GitHub would show an .html as text instead of saving it
 
 echo "== The web page: with several threads, two editions for phones, and all of them together"
 edition() { emcmake cmake -S . -B "$1" -G Ninja -DCMAKE_BUILD_TYPE=Release "$2" >/dev/null; cmake --build "$1"; }

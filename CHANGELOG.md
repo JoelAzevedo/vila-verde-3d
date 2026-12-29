@@ -9,6 +9,38 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.5.0
+
+2026-12-29 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.0/vila-verde-3.5.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.0/vila-verde-3.5.0-windows.exe)
+
+**Português**
+
+- As pessoas são todas novas: vinte e quatro figuras pintadas a partir de fotografias, em vez de bonecos desenhados pelo programa. Têm rosto, cabelo,
+  mãos e pregas na roupa.
+- Mexem-se como gente, com movimentos gravados de pessoas a sério. Andam, esperam, olham em volta, conversam, telefonam, sentam-se e conduzem.
+  Pestanejam, e mexem os lábios quando falam.
+- Os carros ganharam o que lhes faltava: farolins com nervuras, terceira luz de travagem, limpa-vidros atrás, escape, sensores, tampa do depósito,
+  letras nos pneus, chapa de matrícula com moldura. O emblema de todos é um coração dos lenços de namorados.
+- Por dentro há bancos, tablier, consola, portas forradas e um ecrã com o mapa da vila. Do lugar do condutor veem-se as próprias mãos no volante, que
+  vira com as rodas, os ponteiros das rotações e da velocidade, e nos espelhos a rua que fica para trás. O para-brisas deixou de ter reflexos que
+  tapavam a vista.
+- As licenças de tudo o que está no modelo vão agora dentro de cada ficheiro para descarregar.
+
+**English**
+
+- The people are all new: twenty-four figures painted from photographs, instead of dolls drawn by the program. They have faces, hair, hands and folds in
+  their clothes.
+- They move the way people do, with movements recorded from real ones. They walk, wait, look around, talk, make phone calls, sit and drive. They blink,
+  and their lips move when they speak.
+- The cars have got what they lacked: tail lamps with ribs, a third brake lamp, a rear wiper, an exhaust, sensors, a fuel flap, letters on the tyres, a
+  number plate in a frame. The badge of all of them is a heart from the lovers' handkerchiefs.
+- Inside there are seats, a dashboard, a console, lined doors and a screen with a map of the town. From the driver's seat you see your own hands on the
+  wheel, which turns with the front wheels, the needles for revs and speed, and in the mirrors the street behind you. The windscreen no longer has
+  reflections that get in the way.
+- The licences of everything in the model now come inside each download.
+
 ## 3.4.0
 
 2026-12-29 ·

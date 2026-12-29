@@ -75,7 +75,9 @@ enum Mat : uint8_t {
     M_SLIM,      // slim ones, 7 x 20 cm, in straight rows
     M_POINTED,   // M_BLOCKS and M_RUBBLE with their joints filled flush with white mortar
     M_POINTED2,
-    M_CRAZY  // flat stones of every shape and colour set in pale mortar, the facing of the seventies
+    M_CRAZY,  // flat stones of every shape and colour set in pale mortar, the facing of the seventies
+    M_STEER,  // M_TRIM that turns with the steering wheel of a car
+    M_NEEDLE  // ... and with the needles behind it
 };
 
 struct Vertex {  // 28 bytes
