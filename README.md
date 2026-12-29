@@ -42,7 +42,7 @@ Também em / Also at <https://joelazevedo.github.io/vila-verde-3d-render/>
 | ![Uma casa antiga com a pintura a cair, na Praça de Santo António / An old house losing its paint on Praça de Santo António](docs/images/street.jpg) | ![A Praça da República vista de cima / Praça da República from above](docs/images/roofs.jpg) |
 | ![O prédio ocre na curva da Avenida Marechal Humberto Delgado / The ochre building on the bend of Avenida Marechal Humberto Delgado](docs/images/bend.jpg) | ![A casa de lavoura de granito em Cagide / The granite farmhouse in Cagide](docs/images/farm.jpg) |
 | ![As casas em banda da Rua Prof. José Bento Morais Soares / The terrace in Rua Prof. José Bento Morais Soares](docs/images/terrace.jpg) | ![As moradias do outro lado da mesma rua / The villas on the other side of the same street](docs/images/villas.jpg) |
-| ![O monumento aos mortos da Grande Guerra / The memorial to the dead of the Great War](docs/images/memorial.jpg) | ![A praça da biblioteca à noite, à luz dos candeeiros / The square of the library at night, lit by its lamps](docs/images/night.jpg) |
+| ![O monumento aos mortos da Grande Guerra / The memorial to the dead of the Great War](docs/images/memorial.jpg) | ![A Praça da República à noite / Praça da República at night](docs/images/night.jpg) |
 
 ![A vila e o vale do Homem, com as serras ao fundo / The town and the valley of the Homem, the hills behind](docs/images/overview.jpg)
 
@@ -75,6 +75,40 @@ cada um estão em [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
 
 ![O programa a carregar: as ruas a serem bordadas, com um facto da história da vila](docs/images/start-pt.jpg)
 
+### Novidades
+
+<!-- news pt -->
+**3.5.4**, 29 de dezembro de 2026
+
+- O Vilaverdense FC está agora no seu campo, a Cruz do Reguengo, a cerca de 1,1 km da biblioteca. A marca tinha ficado junto à escola secundária desde o tempo em que o modelo só mostrava o centro.
+- O Abade de Priscos está agora em Turiz, onde nasceu, foi batizado e está sepultado. Antes estava junto à igreja velha de São Paio.
+- A marca da rotunda da escola tem agora o nome da escultura, «Tradição em Movimento», e a história da Adega Cultural conta o fim das obras, em 2023.
+- As marcas e os nomes já não se veem através das casas. Antes, em frente à biblioteca, lia-se na fachada «Câmara Municipal de Vila Verde».
+- Nomes corrigidos: Praça das Comunidades Geminadas, Rua Doutor Francisco Prieto, Rua de Lâmpada, Igreja de Gême. O campo do Vilaverdense tinha três nomes ao mesmo tempo e agora tem só o seu.
+- O ecrã de carregamento diz agora «A carregar», com a percentagem do que já está feito.
+
+<details>
+<summary>As versões anteriores</summary>
+
+**3.5.3**, 29 de dezembro de 2026
+
+- Página de entrada nova: um lenço de namorados com o mapa de Vila Verde. As ruas verdadeiras são os ramos, a biblioteca é o coração e as flores são sítios com história. O nome do projeto está bordado ao lado do brasão, e há um lenço mais pequeno para cada língua. Os desenhos e a quadra são originais.
+- Depois de se escolher a língua fica só o ecrã de carregamento: as ruas são bordadas uma a uma, a começar na biblioteca, ao lado dos factos da história da vila.
+- O programa para Windows abre com os mesmos bordados. Cada ponto é desenhado à medida do ecrã, por isso fica nítido em qualquer tamanho.
+- Quando se partilha o endereço da página, a mensagem mostra uma imagem nova, com a praça da biblioteca e o nome bordado, e um texto que diz o que é. No separador do navegador lê-se "Vila Verde 3D: visita virtual a Vila Verde, Braga".
+
+**3.5.2**, 29 de dezembro de 2026
+
+- O brasão dos ecrãs de abertura é agora o verdadeiro, com o desenho de Sérgio Horta que se vê na Wikipédia. As linhas foram redesenhadas num tamanho maior, para ficarem nítidas em qualquer ecrã.
+- Ícone novo, feito a partir do brasão: no separador do navegador, no ecrã principal do iPhone e do iPad e no programa para Windows.
+- A página tem endereço próprio: [vilaverde3d.com](https://vilaverde3d.com/). O endereço antigo, no GitHub, leva ao mesmo sítio.
+- A página chama-se agora "Vila Verde 3D".
+
+</details>
+<!-- end -->
+
+O que mudou em cada uma das versões está em [CHANGELOG.md](CHANGELOG.md).
+
 ### Descarregar
 
 | | Ficheiro | Como se abre |
@@ -92,10 +126,41 @@ Estes dois links dão sempre a versão mais recente. As versões numeradas, com 
 
 ### Histórias dos sítios
 
-Vinte e três marcas verdes mostram os sítios com história. Estão numeradas do mais importante para o menos. Clique numa e um cartão
+As marcas verdes, 23 ao todo, mostram os sítios com história. Estão numeradas do mais importante para o menos. Clique numa e um cartão
 conta o que ali aconteceu, com as datas e as fontes. No fim, propõe o sítio seguinte e o que está mais perto: um clique leva-o
 até lá. A tecla `I` ou o botão «Histórias» mostra a lista completa. A pé, o programa avisa quando passa ao lado de um deles. Uma marca só
-aparece quando nenhuma casa a tapa; o minimapa mostra todas.
+aparece quando nenhuma casa a tapa; o minimapa mostra todas. Num telemóvel aparecem as que ficam a menos de 900 m da biblioteca.
+
+<!-- places pt -->
+<details>
+<summary>Os sítios, pela ordem das marcas</summary>
+
+1. **Biblioteca** – Os antigos Paços do Concelho
+2. **Praça do Município** – A sede do concelho
+3. **Igreja nova** – A igreja matriz de São Paio
+4. **Igreja velha** – São Paio, a antiga matriz
+5. **Santuário do Alívio** – Promessas, romeiros e peles de jiboia
+6. **Capela de Santo António** – O santo do feriado municipal
+7. **Monumento aos mortos** – Aos mortos da Grande Guerra
+8. **Lenços de Namorados** – O monumento na Praça do Município
+9. **Praça da República** – Onde a vila cresceu
+10. **Praça 5 de Outubro** – O cruzeiro
+11. **Chafariz** – Água para a nova vila
+12. **Solar de granito** – A casa de pedra ao lado da capela
+13. **Casa do Conhecimento** – Vidro e videiras, de Eduardo Souto de Moura
+14. **Campo da Feira** – Feiras desde antes de 1706
+15. **Tribunal** – O Palácio da Justiça
+16. **Academia de Música** – A antiga cadeia
+17. **Hospital** – A Misericórdia de Vila Verde
+18. **Capela do Senhor do Ribeiro** – A capela que dá nome à rua
+19. **Tradição em Movimento** – A escultura junto à escola secundária
+20. **Adega Cultural** – A antiga Adega Cooperativa
+21. **Bombeiros** – Os voluntários de Vila Verde
+22. **Abade de Priscos** – O padre que cozinhou para um rei
+23. **Vilaverdense FC** – O clube de futebol
+
+</details>
+<!-- end -->
 
 ![O cartão com a história do monumento aos mortos da Grande Guerra](docs/images/story-pt.jpg)
 
@@ -110,15 +175,15 @@ Só é contado o que está numa fonte, e quando as fontes não chegam, o texto d
 | Terreno do círculo | **Medido por laser a partir do ar.** Vem do levantamento LiDAR da Direção-Geral do Território, que deixa só o chão, sem casas nem árvores. O modelo tem um ponto a cada 2,5 m até 900 m da biblioteca e a cada 5 m até à borda. A menos de 400 m da biblioteca, quatro em cada cinco sítios onde se põe o pé ficam a menos de 10 cm do que o laser mediu. Conferido com 787 altitudes de um levantamento topográfico da câmara à escala 1:1000: metade fica a menos de 12 cm e nove em cada dez a menos de 54 cm. As maiores diferenças estão em sítios onde entretanto se construiu. |
 | Serras à volta | **Medidas por satélites.** O modelo europeu EU-DEM, do programa Copernicus, com um ponto a cada 25 m, e mais longe dados da NASA. |
 | Contornos e telhados de 1456 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
-| Contornos dos outros 6093 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap. A posição é real. A altura e o telhado são estimados. |
+| Contornos dos outros 6091 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap. A posição é real. A altura e o telhado são estimados. |
 | Fachadas de 556 edifícios, no centro e a nascente dele | **Vistas uma a uma no Street View** e apontadas abertura a abertura: pisos e respetivas alturas, janelas, portas, montras, varandas e o tipo de guarda, molduras de granito, azulejos, cores, beirais, toldos, desgaste. Em cerca de 120 deles as fachadas foram medidas em imagens da rua e desenhadas peça a peça: as 24 casas dos dois lados da Praça da República, as 15 do lado nascente da Praça 5 de Outubro e o quarteirão da Rua 24 de Outubro em frente à câmara, com um erro de cerca de 10 cm, e mais de 70 edifícios do bairro a nascente do centro, com um erro de cerca de 30 cm. Uma delas, o Edifício Gomes, é nova: os pisos de cima seguem a imagem que o construtor publicou. Os lados que não se veem da rua são estimados. |
 | Fachadas dos outros edifícios | **Estimadas.** Fora do centro, as janelas, as varandas, as cores e os materiais são os habituais na região e não os de cada casa. No centro, os anexos, armazéns e casas que não se veem de nenhuma rua ficam com as paredes lisas, tal como duas casas que o Street View tem desfocadas. |
 | Biblioteca, câmara municipal, tribunal, solar de granito, igreja matriz, igreja velha, Casa do Conhecimento, academia de música, capelas de Santo António e do Senhor do Ribeiro, portal antigo, café e posto de turismo, posto de combustível, quartel dos bombeiros, os dois prédios em frente ao hospital, Praça do Município, avenida dos plátanos, jardim, monumentos e fontes; no Alívio, a igreja, a capela, o adro, a alameda e o parque | **Modelados um a um** a partir de imagens do Street View de 2024 e 2026. As alturas e os pormenores foram medidos à vista, com um erro de cerca de meio metro junto ao chão e de um ou dois metros nas torres. |
 | Obras de artistas vivos ou recentes: o relevo do tribunal, a estátua do Professor Machado Vilela, o monumento aos Lenços de Namorados, o casal em bronze, a boneca do parque infantil com as suas pinturas, a fonte de aço entrançado da rotunda, as lâminas de aço junto à escola secundária, o bombeiro, a imagem do nicho e as imagens de Nossa Senhora no Alívio | **De desenho próprio.** Estão no sítio certo, com o tamanho, o material e o tema dos verdadeiros, mas não são cópias. |
 | Ruas, caminhos, ribeiros, paragens de autocarro, nomes | **Do mapa.** OpenStreetMap, com alguns nomes corrigidos. A largura das ruas segue o tipo de rua, menos nas que foram medidas na fotografia aérea. |
 | Pavimento, passeios, lugares de estacionamento, muros, gradeamentos, sebes, portões e jardins | **Vistos em imagens ao nível da rua** em parte das ruas e colocados sobre a fotografia aérea. Nas outras seguem o que é habitual na região. Os cruzamentos do centro foram desenhados um a um sobre a fotografia aérea, e depois tudo o que há entre as ruas, quadrado a quadrado: quintais, pátios, acessos, anexos. Fora do centro, quase tudo isto é estimado. |
-| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2279 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
-| Campos e bosques à volta | **Da carta oficial** de uso do solo de 2025, que diz o que há em cada terreno: pinhal, eucaliptal, vinha, milho, prado. As 240 000 árvores são postas pelo programa. |
+| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2297 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
+| Campos e bosques à volta | **Da carta oficial** de uso do solo de 2025, que diz o que há em cada terreno: pinhal, eucaliptal, vinha, milho, prado. As 242 000 árvores são postas pelo programa. |
 | Materiais das paredes, dos telhados e do chão | **Digitalizações de materiais iguais**, com a cor de cada casa. Não são fotografias das próprias paredes. |
 | Carros, pessoas, candeeiros, bancos, plantas dos jardins privados | **Estimados.** É o programa que os coloca. Os carros não são de nenhuma marca e as pessoas não são ninguém em particular. |
 
@@ -190,8 +255,8 @@ No Ubuntu ou no Debian, instale primeiro as ferramentas com `sudo apt install bu
 macOS, use `xcode-select --install` e `brew install cmake`.
 
 O programa foi compilado e executado em Linux com o GCC. A versão para o navegador, compilada com o Clang, foi testada no
-Chrome em Windows e no Chromium e no Firefox em Linux. O `.exe` para descarregar é compilado em Linux com o MinGW e foi
-testado com o Wine, ainda não num PC com Windows. Em macOS ainda não foi experimentado.
+Chrome em Windows e no Chromium e no Firefox em Linux. O `.exe` para descarregar é compilado em Linux com o MinGW, e cada versão é
+experimentada com o Wine. Em macOS ainda não foi experimentado.
 
 ### Controlos
 
@@ -222,6 +287,7 @@ ferramentas e a tecla de cada uma.
 | `G` | Velocidade do desenho e tempo de cada parte do trabalho |
 | Clique numa marca verde | Ler a história do sítio |
 | `I`, `Enter` | Lista das histórias; ir para a seguinte |
+| `B` | A cabeça, a pé, e o drone balançam ao andar, ou ficam parados |
 | `+`, `-` | Velocidade do rato; também com `--mouse 1.5` ao iniciar o programa |
 | `H` | Mostrar estes controlos |
 | `F11`, `Esc` | Ecrã inteiro; fechar o cartão, soltar o rato, depois sair |
@@ -234,7 +300,6 @@ barra diz quanto a rua sobe ou desce.
 |---|---|
 | `Shift`, `Espaço`, `C` | Correr, saltar, baixar-se |
 | `E` ou um clique | Ler a história do sítio que está à frente |
-| `B` | A cabeça acompanha os passos, ou não |
 
 **O drone** levanta voo do sítio onde se está. Mantém a altura, olhe-se para onde se olhar, ganha velocidade aos poucos e desliza até parar.
 Quanto mais alto está, mais depressa vai. Passa por cima dos telhados, mas não através das casas.
@@ -284,8 +349,8 @@ secundária está na lista «Ir para».
 
 Este comando compara o modelo com as distâncias no elipsoide WGS84, o mesmo que o GPS usa, para os 13 661 pontos do mapa. O maior
 erro é de 20 cm, na borda, a 2,75 km da biblioteca. Compara também o terreno já acabado, com as ruas niveladas, com 787 pontos do
-levantamento topográfico: metade fica a menos de 12 cm. Anda encostado a 18 570 fachadas e mede quanto a vista se afasta de uma
-linha reta. Depois percorre 165 km a pé, 274 km no ar e 3 km de carro em direções ao acaso, aos saltos, a correr e contra os
+levantamento topográfico: metade fica a menos de 12 cm. Anda encostado a mais de 18 000 fachadas e mede quanto a vista se afasta de uma
+linha reta. Depois percorre mais de 160 km a pé, 270 km no ar e 3 km de carro em direções ao acaso, aos saltos, a correr e contra os
 muros, e confirma que nunca se entra num edifício nem se fica preso. Por fim, vê se algum carro parado está dentro de outro ou de uma casa, se as rodas assentam
 no chão e se os carros que andam tocam nalgum. `ctest --test-dir build` faz a mesma verificação.
 
@@ -363,8 +428,11 @@ inteiro, com `?light` a edição para telemóveis e com `?one` o programa com um
 ### Fazer uma versão nova
 
 1. Escreva o número novo em `VERSION`. Em `CHANGELOG.md`, acrescente uma secção com esse número, os dois links e o que mudou.
-2. Faça commit e push para `main`.
-3. Execute `tools/release.sh` em Ubuntu, que também pode ser o do WSL no Windows.
+2. Execute `python3 tools/uptodate.py`, que põe neste README as novidades, a lista dos sítios e os números do modelo. As imagens são
+   feitas de novo por `tools/pictures.py`, a partir dos sítios que estão em [docs/pictures.txt](docs/pictures.txt).
+3. Faça commit e push para `main`.
+4. Execute `tools/release.sh` em Ubuntu, que também pode ser o do WSL no Windows. Se o README ou as imagens tiverem ficado para trás, o
+   script para e diz o que falta.
 
 O script verifica a escala, cria os dois ficheiros e envia-os para o ramo
 [downloads](https://github.com/JoelAzevedo/vila-verde-3d-render/tree/downloads), que tem uma pasta por versão. Os links do
@@ -380,11 +448,11 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | Ficheiro | O que faz |
 |---|---|
 | `src/osm`, `src/terrain`, `src/footprints`, `src/geojson` | Leem o mapa, as grelhas de altitudes, os contornos dos edifícios e o que foi traçado |
-| `src/extent.cpp`, `data/ground.bin` | O terreno medido por laser, os sítios onde um muro o corta e a passagem dele para as serras à volta |
+| `src/extent.cpp`, `src/ground.cpp`, `data/ground.bin` | O terreno medido por laser, os sítios onde um muro o corta e a passagem dele para as serras à volta; o chão debaixo do que foi construído |
 | `src/landuse.cpp`, `src/traced.cpp` | Põem no modelo a carta de uso do solo e o que foi traçado sobre a fotografia aérea |
 | `src/roads.cpp` | Ruas, passeios, lancis, marcas, passadeiras, pontes, água; o perfil de cada rua |
 | `src/town.cpp`, `src/buildings.cpp` | Decidem o que é cada edifício; pavilhões, edifícios públicos e telhados |
-| `src/front.cpp`, `src/yards.cpp` | Fachadas a partir dos apontamentos feitos na rua; muros, gradeamentos, sebes, portões e árvores talhadas |
+| `src/front.cpp`, `src/facade.h`, `src/yards.cpp` | Fachadas a partir dos apontamentos feitos na rua; muros, gradeamentos, sebes, portões e árvores talhadas |
 | `src/elevation.cpp`, `data/fronts.txt` | As fachadas das praças da República e 5 de Outubro, da Rua 24 de Outubro e do bairro a nascente do centro, peça a peça, a partir das suas medidas |
 | `src/library.cpp`, `src/court.cpp`, `src/pavilion.cpp` | Biblioteca; tribunal; café e posto de turismo |
 | `src/townhall.cpp`, `src/civic.cpp`, `src/square.cpp`, `src/bank.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Câmara municipal; academia de música; Praça do Município; o prédio do banco na esquina da praça; igreja matriz e o seu adro; outras igrejas |
@@ -400,18 +468,20 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/onfoot.cpp`, `src/driving.cpp` | Andar, correr, saltar e deslizar ao longo das paredes; conduzir o carro, e a câmara que o segue |
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp` | Cor do céu, nuvens, posição do sol |
 | `src/surround.cpp` | Quanto céu se vê de cada sítio e quanta luz lhe devolve o que está à volta |
-| `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/shaders*.h` | Desenho: sombras, reflexos, neblina, fusão de fotogramas, curva de tons |
+| `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/gl.h`, `src/shaders.h`, `src/shaders_post.h`, `src/shaders_sky.h` | Desenho: sombras, reflexos, neblina, fusão de fotogramas, curva de tons |
 | `src/hidden.cpp` | O que fica escondido atrás das casas e não precisa de ser desenhado |
 | `src/textures.cpp`, `data/textures/` | Materiais e folhas |
 | `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/arms.png` | Escolha da língua, ecrã de carregamento e factos da história da vila, em português e em inglês; os bordados, ponto por ponto; o brasão |
 | `src/stories.cpp`, `data/stories.json` | Marcas, cartões e textos das histórias dos sítios, em português e em inglês |
-| `src/main.cpp`, `src/toolbar.cpp`, `src/windows.cpp`, `windows/` | Janela, câmara, controlos e painéis; a barra com as ferramentas; dados e ícone dentro do `.exe` de Windows |
+| `src/main.cpp`, `src/toolbar.cpp`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Janela, câmara, controlos e painéis; a barra com as ferramentas; as letras; dados e ícone dentro do `.exe` de Windows |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | O trabalho feito à parte enquanto se anda: pormenores, paredes e caminhos do que está à frente; os materiais feitos de antemão; a memória repartida pelos processadores no navegador |
 | `src/film.cpp` | Os passeios para filmar |
+| `src/core.h`, `src/mesh.h`, `src/poly.cpp`, `src/world.h` | O que todos usam: contas, cores, malhas, polígonos; a vila inteira, tal como passa de uns para os outros |
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | O limite de imagens por segundo; o que fica guardado de uma vez para a outra; um ensaio do limite com ecrãs de muitos tipos |
 | `web/` | Página à volta da versão para o navegador, com o seu próprio ecrã de carregamento; `isolate.js`, que lhe dá todos os processadores; `pages/`, a apresentação do modelo em português e em inglês e o `llms.txt` |
-| `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Criam e publicam uma versão; juntam a versão para o navegador num só ficheiro; preparam a página da internet; reduzem os dados à parte que cabe nas edições para telemóveis; comprimem os dados maiores |
-| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Recortam dados novos do mapa para esta área; fazem o ficheiro do terreno a partir do levantamento por laser; criam os materiais a partir das digitalizações; preparam as pessoas e leem os ficheiros de onde vêm; esculpem as estátuas; redesenham o brasão num tamanho maior; desenham o ícone |
+| `tools/uptodate.py`, `tools/pictures.py`, `docs/pictures.txt`, `docs/facts.json` | Põem este README em dia com o modelo e fazem de novo as suas imagens; de onde é vista cada imagem; os números do modelo |
+| `tools/release.sh`, `tools/github_releases.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Criam e publicam uma versão; juntam a versão para o navegador num só ficheiro; preparam a página da internet; reduzem os dados à parte que cabe nas edições para telemóveis; comprimem os dados maiores |
+| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py`, `tools/make_start.py` | Recortam dados novos do mapa para esta área; fazem o ficheiro do terreno a partir do levantamento por laser; criam os materiais a partir das digitalizações; preparam as pessoas e leem os ficheiros de onde vêm; esculpem as estátuas; redesenham o brasão num tamanho maior; desenham o ícone; bordam o ecrã inicial |
 
 ### Dados e licenças
 
@@ -482,6 +552,40 @@ history of the town; the sources of each one are in [docs/DATA.md](docs/DATA.md#
 
 ![The program while it loads: the streets are being sewn, next to a fact from the history of the town](docs/images/start-en.jpg)
 
+### What's new
+
+<!-- news en -->
+**3.5.4**, 29 December 2026
+
+- Vilaverdense FC is now at its own ground, Cruz do Reguengo, about 1.1 km from the library. Its marker had stayed beside the secondary school since the time when the model only showed the centre.
+- The Abbot of Priscos is now in Turiz, where he was born, baptised and buried. He used to stand by the old church of São Paio.
+- The marker at the roundabout by the school now has the name of the sculpture, "Tradição em Movimento", and the story of the Adega Cultural tells how the building work ended in 2023.
+- Markers and names no longer show through houses. In front of the library, "Câmara Municipal de Vila Verde" used to be written across its facade.
+- Names put right: Praça das Comunidades Geminadas, Rua Doutor Francisco Prieto, Rua de Lâmpada, Igreja de Gême. The football ground had three names at once and now has only its own.
+- The loading screen now says "Loading", with the percentage of what is done.
+
+<details>
+<summary>The versions before</summary>
+
+**3.5.3**, 29 December 2026
+
+- A new start page: a lovers' handkerchief with the map of Vila Verde. The real streets are its stems, the library is its heart, and the flowers are places with a story. The name of the project is embroidered beside the coat of arms, and there is a smaller handkerchief for each language. The drawings and the verse are original.
+- Once the language has been chosen, only the loading screen is left: the streets are sewn one after the other, beginning at the library, next to facts from the history of the town.
+- The program for Windows opens with the same embroidery. Every stitch is drawn for the size of the screen, so it is sharp at any size.
+- Where somebody shares the address of the page, the message shows a new picture, with the square of the library and the embroidered name, and words that say what it is. The tab of the browser reads "Vila Verde 3D: visita virtual a Vila Verde, Braga".
+
+**3.5.2**, 29 December 2026
+
+- The coat of arms on the opening screens is now the real one, in the drawing by Sérgio Horta that Wikipedia shows. Its lines were drawn again at a larger size, so that they are sharp on every screen.
+- A new icon made from the arms: in the tab of the browser, on the home screen of an iPhone or iPad, and in the program for Windows.
+- The page has an address of its own: [vilaverde3d.com](https://vilaverde3d.com/). The old address at GitHub leads to the same place.
+- The page is now called "Vila Verde 3D".
+
+</details>
+<!-- end -->
+
+What changed in every version is in [CHANGELOG.md](CHANGELOG.md).
+
 ### Download
 
 | | File | How to open it |
@@ -499,10 +603,41 @@ These two links always give the newest version. The numbered versions, each with
 
 ### Stories of the places
 
-Twenty-three green markers show the places that have a story. They are numbered from the most important to the least. Click one and a
+The green markers, 23 in all, show the places that have a story. They are numbered from the most important to the least. Click one and a
 card tells what happened there, with dates and sources. At the end it suggests the next place and the closest one: a click takes
 you there. The `I` key or the button "Stories" shows the whole list. On foot, the program tells you when you pass by one of them. A
-marker only shows while no house stands before it; the minimap shows them all.
+marker only shows while no house stands before it; the minimap shows them all. A phone shows those within 900 m of the library.
+
+<!-- places en -->
+<details>
+<summary>The places, in the order of the markers</summary>
+
+1. **Library** – The old town hall
+2. **Town square** – The seat of the municipality
+3. **New parish church** – The parish church of São Paio
+4. **Old church** – São Paio, the former parish church
+5. **Alívio sanctuary** – Vows, pilgrims and snake skins
+6. **Chapel of Santo António** – The saint of the municipal holiday
+7. **War memorial** – To the dead of the Great War
+8. **Sweetheart handkerchiefs** – The memorial in the town square
+9. **Praça da República** – Where the town grew
+10. **Praça 5 de Outubro** – The tall cross
+11. **Granite fountain** – Water for the new town
+12. **Granite manor** – The stone house beside the chapel
+13. **House of Knowledge** – Glass and vines by Eduardo Souto de Moura
+14. **Fairground** – Fairs since before 1706
+15. **Court** – The Palácio da Justiça
+16. **Music academy** – The old jail
+17. **Hospital** – The Misericórdia of Vila Verde
+18. **Chapel of Senhor do Ribeiro** – The Lord of the Brook
+19. **Tradição em Movimento** – The sculpture by the secondary school
+20. **Adega Cultural** – The old wine cellar
+21. **Fire station** – The volunteers of Vila Verde
+22. **Abbot of Priscos** – The priest who cooked for a king
+23. **Vilaverdense FC** – The football club
+
+</details>
+<!-- end -->
 
 ![The card with the story of the war memorial](docs/images/story-en.jpg)
 
@@ -517,15 +652,15 @@ Only what a source says is told, and where the sources fall short, the text says
 | Ground of the circle | **Measured by laser from the air.** It comes from the LiDAR survey of the Direção-Geral do Território, which leaves only the bare earth, without houses or trees. The model has a point every 2.5 m up to 900 m from the library and every 5 m up to its edge. Within 400 m of the library, four in five of the places one sets foot on are within 10 cm of what the laser saw. Checked with 787 heights from a survey of the council at 1:1,000: half of them are met within 12 cm and nine in ten within 54 cm. The largest differences are where something has been built since. |
 | Hills around it | **Measured by satellites.** The European model EU-DEM of the Copernicus programme, with a point every 25 m, and further away data of NASA. |
 | Outlines and roofs of 1,456 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
-| Outlines of the other 6,093 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap. Their position is real. Height and roof are estimated. |
+| Outlines of the other 6,091 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap. Their position is real. Height and roof are estimated. |
 | Fronts of 556 buildings, in the centre and east of it | **Looked at one by one in Street View** and noted opening by opening: floors and their heights, windows, doors, shop windows, balconies and the kind of railing, granite frames, tiles, colours, eaves, awnings, wear. The fronts of about 120 of them were measured on street pictures and drawn piece by piece: the 24 houses on both sides of Praça da República, the 15 on the east side of Praça 5 de Outubro and the block on Rua 24 de Outubro opposite the town hall, to about 10 cm, and more than 70 buildings of the quarter east of the centre, to about 30 cm. One of them, Edifício Gomes, is new: its upper storeys follow the picture that its builder published. Sides that cannot be seen from a street are estimated. |
 | Fronts of the other buildings | **Estimated.** Outside the centre, the windows, balconies, colours and materials are those usual in the region, not those of each house. In the centre, the annexes, sheds and houses that no street has a view of keep plain walls, like two houses that are blurred in Street View. |
 | Library, town hall, court, granite manor, parish church, old church, House of Knowledge, music academy, chapels of Santo António and Senhor do Ribeiro, old gateway, café and tourist office, filling station, fire station, the two buildings opposite the hospital, Praça do Município, plane avenue, park, monuments and fountains; at Alívio the church, the chapel, the yard, the avenue and the park | **Modelled one by one** after Street View pictures of 2024 and 2026. Heights and details were measured by eye, good to about half a metre near the ground and one or two metres on the towers. |
 | Works of living or recent artists: the relief on the courthouse, the statue of Professor Machado Vilela, the memorial to the lovers' handkerchiefs, the bronze couple, the doll in the playground with her paintings, the woven steel fountain of the roundabout, the steel blades by the secondary school, the fireman, the picture in the shrine and the images of Our Lady at Alívio | **Of our own design.** They stand in the right place, with the size, material and subject of the real ones, but they are not copies. |
 | Streets, paths, streams, bus stops, names | **Mapped.** OpenStreetMap, with some names corrected. Street widths follow the type of street, except where they were measured on the aerial photo. |
 | Road surfaces, pavements, parking bays, walls, railings, hedges, gates and gardens | **Seen on street pictures** in part of the streets and placed on the aerial photo. In the others they follow what is usual in the region. The junctions of the centre were drawn one by one on the aerial photo, and then everything between the streets, square by square: gardens, yards, drives, annexes. Outside the centre nearly all of this is estimated. |
-| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,279 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
-| Fields and woods around | **From the official map** of land use of 2025, which tells what is on each piece of land: pines, eucalyptus, vines, maize, meadow. The 240,000 trees are placed by the program. |
+| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,297 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
+| Fields and woods around | **From the official map** of land use of 2025, which tells what is on each piece of land: pines, eucalyptus, vines, maize, meadow. The 242,000 trees are placed by the program. |
 | Materials of walls, roofs and ground | **Scans of the same kind of material**, in the colour of each house. They are not photos of the walls themselves. |
 | Cars, people, lamps, benches, plants in private gardens | **Estimated.** The program places them. The cars are of no make and the people are nobody in particular. |
 
@@ -596,8 +731,8 @@ On Ubuntu or Debian, install the tools first with `sudo apt install build-essent
 `xcode-select --install` and `brew install cmake`.
 
 The program has been built and run on Linux with GCC. The browser version, built with Clang, was tested in Chrome on Windows
-and in Chromium and Firefox on Linux. The `.exe` to download is built on Linux with MinGW and was tested with Wine, not on a
-Windows PC yet. It has not been tried on macOS.
+and in Chromium and Firefox on Linux. The `.exe` to download is built on Linux with MinGW, and every version is tried with Wine. It has
+not been tried on macOS.
 
 ### Controls
 
@@ -628,6 +763,7 @@ there is a bar with the tools and the key of each.
 | `G` | Drawing speed, and the time that each part of the work takes |
 | Click a green marker | Read the story of the place |
 | `I`, `Enter` | List of the stories; go to the next one |
+| `B` | Your head, on foot, and the drone sway as they move, or keep still |
 | `+`, `-` | Speed of the mouse; also with `--mouse 1.5` when starting the program |
 | `H` | Show these controls |
 | `F11`, `Esc` | Full screen; close the card, free the mouse, then quit |
@@ -640,7 +776,6 @@ uphill and a little faster downhill, and the bar says how much the street climbs
 |---|---|
 | `Shift`, `Space`, `C` | Run, jump, crouch |
 | `E` or a click | Read the story of the place in front of you |
-| `B` | Your head moves with your steps, or not |
 
 **The drone** takes off from where you are. It keeps its height whatever way you look, gathers speed little by little and glides to a stop. The
 higher it is, the faster it goes. It passes over the roofs, but not through the houses.
@@ -690,8 +825,8 @@ list "Go to".
 
 This compares the model with distances on the WGS84 ellipsoid, the one GPS uses, for all 13,661 map points. The largest error is
 20 cm, at the edge, 2.75 km from the library. It also compares the finished ground, with its levelled streets, with 787 points of
-the survey: half of them are met within 12 cm. It walks along 18,570 fronts and measures how far the view strays from a straight line.
-Then it goes 165 km on foot, 274 km through the air and 3 km by car in random directions, running, jumping and driving into walls,
+the survey: half of them are met within 12 cm. It walks along more than 18,000 fronts and measures how far the view strays from a straight
+line. Then it goes more than 160 km on foot, 270 km through the air and 3 km by car in random directions, running, jumping and driving into walls,
 and makes sure that it never ends up inside a building and never gets stuck. Last, it looks whether any parked car stands in another one or in a house, whether
 its wheels are on the ground and whether the driving cars touch any. `ctest --test-dir build` runs the same check.
 
@@ -769,8 +904,11 @@ the edition for phones, and with `?one` the program with one processor.
 ### Making a new version
 
 1. Write the new number in `VERSION`. In `CHANGELOG.md`, add a section with that number, the two links and what changed.
-2. Commit and push to `main`.
-3. Run `tools/release.sh` on Ubuntu, which can be the one inside Windows (WSL).
+2. Run `python3 tools/uptodate.py`, which puts the news, the list of places and the numbers of the model into this README. The pictures are
+   made again by `tools/pictures.py`, from the places in [docs/pictures.txt](docs/pictures.txt).
+3. Commit and push to `main`.
+4. Run `tools/release.sh` on Ubuntu, which can be the one inside Windows (WSL). If the README or the pictures have fallen behind, the script
+   stops and says what is missing.
 
 The script checks the scale, makes the two files and pushes them to the branch
 [downloads](https://github.com/JoelAzevedo/vila-verde-3d-render/tree/downloads), which has one folder for each version. The
@@ -787,11 +925,11 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | File | What it does |
 |---|---|
 | `src/osm`, `src/terrain`, `src/footprints`, `src/geojson` | Read the map, the elevation grids, the building outlines and the traced features |
-| `src/extent.cpp`, `data/ground.bin` | The ground measured by laser, the places where a wall cuts it, and how it passes into the hills around |
+| `src/extent.cpp`, `src/ground.cpp`, `data/ground.bin` | The ground measured by laser, the places where a wall cuts it, and how it passes into the hills around; the ground under what was built |
 | `src/landuse.cpp`, `src/traced.cpp` | Put the land-use map and what was traced on the aerial photo into the model |
 | `src/roads.cpp` | Streets, pavements, kerbs, markings, crossings, bridges, water; the profile of each street |
 | `src/town.cpp`, `src/buildings.cpp` | Decide what each building is; halls, public buildings and roofs |
-| `src/front.cpp`, `src/yards.cpp` | House fronts from the notes taken in the street; walls, railings, hedges, gates and clipped trees |
+| `src/front.cpp`, `src/facade.h`, `src/yards.cpp` | House fronts from the notes taken in the street; walls, railings, hedges, gates and clipped trees |
 | `src/elevation.cpp`, `data/fronts.txt` | The fronts of Praça da República, Praça 5 de Outubro, Rua 24 de Outubro and the quarter east of the centre, piece by piece, from their measurements |
 | `src/library.cpp`, `src/court.cpp`, `src/pavilion.cpp` | Library; courthouse; café and tourist office |
 | `src/townhall.cpp`, `src/civic.cpp`, `src/square.cpp`, `src/bank.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Town hall; music academy; Praça do Município; the bank building at the corner of the square; the parish church with its terrace; other churches |
@@ -807,18 +945,20 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/onfoot.cpp`, `src/driving.cpp` | Walking, running, jumping and gliding along walls; driving the car, and the camera that follows it |
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp` | Colour of the sky, clouds, position of the sun |
 | `src/surround.cpp` | How much sky each place sees and how much light its surroundings throw back |
-| `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/shaders*.h` | Drawing: shadows, mirror images, haze, frame blending, tone curve |
+| `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/gl.h`, `src/shaders.h`, `src/shaders_post.h`, `src/shaders_sky.h` | Drawing: shadows, mirror images, haze, frame blending, tone curve |
 | `src/hidden.cpp` | What is hidden behind houses and need not be drawn |
 | `src/textures.cpp`, `data/textures/` | Materials and leaves |
 | `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/arms.png` | Choice of the language, loading screen and facts from the history of the town, in English and Portuguese; the embroidery, stitch by stitch; the coat of arms |
 | `src/stories.cpp`, `data/stories.json` | Markers, cards and texts of the stories of the places, in English and in Portuguese |
-| `src/main.cpp`, `src/toolbar.cpp`, `src/windows.cpp`, `windows/` | Window, camera, controls and panels; the bar with the tools; data and icon inside the Windows `.exe` |
+| `src/main.cpp`, `src/toolbar.cpp`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Window, camera, controls and panels; the bar with the tools; the letters; data and icon inside the Windows `.exe` |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | The work that is done on the side while one moves: details, walls and ways of what lies ahead; the materials made ahead; memory shared out among the processors in a browser |
 | `src/film.cpp` | The walks to be filmed |
+| `src/core.h`, `src/mesh.h`, `src/poly.cpp`, `src/world.h` | What all of them use: sums, colours, meshes, polygons; the whole town, as it is handed from one to the next |
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | The limit of pictures a second; what is remembered from one time to the next; a trial of the limit with screens of many kinds |
 | `web/` | The page around the browser version, with a loading screen of its own; `isolate.js`, which gives it all processors; `pages/`, the text about the model in Portuguese and English, and `llms.txt` |
-| `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Make and publish a version; pack the browser version into one file; put the web page together; cut the data down to the part that the editions for phones hold; squeeze the larger data |
-| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Cut fresh map data for the area; make the file of the ground from the laser survey; build the materials from the scans; prepare the people and read the files they come from; sculpt the statues; draw the coat of arms again at a larger size; draw the icon |
+| `tools/uptodate.py`, `tools/pictures.py`, `docs/pictures.txt`, `docs/facts.json` | Bring this README in step with the model and make its pictures again; where each picture is seen from; the numbers of the model |
+| `tools/release.sh`, `tools/github_releases.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Make and publish a version; pack the browser version into one file; put the web page together; cut the data down to the part that the editions for phones hold; squeeze the larger data |
+| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py`, `tools/make_start.py` | Cut fresh map data for the area; make the file of the ground from the laser survey; build the materials from the scans; prepare the people and read the files they come from; sculpt the statues; draw the coat of arms again at a larger size; draw the icon; embroider the first screens |
 
 ### Data and licences
 

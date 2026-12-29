@@ -51,6 +51,7 @@ echo "== Vila Verde 3D render $V: scale check"
 cmake -S . -B build-check -G Ninja -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build build-check
 ctest --test-dir build-check --output-on-failure
+python3 tools/uptodate.py --check || stop "the README or its pictures are behind: see above"
 
 echo "== Browser"
 rm -rf dist

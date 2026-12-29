@@ -1,0 +1,70 @@
+# The pictures of the README, of the pages about the model and of docs/DATA.md, 1600 x 900. tools/pictures.py makes them.
+#
+#   name            where from                                     hour    more
+#
+# "view 1" is a place of the list "Go to", "story 7" a place with its card open, "page pt" the opening screen with the share of
+# the streets that is sewn instead of the hour. Otherwise: metres east and north of the library, height above the ground, heading,
+# up or down, and angle of view in degrees. "car:" gives the place and the heading of the car, how many seconds it drives, and 1
+# for the driver's seat.
+library           view 1                                         10.5
+alivio            155,-2597,13,19,3,50                           17.5
+alivio-park       205,-2455,2.4,205,2,60                         17.5
+church            view 3                                         10.5
+avenue            64.8,131.1,1.8,197,3,62                        10.2
+praca             82.13,252.73,1.8,207,5,58                      10.6
+houses            40.93,184.14,1.8,240,6,60                      10.6
+east              84.6,121.5,1.75,28,6,58                        15.6
+gomes             70.0,86.0,1.75,62,9,58                         15.9
+cinco             142,357,1.75,170,5,62                          14.8
+tiles             133.2,308.5,1.75,74,10,56                      15.2
+town              -13,-112,20,9,-22,60                           9.7
+evening           -7,-99,1.6,26,3,58                             21.3
+people            -62,52,1.55,28,-3,50                           10.5
+crossing          -61,-97,30,322,-28,60                          10.5
+hospital          205,425,24,303,-12,60                          10.5
+cars              -70,8,1.55,-52,-5,55                           10.5
+court             15,69.5,2.0,240,9,60                           10.6
+statue            -33.2,80.6,1.7,222,15,42                       11.2
+carpark           -52.5,-22,3.6,75,-6,68                         12.5
+platform          -34,480,1.8,40,8,66                            15.6
+doll              40.9,119.6,1.6,336,13,52                       12.6
+couple            -17.9,-61.9,1.5,319,-9,48                      10.6
+gateway           -29.6,-157.4,1.7,243,5,40                      10.8
+roundabout        -38.6,470.6,1.8,318,1,46                       15.6
+flats             -50.0,-118.6,1.8,232,5,62                      8.9
+fireman           -228.4,194.2,1.7,46,3,36                       14.4
+manor             22.2,-10.6,1.7,152,12,62                       16.6
+oldchurch         381,-690.2,1.7,71,13,54                        15.8
+knowledge         101,338,1.7,20,6,66                            17.2
+blades            259,-419,1.7,127,11,58                         18.4
+firestation       -200,246,1.8,322,8,66                          16
+avenue2           152,396,5.5,62,8,82                            16
+fairground        -110,430,34,310,-24,70                         16
+gardens           -20,430,40,205,-30,62                          16
+station           94,232,2.4,150,4,66                            16
+junction          14,-20,1.8,38,4,66                             11
+park              13.6,140.4,2.1,92,5,66                         11
+chapel            25.8,-17.2,1.8,57,9,66                         14.5
+ribeiro           -86.4,277.2,1.9,68,4,60                        17
+academy           -172.9,157.9,2.4,18,4,62                       16.4
+street            57,40,1.8,150,7,64                             11.33
+roofs             -20,45,38,38,-24,60                            10.2
+bend              342,94,1.7,262,10,74                           11
+farm              383,-74,1.8,162,8,66                           17
+terrace           538.5,-65.8,1.7,316,6,70                       10
+villas            541,-31,1.7,316,7,66                           10
+memorial          50.6,186.9,1.7,136,4,50                        17.2
+night             66,232,1.8,25,6,62                             21.7
+overview          -450,-900,260,28,-13,58                        17.5
+way-foot          18.5,57,1.7,-161,3,64                          10.5
+way-drone         -75,-10,38,152,-24,60                          10.5
+way-car           car:58,215,180,4                               10.5
+way-seat          car:58,215,180,4,1                             10.5
+real-pt           -10,195,55,339,-28,62                          12      source pt
+real-en           -10,195,55,339,-28,62                          12      source en
+story-pt          story 7                                        17.2    panels pt
+story-en          story 7                                        17.2    panels en
+choice-pt         page pt                                        0
+choice-en         page en                                        0
+start-pt          page pt                                        52
+start-en          page en                                        52

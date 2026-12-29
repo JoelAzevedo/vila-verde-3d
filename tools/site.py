@@ -13,6 +13,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import uptodate  # the news, the places and the numbers, the same as in the README
+
 ADDRESS = os.environ.get("ADDRESS", "https://joelazevedo.github.io/vila-verde-3d-render/")  # release.sh knows if there is a domain
 REPOSITORY = "https://github.com/JoelAzevedo/vila-verde-3d-render"
 NAME = "Vila Verde 3D"
@@ -25,9 +27,7 @@ SEEN = {"pt_PT": "A praça da biblioteca de Vila Verde no modelo 3D; por baixo, 
         "en_GB": "The square of the library of Vila Verde in the 3D model; below, on embroidered cloth, the coat of arms and the words Vila Verde 3D"}
 ABOUT = ("Ande por Vila Verde (Braga) a pé, de carro ou com um drone, à escala real, sem instalar nada. "
          "Walk, drive or fly through Vila Verde (Braga, Portugal) at real scale, with nothing to install.")
-PICTURES = ("library", "alivio", "town", "praca", "overview")  # of docs/images, on the pages about the model
-MONTHS = {"pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(),
-          "en": "January February March April May June July August September October November December".split()}
+PICTURES = ("library", "alivio", "town", "praca", "overview", "way-foot", "way-car", "way-drone")  # of docs/images, on the pages about the model
 QUESTIONS = {
     "pt": [
         ("Existe um modelo 3D de Vila Verde?",
@@ -123,16 +123,33 @@ def icons(up=""):
             f'<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">\n')
 
 
+def marked(line):
+    """The few marks of the change log that a page needs: links, bold, code"""
+    line = line.replace("&", "&amp;").replace("<", "&lt;")
+    line = re.sub(r"\[(.*?)\]\((.*?)\)", r'<a href="\2">\1</a>', line)
+    return re.sub(r"`(.*?)`", r"<code>\1</code>", re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", line))
+
+
+def news(code):
+    word, before, every = (("Versão", "As versões anteriores", "Todas as versões") if code == "pt" else
+                           ("Version", "The versions before", "All versions"))
+    parts = [f"<h3>{word} {number}, {uptodate.date(day, code)}</h3>\n<ul>\n" + "\n".join(f"<li>{marked(p)}</li>" for p in told[code])
+             + "\n</ul>" for number, day, told in uptodate.versions()[:uptodate.NEWEST]]
+    return (f"{parts[0]}\n<details>\n<summary>{before}</summary>\n" + "\n".join(parts[1:])
+            + f'\n</details>\n<p><a href="{REPOSITORY}/blob/main/CHANGELOG.md">{every}</a></p>')
+
+
 def text_pages(root, target, version, day):
     """The pages about the model, which can be read without the program, and the lists for search engines and assistants."""
     source = root / "web/pages"
-    stories = str(len(json.loads((root / "data/stories.json").read_text(encoding="utf-8"))))
+    stories = json.loads((root / "data/stories.json").read_text(encoding="utf-8"))
+    known = uptodate.facts()
     (target / "images").mkdir()
     for name in PICTURES:
         shutil.copy(root / f"docs/images/{name}.jpg", target / "images")
     shutil.copy(source / "page.css", target)
-    year, month, date = day.split("-")
-    marks = {"@VERSION@": version, "@DATE@": day, "@STORIES@": stories, "@REPOSITORY@": REPOSITORY, "@ADDRESS@": ADDRESS}
+    marks = {"@VERSION@": version, "@DATE@": day, "@STORIES@": str(len(stories)), "@REPOSITORY@": REPOSITORY, "@ADDRESS@": ADDRESS,
+             "@STREETS@": str(round(known["streets_km"]))}
     links = "".join(f'<link rel="alternate" hreflang="{code}" href="{ADDRESS}{folder}/">\n'
                     for code, folder in (("pt-PT", "sobre"), ("en", "about"), ("x-default", "about")))
     for code, folder, locale in (("pt", "sobre", "pt_PT"), ("en", "about", "en_GB")):
@@ -141,18 +158,23 @@ def text_pages(root, target, version, day):
         asked = {"@type": "FAQPage", "@id": f"{ADDRESS}{folder}/#questions", "inLanguage": "pt-PT" if code == "pt" else "en",
                  "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<.*?>", "", a)}}
                                 for q, a in QUESTIONS[code]]}
-        name = MONTHS[code][int(month) - 1]
         told = {"@HEAD@": icons("../") + links
                           + head(f"{ADDRESS}{folder}/", title, about, locale, knowledge(version, day) + [asked]),
                 "@FAQ@": "\n".join(f"<h3>{q}</h3>\n<p>{a}</p>" for q, a in QUESTIONS[code]),
-                "@DAY@": f"{int(date)} de {name} de {year}" if code == "pt" else f"{int(date)} {name} {year}"}
+                "@NEWS@": news(code), "@BUILDINGS@": uptodate.written(known["buildings"], "whole", code),
+                "@PLACES@": '<ol class="places">\n' + "\n".join(
+                    f"<li><b>{s['name'][code]}</b>: {s['line'][code]}</li>"
+                    for s in stories) + "\n</ol>",
+                "@DAY@": uptodate.date(day, code)}
         for mark, text in (told | marks).items():
             page = page.replace(mark, text)
         assert not re.search("@[A-Z]+@", page), f"web/pages/{folder}.html has a mark that nothing fills"
         (target / folder).mkdir()
         (target / folder / "index.html").write_text(page, encoding="utf-8")
     text = (source / "llms.txt").read_text(encoding="utf-8")
-    for mark, word in marks.items():
+    listed = {"@BUILDINGS@": uptodate.written(known["buildings"], "whole", "en"),
+              "@PLACES@": "; ".join(f"{s['name']['pt']} ({s['line']['en']})" for s in stories)}
+    for mark, word in (marks | listed).items():
         text = text.replace(mark, word)
     (target / "llms.txt").write_text(text, encoding="utf-8")
     places = "".join(f"<url><loc>{ADDRESS}{folder}</loc><lastmod>{day}</lastmod></url>\n" for folder in ("", "sobre/", "about/"))
