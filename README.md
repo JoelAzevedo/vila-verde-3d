@@ -263,7 +263,7 @@ rotações e da velocidade, e nos espelhos a rua que fica para trás.
 | Gesto | Ação |
 |---|---|
 | Mover o círculo à esquerda | Andar, voar ou conduzir; até à borda, mais depressa |
-| Arrastar a imagem | Olhar em volta |
+| Deslizar o dedo na imagem | Olhar em volta: a vista vira para onde o dedo vai |
 | Tocar numa marca verde | Ler a história do sítio |
 | Botão à direita | A pé, saltar; no drone, subir e descer; no carro, mudar a vista |
 | Dois dedos | Ver mais de perto ou de mais longe |
@@ -666,7 +666,7 @@ mirrors the street behind you.
 | Gesture | Action |
 |---|---|
 | Move the circle on the left | Walk, fly or drive; to its edge, faster |
-| Drag the picture | Look around |
+| Swipe over the picture | Look around: the view turns to where the finger goes |
 | Tap a green marker | Read the story of the place |
 | Button on the right | On foot, jump; with the drone, up and down; in the car, change the view |
 | Two fingers | Closer or further away |

@@ -83,7 +83,7 @@ void meshFigure(Mesh& m, const std::string& name, bool fine, Mat mat, Color c, c
     for (auto it = all.lower_bound(name); it != all.end() && it->first.compare(0, name.size(), name) == 0; ++it) {
         if (it->first.size() > name.size() && it->first[name.size()] != '.') continue;
         const Figure& f = it->second;
-        const int l = fine ? 0 : 1;
+        const int l = fine && !LIGHT ? 0 : 1;  // a phone gets those with a tenth of the corners
         const uint32_t k = uint32_t(m.v.size());
         for (auto& v : f.v[l]) {
             const bool next = f.painted && v.at.x >= 1;

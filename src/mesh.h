@@ -93,6 +93,51 @@ struct Slice {  // of a mesh, drawn on its own: its corners and the box round th
     uint32_t first, count;
     vec3 lo, hi;
 };
+// Sorts the first `n` corners of a list of triangles by squares of `side` metres on the ground, so that each square can
+// be left out of a picture on its own. `at` tells where a corner lies.
+template <class At>
+std::vector<Slice> sliced(std::vector<uint32_t>& i, size_t n, float side, At at) {
+    std::vector<Slice> out;
+    n = std::min(n, i.size()) / 3;
+    if (!n) return out;
+    constexpr int W = 16;
+    auto spot = [&](size_t t) {
+        const vec3 a = at(i[t * 3]), b = at(i[t * 3 + 1]), c = at(i[t * 3 + 2]);
+        return vec2((a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3);
+    };
+    vec2 lo(1e9f, 1e9f), hi(-1e9f, -1e9f);
+    for (size_t t = 0; t < n; t++) {
+        const vec2 p = spot(t);
+        lo = {std::min(lo.x, p.x), std::min(lo.y, p.y)}, hi = {std::max(hi.x, p.x), std::max(hi.y, p.y)};
+    }
+    side = std::max({side, (hi.x - lo.x) / (W - .01f), (hi.y - lo.y) / (W - .01f)});
+    auto mix_ = [](uint32_t k) { return (k & 1) | (k & 2) << 1 | (k & 4) << 2 | (k & 8) << 3; };
+    std::vector<uint8_t> in(n);  // neighbours get numbers close to each other
+    std::array<uint32_t, W * W + 1> from{};
+    for (size_t t = 0; t < n; t++) {
+        const vec2 p = (spot(t) - lo) / side;
+        in[t] = uint8_t(mix_(uint32_t(clampv(int(p.x), 0, W - 1))) | mix_(uint32_t(clampv(int(p.y), 0, W - 1))) << 1);
+        from[size_t(in[t]) + 1] += 3;
+    }
+    for (size_t k = 0; k < W * W; k++) from[k + 1] += from[k];
+    std::vector<uint32_t> sorted(n * 3);
+    std::array<uint32_t, W * W + 1> next = from;
+    for (size_t t = 0; t < n; t++)
+        for (size_t k = 0; k < 3; k++) sorted[next[in[t]]++] = i[t * 3 + k];
+    std::copy(sorted.begin(), sorted.end(), i.begin());
+    for (size_t k = 0; k < W * W; k++) {
+        if (from[k] == from[k + 1]) continue;
+        Slice q{from[k], from[k + 1] - from[k], {1e9f, 1e9f, 1e9f}, {-1e9f, -1e9f, -1e9f}};
+        for (uint32_t c = from[k]; c < from[k + 1]; c++) {
+            const vec3 p = at(i[c]);
+            q.lo = {std::min(q.lo.x, p.x), std::min(q.lo.y, p.y), std::min(q.lo.z, p.z)};
+            q.hi = {std::max(q.hi.x, p.x), std::max(q.hi.y, p.y), std::max(q.hi.z, p.z)};
+        }
+        out.push_back(q);
+    }
+    return out;
+}
+
 struct Mesh {
     std::vector<Vertex> v;
     std::vector<uint32_t> i;
@@ -184,49 +229,8 @@ struct Mesh {
         }
         return uint32_t(clear.size());
     }
-    // Sorts the first `n` corners by squares of `side` metres on the ground, so that each square can be left out of a
-    // picture on its own.
     std::vector<Slice> squares(size_t n, float side) {
-        std::vector<Slice> out;
-        n = std::min(n, i.size()) / 3;
-        if (!n) return out;
-        constexpr int W = 16;
-        auto spot = [&](size_t t) {
-            const vec3 a = v[i[t * 3]].p, b = v[i[t * 3 + 1]].p, c = v[i[t * 3 + 2]].p;
-            return vec2((a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3);
-        };
-        vec2 lo(1e9f, 1e9f), hi(-1e9f, -1e9f);
-        for (size_t t = 0; t < n; t++) {
-            const vec2 p = spot(t);
-            lo = {std::min(lo.x, p.x), std::min(lo.y, p.y)}, hi = {std::max(hi.x, p.x), std::max(hi.y, p.y)};
-        }
-        side = std::max({side, (hi.x - lo.x) / (W - .01f), (hi.y - lo.y) / (W - .01f)});
-        auto mix_ = [](uint32_t k) { return (k & 1) | (k & 2) << 1 | (k & 4) << 2 | (k & 8) << 3; };
-        std::vector<uint8_t> at(n);  // neighbours get numbers close to each other
-        std::array<uint32_t, W * W + 1> from{};
-        for (size_t t = 0; t < n; t++) {
-            const vec2 p = (spot(t) - lo) / side;
-            at[t] =
-                uint8_t(mix_(uint32_t(clampv(int(p.x), 0, W - 1))) | mix_(uint32_t(clampv(int(p.y), 0, W - 1))) << 1);
-            from[size_t(at[t]) + 1] += 3;
-        }
-        for (size_t k = 0; k < W * W; k++) from[k + 1] += from[k];
-        std::vector<uint32_t> sorted(n * 3);
-        std::array<uint32_t, W * W + 1> next = from;
-        for (size_t t = 0; t < n; t++)
-            for (size_t k = 0; k < 3; k++) sorted[next[at[t]]++] = i[t * 3 + k];
-        std::copy(sorted.begin(), sorted.end(), i.begin());
-        for (size_t k = 0; k < W * W; k++) {
-            if (from[k] == from[k + 1]) continue;
-            Slice q{from[k], from[k + 1] - from[k], {1e9f, 1e9f, 1e9f}, {-1e9f, -1e9f, -1e9f}};
-            for (uint32_t c = from[k]; c < from[k + 1]; c++) {
-                const vec3 p = v[i[c]].p;
-                q.lo = {std::min(q.lo.x, p.x), std::min(q.lo.y, p.y), std::min(q.lo.z, p.z)};
-                q.hi = {std::max(q.hi.x, p.x), std::max(q.hi.y, p.y), std::max(q.hi.z, p.z)};
-            }
-            out.push_back(q);
-        }
-        return out;
+        return sliced(i, n, side, [&](uint32_t k) { return v[k].p; });
     }
     void append(const Mesh& o) {
         uint32_t b = uint32_t(v.size());

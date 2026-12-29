@@ -103,8 +103,8 @@ rm -f "$GIT_INDEX_FILE"
 while read -r F; do put "$(git hash-object -w --no-filters "dist/site/$F")" "$F"; done < <(cd dist/site && find . -type f -printf '%P\n')
 PAGE=$(git commit-tree "$(git write-tree)" -m "Web page, version $V")  # without the earlier ones, which nobody needs
 unset GIT_INDEX_FILE
-git push -q origin "$COMMIT:refs/heads/downloads"
-git push -q --force origin "$PAGE:refs/heads/gh-pages"
+git -c http.postBuffer=524288000 push -q origin "$COMMIT:refs/heads/downloads"
+git -c http.postBuffer=524288000 push -q --force origin "$PAGE:refs/heads/gh-pages"
 # the tag starts .github/workflows/releases.yml, which gives the version its release
 git tag "v$V" 2>/dev/null || true
 git push -q origin "v$V" 2>/dev/null || echo "The tag v$V could not be pushed. The release has to be made by hand on GitHub."

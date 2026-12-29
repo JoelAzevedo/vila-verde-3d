@@ -5,7 +5,8 @@
 namespace vv {
 
 static constexpr int VN = 64;  // edge of the noise volume
-static constexpr int ENV_W = 512, ENV_H = 256, SHADE_N = 384;
+static constexpr int ENV_W = 512, ENV_H = 256, SHADE_N = LIGHT ? 192 : 384;
+static constexpr int SLOW = LIGHT ? 360 : 96;  // pictures until the clouds have been drawn once more
 
 // Noise that repeats at the borders of the volume.
 static float rnd3(int x, int y, int z, int p, int k) {
@@ -187,17 +188,19 @@ void Sky::update(vec3 sd, float cloudiness, float nightness, float t, bool atOnc
             slice = 0;
         }
         uniforms(pCloud);
-        refresh(ph * slice / cycle, ph * (slice + 1) / cycle);
+        if (const int from = ph * slice / cycle, to = ph * (slice + 1) / cycle; to > from) refresh(from, to);
         if (++slice >= cycle) {
             turn();
             cloudSun = sd;
             cloudClouds = cloudiness;
-            cycle = 96;
+            cycle = SLOW;
             settled = false;
             redraw = true;
         }
     }
-    if (!bare) {
+    // The clouds drift 6 m in a second: on a phone their shadows need not move on with every picture.
+    if (!bare && (!LIGHT || atOnce || redraw || ++shadeAge > 11)) {
+        shadeAge = 0;
         uniforms(pShade);
         glBindFramebuffer(GL_FRAMEBUFFER, fShade);
         glViewport(0, 0, SHADE_N, SHADE_N);

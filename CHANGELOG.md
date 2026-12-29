@@ -9,6 +9,34 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.5.1
+
+2026-12-29 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.1/vila-verde-3.5.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.1/vila-verde-3.5.1-windows.exe)
+
+**Português**
+
+- Muito mais fluido nos telemóveis e tablets. Um erro fazia com que os pormenores das casas em volta fossem construídos outra vez, sem parar, mesmo
+  com o visitante quieto. Também acontecia em computadores com gráficos modestos.
+- O telemóvel desenha agora cerca de metade dos triângulos, quase sem diferença à vista: o que está longe fica mais simples, e as ruas e os montes que
+  não aparecem na imagem ficam de fora.
+- Quando um telemóvel não consegue acompanhar, a imagem fica um pouco menos nítida em vez de andar aos solavancos.
+- Ao deslizar o dedo, a vista vira para onde o dedo vai, como nos jogos. Antes era a imagem que se arrastava.
+- Num telemóvel que fechou a página em segundo plano, a visita seguinte já não começa com a imagem mais simples.
+- Nos computadores a imagem é a mesma, com menos trabalho para a placa gráfica: das folhas das árvores, só se calcula a luz das que se veem.
+
+**English**
+
+- Much smoother on phones and tablets. A fault made the details of the houses around be built again and again, without end, even while the visitor stood
+  still. It also happened on computers with modest graphics.
+- A phone now draws about half of the triangles, with hardly a visible difference: what is far away gets simpler, and streets and hills that are not in
+  the picture are left out.
+- When a phone cannot keep up, the picture gets a little softer instead of moving in jerks.
+- A swipe now turns the view to where the finger goes, as in games. Before, it dragged the picture.
+- After a phone has closed the page in the background, the next visit no longer begins with the simpler picture.
+- On computers the picture is the same, with less work for the graphics card: of the leaves of the trees, only those in sight are lit.
+
 ## 3.5.0
 
 2026-12-29 ·

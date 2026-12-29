@@ -386,7 +386,8 @@ void Traffic::step(const World& w, vec3 eye, float height, float hours, float dt
         for (float k : {-1.7f, -.9f, 0.f, .9f})  // whoever comes up behind it leaves some room
             people.push_back({guest.p + guest.d * (k * (f.length - f.width) / 2), f.width / 2});
     }
-    const float reach = clampv(520 + height * 4, 520.f, 1900.f),
+    constexpr float NEAR = LIGHT ? 330 : 520;
+    const float reach = clampv(NEAR + height * 4, NEAR, 1900.f),
                 busy = lerp(.22f, 1.f, smoothst(5.5f, 8.f, hours) * smoothst(24.f, 20.5f, hours));
     near.clear();
     int starts = 0, pieces = 0;
@@ -400,7 +401,8 @@ void Traffic::step(const World& w, vec3 eye, float height, float hours, float dt
         return;
     }
     const float room = float(pieces) * 8 / 95;  // no more than one car on every 95 m of street
-    const size_t n = size_t(std::min(room, lerp(90.f, 210.f, smoothst(520, 1900, reach))) * busy);
+    const size_t n =
+        size_t(std::min(room, lerp(LIGHT ? 36.f : 90.f, LIGHT ? 90.f : 210.f, smoothst(NEAR, 1900, reach))) * busy);
     const bool first = !begun || still;
     begun = true;
     if (first) {
@@ -417,8 +419,12 @@ void Traffic::step(const World& w, vec3 eye, float height, float hours, float dt
     }
     all.resize(n);
     if (!still) {
-        for (auto& c : all) foresee(w, c);
-        settle(w);
+        // The drivers look round twenty times a second. That is most of the work, and the screen shows more pictures.
+        if ((since += dt) > .049f) {
+            since = 0;
+            for (auto& c : all) foresee(w, c);
+            settle(w);
+        }
         for (auto& c : all) {
             const float l = length(c.p - at);
             if (l > reach * 1.25f || (c.wait > 15 && l > 90 + height)) c.on = false;  // the second: stuck somewhere

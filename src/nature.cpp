@@ -1700,11 +1700,59 @@ static void put(MeshList& to, Mesh& m, Range& r) {
     r.count = uint32_t(m.i.size());
     r.first = to.add(m);
 }
+// What a square of a mesh looks like from afar: corners that lie closer together than `cell` metres become one, and
+// what has no area left goes.
+static Range afar(const Mesh& m, const Slice& s, float cell, Mesh& out) {
+    const uint32_t first = uint32_t(out.i.size());
+    struct Spot {
+        vec3 sum;
+        float n = 0;
+    };
+    std::unordered_map<uint64_t, uint32_t> number;
+    std::vector<Spot> spots;
+    std::vector<uint32_t> at(s.count);
+    for (uint32_t k = 0; k < s.count; k++) {
+        const vec3 p = m.v[m.i[s.first + k]].p;
+        auto part = [&](float x) { return uint64_t(int64_t(std::floor(x / cell)) + (1 << 20)) & 0x1fffff; };
+        const auto [it, fresh] = number.insert({part(p.x) | part(p.y) << 21 | part(p.z) << 42, uint32_t(spots.size())});
+        if (fresh) spots.push_back({});
+        Spot& o = spots[at[k] = it->second];
+        o.sum += p;
+        o.n++;
+    }
+    std::unordered_map<uint64_t, uint32_t> corner;  // of the old mesh, in the new one
+    std::unordered_map<uint64_t, uint8_t> laid;     // triangles that lie on top of one another count once
+    for (uint32_t k = 0; k + 2 < s.count; k += 3) {
+        uint32_t a[3] = {at[k], at[k + 1], at[k + 2]};
+        if (a[0] == a[1] || a[1] == a[2] || a[0] == a[2]) continue;
+        std::sort(a, a + 3);
+        if (!laid.insert({uint64_t(a[0]) | uint64_t(a[1]) << 21 | uint64_t(a[2]) << 42, 1}).second) continue;
+        for (uint32_t j = 0; j < 3; j++) {
+            const uint32_t old = m.i[s.first + k + j];
+            const auto [it, fresh] = corner.insert({uint64_t(old) << 32 | at[k + j], uint32_t(out.v.size())});
+            if (fresh) {
+                out.v.push_back(m.v[old]);
+                out.v.back().p = spots[at[k + j]].sum / spots[at[k + j]].n;
+            }
+            out.i.push_back(it->second);
+        }
+    }
+    return {first, uint32_t(out.i.size()) - first};
+}
+
 void World::packSurfaces() {
     if (cSurf.empty()) return;
+    parallel(int(chunks.size()), [&](int n) {
+        const size_t c = size_t(n);
+        chunks[c].surfIn = cSurf[c].squares(cSurf[c].i.size(), 32);
+        chunks[c].overIn = cOver[c].squares(cOver[c].i.size(), 32);
+    });
     for (size_t c = 0; c < chunks.size(); c++) {
-        put(surf, cSurf[c], chunks[c].surf);
-        put(surf, cOver[c], chunks[c].over);
+        Chunk& k = chunks[c];
+        put(surf, cSurf[c], k.surf);
+        put(surf, cOver[c], k.over);
+        for (Slice& p : k.surfIn) p.first += k.surf.first;
+        for (Slice& p : k.overIn) p.first += k.over.first;
     }
     cSurf.clear();
     cOver.clear();
@@ -1836,7 +1884,9 @@ void World::pack() {
         o.v.shrink_to_fit();
         o.i.shrink_to_fit();
     });
-    const int RAYS = 720, RINGS = 120;  // of the land beyond the model, see below
+    const int RAYS = LIGHT ? 384 : 720, RINGS = LIGHT ? 64 : 120,
+              SECTORS = 16;  // of the land beyond the model, see below
+    std::vector<Mesh> far_(chunks.size());
     size_t grid = size_t(RAYS) * RINGS * 6, things = 0;
     for (auto& v : idx) grid += v.size();
     for (auto& v : cInst) things += v.size();
@@ -1858,6 +1908,9 @@ void World::pack() {
         k.farIn = cFar[c].squares(cFar[c].i.size(), 16);
         k.used = !idx[c].empty();
         if (!k.used) return;
+        k.landIn = sliced(idx[c], idx[c].size(), 32, [&](uint32_t q) { return tv[q].p; });
+        if (LIGHT)
+            for (const Slice& p : k.alwaysIn) k.alwaysAfar.push_back(afar(cAlways[c], p, .2f, far_[c]));
         for (uint32_t q : idx[c]) {
             k.zlo = std::min(k.zlo, tv[q].p.y);
             k.zhi = std::max(k.zhi, tv[q].p.y);
@@ -1877,6 +1930,12 @@ void World::pack() {
         put(stat, cFar[c], k.far);
         for (Slice& p : k.alwaysIn) p.first += k.always.first;
         for (Slice& p : k.farIn) p.first += k.far.first;
+        for (Slice& p : k.landIn) p.first += k.terrain.first;
+        if (!far_[c].empty()) {
+            Range all;
+            put(stat, far_[c], all);
+            for (Range& p : k.alwaysAfar) p.first += all.first;
+        }
         put(water, cWater[c], k.water);
         stats.chunks += k.used;
     }
@@ -1910,12 +1969,24 @@ void World::pack() {
             const vec3 n = normalize(
                 vec3(sunk(p - vec2(e, 0)) - sunk(p + vec2(e, 0)), 2 * e, sunk(p + vec2(0, e)) - sunk(p - vec2(0, e))));
             tv.push_back({toWorld(p, sunk(p) - (j ? 0.f : 1.5f)), snorm(n.x), snorm(n.y), snorm(n.z), 0});
-            if (!j) continue;
-            const uint32_t A = first + uint32_t((j - 1) * RAYS + k),
-                           B = first + uint32_t((j - 1) * RAYS + (k + 1) % RAYS),
-                           C = first + uint32_t(j * RAYS + (k + 1) % RAYS), D = first + uint32_t(j * RAYS + k);
-            ti.insert(ti.end(), {A, D, C, A, C, B});
         }
+    for (int s = 0; s < SECTORS; s++) {
+        Slice q{uint32_t(ti.size()), 0, {1e9f, 1e9f, 1e9f}, {-1e9f, -1e9f, -1e9f}};
+        for (int k = s * RAYS / SECTORS; k < (s + 1) * RAYS / SECTORS; k++)
+            for (int j = 1; j <= RINGS; j++) {
+                const uint32_t A = first + uint32_t((j - 1) * RAYS + k),
+                               B = first + uint32_t((j - 1) * RAYS + (k + 1) % RAYS),
+                               C = first + uint32_t(j * RAYS + (k + 1) % RAYS), D = first + uint32_t(j * RAYS + k);
+                for (uint32_t c : {A, D, C, A, C, B}) {
+                    ti.push_back(c);
+                    const vec3 p = tv[c].p;
+                    q.lo = {std::min(q.lo.x, p.x), std::min(q.lo.y, p.y), std::min(q.lo.z, p.z)};
+                    q.hi = {std::max(q.hi.x, p.x), std::max(q.hi.y, p.y), std::max(q.hi.z, p.z)};
+                }
+            }
+        q.count = uint32_t(ti.size()) - q.first;
+        horizonIn.push_back(q);
+    }
     horizon.count = uint32_t(ti.size()) - horizon.first;
     heights.resize(size_t(N) * N * 2);
     for (size_t k = 0; k < ter.h.size(); k++) {

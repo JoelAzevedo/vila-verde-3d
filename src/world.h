@@ -285,7 +285,9 @@ struct Chunk {
     float zlo = 1e9f, zhi = -1e9f;
     std::vector<int> buildings, lots, fences;              // the last are numbers of drawn features
     Range terrain, surf, over, always, far, water, glass;  // the last: balustrades one can see through
-    std::vector<Slice> alwaysIn, farIn;                    // the squares of these two, see Mesh::squares
+    // The squares of these, see sliced() in mesh.h, and what those of the first look like from afar, for phones.
+    std::vector<Slice> alwaysIn, farIn, surfIn, overIn, landIn;
+    std::vector<Range> alwaysAfar;
     std::array<Range, I_COUNT> inst{};
 };
 struct TerrainVertex {
@@ -458,7 +460,8 @@ public:
     std::vector<Chunk> chunks;
     std::vector<TerrainVertex> tv;
     std::vector<uint32_t> ti;
-    Range horizon;  // the ground beyond the grid
+    Range horizon;  // the ground beyond the grid, all round and in sectors
+    std::vector<Slice> horizonIn;
     MeshList surf, stat, water;
     std::vector<Inst> inst;
     std::vector<WireVertex> wires;

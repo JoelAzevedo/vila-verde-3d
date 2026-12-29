@@ -26,6 +26,8 @@ public:
     void set(const char* n, vec4 v) const { glUniform4f(loc(n), v.x, v.y, v.z, v.w); }
     void set(const char* n, const mat4& m) const { glUniformMatrix4fv(loc(n), 1, GL_FALSE, m.m); }
 
+    mutable bool wired = false;  // its pictures have been given their places
+
 private:
     mutable bool used = false;
     void first() const;

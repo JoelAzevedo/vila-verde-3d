@@ -176,7 +176,7 @@ void texParams(GLenum t, bool linear, bool mips, bool repeat, bool aniso) {
             if (e && std::strstr(e, "texture_filter_anisotropic")) glGetFloatv(0x84FF, &mx);
         }
     }
-    if (aniso && mx > 1) glTexParameterf(t, 0x84FE, std::min(8.f, mx));
+    if (aniso && mx > 1) glTexParameterf(t, 0x84FE, std::min(LIGHT ? 2.f : 8.f, mx));
 }
 GLuint tex2D(const TexSpec& s, int w, int h, const void* data, bool aniso) {
     GLuint t;

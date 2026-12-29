@@ -44,7 +44,7 @@ public:
     void forget() { blended = 0; }
 
 private:
-    static constexpr int LEVELS = 7;
+    static constexpr int LEVELS = LIGHT ? 5 : 7;  // sizes of blur; phones leave out the finest and the widest
     Program pCorners{"corner shadows"}, pSoften{"soften"}, pAir{"air"}, pBlend{"blend"}, pTrace{"trace"},
         pDown{"glow down"}, pUp{"glow up"}, pEye{"eye"}, pFinal{"last touch"};
     Target corners, soft, lit, past[2], glow[LEVELS], eye[2];

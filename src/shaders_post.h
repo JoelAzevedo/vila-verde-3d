@@ -342,7 +342,7 @@ inline const char* const FINAL_FS = R"GLSL(
     in vec2 vQ;
     uniform sampler2D uSrc, uGlow, uAdapt;
     uniform vec4 uLook;  // exposure, glow, sharpness, how much the eye adapts
-    uniform float uFrame, uNight;
+    uniform float uFrame, uNight, uSizes;
     layout(location = 0) out vec4 oC;
     float lum(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
     vec3 agx(vec3 c) {
@@ -402,7 +402,7 @@ inline const char* const FINAL_FS = R"GLSL(
              d = textureLod(uSrc, uv + vec2(0, h.y), 0.).rgb, e = textureLod(uSrc, uv - vec2(0, h.y), 0.).rgb;
         vec3 lo = min(c, min(min(a, b), min(d, e))), hi = max(c, max(max(a, b), max(d, e)));
         c = clamp(c + (c * 4. - a - b - d - e) * uLook.z, lo, hi);
-        c = mix(c, textureLod(uGlow, uv, 0.).rgb / 7., uLook.y);  // seven sizes of blur, added up
+        c = mix(c, textureLod(uGlow, uv, 0.).rgb / uSizes, uLook.y);  // so many sizes of blur, added up
         c = shown(c, clamp((log2(.2 / uLook.x) - texelFetch(uAdapt, ivec2(0), 0).r) * uLook.w, -.9, .9));
 #endif
         float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy + 3.7 * uFrame, vec2(.06711056, .00583715))));

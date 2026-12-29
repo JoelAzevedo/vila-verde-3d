@@ -70,6 +70,8 @@ struct Quality {
         q.post.touch = 14;
         return q;
     }
+    // How many bytes of close-up geometry are kept: what stands round the viewer and a little more.
+    size_t room() const { return LIGHT ? 26u << 20 : level > 1 ? 640u << 20 : level ? 384u << 20 : 224u << 20; }
     int leafFace() const { return std::min(tex, LIGHT ? 256 : 512); }  // edge of the picture that says how leaves lie
     static int suits(const std::string& gpu);  // the level for a graphics card, by the name that OpenGL gives
     // The first model of a car that is needed: phones get the closest one, with its inside, only for the visitor's own.
@@ -85,7 +87,7 @@ struct Quality {
         if (LIGHT) {  // phones close a page that takes too much memory
             q.tex = SMALLEST ? 256 : 512;
             q.folk = SMALLEST ? 256 : 384;
-            q.detail = std::min(q.detail, SMALLEST ? 60.f : 100.f);
+            q.detail = std::min(q.detail, SMALLEST ? 60.f : 75.f);
             q.carClose = 0;
             q.seen = 256;
             q.shadow = std::min(q.shadow, SMALLEST ? 768 : 1024);
@@ -164,7 +166,21 @@ public:
     float cardMs = 0;        // how long the graphics card works on a picture, 0 where it does not tell
     void watch(bool begin);  // stands round everything that is drawn for a picture
     // The same for each part of the work, only while somebody looks at the numbers.
-    enum Part { P_SHADOWS, P_MIRROR, P_HOUSES, P_THINGS, P_GRASS, P_GROUND, P_SKY, P_AIR, P_FINISH, PARTS };
+    enum Part {
+        P_SHADOWS,
+        P_MIRROR,
+        P_HOUSES,
+        P_THINGS,
+        P_CARS,
+        P_PEOPLE,
+        P_FAR,
+        P_GRASS,
+        P_GROUND,
+        P_SKY,
+        P_AIR,
+        P_FINISH,
+        PARTS
+    };
     bool perPart = false;
     float partMs[PARTS] = {};
     // `offline`: nothing moves between calls, everything is finished at once and the frames are averaged.
@@ -200,7 +216,7 @@ private:
         pShaI{"shadows of things"}, pShaImp{"shadows of trees"}, pWire{"wires"}, pGlow{"lamps"}, pGtxt{"street names"},
         pUi{"letters"}, pBake{"tree pictures"}, pGrass{"grass"}, pSign{"signs"}, pObjP{"mirrored walls"},
         pTerP{"mirrored land"}, pImpP{"mirrored trees"}, pPane{"car windows"}, pRail{"glass"}, pFolk{"walkers"},
-        pFolkDark{"shadows of walkers"};
+        pFolkDark{"shadows of walkers"}, pTrees{"outlines of trees"};
     std::vector<Program*> waiting;
     size_t started = 0;              // programs in all
     const Program* asked = nullptr;  // the one that was asked last whether it is ready, and since when
@@ -231,10 +247,14 @@ private:
     std::unordered_map<int, GpuMesh> detail;  // close-up geometry that is drawn now
     std::unordered_map<int, GpuMesh> made;  // all that is on the card: what lies behind the viewer may be needed again
     size_t madeBytes = 0;
-    std::vector<uint8_t> ordered;  // somebody is making it
+    std::vector<uint8_t> ordered;                // somebody is making it
+    std::vector<uint32_t> weight;                // how many bytes each part had when it was made, 0 before that
+    vec3 middle;                                 // of what is made
+    static constexpr int CLOSE = LIGHT ? 2 : 3;  // squares of shadows that show close-up geometry
+    bool fits(int chunk, size_t& before) const;
     Tray<std::pair<int, Mesh>> tray;
     void keep(int chunk, Mesh& m);
-    std::vector<std::pair<float, int>> around(const World& w, vec3 eye, float reach) const;  // nearest first
+    std::vector<std::pair<float, int>> around(const World& w, vec3 eye, float reach);  // nearest first
     GLuint bFar = 0;  // the trees of every chunk again, for those that are drawn as pictures
     std::vector<Range> farTrees;
     Traffic traffic;
@@ -306,7 +326,7 @@ private:
     } picked;
     enum class For { Picture, Shadow, Mirror };
     void pick(const World& w, const std::vector<int>& vis, const Planes& pl, vec3 eye, For use, float far);
-    void instances(const Program& p, bool shadow);
+    void instances(const Program& p, bool shadow, int kinds = I_COUNT);
     void impostors(const Program& p);
     void lawn(const World& w, const Camera& c, const Planes& pl, const View& v, float height);
     void shadows(const World& w, const Camera& c, float ground, bool all);

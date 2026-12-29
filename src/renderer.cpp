@@ -56,7 +56,7 @@ bool Renderer::init(std::string& err) {
     // the shadow map is read in two ways: compared with a depth, and as plain depths
     TexSpec depth = LIGHT ? TexSpec{GL_DEPTH_COMPONENT16, GL_DEPTH_COMPONENT, GL_UNSIGNED_SHORT, false} : DEPTH;
     depth.linear = true;
-    tShadow = texLayers(GL_TEXTURE_2D_ARRAY, depth, q.shadow, q.shadow, 5);
+    tShadow = texLayers(GL_TEXTURE_2D_ARRAY, depth, q.shadow, q.shadow, LIGHT && !q.soft ? 3 : 5);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
     glGenSamplers(1, &plainRead);
@@ -106,21 +106,21 @@ bool Renderer::startPrograms() {
     using namespace glsl;
     if (progStart > 7) return false;
     const std::string C = COMMON,
-                      S = post.plain ? "#define ONE\n#define PLAIN\n"
-                          : q.soft   ? "#define SOFT\n"
-                                     : "",
-                      F = S + (q.relief ? "#define RELIEF\n" : ""), M = q.probe ? "#define PROBE\n" : "";
+                      S = std::string(LIGHT ? "#define LITE\n" : "") + (post.plain ? "#define ONE\n#define PLAIN\n"
+                                                                        : q.soft   ? "#define SOFT\n"
+                                                                                   : ""),
+                      F = S + (q.relief ? "#define RELIEF\n" : ""), M = std::string(q.probe ? "#define PROBE\n" : "");
     auto go = [&](Program& p) {
         waiting.push_back(&p);
         started++;
     };
     switch (progStart++) {
         case 0:
-            pObj.start(OBJ_VS, C + OBJ_FS, F + M);
+            pObj.start(OBJ_VS, C + LEAF_LIB + OBJ_FS, F + M);
             go(pObj);
             break;
         case 1:
-            pObjI.start(OBJ_VS, C + OBJ_FS, F + M + "#define INST\n#define MOVES\n");
+            pObjI.start(OBJ_VS, C + LEAF_LIB + OBJ_FS, F + M + "#define INST\n#define MOVES\n");
             go(pObjI);
             break;
         case 2:
@@ -129,7 +129,7 @@ bool Renderer::startPrograms() {
             break;
         case 3:
             pGrass.start(std::string(MEADOW) + GRA_VS, C + GRA_FS, S + "#define MOVES\n");
-            pBake.start(OBJ_VS, C + OBJ_FS, "#define BAKE\n#define ONE\n");
+            pBake.start(OBJ_VS, C + LEAF_LIB + OBJ_FS, "#define BAKE\n#define ONE\n");
             go(pGrass);
             go(pBake);
             break;
@@ -153,8 +153,9 @@ bool Renderer::startPrograms() {
                 FOLK_VS, C + FOLK_FS,
                 F + M + "#define MOVES\n" + (post.plain ? "" : "#define BEFORE " + std::to_string(CROWD) + "\n"));
             pFolkDark.start(FOLK_VS, DARK_FS, "#define DARK\n");
+            pTrees.start(OBJ_VS, std::string(LEAF_LIB) + PRE_FS, "#define INST\n#define MOVES\n");
             for (Program* p :
-                 {&pSha, &pShaI, &pShaImp, &pWire, &pGlow, &pGtxt, &pSign, &pPane, &pRail, &pFolk, &pFolkDark})
+                 {&pSha, &pShaI, &pShaImp, &pWire, &pGlow, &pGtxt, &pSign, &pPane, &pRail, &pFolk, &pFolkDark, &pTrees})
                 go(*p);
             break;
         case 6:
@@ -165,7 +166,7 @@ bool Renderer::startPrograms() {
             break;
         case 7:
             if (!q.probe) break;
-            pObjP.start(OBJ_VS, C + OBJ_FS, "#define ONE\n");
+            pObjP.start(OBJ_VS, C + LEAF_LIB + OBJ_FS, "#define ONE\n");
             pTerP.start(TER_VS, C + MEADOW + TER_FS, "#define ONE\n");
             pImpP.start(IMP_VS, C + IMP_FS, "#define ONE\n");
             for (Program* p : {&pObjP, &pTerP, &pImpP}) go(*p);
@@ -367,7 +368,8 @@ void Renderer::bindTextures() const {
     bindTex(T_FOLK, GL_TEXTURE_2D_ARRAY, tFolk);
     bindTex(T_FOLKN, GL_TEXTURE_2D_ARRAY, tFolkN ? tFolkN : tLeafN);
 }
-static void samplers(const Program& p) {
+static void samplers(const Program& p) {  // a program remembers them
+    if (std::exchange(p.wired, true)) return;
     static const std::pair<const char*, int> S[] = {
         {"uAlb", T_ALB},       {"uNrm", T_NRM},         {"uLeaf", T_LEAF},     {"uLeafN", T_LEAFN},
         {"uShadow", T_SHADOW}, {"uNoise", T_NOISE},     {"uNoiseV", T_NOISE},  {"uAux", T_AUX},
@@ -794,12 +796,12 @@ bool Renderer::Planes::sees(vec3 lo, vec3 hi, bool skipNear) const {
 }
 static vec3 cLo(const Chunk& c) { return {c.from.x, c.zlo, -c.to.y}; }
 static vec3 cHi(const Chunk& c) { return {c.to.x, c.zhi, -c.from.y}; }
-static float distBox(vec3 e, const Chunk& c) {
-    vec3 a = cLo(c), b = cHi(c),
-         d(std::max(0.f, std::max(a.x - e.x, e.x - b.x)), std::max(0.f, std::max(a.y - e.y, e.y - b.y)),
-           std::max(0.f, std::max(a.z - e.z, e.z - b.z)));
+static float distBox(vec3 e, vec3 a, vec3 b) {
+    const vec3 d(std::max(0.f, std::max(a.x - e.x, e.x - b.x)), std::max(0.f, std::max(a.y - e.y, e.y - b.y)),
+                 std::max(0.f, std::max(a.z - e.z, e.z - b.z)));
     return length(d);
 }
+static float distBox(vec3 e, const Chunk& c) { return distBox(e, cLo(c), cHi(c)); }
 static float farBox(vec3 e, const Chunk& c) {
     vec3 a = cLo(c), b = cHi(c),
          d(std::max(std::fabs(a.x - e.x), std::fabs(b.x - e.x)), std::max(std::fabs(a.y - e.y), std::fabs(b.y - e.y)),
@@ -807,6 +809,7 @@ static float farBox(vec3 e, const Chunk& c) {
     return length(d);
 }
 
+constexpr float AFAR = 100;  // metres from where on phones draw the coarse version of the landmarks
 struct Runs {
     std::vector<Range> r;
     void add(Range x) {
@@ -978,9 +981,9 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
     glBindBuffer(GL_ARRAY_BUFFER, bPick);
     glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(all.size() * sizeof(Inst)), all.data(), GL_STREAM_DRAW);
 }
-void Renderer::instances(const Program& p, bool shadow) {
+void Renderer::instances(const Program& p, bool shadow, int kinds) {
     p.set("uLod", vec2(0, 1e9f));
-    for (int t = 0; t < I_COUNT; t++)
+    for (int t = 0; t < kinds; t++)
         for (int l = 0; l < 4; l++) {
             const GpuMesh& g = props[t].lod[l];
             const Range& x = picked.lod[t][l];
@@ -1082,7 +1085,9 @@ static GpuMesh withGlass(Mesh& m) {
     return g;
 }
 
-std::vector<std::pair<float, int>> Renderer::around(const World& w, vec3 eye, float reach) const {
+std::vector<std::pair<float, int>> Renderer::around(const World& w, vec3 eye, float reach) {
+    ordered.resize(w.chunks.size(), 0);
+    weight.resize(w.chunks.size(), 0);
     std::vector<std::pair<float, int>> out;
     for (size_t c = 0; c < w.chunks.size(); c++) {
         const Chunk& k = w.chunks[c];
@@ -1099,10 +1104,21 @@ void Renderer::keep(int chunk, Mesh& m) {
     g.used = frame;
     g.bytes = m.v.size() * sizeof(Vertex) + m.i.size() * 4;
     madeBytes += g.bytes;
+    weight[size_t(chunk)] = uint32_t(g.bytes);
+}
+// Parts are taken one after the other, the nearest first. `before` adds up what they need: true while there is room for
+// all of them. Whatever lies further out is not even begun, or it would push out what is closer, which would be made
+// again at once, and so on without end.
+bool Renderer::fits(int chunk, size_t& before) const {
+    return (before += weight[size_t(chunk)] ? weight[size_t(chunk)] : LIGHT ? 3u << 20 : 6u << 20) <= q.room();
 }
 size_t Renderer::prepare(const World& w, vec3 eye) {
-    ordered.resize(w.chunks.size(), 0);
-    const auto want = around(w, eye, q.detail + (q.level < 1 ? 0.f : 90.f));
+    auto want = around(w, eye, q.detail + (q.level < 1 ? 0.f : 90.f));
+    size_t sum = 0, n = 0;
+    middle = eye;
+    while (n < want.size() && fits(want[n].second, sum)) n++;
+    want.resize(n);
+    want.erase(std::remove_if(want.begin(), want.end(), [&](auto& k) { return made.count(k.second) > 0; }), want.end());
     std::vector<Mesh> m(want.size());
     parallel(int(want.size()), [&](int k) {
         for (size_t part = 0; w.detailPart(want[size_t(k)].second, part, m[size_t(k)]); part++) {}
@@ -1116,7 +1132,10 @@ size_t Renderer::prepare(const World& w, vec3 eye) {
 }
 Chore Renderer::next(const World& w, vec3 eye) {
     // as far ahead as somebody gets while a few of them are made
-    for (auto& [d, c] : around(w, eye, q.detail + (q.level < 1 ? 60.f : 260.f))) {
+    size_t sum = 0;
+    middle = eye;
+    for (auto& [d, c] : around(w, eye, q.detail + (LIGHT ? 30.f : q.level < 1 ? 60.f : 260.f))) {
+        if (!fits(c, sum)) return nullptr;
         if (std::exchange(ordered[size_t(c)], 1)) continue;
         return [this, &w, c = c, part = size_t(0), m = std::make_shared<Mesh>()]() mutable {
             if (w.detailPart(c, part++, *m)) return true;
@@ -1133,7 +1152,7 @@ void Renderer::updateDetail(const World& w, vec3 eye, float ground, bool all) {
     std::pair<int, Mesh> t;
     for (size_t sent = madeBytes; madeBytes - sent < (6u << 20) && tray.take(t);) keep(t.first, t.second);
     auto changed = [&](float away) {  // the shadows of that place are due again, in the squares that reach so far
-        for (int k = 0; k < 3; k++)
+        for (int k = 0; k < CLOSE; k++)
             if (away < squares[k].radius * 2 + 80) squares[k].stamp = 0;
     };
     for (auto& [d, c] : around(w, eye, R)) {
@@ -1149,13 +1168,14 @@ void Renderer::updateDetail(const World& w, vec3 eye, float ground, bool all) {
             i = detail.erase(i);
         } else ++i;
     }
-    // what has not been looked at for the longest time makes room
-    const size_t room = LIGHT ? 32u << 20 : q.level > 1 ? 640u << 20 : q.level ? 384u << 20 : 96u << 20;
-    while (madeBytes > room) {
+    // what lies farthest away makes room
+    while (madeBytes > q.room()) {
         auto old = made.end();
+        float most = 0;
         for (auto i = made.begin(); i != made.end(); ++i)
-            if (!detail.count(i->first) && (old == made.end() || i->second.used < old->second.used)) old = i;
+            if (const float d = distBox(middle, w.chunks[size_t(i->first)]); d > most) most = d, old = i;
         if (old == made.end()) break;
+        if (detail.erase(old->first)) changed(distBox(eye, w.chunks[size_t(old->first)]));
         madeBytes -= old->second.bytes;
         ordered[size_t(old->first)] = 0;
         freeMesh(old->second);
@@ -1175,8 +1195,14 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
     glGetIntegerv(GL_VIEWPORT, vp);
     int budget = all ? 4 : 2;
     bool begun = false;
-    for (int k = 0; k < 4; k++, r *= k == 3 ? 6.f : 3.9f) {
-        const bool whole = r > 1100 || k == 3;
+    // A phone has only one square less: drawing the third again and again while somebody walks took it too long.
+    constexpr int LAST = LIGHT ? 2 : 3;
+    if (LIGHT) {
+        shM[3] = mat4();
+        shM[3].m[0] = 0, shM[3].m[12] = 9;  // nothing lies in there
+    }
+    for (int k = 0; k <= LAST; k++, r *= LIGHT ? 4.6f : k == 3 ? 6.f : 3.9f) {
+        const bool whole = r > 1100 || k == LAST;
         const float rad = whole ? MODEL_RADIUS + 40 : r;
         vec3 mid = whole ? vec3(0, w.ter.lo + 60, 0) : vec3(c.eye.x, ground + std::min(h, 12.f) * .5f, c.eye.z);
         const float step = rad * .12f;
@@ -1190,7 +1216,7 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
         Square& s = squares[k];
         // the widest one shows everything that throws a shadow, so it takes its time while the clock runs
         const bool fresh = s.radius == rad && length(s.centre - at) < .01f && s.stamp &&
-                           dot(s.sun, L) > (k == 3 ? .999998f : .9999999f);
+                           dot(s.sun, L) > (k == LAST ? .999998f : .9999999f);
         if (fresh || (budget <= 0 && s.radius > 0)) continue;
         budget--;
         s.radius = rad;
@@ -1227,22 +1253,33 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
         pSha.use();
         samplers(pSha);
         pSha.set("uVP", shM[k]);
+        // close by with every window sill, as it stands in the picture, further out the simple houses
+        const bool fine = k < CLOSE && !whole;
+        auto reach = [&](Runs& to, const std::vector<Slice>& in) {
+            for (const Slice& p : in)
+                if (pl.sees(p.lo, p.hi, true)) to.add({p.first, p.count});
+        };
         Runs st;
         for (int i : vis) {
             const Chunk& b = w.chunks[size_t(i)];
-            st.add(b.always);
-            if (whole || !detail.count(i)) st.add(b.far);
+            if (whole && b.alwaysAfar.empty()) st.add(b.always);
+            else if (whole)
+                for (const Range& p : b.alwaysAfar) st.add(p);
+            else reach(st, b.alwaysIn);
+            if (fine && detail.count(i)) continue;
+            if (whole) st.add(b.far);
+            else reach(st, b.farIn);
         }
         glBindVertexArray(gStat.vao);
         trisDrawn += st.draw();
-        if (!whole)
-            for (int i : vis) {
-                auto d = detail.find(i);
-                if (d != detail.end()) {
-                    glBindVertexArray(d->second.vao);
-                    glDrawElements(GL_TRIANGLES, d->second.count, GL_UNSIGNED_INT, nullptr);
-                }
-            }
+        for (int i : vis) {
+            const auto d = fine ? detail.find(i) : detail.end();
+            if (d == detail.end()) continue;
+            Runs near;
+            reach(near, d->second.in);
+            glBindVertexArray(d->second.vao);
+            trisDrawn += near.draw();
+        }
         if (close) {
             pShaI.use();
             samplers(pShaI);
@@ -1714,24 +1751,24 @@ void Renderer::solid(const World& w, const Camera& c, const Env& e, const View& 
     constexpr float RINGS[] = {8, 20, 40, 80};
     constexpr size_t LAST = sizeof RINGS / sizeof *RINGS;
     std::vector<Runs> plain(LAST + 1), fine(vis.size() * (LAST + 1));  // by ring; and by square, those close up
-    auto ring = [&](const Slice& p) {
-        const vec3 d(std::max({0.f, p.lo.x - c.eye.x, c.eye.x - p.hi.x}),
-                     std::max({0.f, p.lo.y - c.eye.y, c.eye.y - p.hi.y}),
-                     std::max({0.f, p.lo.z - c.eye.z, c.eye.z - p.hi.z}));
+    auto ring = [&](float away) {
         size_t k = 0;
-        for (const float l = length(d); k < LAST && l >= RINGS[k];) k++;
+        while (k < LAST && away >= RINGS[k]) k++;
         return k;
     };
     for (size_t n = 0; n < nearFirst.size(); n++) {
         const int i = nearFirst[n];
         const Chunk& k = w.chunks[size_t(i)];
-        const float away = distBox(c.eye, k);
-        const bool close = away < 600;  // far away it is not worth the trouble
+        const bool close = distBox(c.eye, k) < 600;  // far away it is not worth the trouble
         auto add = [&](Runs* to, size_t step, const Range& all, const std::vector<Slice>& in) {
             if (!close) return to[LAST * step].add(all);
-            for (const Slice& p : in)
-                if (!hidden.on || shows(p))
-                    to[(away < RINGS[LAST - 1] ? ring(p) : LAST) * step].add({p.first, p.count});
+            for (size_t j = 0; j < in.size(); j++) {
+                const Slice& p = in[j];
+                if (hidden.on && !shows(p)) continue;
+                const float away = distBox(c.eye, p.lo, p.hi);
+                const bool coarse = away > AFAR && &in == &k.alwaysIn && !k.alwaysAfar.empty();
+                to[ring(away) * step].add(coarse ? k.alwaysAfar[j] : Range{p.first, p.count});
+            }
         };
         add(plain.data(), 1, k.always, k.alwaysIn);
         const auto d = detail.find(i);
@@ -1753,12 +1790,25 @@ void Renderer::solid(const World& w, const Camera& c, const Env& e, const View& 
     }
     if (warm <= 3) return;
     part(P_THINGS);
-    common(pObjI, v.moved, c.eye, e, time, number);
     pick(w, vis, pl, c.eye, For::Picture, q.treeMid);
+    if (std::any_of(picked.lod, picked.lod + I_TREES,
+                    [](const Range(&t)[4]) { return t[0].count + t[1].count + t[2].count + t[3].count > 0; })) {
+        common(pTrees, v.moved, c.eye, e, time, number);
+        glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+        glEnable(GL_POLYGON_OFFSET_FILL);
+        glPolygonOffset(.5f, 2);
+        instances(pTrees, false, I_TREES);
+        glDisable(GL_POLYGON_OFFSET_FILL);
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    }
+    common(pObjI, v.moved, c.eye, e, time, number);
     instances(pObjI, false);
+    part(P_CARS);
     movers(pObjI, false);
+    part(P_PEOPLE);
     common(pFolk, v.moved, c.eye, e, time, number);
     person(pFolk, false);
+    part(P_FAR);
     common(pImp, v.moved, c.eye, e, time, number);
     pImp.set("uOrtho", 0);
     impostors(pImp);
@@ -1772,16 +1822,22 @@ void Renderer::solid(const World& w, const Camera& c, const Env& e, const View& 
     glEnable(GL_POLYGON_OFFSET_FILL);
     glPolygonOffset(2, 4);
     common(pTer, v.moved, c.eye, e, time, number);
+    auto some = [&](Runs& to, const Chunk& k, const Range& all, const std::vector<Slice>& in) {
+        if (distBox(c.eye, k) > 600) return to.add(all);
+        for (const Slice& p : in)
+            if (shows(p)) to.add({p.first, p.count});
+    };
     Runs te;
-    for (int i : vis) te.add(w.chunks[size_t(i)].terrain);
-    te.add(w.horizon);
+    for (int i : vis) some(te, w.chunks[size_t(i)], w.chunks[size_t(i)].terrain, w.chunks[size_t(i)].landIn);
+    for (const Slice& p : w.horizonIn)
+        if (pl.sees(p.lo, p.hi)) te.add({p.first, p.count});
     glBindVertexArray(gTer.vao);
     trisDrawn += te.draw();
     common(pObj, v.moved, c.eye, e, time, number);
     Runs su, ov, wa;
     for (int i : vis) {
-        su.add(w.chunks[size_t(i)].surf);
-        ov.add(w.chunks[size_t(i)].over);
+        some(su, w.chunks[size_t(i)], w.chunks[size_t(i)].surf, w.chunks[size_t(i)].surfIn);
+        some(ov, w.chunks[size_t(i)], w.chunks[size_t(i)].over, w.chunks[size_t(i)].overIn);
         wa.add(w.chunks[size_t(i)].water);
     }
     glBindVertexArray(gSurf.vao);

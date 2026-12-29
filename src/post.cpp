@@ -42,7 +42,7 @@ void Post::open(int w, int h) {
         lit.free();
         lit.size(w, h, HDR, nullptr, scene.depth);
         for (Target& t : past) t.size(w, h, HDR);
-        int a = w, b = h;
+        int a = LIGHT ? (w + 1) / 2 : w, b = LIGHT ? (h + 1) / 2 : h;
         for (Target& t : glow) {
             a = (a + 1) / 2;
             b = (b + 1) / 2;
@@ -170,7 +170,7 @@ void Post::finish(const View& v, const PostSettings& s, GLuint out, int w, int h
         pass(pDown, glow[k]);
     }
     pEye.use();
-    bindTex(0, GL_TEXTURE_2D, glow[4].tex[0]);
+    bindTex(0, GL_TEXTURE_2D, glow[LIGHT ? 3 : 4].tex[0]);
     bindTex(1, GL_TEXTURE_2D, eye[eyeTurn].tex[0]);
     pEye.set("uSrc", 0);
     pEye.set("uWas", 1);
@@ -195,6 +195,7 @@ void Post::finish(const View& v, const PostSettings& s, GLuint out, int w, int h
     pFinal.set("uGlow", 1);
     pFinal.set("uAdapt", 2);
     pFinal.set("uLook", vec4{s.exposure, s.glow, s.sharpness, s.adapt});
+    pFinal.set("uSizes", float(LEVELS));
     pFinal.set("uFrame", frame);
     pFinal.set("uNight", night);
     glBindFramebuffer(GL_FRAMEBUFFER, out);

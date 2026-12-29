@@ -82,6 +82,7 @@ private:
     std::vector<float> span;                         // half the width of a junction, 0 where only one street goes on
     std::vector<Car> all;
     bool begun = false;
+    float since = 0;  // seconds that the drivers have not looked up
     Was guestWas;
     struct Turn {
         size_t first;  // the car that goes first

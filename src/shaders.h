@@ -113,7 +113,11 @@ inline const char* const COMMON = R"GLSL(
 #else
             5;
 #endif
+#ifdef LITE
+        int n = gLeaf ? 1 : 3;
+#else
         int n = gLeaf ? 4 : TAPS;
+#endif
         for (int i = 0; i < n; i++) {
             float f = float(i), t = f * 2.399963, l = sqrt((f + .5) / float(n)) * r;
             vec2 o = vec2(cos(t), sin(t)) * l;
@@ -152,6 +156,9 @@ inline const char* const COMMON = R"GLSL(
                 break;
             }
         }
+#ifdef LITE
+        return .4;
+#endif
         if (c > 3) return .4;
         float a = grain() * 2. * PI, sum = 0., deep = 2. / length(vec3(uShM[c][0][2], uShM[c][1][2], uShM[c][2][2])),
               wide = .35 * length(vec3(uShM[c][0][0], uShM[c][1][0], uShM[c][2][0]));
@@ -190,7 +197,9 @@ inline const char* const COMMON = R"GLSL(
         float h = max(overGround(q) - .5, 0.), k = 7. * pow(min(h / 33.5, 1.), .5263);
         vec3 along = vec3(-gFace.z, 0., gFace.x) * 1.4;  // three spots along a wall: the cells of the map stay unseen
         vec4 v = seenAt(q, k);
+#ifndef LITE
         if (!gLeaf) v = (v + seenAt(q + along, k) + seenAt(q - along, k)) / 3.;
+#endif
         v += vec4(.45, .5, .5, 1.) * .06 * sat(1. - v.a * 8.);  // next to nothing known: assume a street
         v.rgb /= max(v.a, .004);
         float side = sat(v.r + 1.5708 * dot((v.gb - .5) / 1.5, vec2(N.x, -N.z))), up = pow(sat(v.r), .38), u = sat(N.y);
@@ -205,10 +214,14 @@ inline const char* const COMMON = R"GLSL(
             return b.rgb / max(b.a, .004) * (.5 - .5 * N.y);
         }
         // spread along the wall, so that the cells of the map do not show on it
+#ifdef LITE
+        vec4 b = bounceAt(q, l + 1.5);
+#else
         vec4 b = (bounceAt(q + along * 3.6, l) + bounceAt(q + along * 1.2, l) + bounceAt(q - along * 1.2, l) +
                   bounceAt(q - along * 3.6, l)) *
                  .25;
         b += bounceAt(q, l + 2.) * sat(1. - b.a * 2.5);  // between houses: ask farther around
+#endif
         return b.rgb / max(b.a, .004) * (.5 - .5 * N.y);
     }
 )GLSL"
@@ -428,7 +441,38 @@ inline const char* const COMMON = R"GLSL(
                                   )GLSL";
 
 // ---------------------------------------------------------------- buildings, streets, props (static or instanced)
+// How much of a dot a leaf covers. The picture is read finer than the dots: the blending of frames sorts it out, and
+// leaves stay apart from afar.
+inline const char* const LEAF_LIB = R"GLSL(
+    float covers(float a, vec2 d1, vec2 d2, float size) {
+        float mip = max(0., .5 * log2(max(dot(d1, d1), dot(d2, d2)) * size * size * .25));
+        a *= 1. + mip * .13;
+        return clamp((a - .42) / max(fwidth(a), 1e-3) + .5, 0., 1.);
+    }
+)GLSL";
+// Trees are drawn twice: first only how far away they are, so that of all the leaves behind one another the light is
+// worked out for the foremost alone.
+inline const char* const PRE_FS = R"GLSL(
+    in vec2 vUV;
+    in vec4 vC;
+    flat in int vMat;
+    flat in vec4 vI;
+    uniform sampler2DArray uLeaf;
+    uniform float uFrame;
+    void main() {
+        float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * uFrame, vec2(.06711056, .00583715))));
+        if (vI.y != 0. && (fract(grain + .37) < abs(vI.y)) == (vI.y > 0.)) discard;
+        if (vMat != 44) return;
+        vec2 d1 = dFdx(vUV), d2 = dFdy(vUV);
+        float leaf = floor(floor(vC.a * 255. + .5) + .5),
+              a = covers(textureGrad(uLeaf, vec3(vUV, leaf), d1 * .5, d2 * .5).a, d1, d2,
+                         float(textureSize(uLeaf, 0).x));
+        if (a < .1 || (a < .999 && a <= grain * .98 + .01)) discard;  // as in OBJ_FS
+    })GLSL";
 inline const char* const OBJ_VS = R"GLSL(
+#ifdef INST
+    invariant gl_Position;
+#endif
     layout(location = 0) in vec3 aP;
     layout(location = 1) in uvec4 aN;  // facing and material in one: Apple's chips first copy what begins at an odd
                                        // byte
@@ -505,7 +549,9 @@ inline const char* const OBJ_VS = R"GLSL(
                     bool wheel = aM == 66u;
                     vec3 up = wheel ? vec3(.4232, .906, 0) : vec3(.3192, .9477, 0),
                          q = p - uColumn - (wheel ? vec3(0) : vec3(.258, .02, p.z < uColumn.z ? -.083 : .083));
-                    float a = wheel ? (code - 128. * lamps) * uTurns.x : p.z < uColumn.z ? uTurns.y : uTurns.z,
+                    float a = wheel             ? (code - 128. * lamps) * uTurns.x
+                              : p.z < uColumn.z ? uTurns.y
+                                                : uTurns.z,
                           ca = cos(a) - 1., sa = sin(a), u = dot(q, up), m = dot(n, up);
                     p += up * (u * ca - q.z * sa) + vec3(0, 0, u * sa + q.z * ca);
                     n += up * (m * ca - n.z * sa) + vec3(0, 0, m * sa + n.z * ca);
@@ -1250,10 +1296,8 @@ inline const char* const OBJ_FS = R"GLSL(
             float brakes = step(1.5, mod(vI.w, 4.)), back = step(3.5, vI.w);
             if (vC.r > .3 && vC.g < .1 && a8 > 243.) {  // the lamp in the roof burns for the brakes only
                 float k = a8 == 246. ? alb.r * 1.3 : vC.r - .3;
-                emi = vec3(1., .008, .004) * k *
-                      (.6 * uNight * step(.5, abs(a8 - 244.)) + brakes * mix(3.2, 1.8, uNight));
-            }
-            else if (a8 == 240. && vC.b > .7) emi = vec3(2.4) * back;
+                emi = vec3(1., .008, .004) * k * (.6 * uNight * step(.5, abs(a8 - 244.)) + brakes * mix(3.2, 1.8, uNight));
+            } else if (a8 == 240. && vC.b > .7) emi = vec3(2.4) * back;
             else if (a8 == 180. && vC.r > .9) emi = vec3(1.6, 1.7, 1.8);
         }
 #endif
@@ -1285,7 +1329,8 @@ inline const char* const OBJ_FS = R"GLSL(
         ao = mix(.3, 1., open);
     }
     else if (vM == 56) {
-        // tyres: red tells how dark they are, blue how far a point is from the rim to the tread, alpha where along the round
+        // tyres: red tells how dark they are, blue how far a point is from the rim to the tread, alpha where along the
+        // round
         float h = vC.b, u = vC.a, fine = 1. - sat(fwidth(u) * 90. - .3), id = floor(u * 84.), t = fract(u * 84.),
               arc = fract(u * 2.);
         gloss = .16;
@@ -1293,7 +1338,8 @@ inline const char* const OBJ_FS = R"GLSL(
         alb *= mix(1., .3, ss(.15, .1, abs(fract(u * 62.) - .5)) * ss(.8, .85, h) * fine);
         alb *= 1. - .4 * fine * (ss(.02, .008, abs(h - .27)) + ss(.02, .008, abs(h - .72)));
         float letter = ss(.4, .43, h) * ss(.63, .6, h) * step(.06, arc) * step(arc, .4) * step(.3, h21(vec2(id, 7.))) *
-                       step(.15, t) * step(t, .85) * step(.25, abs(fract(h * 9. + h21(vec2(id, 3.)) * 2.) - .5) + step(t, .4));
+                       step(.15, t) * step(t, .85) *
+                       step(.25, abs(fract(h * 9. + h21(vec2(id, 3.)) * 2.) - .5) + step(t, .4));
         alb += .012 * letter * fine;
         gloss += .12 * letter * fine;
     }
@@ -1320,12 +1366,8 @@ inline const char* const OBJ_FS = R"GLSL(
     }
     else if (vM == 44) {  // leaves
         float leaf = floor(a8 + .5);
-        // read finer than the dots of the picture: the blending of frames sorts it out, and leaves stay apart from afar
         vec4 t = textureGrad(uLeaf, vec3(vUV, leaf), d1 * .5, d2 * .5);
-        float size = float(textureSize(uLeaf, 0).x),
-              mip = max(0., .5 * log2(max(dot(d1, d1), dot(d2, d2)) * size * size * .25));
-        alpha = t.a * (1. + mip * .13);
-        alpha = sat((alpha - .42) / max(fwidth(alpha), 1e-3) + .5);
+        alpha = covers(t.a, d1, d2, float(textureSize(uLeaf, 0).x));
         if (alpha < .1) discard;
         int tone = int(vC.b * 255. / 16. + .5);
         if (tone < 15)  // clipped hedges in other colours, flowers
@@ -1440,11 +1482,12 @@ inline const char* const FOLK_VS = R"GLSL(
     layout(location = 5) in vec4 iA;  // feet, direction
     layout(location = 6) in vec4 iB;  // row of the bones, size, width, the number
     uniform mat4 uVP;
-    uniform sampler2D uMoves;  // three rows of every bone's matrix; everybody has a line, and further on one of the picture before
+    uniform sampler2D
+        uMoves;  // three rows of every bone's matrix; everybody has a line, and further on one of the picture before
 #ifndef DARK
     layout(location = 7) in vec4 iC;  // feet and direction in the picture before
     layout(location = 8) in vec2 aT;
-    layout(location = 9) in vec4 iTop;     // how garments and hair are dyed: roots of the colour, how much
+    layout(location = 9) in vec4 iTop;  // how garments and hair are dyed: roots of the colour, how much
     layout(location = 10) in vec4 iBottom;
     layout(location = 11) in vec4 iHair;
     layout(location = 12) in vec4 iSkin;
@@ -1473,7 +1516,8 @@ inline const char* const FOLK_VS = R"GLSL(
 #ifdef BEFORE
             q2 += vec3(dot(texelFetch(uMoves, ivec2(b, row + BEFORE), 0), p),
                        dot(texelFetch(uMoves, ivec2(b + 1, row + BEFORE), 0), p),
-                       dot(texelFetch(uMoves, ivec2(b + 2, row + BEFORE), 0), p)) * aW[k];
+                       dot(texelFetch(uMoves, ivec2(b + 2, row + BEFORE), 0), p)) *
+                  aW[k];
 #endif
         }
         vec3 wide = vec3(iB.z, 1, iB.z) * iB.y, q = vec3(dot(m0, p), dot(m1, p), dot(m2, p)) * wide;
@@ -1529,7 +1573,7 @@ inline const char* const FOLK_FS = R"GLSL(
 #else
             if (edge < grain() * .98 + .01) discard;
 #endif
-            if (dot(N, V) < 0.) N = -N;  // strands have two sides
+            if (dot(N, V) < 0.) N = -N;                                   // strands have two sides
         } else if (dot(F, V) * dot(F, N) < 0. && dot(N, V) < .1) N = -N;  // inside a sleeve
         gFace = N;
         float far = distance(P, uEye), a = t.a;
@@ -1570,7 +1614,7 @@ inline const char* const FOLK_FS = R"GLSL(
         c += alb * gLight * (1. - skin) * (vPart == 5 ? 0. : .35) * pow(1. - nv, 3.) * ao;  // the nap of cloth and hair
         c += alb * vec3(.62, .16, .07) * uSunCol * gSunlit * skin * .5 * ss(0., .2, nl) *
              ss(.7, .1, nl);  // light that went through skin
-        if (vPart == 4) {  // light finds its way through hair, also to the side that lies in the shade of the head
+        if (vPart == 4) {     // light finds its way through hair, also to the side that lies in the shade of the head
             gSky *= .35;
             float back = max(-dot(N, uSun), 0.) * .4 + pow(sat(dot(-V, uSun)), 3.) * .5;
             if (uSunCol.g > .0004 && back > .02)

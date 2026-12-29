@@ -1224,7 +1224,10 @@ struct App {
         const bool rests = !fly && length(cam.eye - lookedFrom) < 1e-3f;
         lookedFrom = cam.eye;
         const double left = pace.limit ? 1. / pace.limit - workMs / 1000 - .004 : 0;
-        const double until = clockTime() + (rests ? clampv(left, .0035, .01) : walks() ? .0035 : .007);
+        const double until = clockTime() + (LIGHT     ? rests ? .004 : .002
+                                            : rests   ? clampv(left, .0035, .01)
+                                            : walks() ? .0035
+                                                      : .007);
         crew.work(until - clockTime());
         while (crew.idle() && clockTime() < until) {
             Chore c = h < 60 ? world.solid.next(at, 70) : nullptr;  // whoever walks needs that first of all
@@ -1573,12 +1576,18 @@ struct App {
             l = (r.text.width(l + end, 11 * ui) > room ? head : l) + end;
             r.ui.text((float(fbW) - r.text.width(l, 11 * ui)) / 2, 44 * ui, 11 * ui, l, Color(255, 255, 255), .35f);
             if (r.cardMs > 0) {
-                const char* const PART[Renderer::PARTS] = {
-                    tr("Shadows", "Sombras"),  tr("mirror", "espelho"),
-                    tr("houses", "casas"),     tr("trees, cars, people", "árvores, carros, pessoas"),
-                    tr("grass", "relva"),      tr("ground", "chão"),
-                    tr("sky", "céu"),          tr("air", "ar"),
-                    tr("finish", "acabamento")};
+                const char* const PART[Renderer::PARTS] = {tr("Shadows", "Sombras"),
+                                                           tr("mirror", "espelho"),
+                                                           tr("houses", "casas"),
+                                                           tr("trees, things", "árvores, coisas"),
+                                                           tr("cars", "carros"),
+                                                           tr("people", "pessoas"),
+                                                           tr("far trees", "árvores ao longe"),
+                                                           tr("grass", "relva"),
+                                                           tr("ground", "chão"),
+                                                           tr("sky", "céu"),
+                                                           tr("air", "ar"),
+                                                           tr("finish", "acabamento")};
                 std::string s;
                 for (int k = 0; k < Renderer::PARTS; k++)
                     s += (k ? ", " : "") + fmt("%s %.1f", PART[k], double(r.partMs[k]));
@@ -1597,6 +1606,40 @@ struct App {
     double workMs = 0;  // of this program in a frame, without the graphics card
     double fps = 0, countFrom = 0;
     int counted = 0;  // pictures since then
+    // On a phone moving smoothly comes first: whenever it falls behind the screen the picture gets a little softer,
+    // down to half of the dots across, and after a while of keeping up a little sharper again. Phones do not tell how
+    // long the graphics card works, so this goes by the pictures themselves.
+    void smooth(double v) {
+        const double goal = std::min(pace.limit ? pace.limit : 60, pace.screen() ? pace.screen() : 60);
+        if (v < goal * .88) {
+            quick = 0;
+            if (patience > 0) patience--;
+            else if (helps > 0 && v < helps * 1.06) {  // fewer dots did not help, so it is something else
+                share = sharper;
+                patience = pause;
+                pause = std::min(pause * 2, 240);
+                helps = 0;
+            } else if (share > .5f) {
+                if (share > settled) most = std::max(settled, .5f);  // it had just become sharper
+                helps = v;
+                sharper = share;
+                share = std::max(.5f, share * clampv(float(std::sqrt(v / goal)), .74f, .93f));
+            }
+        } else {
+            helps = 0;
+            if (patience > 0) patience--;
+            if (v > goal * .96 && share < most && ++quick > 6) {
+                settled = share;
+                share = std::min(most, share * 1.1f);
+                quick = 0;
+            }
+            most = std::min(1.f, most + .002f);  // elsewhere there may be less to draw
+        }
+        r.sharp = base * share;
+    }
+    double helps = 0;                // pictures a second before the last step down
+    float sharper = 1, settled = 1;  // the share before that; and the last one that it kept up with
+    int patience = 0, pause = 20;    // times to look on; the next time that nothing helps
     // Draws fewer pixels when the graphics card cannot keep up, and more again when it can. Where the card tells how
     // long a picture takes, that decides: a window in the background is slow as well, but not for that reason.
     double paceFrom = 0, paceLast = 0;
@@ -1613,10 +1656,11 @@ struct App {
             return;
         }
         paceFrames++;
-        if (now - paceFrom < 2.5) return;
+        if (now - paceFrom < (LIGHT ? 1.5 : 2.5)) return;
         const double v = paceFrames / (now - paceFrom);
         paceFrom = now;
         paceFrames = 0;
+        if (LIGHT) return smooth(v);
         const bool modest = r.q.level < 1;
         // Who asks for more pictures than usual gets them, if need be somewhat softer ones.
         const int asked = page > 0 && pace.screen() ? std::min(pace.limit, pace.screen()) : pace.limit;

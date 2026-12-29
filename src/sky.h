@@ -27,7 +27,7 @@ public:
 private:
     Program pCloud{"clouds"}, pEnv{"light of the sky"}, pShade{"shadows of clouds"}, pSky{"sky"};
     GLuint vol = 0, lut = 0, noise = 0, pano[3] = {0, 0, 0}, fPano[3] = {0, 0, 0}, fEnv = 0, fShade = 0, vEmpty = 0;
-    int pw = 3072, ph = 640, marches = 64, slice = 0, cycle = 96, made = 0;
+    int pw = 3072, ph = 640, marches = 64, slice = 0, cycle = 96, made = 0, shadeAge = 0;
     int was = 0, now = 1, next = 2;  // panoramas: the one that fades out, the one that fades in, the one being drawn
     bool settled = false;            // nothing to fade between
     vec3 lutSun, cloudSun;
