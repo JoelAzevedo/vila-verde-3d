@@ -740,6 +740,13 @@ inline const char* const OBJ_FS = R"GLSL(
         float rim = ss(.022, .0, abs(young - .507)) + ss(.022, .0, abs(old - .582));
         alb = k * (.96 + .22 * lum(t.rgb)) * (1. - .26 * min(rim, 1.));
         gloss = .16;
+        if (a8 < 60.) {  // the bark of birches: white, with dark bands across and black scars
+            float band = textureLod(uNoise, vec2(vUV.x * .3, P.y * 1.9), 0.).r,
+                  scar = textureLod(uNoise, vec2(vUV.x * .55 + .3, P.y * .5), 0.).g;
+            k = mix(vec3(.7, .69, .66), vec3(.56, .52, .47), ss(.4, .7, a));
+            k = mix(k, vec3(.075, .065, .06), max(ss(.6, .66, band) * .75, ss(.64, .7, scar)));
+            alb = k * (.92 + .22 * lum(t.rgb));
+        }
     }
     if (vM == 4) {  // asphalt: fine cracks, tones that change over some metres, bleached by the sun
         vec2 q = vUV + (vec2(n3, n2) - .5) * 1.6;

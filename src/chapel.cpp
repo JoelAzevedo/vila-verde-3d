@@ -246,7 +246,8 @@ void pillar(const Site& s, float up) {  // square post, waisted cap and a ball o
 void World::raiseYard() {
     const vec2 mid = centroid(YARD);
     if (!in(mid)) return;
-    const float z = ter.at({41.5f, -6}) + .72f;
+    const float z = levelOf(YARD, 2.2f) - .03f;
+    standFree(YARD, 3.4f);
     ter.decks.push_back({YARD, mid, 22, z});
     ter.each(mid - vec2(24, 24), mid + vec2(24, 24), [&](vec2 p, float& h) {
         if (inside(YARD, p)) h = std::min(h, z - .18f);

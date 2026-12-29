@@ -10,6 +10,8 @@ pictures and films made with it has to keep the credits of this list.
 | `data/buildings.geojson` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | [Overture Maps Foundation](https://overturemaps.org), with data from Microsoft ML Buildings |
 | `data/landuse.geojson` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Carta de Uso e Ocupação do Solo 2025, © [Direção-Geral do Território](https://www.dgterritorio.gov.pt); cut and simplified |
 | `data/traced.geojson` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Joel Azevedo, drawn by eye over the orthophoto of 2025, © [Direção-Geral do Território](https://www.dgterritorio.gov.pt), CC BY 4.0 |
+| `data/ground.bin` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Digital terrain model of the laser survey (LiDAR) of mainland Portugal, © [Direção-Geral do Território](https://cdd.dgterritorio.gov.pt), read from the tiles of [Mapterhorn](https://mapterhorn.com); put on a coarser grid, lowered by 16 cm |
+| `data/heights.csv` | MIT, like the program | Read by eye from public planning documents of the [town council of Vila Verde](https://www.cm-vilaverde.pt) |
 | `data/relief_near.asc` | Free to use with this credit | EU-DEM v1.1, produced with funding by the European Union, © European Union, Copernicus Land Monitoring Service, European Environment Agency (EEA) |
 | `data/relief_mid.asc`, `data/relief_far.asc` | Public domain | NASA SRTM |
 | `data/textures/` | [CC0](https://creativecommons.org/publicdomain/zero/1.0/); bark and twigs MIT | [ambientCG](https://ambientcg.com); bark and twigs from [ez-tree](https://github.com/dgreenheck/ez-tree), notice below |

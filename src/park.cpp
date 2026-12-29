@@ -4,6 +4,7 @@
 // worked out from street-level pictures of 2024 and 2026 by the angle under which each part is seen, see docs/DATA.md.
 #include "carve.h"
 #include "facade.h"
+#include "front.h"
 #include "models.h"
 
 namespace vv {
@@ -885,7 +886,7 @@ void cable(const World& w, const Drawn& d, Mesh& m, bool detail) {  // slim post
 }  // namespace
 
 bool isStanding(const Drawn& d) {
-    for (const char* k : {"monument", "cable", "shrubs", "lilies", "flowers", "hedge", "platform"})
+    for (const char* k : {"monument", "cable", "shrubs", "lilies", "flowers", "hedge", "platform", "steps"})
         if (d.kind == k) return true;
     return false;
 }
@@ -922,7 +923,47 @@ void placeModel(Mesh& m, const std::string& model, vec2 p, float turn, float z, 
     else if (model == "smart bench") smartBench(s);
 }
 
+// Steps all along the edge of a terrace: the line is that edge, with the terrace on its left. Each lies `tread` metres
+// further out and `rise` lower than the one before, `count` of them down to the ground; they meet where the line turns.
+static void broadSteps(const Drawn& d, Mesh& m, bool detail) {
+    if (d.r.size() < 2) return;
+    const Face f = faceOf(d.f->get("look").empty() ? "granite #b9b4a8" : d.f->get("look"));
+    const float top = d.f->num("top", 0), rise = d.f->num("rise", .165f), tread = d.f->num("tread", .33f);
+    const int n = int(d.f->num("count", 6));
+    auto line = [&](float out) {
+        std::vector<vec2> l;
+        for (size_t i = 0; i < d.r.size(); i++) l.push_back(d.r[i] - miter(d.r, i) * out);
+        return l;
+    };
+    for (int k = 0; k < n; k++) {
+        const float z = top - rise * float(k);
+        const auto in = line(k ? tread * float(k - 1) - .04f : -.32f), out = line(tread * float(k));
+        const Color c = f.c.scale(k & 1 ? .97f : 1.03f);
+        float s = 0;
+        for (size_t i = 0; i + 1 < d.r.size(); i++) {
+            const vec2 a = out[i], b = out[i + 1], u = normalize(b - a), o = perpR(u);
+            const float L = length(b - a);
+            m.quad(toWorld(a, z), toWorld(b, z), toWorld(in[i + 1], z), toWorld(in[i], z), {0, 1, 0}, f.mat, c, {s, 0},
+                   {s + L, tread});
+            // the slab stands out a little over the dark joint below it
+            m.quad(toWorld(a, z - .11f), toWorld(b, z - .11f), toWorld(b, z), toWorld(a, z), {o.x, 0, -o.y}, f.mat, c,
+                   {s, z - .11f}, {s + L, z});
+            const vec2 e = o * -.03f;
+            m.quad(toWorld(a + e, z - rise - .12f), toWorld(b + e, z - rise - .12f), toWorld(b + e, z - .11f),
+                   toWorld(a + e, z - .11f), {o.x, 0, -o.y}, f.mat, c.scale(.62f), {s, z - rise}, {s + L, z - .11f});
+            for (float t = .7f + .45f * float(k % 3); detail && t < L - .1f; t += 1.5f) {  // joints from slab to slab
+                const vec2 q = a + u * t, w = u * .005f, x = o * .004f;
+                m.quad(toWorld(q - w + x, z - .11f), toWorld(q + w + x, z - .11f), toWorld(q + w + x, z),
+                       toWorld(q - w + x, z), {o.x, 0, -o.y}, M_PLAIN, f.c.scale(.42f), {0, 0}, {1, 1});
+                m.quad(toWorld(q - w, z + .003f), toWorld(q + w, z + .003f), toWorld(q + w - o * tread, z + .003f),
+                       toWorld(q - w - o * tread, z + .003f), {0, 1, 0}, M_PLAIN, f.c.scale(.5f), {0, 0}, {1, 1});
+            }
+            s += L;
+        }
+    }
+}
 void meshStanding(const World& w, const Drawn& d, Mesh& m, bool detail) {
+    if (d.kind == "steps") return broadSteps(d, m, detail);
     if (d.kind == "cable") return cable(w, d, m, detail);
     if (d.kind == "shrubs") return shrubs(w, d, m, detail);
     if (d.kind == "lilies") return lilies(w, d, m, detail);

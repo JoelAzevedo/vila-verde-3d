@@ -13,6 +13,8 @@
 //   gates  "12:3.2 solid #efefe9 1.9 arch; 40:1 bars #222"   metres along the line, width, leaf, colour, height
 //   foot   "#a9a498 .25"                                     strip of stone at the foot: colour and height
 //   slots  "5:14 .45 .2 .36 .8"                              from, to; step, width, height of the holes, their sill
+//   top    "84.95 83.5"                                  heights above the sea of the wall at its two ends, if its
+//                                                            top does not follow the ground
 //   over   "r 1.3 .8 green"                                  brambles or vines that lean over the wall: to the left or
 //                                                            right of the line, how high above it, how far down, plant
 #include "front.h"
@@ -34,6 +36,7 @@ struct Fence {
     Color capC{204, 200, 190}, railC{52, 55, 57}, postC{52, 55, 57};
     std::string plant = "green", iron;
     float foot = 0, chain = 0, over = 0, hang = .5f, lean = 0;
+    std::vector<float> top;
     int leaf = 15;
     Color footC{169, 164, 152}, chainC{92, 92, 86};
     std::vector<std::array<float, 6>> slots;
@@ -84,6 +87,8 @@ Fence fenceOf(const GeoFeature& g) {
     numbers("foot");
     if (n.size() > 0) f.foot = n[0];
     for (auto& w : words(g.get("foot"), ' ')) isColour(w, f.footC);
+    numbers("top");
+    f.top = n;
     numbers("over");
     if (n.size() > 0) f.over = n[0];
     if (n.size() > 1) f.hang = n[1];
@@ -226,13 +231,18 @@ void meshFence(const World& w, const Drawn& d, Mesh& m, bool detail) {
         float s = 0;
         for (size_t i = 0; i + 1 < d.r.size(); i++) bend.push_back(s += length(d.r[i + 1] - d.r[i]));
     }
+    auto height = [&](vec2 p, float s) {
+        if (f.top.empty()) return ground(p);
+        return lerp(f.top.front(), f.top.back(), clampv(s / std::max(total, .1f), 0.f, 1.f)) - f.h -
+               (f.h > 0 ? f.cap : 0.f);
+    };
     auto run = [&](float from, float to) {
         for (float s = from; s < to - .03f;) {
             float e = std::min(to, s + 3.f);
             for (float b : bend)
                 if (b > s + .02f && b < e) e = b;
             const vec2 a = at(s + .001f), b = at(e - .001f);
-            const float za = ground(a), zb = ground(b), L = length(b - a);
+            const float za = height(a, s), zb = height(b, e), L = length(b - a);
             const vec2 dir = normalize(b - a), n = perpR(dir);
             const bool first = s <= from + .01f, last = e >= to - .01f;
             if (f.h > 0) {

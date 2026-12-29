@@ -4,6 +4,7 @@
 #include "carve.h"
 #include "facade.h"
 #include "figures.h"
+#include "front.h"
 #include "models.h"
 #include "text.h"
 
@@ -14,9 +15,16 @@ static vec2 at(float u, float v) { return EAST * v - SOUTH * u; }      // u nort
 static const vec2 KERB = at(-40, 18.5f);  // on the western kerb of the avenue, a straight line along SOUTH
 static const float LIFT = .13f;           // the slabs lie as high as a kerb
 // the edge towards the lower streets in the west, held by a wall
-static const Ring WEST = {{-31, 7.5f},      {-35.1f, 5.2f},   {-36, 0},         {-38.5f, -8},
-                          {-39.75f, -11},   {-42, -15.5f},    {-43.5f, -18},    {-36.6f, -21.9f},
-                          {-28.2f, -24.1f}, {-32.5f, -36.1f}, {-35.5f, -43.5f}, {-37.2f, -48.4f}};
+// The way down to the car park under the square lies below its western corner. One wall of concrete holds the slabs
+// above the way in, carries a shelter and goes along the stairs beside it: u runs along it from the corner, `out` away
+// from it.
+static const Wall DOWN({-42.8f, -17}, {-27.44f, -21.49f});
+static const float MOUTH = 7.7f, LANDING = 14.95f, STAIRS = 1.35f, PARAPET = 1.6f;
+static const Ring WEST = {{-31, 7.5f},     {-35.1f, 5.2f},   {-36, 0},
+                          {-38.5f, -8},    {-39.75f, -11},   {-42, -15.5f},
+                          DOWN.a,          DOWN.at(LANDING), DOWN.at(LANDING, PARAPET),
+                          {-28.1f, -23},   {-32.5f, -36.1f}, {-35.5f, -43.5f},
+                          {-37.2f, -48.4f}};
 // where the slabs meet the setts of the square in the north, on one level
 static const Ring NORTH = {{-28.2f, 12.7f}, {-20.7f, 12},   {-19.2f, 15.5f},
                            {-9.8f, 12.6f},  {-8.6f, 15.2f}, {15.6f, 7.9f}};
@@ -37,37 +45,71 @@ static float along(const Ring& r, vec2 p) {  // distance to an open line
 }
 
 // ---------------------------------------------------------------- the ground
+// The slabs lie on a surface that rises and falls by a hand's breadth. It comes from the laser survey, evened out over
+// some metres, and goes on beyond the edge as it lies there.
+static const vec2 SLAB(-14, -46);  // the middle of the grid that holds it
+static const int SLABS_N = 25;     // points on each side of the middle one
+static const float SLAB_CELL = 4;
 float World::platform(vec2 p) const {
-    const vec2 q = p - KERB;
-    const float x = clampv((dot(q, SOUTH) + 60) / 5, 0.f, float(avenue.size()) - 1.001f);
-    const size_t i = size_t(x);
-    // away from the avenue it rises before the town hall, in steps nobody notices, and falls beside the library
-    static const vec2 RISE[] = {{0, 0}, {6, -.05f}, {12, .08f}, {29, .31f}, {39, .36f}, {60, .4f}};
-    const float d = clampv(-dot(q, EAST), 0.f, 59.9f);
-    size_t k = 0;
-    while (d > RISE[k + 1].x) k++;
-    const float rise = lerp(RISE[k].y, RISE[k + 1].y, (d - RISE[k].x) / (RISE[k + 1].x - RISE[k].x));
-    return lerp(avenue[i], avenue[i + 1], x - float(i)) + lerp(-.009f * d, rise, smoothst(-15, 15, dot(q, SOUTH)));
+    const float x = clampv((p.x - SLAB.x) / SLAB_CELL + SLABS_N, 0.f, 2 * SLABS_N - .001f),
+                y = clampv((p.y - SLAB.y) / SLAB_CELL + SLABS_N, 0.f, 2 * SLABS_N - .001f);
+    const int i = int(x), j = int(y), n = 2 * SLABS_N + 1;
+    const float *q = &slab[size_t(j * n + i)], u = x - float(i), v = y - float(j);
+    return lerp(lerp(q[0], q[1], u), lerp(q[n], q[n + 1], u), v) - LIFT;
 }
 float World::floorAt(vec2 p) const {
-    if (!avenue.empty() && length(p - vec2(-14, -46)) < 78 && inside(plaza, p)) return platform(p) + LIFT;
-    if (const Terrain::Deck* d = ter.deckAt(p)) return d->z + .03f;
+    if (!slab.empty() && length(p - vec2(-14, -46)) < 78 && inside(plaza, p)) return platform(p) + LIFT;
+    if (const Terrain::Deck* d = ter.deckAt(p)) return d->at(p) + .03f;
     return ter.at(p);
 }
 // Pavements that are held by walls above the street, and stairwells let into the ground ("terrace" and "pit" in
 // data/traced.geojson). `level` is their height above the sea.
+// A slope let into the ground beside a street: the grid is too wide to follow its wall. The street keeps its height
+// right up to it, the ground on the other sides stays as it is.
+void World::keepBeside(const Terrain::Deck& k) {
+    std::vector<std::pair<float*, float>> now;
+    const vec2 reach(k.rad + 2.6f, k.rad + 2.6f);
+    ter.each(k.c - reach, k.c + reach, [&](vec2 p, float& h) {
+        const bool in = inside(k.r, p);
+        float best = in ? 9.f : 2.6f;
+        vec2 foot, n;
+        for (size_t i = 0; i < k.r.size(); i++) {
+            float t;
+            const vec2 a = k.r[i], b = k.r[(i + 1) % k.r.size()];
+            const float d = distToSegment(p, a, b, &t);
+            if (d < best) best = d, foot = mix(a, b, t), n = perpR(normalize(b - a));
+        }
+        if (n.x == 0 && n.y == 0) return;
+        const vec2 out = foot + n * 2.3f;
+        if (inside(plaza, out)) return;
+        if (const float z = ter.at(out); z > k.at(foot) + .3f) now.push_back({&h, z});
+        else if (in || best < .6f) now.push_back({&h, k.at(p) + .03f});  // where it begins, the two meet
+    });
+    for (auto& [h, z] : now) *h = z;
+}
 void World::raiseDrawn() {
     for (const char* kind : {"pit", "terrace"})  // a stairwell may be inside a terrace, so it comes first
         for (auto& d : drawn) {
             if (d.kind != kind || d.r.size() < 3) continue;
             Terrain::Deck k{d.r, d.c, .1f, d.f->num("level", ter.at(d.c)), d.kind == "pit", true};
+            if (vec2 t; std::sscanf(d.f->get("tilt").c_str(), "%f %f", &t.x, &t.y) == 2)
+                k.tilt = t * .01f, k.walls = k.pit;
+            k.kerb = d.f->num("kerb", k.kerb);
+            if (const std::string look = d.f->get("look"); !look.empty() && !k.pit) {
+                const Face f = faceOf(look);
+                k.mat = f.mat, k.colour = f.c;
+            }
             makeCCW(k.r);
             for (vec2 p : k.r) k.rad = std::max(k.rad, length(p - k.c) + .1f);
             ter.decks.push_back(k);
-            if (k.pit) continue;
+            if (k.pit) {
+                if (k.walls) keepBeside(k);
+                continue;
+            }
             ter.each(k.c - vec2(k.rad, k.rad), k.c + vec2(k.rad, k.rad), [&](vec2 p, float& h) {
-                if (length(p - k.c) < k.rad && inside(k.r, p)) h = std::min(h, k.z - .03f);
+                if (length(p - k.c) < k.rad && inside(k.r, p)) h = std::min(h, k.at(p) - .03f);
             });
+            standFree(k.r, 2.6f);
         }
 }
 void World::raisePlaza() {
@@ -77,21 +119,51 @@ void World::raisePlaza() {
     for (size_t i = WEST.size(); i-- > 0;) plaza.push_back(WEST[i]);
     plaza.insert(plaza.end(), NORTH.begin(), NORTH.end());
     makeCCW(plaza);
-    avenue.clear();
-    for (int k = 0; k <= 36; k++) avenue.push_back(ter.at(KERB + SOUTH * (float(k) * 5 - 60) + EAST * 2.f));
-    for (int it = 0; it < 3; it++)
-        for (size_t i = 1; i + 1 < avenue.size(); i++) avenue[i] = (avenue[i - 1] + 2 * avenue[i] + avenue[i + 1]) / 4;
+    // what the survey saw of beds, stairs and people on the square does not count
+    std::vector<vec3> seen;
+    for (float y = -112; y < 20; y += 2)
+        for (float x = -56; x < 28; x += 2)
+            if (const vec2 p(x, y); inside(plaza, p) && distToRing(plaza, p) > 1 && along(WEST, p) > 3)
+                if (const float z = bare(p); z > 80.2f && z < 81.7f) seen.push_back({x, y, z});
+    slab.clear();
+    if (seen.empty()) return;
+    for (int turn = 0; turn < 3; turn++) {
+        std::vector<float> now;
+        for (int j = -SLABS_N; j <= SLABS_N; j++)
+            for (int i = -SLABS_N; i <= SLABS_N; i++) {
+                const vec2 p = SLAB + vec2(float(i), float(j)) * SLAB_CELL;
+                double sum = 0, all = 1e-30;
+                for (vec3 q : seen) {
+                    const vec2 o = vec2(q.x, q.y) - p;
+                    double w = std::exp(-double(dot(o, o)) / 40) + 1e-4 * std::exp(-double(dot(o, o)) / 900) + 1e-12;
+                    if (turn && std::fabs(platform({q.x, q.y}) + LIFT - q.z) > (turn > 1 ? .08f : .16f)) w *= 1e-3;
+                    sum += w * double(q.z), all += w;
+                }
+                now.push_back(float(sum / all));
+            }
+        slab = now;
+    }
     ter.each(vec2(-109, -141), vec2(81, 49), [&](vec2 p, float& h) {
         if (length(p - vec2(-14, -46)) > 95) return;
         const float d = distToRing(plaza, p), w = along(WEST, p), n = along(NORTH, p),
                     z = platform(p) + (LIFT - .02f) * (1 - smoothst(3.6f, 9, n));
         if (inside(plaza, p)) h = w < 7.2f ? std::min(h, z - .1f) : z;
-        else if (d < 9 && w > d + .5f) h = lerp(z, h, smoothst(0, 9, d));
+        else if (d < 2.6f && w > d + .5f) h = lerp(z, h, smoothst(0, 2.6f, d));
+        // what the survey saw of the stairs beside the way down is drawn step by step
+        const float u = dot(p - DOWN.a, DOWN.d), out = dot(p - DOWN.a, DOWN.n);
+        if (u > 3 && u < 17.5f && out > -4 && out < 2.8f) h = std::min(h, 77.6f - .3f * std::max(0.f, u - MOUTH));
     });
+    // the garden beside the way down is level right up to the wall of the square
+    Ring strip(WEST.end() - 4, WEST.end());
+    for (size_t i = 4; i-- > 0;) strip.push_back(strip[i] + vec2(8, -2.4f));
+    makeCCW(strip);
+    standFree(strip, 2.8f);
 }
 // The ground as it would be if the square went on beyond its edge: what lies on it is draped over this.
 Terrain World::deck() const {
     Terrain t = ter;
+    t.decks.erase(std::remove_if(t.decks.begin(), t.decks.end(), [](const Terrain::Deck& d) { return d.walls; }),
+                  t.decks.end());
     t.each(vec2(-109, -141), vec2(81, 49), [&](vec2 p, float& h) {
         if (length(p - vec2(-14, -46)) > 95 || (!inside(plaza, p) && distToRing(plaza, p) > 7.5f)) return;
         h = platform(p);
@@ -355,6 +427,154 @@ static void raisedText(Mesh& m, const std::vector<Letter>& s, const Wall& q, flo
             rim(p.outer);
             for (auto& r : p.holes) rim(r);
         }
+}
+
+// ---------------------------------------------------------------- the way down to the car park
+// Read from three street pictures of May 2024, the aerial photo of 2025 and the laser survey. Heights are metres above
+// the sea; `top` is that of the slabs above the way in.
+static void wayDown(const World& w, Mesh& m, float top) {
+    const Wall& q = DOWN;
+    const Color wall(204, 201, 193), dim(150, 148, 142), worn(150, 144, 136), dark(20, 20, 21), joint(150, 146, 138),
+        rail(214, 216, 214);
+    const float base = 74.6f, beam = 80.12f, crest = 10.35f, foot = 3.7f, roof = top + 4.22f, back = -2.2f, end = q.L,
+                door = 10.4f;
+    const Terrain::Deck* d = w.ter.deckAt(q.at(3, .8f));
+    auto floor = [&](float u, float out) { return (d ? d->at(q.at(u, out)) : 77.4f) + .014f; };
+    auto high = [&](float u) {
+        return top + .02f + (roof - top - .02f) * clampv((u - foot) / (crest - foot), 0.f, 1.f);
+    };
+    // a piece of the wall between two places, from one height to the line of the roof
+    auto side = [&](const Wall& f, float a, float b, float lo, bool flip, Color c) {
+        const float ua = flip ? end - a : a, ub = flip ? end - b : b;
+        m.quad(f.P(a, lo), f.P(b, lo), f.P(b, high(ub)), f.P(a, high(ua)), f.N(), M_CONCRETE, c, {a, lo},
+               {b, high(ub)});
+    };
+    // ---- the wall towards the garden, with an opening at the head of the stairs
+    const float sill = top + .16f, head = top + 2.42f, o0 = 13.15f, o1 = 15.8f;
+    side(q, 0, foot, beam, false, wall);
+    side(q, foot, MOUTH, beam, false, wall);
+    side(q, MOUTH, door, beam, false, wall);
+    side(q, door, o0, base, false, wall);
+    q.rect(m, o0, o1, base, sill, 0, M_CONCRETE, wall);
+    q.rect(m, o0, o1, head, roof, 0, M_CONCRETE, wall);
+    q.rect(m, o1, end, base, roof, 0, M_CONCRETE, wall);
+    m.quad(q.P(o0, sill), q.P(o1, sill), q.P(o1, sill, -.2f), q.P(o0, sill, -.2f), {0, 1, 0}, M_CONCRETE, wall, {0, 0},
+           {2.6f, .3f});
+    m.quad(q.P(o0, head, -.2f), q.P(o1, head, -.2f), q.P(o1, head), q.P(o0, head), {0, -1, 0}, M_CONCRETE, dim, {0, 0},
+           {2.6f, .3f});
+    m.quad(q.P(o0, sill, -.2f), q.P(o0, sill), q.P(o0, head), q.P(o0, head, -.2f), q.D(), M_CONCRETE, dim, {0, 0},
+           {2.6f, .3f});
+    m.quad(q.P(o1, sill), q.P(o1, sill, -.2f), q.P(o1, head, -.2f), q.P(o1, head), -q.D(), M_CONCRETE, dim, {0, 0},
+           {2.6f, .3f});
+    q.rect(m, crest, end - .05f, top - .5f, roof - .2f, back + .2f, M_CONCRETE,
+           dim);  // the wall on the other side of the room
+    m.quad(q.P(crest, roof - .25f, back), q.P(end, roof - .25f, back), q.P(end, roof - .25f), q.P(crest, roof - .25f),
+           {0, -1, 0}, M_CONCRETE, dim, {0, 0}, {2.6f, .3f});
+    m.quad(q.P(o0, sill, -.1f), q.P(o1, sill, -.1f), q.P(o1, sill + .95f, -.1f), q.P(o0, sill + .95f, -.1f), q.N(),
+           M_RAIL, Color(200, 214, 214).withA(R_GLASS), {0, 0}, {o1 - o0, .95f});
+    // the marks of the boards it was cast in
+    for (int k = 0; k < 8; k++) {
+        const float z = beam + .52f * float(k + 1),
+                    from = z < top ? .05f : foot + (crest - foot) * (z - top) / (roof - top) + .1f;
+        if (z > roof - .1f) break;
+        q.rect(m, from, z > sill && z < head ? o0 : end, z, z + .012f, .003f, M_PLAIN, joint);
+        for (float u = 1.3f + (k & 1 ? 1.1f : 0); u < end; u += 2.2f)
+            if (u > from + .3f && (u < o0 || u > o1 || z > head))
+                q.rect(m, u, u + .012f, z - (z - .52f < beam ? .5f : .52f), z, .003f, M_PLAIN, joint);
+    }
+    // letters cast into it
+    const Color relief(172, 169, 162);
+    plainLetters(m, "parque de estacionamento de vila verde", q.P(.5f, beam + .5f, .02f), q.D(), {0, 1, 0}, .42f,
+                 relief, .03f, .018f);
+    q.slab(m, 9.95f, 10.66f, top + .2f, top + .9f, 0, .022f, M_CONCRETE, wall.scale(.95f));
+    plainLetters(m, "P", q.P(10.14f, top + .32f, .025f), q.D(), {0, 1, 0}, .46f, relief, .05f);
+    // ---- the shelter: a slope that rises out of the slabs, then a flat roof
+    const Wall n(q.at(end, back), q.at(0, back)), east(q.at(end), q.at(end, back));
+    side(n, 0, end - crest, top - .6f, true, wall);
+    side(n, end - crest, end - foot, top - .6f, true, wall);
+    m.quad(east.P(0, top - .6f), east.P(east.L, top - .6f), east.P(east.L, roof), east.P(0, roof), east.N(), M_CONCRETE,
+           wall, {0, 0}, {east.L, 4.8f});
+    // the banner on the end that faces the square
+    east.slab(m, .06f, east.L - .06f, top + .1f, roof - .05f, 0, .05f, M_PLASTER, Color(92, 78, 148));
+    east.slab(m, .3f, east.L - .3f, roof - .72f, roof - .56f, .05f, .056f, M_PLAIN, Color(238, 238, 244));
+    for (int k = 0; k < 3; k++)
+        east.slab(m, .22f + .62f * float(k), .74f + .62f * float(k), top + 2.45f, top + 3.3f, .05f, .056f, M_PLAIN,
+                  Color(176 + 20 * k, 160 + 10 * k, 208));
+    for (int k = 0; k < 4; k++)
+        east.slab(m, .3f, 1.5f - .2f * float(k & 1), top + 2.05f - .16f * float(k), top + 2.1f - .16f * float(k), .05f,
+                  .054f, M_PLAIN, Color(206, 200, 228));
+    const vec3 up = normalize(vec3(-q.D().x * (roof - top), crest - foot, -q.D().z * (roof - top)));
+    m.quad(q.P(foot, high(foot)), q.P(crest, roof), q.P(crest, roof, back), q.P(foot, high(foot), back), up, M_CONCRETE,
+           worn, {0, 0}, {7.8f, 2.2f});
+    m.quad(q.P(crest, roof), q.P(end, roof), q.P(end, roof, back), q.P(crest, roof, back), {0, 1, 0}, M_CONCRETE, worn,
+           {0, 0}, {5.6f, 2.2f});
+    m.quad(q.P(0, top + .02f), q.P(foot, top + .02f), q.P(foot, top + .02f, back), q.P(1.1f, top + .02f, back),
+           {0, 1, 0}, M_CONCRETE, worn, {0, 0}, {3.7f, 2.2f});
+    q.slab(m, 0, foot, top - .02f, top + .05f, -.02f, .025f, M_STEEL, rail);
+    // ---- the way in: a ceiling, walls, and the dark behind them
+    const float deep = -6.4f, lid = beam + .7f, a = .2f, far = 1.9f;  // the left wall runs beside that of the square
+    m.quad(q.P(a, beam, -.35f), q.P(door, beam, -.35f), q.P(door, beam), q.P(a, beam), {0, -1, 0}, M_CONCRETE, dim,
+           {0, 0}, {door, .35f});
+    m.quad(q.P(far, lid, deep), q.P(door, lid, deep), q.P(door, lid, -.35f), q.P(a, lid, -.35f), {0, -1, 0}, M_CONCRETE,
+           dim, {0, 0}, {door, 6});
+    m.quad(q.P(a, floor(a, 0)), q.P(door, floor(door, 0)), q.P(door, floor(door, deep), deep),
+           q.P(far, floor(far, deep), deep), {0, 1, 0}, M_CONCRETE, dim, {0, 0}, {door, 6.4f});
+    m.quad(q.P(far, base, deep), q.P(a, base), q.P(a, lid), q.P(far, lid, deep), q.D(), M_CONCRETE, dim, {0, 0},
+           {6.4f, 6});
+    m.quad(q.P(door, base), q.P(door, base, deep), q.P(door, lid, deep), q.P(door, lid), -q.D(), M_CONCRETE, dim,
+           {0, 0}, {6.4f, 6});
+    q.rect(m, far, door, base, lid, deep, M_PLAIN, dark);
+    q.rect(m, 0, a, base, beam, 0, M_CONCRETE, wall);
+    m.box(q.at(door - .11f, -1.25f), q.d, .1f, .36f, 78.2f, 78.95f, M_PLAIN, Color(176, 34, 30), true, true);
+    // ---- the stairs: ten steps, a landing, eleven steps
+    const float low = 77.75f, half = 79.45f, t0 = MOUTH + .05f, t1 = t0 + 3, t2 = t1 + .85f, t3 = LANDING;
+    const Color stone(196, 192, 182);
+    auto step = [&](float u0, float u1, float z, bool odd) {
+        m.box(q.at((u0 + u1) / 2, STAIRS / 2), q.d, (u1 - u0) / 2, STAIRS / 2, z - .5f, z, M_CONCRETE,
+              stone.scale(odd ? .95f : 1.f));
+    };
+    for (int k = 0; k < 10; k++)
+        step(t0 + .3f * float(k), k == 9 ? t2 : t0 + .3f * float(k + 1), lerp(low, half, float(k + 1) / 10), k & 1);
+    for (int k = 0; k < 10; k++)
+        step(lerp(t2, t3, float(k) / 10), lerp(t2, t3, float(k + 1) / 10), lerp(half, top, float(k + 1) / 11), k & 1);
+    // its parapets: the outer one from the foot to the square, the inner one below the beam
+    struct Bend {
+        float u, z;
+    };
+    const Bend outer[] = {{MOUTH, low + 1.05f},
+                          {t1, half + 1.05f},
+                          {t2 - .1f, half + 1.05f},
+                          {t3, top + 1.08f},
+                          {end + .7f, top + 1.08f}},
+               inner[] = {{MOUTH, low + 1.05f}, {door, beam}};
+    const Wall in(q.at(0, STAIRS), q.at(end, STAIRS)), face(q.at(0, PARAPET), q.at(end, PARAPET));
+    for (int k = 0; k + 1 < 5; k++) {
+        const Bend A = outer[k], B = outer[k + 1];
+        m.quad(face.P(A.u, base), face.P(B.u, base), face.P(B.u, B.z), face.P(A.u, A.z), face.N(), M_CONCRETE, wall,
+               {A.u, base}, {B.u, B.z});
+        m.quad(in.P(B.u, base), in.P(A.u, base), in.P(A.u, A.z), in.P(B.u, B.z), -face.N(), M_CONCRETE, wall,
+               {A.u, base}, {B.u, B.z});
+        const vec3 lean = normalize(cross(face.P(B.u, B.z) - face.P(A.u, A.z), in.P(A.u, A.z) - face.P(A.u, A.z)));
+        m.quad(face.P(A.u, A.z), face.P(B.u, B.z), in.P(B.u, B.z), in.P(A.u, A.z), lean.y > 0 ? lean : -lean,
+               M_CONCRETE, wall.scale(1.04f), {A.u, 0}, {B.u, .25f});
+    }
+    m.quad(in.P(MOUTH, base), face.P(MOUTH, base), face.P(MOUTH, low + 1.05f), in.P(MOUTH, low + 1.05f), -q.D(),
+           M_CONCRETE, wall, {0, 0}, {.25f, 4});
+    {
+        const Bend A = inner[0], B = inner[1];
+        m.quad(q.P(A.u, base), q.P(B.u, base), q.P(B.u, B.z), q.P(A.u, A.z), q.N(), M_CONCRETE, wall, {A.u, base},
+               {B.u, B.z});
+        m.quad(q.P(B.u, base, -.2f), q.P(A.u, base, -.2f), q.P(A.u, A.z, -.2f), q.P(B.u, B.z, -.2f), -q.N(), M_CONCRETE,
+               dim, {A.u, base}, {B.u, B.z});
+        m.quad(q.P(A.u, A.z), q.P(B.u, B.z), q.P(B.u, B.z, -.2f), q.P(A.u, A.z, -.2f), {0, 1, 0}, M_CONCRETE, wall,
+               {A.u, 0}, {B.u, .2f});
+        m.quad(q.P(A.u, base, -.2f), q.P(A.u, base), q.P(A.u, A.z), q.P(A.u, A.z, -.2f), -q.D(), M_CONCRETE, wall,
+               {0, 0}, {.2f, 4});
+    }
+    const Bend hand[] = {{8.3f, 78.9f}, {t1 + .3f, half + .92f}, {t2 + .1f, half + .92f}, {t3 + .1f, top + .92f}};
+    for (int k = 0; k + 1 < 4; k++)
+        m.tube(q.P(hand[k].u, hand[k].z, .09f), q.P(hand[k + 1].u, hand[k + 1].z, .09f), .021f, .021f, 7, M_STEEL, rail,
+               true);
 }
 
 // ---------------------------------------------------------------- everything that stands on the square
@@ -733,40 +953,14 @@ void meshSquares(const World& w, Mesh& m) {
         }
     }
 
-    // ---- the way down for cars: a concrete box at the western edge
-    {
-        const Ring r = {{-37.6f, -16.9f}, {-36.4f, -21.2f}, {-28.5f, -23.4f}, {-28.1f, -19.3f}};
-        const Color concrete(204, 201, 192);
-        for (size_t i = 0; i < 4; i++) {
-            const Wall q(r[i], r[(i + 1) % 4]);
-            const float base = std::min(w.ter.at(q.at(0)), w.ter.at(q.at(q.L))) - .5f, top = Z(r[2]);
-            auto high = [&](vec2 p) { return top + 1.7f + 1.6f * clampv((p.x + 37.6f) / 9.5f, 0.f, 1.f); };
-            const float h0 = high(q.a), h1 = high(q.at(q.L));
-            m.quad(q.P(0, base), q.P(q.L, base), q.P(q.L, h1), q.P(0, h0), q.N(), M_CONCRETE, concrete, {0, base},
-                   {q.L, (h0 + h1) / 2});
-            if (dot(q.n, EAST) > .7f) {  // the banner on the end that faces the square
-                q.slab(m, .35f, q.L - .35f, top + .35f, h1 - .25f, 0, .05f, M_PLASTER, Color(92, 78, 148));
-                q.slab(m, .35f, q.L - .35f, h1 - .8f, h1 - .55f, .05f, .056f, M_PLAIN, Color(238, 238, 244));
-                for (int k = 0; k < 3; k++)
-                    q.slab(m, .7f + 1.05f * float(k), 1.55f + 1.05f * float(k), top + 1.15f, top + 2.05f, .05f, .056f,
-                           M_PLAIN, Color(176 + 20 * k, 160 + 10 * k, 208));
-            }
-            if (dot(q.n, EAST) < -.7f)
-                q.rect(m, .3f, q.L - .3f, base + .4f, base + 2.9f, .01f, M_PLAIN, Color(20, 21, 22));
-            m.quad(q.P(0, h0), q.P(q.L, h1), q.P(q.L, h1, -.25f), q.P(0, h0, -.25f), {0, 1, 0}, M_CONCRETE, cap, {0, 0},
-                   {q.L, .25f});
-        }
-        const float top = Z(r[2]) + 1.55f;
-        m.quad(toWorld(r[0], top), toWorld(r[1], top), toWorld(r[2], top + 1.5f), toWorld(r[3], top + 1.5f), {0, 1, 0},
-               M_CONCRETE, Color(176, 174, 168), {0, 0}, {9, 4});
-    }
+    wayDown(w, m, Z(DOWN.at(2, -1)));
 
     // ---- the wall that holds the square above the streets in the west, with a rail, and the steps beside the court
     // house
     const Color rail(226, 228, 226);
     for (size_t i = 0; i + 1 < WEST.size(); i++) {
         const Wall q(WEST[i], WEST[i + 1]);
-        if (i == 6 || i == 7) continue;  // the ramp stands there
+        if (i >= 6 && i <= 8) continue;  // the way down is there
         const int n = std::max(1, int(q.L / 1.7f));
         for (int k = 0; k < n; k++) {
             const float a = q.L * float(k) / float(n), b = q.L * float(k + 1) / float(n), za = Z(q.at(a)),
@@ -781,7 +975,18 @@ void meshSquares(const World& w, Mesh& m) {
             m.quad(q.P(a, za - .07f, .03f), q.P(b, zb - .07f, .03f), q.P(b, zb + .02f, .03f), q.P(a, za + .02f, .03f),
                    q.N(), M_GRANITE, cap, {a, 0}, {b, .09f});
             const bool stairs = i == 1 && a > .9f && b < 5;
-            if (i > 5 || stairs) continue;
+            if (i > 6) {  // along the sunken garden the car park is open behind thin bars
+                const float ta = za - .46f, tb = zb - .46f;
+                m.quad(q.P(a, lo, .03f), q.P(b, lo, .03f), q.P(b, tb, .03f), q.P(a, ta, .03f), q.N(), M_PLAIN,
+                       Color(34, 33, 34), {a, lo}, {b, ta});
+                for (float down = .2f; down < std::min(ta, tb) - lo - .3f; down += .28f)
+                    m.quad(q.P(a, ta - down, .06f), q.P(b, tb - down, .06f), q.P(b, tb - down + .024f, .06f),
+                           q.P(a, ta - down + .024f, .06f), q.N(), M_PLAIN, Color(176, 172, 164), {a, 0}, {b, .02f});
+                if (k % 2 == 0) q.rect(m, a, a + .04f, lo, ta, .05f, M_PLAIN, Color(140, 138, 134));
+                continue;
+            }
+            if (i == 5) continue;  // the rail leaves the corner out
+            if (stairs) continue;
             m.tube(q.P(a, za, -.15f), q.P(a, za + .95f, -.15f), .021f, .021f, 6, M_STEEL, rail);
             m.tube(q.P(a, za + .95f, -.15f), q.P(b, zb + .95f, -.15f), .024f, .024f, 6, M_STEEL, rail);
             if (i < 3) {
@@ -794,6 +999,17 @@ void meshSquares(const World& w, Mesh& m) {
                 m.tube(q.P(u, zu + .1f, -.15f), q.P(u, zu + .95f, -.15f), .0095f, .0095f, 4, M_STEEL, rail);
             }
         }
+    }
+    {
+        const Wall q(WEST[5] + vec2(.26f, .1f), DOWN.at(3.7f, -2.2f));  // it goes on to the foot of the shelter
+        const int n = int(q.L / .13f);
+        for (int k = 0; k <= n; k++) {
+            const float u = q.L * float(k) / float(n), z = Z(q.at(u));
+            m.tube(q.P(u, z), q.P(u, z + .95f), k % 13 ? .0095f : .021f, k % 13 ? .0095f : .021f, k % 13 ? 4 : 6,
+                   M_STEEL, rail);
+        }
+        for (float h : {.1f, .95f})
+            m.tube(q.P(0, Z(q.a) + h), q.P(q.L, Z(q.at(q.L)) + h), .022f, .022f, 6, M_STEEL, rail, true);
     }
     {
         const Wall q(WEST[1], WEST[2]);

@@ -10,9 +10,9 @@ static bool isFaced(const Drawn& d) {
     return (d.kind == "paved" || d.kind == "path") && !d.f->get("look").empty() && !d.f->is("surface", "band");
 }
 
-static const Color SETTS(206, 210, 214),  // tint of the granite streets
-    CUBES(184, 180, 175);                 // and of the pavements of the town where nothing else is noted
-static vec2 miter(const std::vector<vec2>& p, size_t i) {  // left normal at a polyline vertex, lengthened on bends
+static const Color SETTS(206, 210, 214),            // tint of the granite streets
+    CUBES(184, 180, 175);                           // and of the pavements of the town where nothing else is noted
+vec2 miter(const std::vector<vec2>& p, size_t i) {  // left normal at a polyline vertex, lengthened on bends
     vec2 a = i ? normalize(p[i] - p[i - 1]) : normalize(p[1] - p[0]),
          b = i + 1 < p.size() ? normalize(p[i + 1] - p[i]) : a;
     vec2 n = normalize(perpL(a) + perpL(b));
@@ -248,7 +248,13 @@ void World::parseStreams() {
             }
             s.p.push_back(q[i]);
         }
-        for (vec2 p : s.p) s.h.push_back(ter.at(p) - (s.river ? 1.6f : .9f));
+        for (vec2 p : s.p) {  // the lowest ground close by is the water: its line on the map may run beside it
+            float low = ter.at(p);
+            for (int k = 0; k < 16 && s.river; k++)
+                low = std::min(low, ter.at(p + vec2(std::cos(float(k) * PI / 8), std::sin(float(k) * PI / 8)) *
+                                                   (k & 1 ? 12.f : 6.f)));
+            s.h.push_back(low);
+        }
         for (int it = 0; it < 30; it++)
             for (size_t i = 1; i + 1 < s.h.size(); i++) s.h[i] = (s.h[i - 1] + 2 * s.h[i] + s.h[i + 1]) / 4;
         auto up = level.find(r.id.front());
@@ -262,46 +268,234 @@ void World::parseStreams() {
     }
 }
 
-void World::shapeTerrain() {
-    const size_t NN = ter.h.size();
-    // 1. level sports pitches, car parks and large roofs
-    for (auto& a : areas)
-        if (a.kind == AK::Pitch || a.kind == AK::Parking || a.kind == AK::Pool || a.kind == AK::Platform ||
-            a.kind == AK::Tank) {
-            if (!meets(a.p.outer)) continue;
-            if (!measured.empty() && (a.kind == AK::Parking || a.kind == AK::Platform)) continue;  // slopes are known
-            float s = 0;
-            int n = 0;
-            for (vec2 p : a.p.outer) {
-                s += ter.at(p);
-                n++;
+// The heights along the streets. Those that go on into each other are read as one line, so that nothing shows where the
+// map begins a new one. Parked cars, and walls close to a narrow street, still show in the survey: each height is that
+// of a curve laid through the readings of some twelve metres before and behind it, and what lies far off counts for
+// little.
+class Profiles {
+public:
+    template <class Look>
+    Profiles(const World& w, Look look) : place(w.roads.size()) {
+        struct End {
+            size_t road;
+            bool last;
+            vec2 d;  // into the street
+        };
+        std::map<int, std::vector<End>> ends;
+        auto taken = [&](const Road& r) { return !r.bridge && r.cls < RC::Track && r.v.size() > 1; };
+        auto P = [&](const Road& r, size_t i) { return w.rv[size_t(r.v[i])].p; };
+        for (size_t o = 0; o < w.roads.size(); o++) {
+            const Road& r = w.roads[o];
+            if (!taken(r)) continue;
+            const size_t n = r.v.size();
+            ends[r.v[0]].push_back({o, false, normalize(P(r, 1) - P(r, 0))});
+            ends[r.v[n - 1]].push_back({o, true, normalize(P(r, n - 2) - P(r, n - 1))});
+        }
+        std::map<std::pair<size_t, bool>, std::pair<size_t, bool>> next;
+        for (auto& [v, e] : ends)
+            for (;;) {  // the straightest way on comes first
+                float best = -.8f;
+                size_t a = 0, b = 0;
+                for (size_t i = 0; i < e.size(); i++)
+                    for (size_t j = i + 1; j < e.size(); j++) {
+                        if (e[i].road == e[j].road || next.count({e[i].road, e[i].last}) ||
+                            next.count({e[j].road, e[j].last}))
+                            continue;
+                        if (const float d = dot(e[i].d, e[j].d); d < best) best = d, a = i, b = j;
+                    }
+                if (a == b) break;
+                next[{e[a].road, e[a].last}] = {e[b].road, e[b].last};
+                next[{e[b].road, e[b].last}] = {e[a].road, e[a].last};
             }
-            float z = s / n;
-            vec2 lo, hi;
-            bounds(a.p.outer, lo, hi);
-            float edge = a.kind == AK::Pitch && a.area > 3000 ? 14.f : 7.f;
-            bool flat = a.kind == AK::Pitch || a.area < 1500;
-            const vec2 rim(edge + 4, edge + 4);
-            ter.each(lo - rim, hi + rim, [&](vec2 p, float& h) {
-                float d = inside(a.p.outer, p) ? 0 : distToRing(a.p.outer, p), w = 1 - smoothst(3.6f, 3.6f + edge, d);
-                if (w > 0) h = lerp(h, z, w * (flat ? 1.f : .75f));
-            });
+        struct Station {
+            vec2 p, n;
+            float half;
+        };
+        std::vector<std::vector<Station>> way;
+        std::vector<uint8_t> done(w.roads.size(), 0);
+        for (int turn = 0; turn < 2; turn++)  // from one end to the other, then what runs in a ring
+            for (size_t o = 0; o < w.roads.size(); o++) {
+                if (done[o] || !taken(w.roads[o])) continue;
+                bool last = false;  // where one comes in
+                if (!turn) {
+                    if (next.count({o, false}) && next.count({o, true})) continue;
+                    last = next.count({o, false}) > 0;
+                }
+                std::vector<Station> q;
+                float run = 0, due = 0;
+                for (size_t c = o; !done[c];) {
+                    const Road& r = w.roads[c];
+                    done[c] = 1;
+                    float L = 0;
+                    for (size_t i = 0; i + 1 < r.v.size(); i++) L += length(P(r, i + 1) - P(r, i));
+                    place[c] = {way.size(), last ? run + L : run, last ? -1.f : 1.f};
+                    for (size_t i = 0; i + 1 < r.v.size(); i++) {
+                        const size_t k0 = last ? r.v.size() - 1 - i : i, k1 = last ? k0 - 1 : i + 1;
+                        const vec2 a = P(r, k0), b = P(r, k1);
+                        const float l = length(b - a);
+                        for (; due < run + l; due += STEP) {
+                            const float t = (due - run) / std::max(l, .01f);
+                            q.push_back({mix(a, b, t), perpL(normalize(b - a)), lerp(r.w[k0], r.w[k1], t)});
+                        }
+                        run += l;
+                    }
+                    const auto on = next.find({c, !last});
+                    if (on == next.end()) break;
+                    c = on->second.first, last = on->second.second;
+                }
+                if (q.empty()) q.push_back({P(w.roads[o], 0), {0, 1}, 2});
+                way.push_back(q);
+            }
+        lines.resize(way.size());
+        parallel(int(way.size()), [&](int k) {
+            const auto& q = way[size_t(k)];
+            const size_t n = q.size();
+            std::vector<float> mid(n), side(n);
+            for (size_t i = 0; i < n; i++) {
+                const float o = std::max(.3f, q[i].half - .8f) * .6f, l = look(q[i].p + q[i].n * o), c = look(q[i].p),
+                            r = look(q[i].p - q[i].n * o);
+                mid[i] = (l + c + r) / 3, side[i] = clampv((l - r) / (2 * o), -.12f, .12f);
+            }
+            lines[size_t(k)] = {smooth(mid, true), smooth(side, false)};
+        });
+    }
+    float at(size_t road, float s, float side) const {
+        const Place& p = place[road];
+        const Line& l = lines[p.line];
+        const float x = clampv((p.from + p.turn * s) / STEP, 0.f, float(l.z.size() - 1));
+        const size_t i = std::min(size_t(x), l.z.size() - 1), j = std::min(i + 1, l.z.size() - 1);
+        const float t = x - float(i);
+        return lerp(l.z[i], l.z[j], t) + lerp(l.fall[i], l.fall[j], t) * side * p.turn;
+    }
+
+private:
+    static constexpr float STEP = 2;
+    struct Place {
+        size_t line = 0;
+        float from = 0, turn = 1;
+    };
+    struct Line {
+        std::vector<float> z, fall;  // height of the middle; how much it rises with each metre to the left
+    };
+    std::vector<Place> place;
+    std::vector<Line> lines;
+    // A parabola (or a straight line) through the readings round each place, the near ones first.
+    static std::vector<float> smooth(const std::vector<float>& v, bool curved) {
+        constexpr int R = 7;
+        const int n = int(v.size());
+        std::vector<float> out(v.size());
+        for (int i = 0; i < n; i++) {
+            const int a = std::max(0, i - R), b = std::min(n - 1, i + R);
+            float trust[2 * R + 1];
+            std::fill(trust, trust + 2 * R + 1, 1.f);
+            double z = v[size_t(i)];
+            for (int turn = 0; turn < 3; turn++) {
+                double m[3][4] = {};
+                for (int j = a; j <= b; j++) {
+                    const double x = double(j - i) / R, w = std::exp(-x * x * 3) * double(trust[j - a]),
+                                 f[3] = {1, x, x * x};
+                    for (int r = 0; r < 3; r++) {
+                        for (int c = 0; c < 3; c++) m[r][c] += w * f[r] * f[c];
+                        m[r][3] += w * f[r] * double(v[size_t(j)]);
+                    }
+                }
+                m[1][1] += 1e-6, m[2][2] += curved ? .02 : 1e6;
+                for (int r = 0; r < 3; r++)
+                    for (int o = r + 1; o < 3; o++) {
+                        const double q = m[o][r] / m[r][r];
+                        for (int c = r; c < 4; c++) m[o][c] -= q * m[r][c];
+                    }
+                double k[3];
+                for (int r = 2; r >= 0; r--) {
+                    k[r] = m[r][3];
+                    for (int c = r + 1; c < 3; c++) k[r] -= m[r][c] * k[c];
+                    k[r] /= m[r][r];
+                }
+                z = k[0];
+                if (turn == 2) break;
+                std::vector<float> off;
+                for (int j = a; j <= b; j++) {
+                    const double x = double(j - i) / R;
+                    off.push_back(float(std::fabs(double(v[size_t(j)]) - (k[0] + k[1] * x + k[2] * x * x))));
+                }
+                std::vector<float> sorted = off;
+                std::nth_element(sorted.begin(), sorted.begin() + long(sorted.size() / 2), sorted.end());
+                const float wide = std::max(curved ? .05f : .01f, 4 * sorted[sorted.size() / 2]);
+                for (size_t j = 0; j < off.size(); j++) {
+                    const float u = std::min(1.f, off[j] / wide);
+                    trust[j] = (1 - u * u) * (1 - u * u) + .001f;
+                }
+            }
+            out[size_t(i)] = float(z);
         }
-    // 2. smooth every street along its length, as one connected network
-    std::vector<std::vector<int>> nb(rv.size());
-    for (auto& r : roads)
-        for (size_t i = 0; i + 1 < r.v.size(); i++) {
-            nb[size_t(r.v[i])].push_back(r.v[i + 1]);
-            nb[size_t(r.v[i + 1])].push_back(r.v[i]);
+        return out;
+    }
+};
+
+// The finer grid is for the town, where the ground was surveyed, and for places that were measured one by one.
+static bool fineGround(vec2 p) {
+    if (LIGHT) return length(p) < (SMALLEST ? 250 : 400);  // the squares and the main streets
+    for (const Sheet& s : SHEETS)
+        if (s.cell < 2 && std::fabs(p.x - s.mid.x) < s.half() + 40 && std::fabs(p.y - s.mid.y) < s.half() + 40)
+            return true;
+    return false;
+}
+void World::shapeTerrain() {
+    constexpr int N = Terrain::N;
+    const size_t NN = ter.h.size();
+    // 1. water stands level
+    for (auto& a : areas) {
+        if ((a.kind != AK::Pool && a.kind != AK::Tank) || !meets(a.p.outer)) continue;
+        float z = 0;
+        for (vec2 p : a.p.outer) z += ter.at(p) / float(a.p.outer.size());
+        vec2 lo, hi;
+        bounds(a.p.outer, lo, hi);
+        ter.each(lo - vec2(5, 5), hi + vec2(5, 5), [&](vec2 p, float& h) {
+            h = lerp(h, z, 1 - smoothst(2.5f, 5, inside(a.p.outer, p) ? 0 : distToRing(a.p.outer, p)));
+        });
+    }
+    // playing fields are even: a plane through most of what was seen inside the lines, a bank or a wall begins beside
+    // it
+    for (auto& a : areas) {
+        if (a.kind != AK::Pitch || a.p.outer.size() < 3 || !meets(a.p.outer)) continue;
+        vec2 lo, hi;
+        bounds(a.p.outer, lo, hi);
+        std::vector<vec3> in;  // from the middle; height
+        ter.each(lo, hi, [&](vec2 p, float& h) {
+            if (inside(a.p.outer, p)) in.push_back({p.x - a.c.x, p.y - a.c.y, h});
+        });
+        if (in.size() < 6) continue;
+        std::vector<float> all;
+        for (vec3 q : in) all.push_back(q.z);
+        std::nth_element(all.begin(), all.begin() + long(all.size() / 2), all.end());
+        const float mid = all[all.size() / 2];
+        vec3 plane(0, 0, mid);
+        for (int turn = 0; turn < 4; turn++) {
+            double m[3][4] = {};
+            for (vec3 q : in) {
+                const double off = double(q.z - plane.x * q.x - plane.y * q.y - plane.z) / .3, w = 1 / (1 + off * off),
+                             f[4] = {1, double(q.x), double(q.y), double(q.z - mid)};
+                for (int r = 0; r < 3; r++)
+                    for (int c = 0; c < 4; c++) m[r][c] += w * w * f[r] * f[c];
+            }
+            m[1][1] += 40, m[2][2] += 40;
+            for (int r = 0; r < 3; r++)
+                for (int o = r + 1; o < 3; o++) {
+                    const double k = m[o][r] / m[r][r];
+                    for (int c = r; c < 4; c++) m[o][c] -= k * m[r][c];
+                }
+            const double y = m[2][3] / m[2][2], x = (m[1][3] - m[1][2] * y) / m[1][1];
+            plane = {clampv(float(x), -.02f, .02f), clampv(float(y), -.02f, .02f),
+                     mid + float((m[0][3] - m[0][1] * x - m[0][2] * y) / m[0][0])};
         }
-    for (auto& q : rv) q.h = q.h0 = ter.at(q.p);
-    for (int it = 0; it < 60; it++)
-        for (size_t i = 0; i < rv.size(); i++) {
-            if (nb[i].empty()) continue;
-            float s = 0;
-            for (int k : nb[i]) s += rv[size_t(k)].h;
-            rv[i].h = lerp(lerp(rv[i].h, s / float(nb[i].size()), .55f), rv[i].h0, measured.empty() ? .03f : .12f);
-        }
+        const float edge = fineGround(a.c) ? 1.f : 2.5f;
+        ter.each(lo - vec2(9, 9), hi + vec2(9, 9), [&](vec2 p, float& h) {
+            const float d = inside(a.p.outer, p) ? 0 : distToRing(a.p.outer, p);
+            const vec2 q = p - a.c;
+            h = lerp(plane.x * q.x + plane.y * q.y + plane.z, h, smoothst(edge, 3.4f * edge, d));
+        });
+    }
+    for (auto& q : rv) q.h = ter.at(q.p);
     for (auto& r : roads)
         if (r.bridge) {  // decks run straight and clear the water
             float L = 0, s = 0;
@@ -312,95 +506,114 @@ void World::shapeTerrain() {
                 rv[size_t(r.v[i])].h = lerp(a, b, L > 0 ? s / L : 0);
             }
         }
-    // 3. cut and fill the ground to those profiles
-    std::vector<float> ws(NN, 0), hs(NN, 0), wm(NN, 0), keep(NN, 0), beyond(NN, 1e9f);
-    inBands(Terrain::N, [&](int from, int to) {
-        for (auto& r : roads) {
-            if (r.bridge) continue;
-            bool minor = r.cls >= RC::Track;
-            float half = r.hw + r.walk + (minor ? 1.6f : 2.9f), out = half + (minor                   ? 4.f
-                                                                              : r.cls <= RC::Tertiary ? 12.f
-                                                                                                      : 9.f);
+    // 2. Streets lie as the survey shows them, with their cross fall. Every two metres it is read in the middle of the
+    // carriageway, away from the walls and banks beside it. Pavements go on from its edge; they are laid a kerb above
+    // the ground, so under them it is lower than what is seen.
+    const std::vector<float> seen = ter.h;
+    auto look = [&](vec2 p) {
+        const float x = clampv((p.x + Terrain::HALF) / Terrain::CELL, 0.f, N - 1.001f),
+                    y = clampv((p.y + Terrain::HALF) / Terrain::CELL, 0.f, N - 1.001f);
+        const size_t i = size_t(x), j = size_t(y);
+        const float* q = &seen[j * N + i];
+        return lerp(lerp(q[0], q[1], x - float(i)), lerp(q[N], q[N + 1], x - float(i)), y - float(j));
+    };
+    constexpr float KERB = .13f;
+    const Profiles profiles(*this, look);
+    std::vector<float> ws(NN, 0), hs(NN, 0), wm(NN, 0), under(NN, 0);
+    std::vector<uint8_t> keep(NN, 0);
+    bool fine[Terrain::TILES + 1][Terrain::TILES + 1] = {};
+    for (int j = 0; j < Terrain::TILES; j++)
+        for (int i = 0; i < Terrain::TILES; i++)
+            fine[j][i] =
+                fineGround(ter.pos(i * Terrain::TILE + Terrain::TILE / 2, j * Terrain::TILE + Terrain::TILE / 2));
+    inBands(N, [&](int from, int to) {
+        for (size_t o = 0; o < roads.size(); o++) {
+            const Road& r = roads[o];
+            if (r.bridge || r.cls >= RC::Track) continue;
+            const float out = r.hw + r.walk + 7;
             const auto row = [](float y) { return int((y + Terrain::HALF) / Terrain::CELL); };
             if (row(r.lo.y - out) >= to || row(r.hi.y + out) + 1 < from) continue;
+            float s = 0;
             for (size_t i = 0; i + 1 < r.v.size(); i++) {
-                const RoadVert &a = rv[size_t(r.v[i])], &b = rv[size_t(r.v[i + 1])];
-                if (!in(a.p, -15) && !in(b.p, -15)) continue;
-                float R = out;
-                int i0 = std::max(0, int((std::min(a.p.x, b.p.x) - R + Terrain::HALF) / Terrain::CELL)),
-                    i1 =
-                        std::min(Terrain::N - 1, int((std::max(a.p.x, b.p.x) + R + Terrain::HALF) / Terrain::CELL) + 1);
-                int j0 = std::max(from, row(std::min(a.p.y, b.p.y) - R)),
-                    j1 = std::min(to - 1, row(std::max(a.p.y, b.p.y) + R) + 1);
-                for (int j = j0; j <= j1; j++)
-                    for (int k = i0; k <= i1; k++) {
-                        float t, d = distToSegment(ter.pos(k, j), a.p, b.p, &t);
-                        if (d > R) continue;
-                        size_t q = size_t(j) * Terrain::N + size_t(k);
-                        float w = 1 - smoothst(half, out, d), g = w / (1 + d * d * .35f) * (minor ? .25f : 1.f);
-                        ws[q] += g;
-                        hs[q] += g * lerp(a.h, b.h, t);
-                        wm[q] = std::max(wm[q], w);
-                        beyond[q] = std::min(beyond[q], d - r.hw);
-                        if (!minor && d < half + 1.5f) keep[q] = 1;
+                const vec2 a = rv[size_t(r.v[i])].p, b = rv[size_t(r.v[i + 1])].p;
+                const float before = s;
+                s += length(b - a);
+                if (!in(a, -15) && !in(b, -15)) continue;
+                const Terrain::Box box = Terrain::box({std::min(a.x, b.x) - out, std::min(a.y, b.y) - out},
+                                                      {std::max(a.x, b.x) + out, std::max(a.y, b.y) + out});
+                for (int j = std::max(from, box.j0); j <= std::min(to - 1, box.j1); j++)
+                    for (int k = box.i0; k <= box.i1; k++) {
+                        const vec2 p = ter.pos(k, j);
+                        float t;
+                        const float d = distToSegment(p, a, b, &t);
+                        // every point of the grid whose cells reach the pavement lies at the level of the street;
+                        // a bank or a wall beside it begins behind them
+                        const float ground = lerp(r.w[i], r.w[i + 1], t) + r.walk,
+                                    level = fine[size_t(j / Terrain::TILE)][size_t(k / Terrain::TILE)] ? 1.f : 3.2f,
+                                    laid = 1 - smoothst(ground + level, ground + 2.2f * level, d);
+                        if (d > out || laid <= 0) continue;
+                        const float half = lerp(r.w[i], r.w[i + 1], t), off = std::min(d, std::max(.2f, half - .3f)),
+                                    side = dot(p - a, perpL(b - a)) < 0 ? -off : off,
+                                    // the pavement, and what begins behind it
+                            step = r.walk > 0 && d > half - .1f ? KERB + .012f * std::min(d - half + .1f, r.walk) : 0,
+                                    z = profiles.at(o, lerp(before, s, t), side) + step;
+                        const size_t q = size_t(j) * N + size_t(k);
+                        const float g = 1 / (1 + d * d * .35f);
+                        const bool paved = r.walk > 0 && d > half - .1f && d < half + r.walk + .4f;
+                        ws[q] += g, hs[q] += g * z;
+                        under[q] += g * (paved ? KERB : 0.f);
+                        wm[q] = std::max(wm[q], laid);
+                        if (d < half + r.walk + 1.5f) keep[q] = 1;
                     }
             }
         }
     });
-    // beside the carriageway the ground keeps the heights judged there: pavements that rise to a house, banks, walls
-    for (const Height& q : measured) {
-        if (!q.close) continue;
-        const float R = 7;
-        const int i0 = std::max(0, int((q.p.x - R + Terrain::HALF) / Terrain::CELL)),
-                  j0 = std::max(0, int((q.p.y - R + Terrain::HALF) / Terrain::CELL)),
-                  n = int(2 * R / Terrain::CELL) + 2;
-        for (int j = j0; j < std::min(Terrain::N, j0 + n); j++)
-            for (int k = i0; k < std::min(Terrain::N, i0 + n); k++) {
-                const size_t c = size_t(j) * Terrain::N + size_t(k);
-                const float d = length(ter.pos(k, j) - q.p);
-                wm[c] = std::min(wm[c], 1 - std::exp(-d * d / 14) * smoothst(.2f, 1.8f, beyond[c]));
-            }
-    }
     for (size_t q = 0; q < NN; q++)
-        if (ws[q] > 0) ter.h[q] = lerp(ter.h[q], hs[q] / ws[q], wm[q]);
+        if (ws[q] > 0) {
+            under[q] *= wm[q] / ws[q];
+            ter.h[q] = lerp(ter.h[q], hs[q] / ws[q], wm[q]) - under[q];
+        }
+    std::vector<uint8_t> streets(NN, 0);
+    for (size_t q = 0; q < NN; q++)
+        if (wm[q] > .5f) streets[q] = under[q] > 0 ? 2 : 1;
+    const std::vector<uint8_t> paved = pavedPoints(streets);
+    std::vector<float> top(NN);
+    for (size_t q = 0; q < NN; q++) top[q] = ter.h[q] + under[q];
+    evenOut(top, paved, [&](size_t q) { return 1 - wm[q]; }, ter.h);
+    layPavements(seen, paved, streets, under);
+    clearHouses();
     raisePlaza();
     raiseTerrace();
     raiseYard();
     raiseCourt();
+    layGround(keep);
     raiseDrawn();
     raiseAlivio();
-    // 4. stream beds, except where a street crosses on an embankment
+    // 3. Beds of streams, except where a street crosses on an embankment. The survey saw the channels of the brooks,
+    // but not below the water of the river.
     for (auto& s : streams) {
         if (s.culvert) continue;
-        float in = s.river ? s.width / 2 : 3.7f, out = in + (s.river ? 13.f : 6.f), depth = s.river ? 1.8f : .55f;
+        const float in = s.river ? s.width / 2 - 1 : 1.3f, out = in + (s.river ? 5.f : 2.f);
         for (size_t i = 0; i + 1 < s.p.size(); i++) {
-            vec2 a = s.p[i], b = s.p[i + 1];
+            const vec2 a = s.p[i], b = s.p[i + 1];
             if (!this->in(a, -5) && !this->in(b, -5)) continue;
-            int i0 = std::max(0, int((std::min(a.x, b.x) - out + Terrain::HALF) / Terrain::CELL)),
-                i1 = std::min(Terrain::N - 1, int((std::max(a.x, b.x) + out + Terrain::HALF) / Terrain::CELL) + 1);
-            int j0 = std::max(0, int((std::min(a.y, b.y) - out + Terrain::HALF) / Terrain::CELL)),
-                j1 = std::min(Terrain::N - 1, int((std::max(a.y, b.y) + out + Terrain::HALF) / Terrain::CELL) + 1);
-            for (int j = j0; j <= j1; j++)
-                for (int k = i0; k <= i1; k++) {
-                    float t, d = distToSegment(ter.pos(k, j), a, b, &t);
-                    if (d > out) continue;
-                    size_t q = size_t(j) * Terrain::N + size_t(k);
-                    if (keep[q] > 0) continue;
-                    float wl = lerp(s.h[i], s.h[i + 1], t);
-                    float bed = d < in ? wl - depth * (1 - .75f * (d / in) * (d / in))
-                                       : lerp(wl - depth * .25f, std::max(wl + .5f, ter.h[q]), smoothst(in, out, d));
-                    if (d < in || bed < ter.h[q]) ter.h[q] = d < in ? std::min(ter.h[q], bed) : bed;
+            const Terrain::Box box = Terrain::box({std::min(a.x, b.x) - out, std::min(a.y, b.y) - out},
+                                                  {std::max(a.x, b.x) + out, std::max(a.y, b.y) + out});
+            for (int j = box.j0; j <= box.j1; j++)
+                for (int k = box.i0; k <= box.i1; k++) {
+                    float t;
+                    const float d = distToSegment(ter.pos(k, j), a, b, &t);
+                    const size_t q = size_t(j) * N + size_t(k);
+                    if (d > out || keep[q]) continue;
+                    if (s.river) {
+                        const float level = lerp(s.h[i], s.h[i + 1], t);
+                        ter.h[q] = std::min(ter.h[q], d < in ? level - 1.8f * (1 - .75f * (d / in) * (d / in))
+                                                             : lerp(level - .45f, seen[q], smoothst(in, out, d)));
+                    } else ter.h[q] = std::min(ter.h[q], seen[q] - .25f * (1 - smoothst(in, out, d)));
                 }
         }
     }
-    // the finer grid is for the town, where the ground was surveyed, and for places that were measured one by one
-    ter.widen([](vec2 p) {
-        if (LIGHT) return length(p) < (SMALLEST ? 250 : 400);  // the squares and the main streets
-        for (const Sheet& s : SHEETS)
-            if (s.cell < 2 && std::fabs(p.x - s.mid.x) < s.half() + 40 && std::fabs(p.y - s.mid.y) < s.half() + 40)
-                return true;
-        return false;
-    });
+    ter.widen(fineGround);
     ter.finish();
 }
 
@@ -1076,6 +1289,38 @@ void World::surfaces(const Tile& tile, Laid& out) const {
                  Color(196, 193, 186), .15f);
         edges(beds, .15f, Color(190, 187, 180));
     }
+    for (auto& d : ter.decks) {  // a way down into the ground: the walls that hold the street beside it
+        if (!d.pit || !d.walls || !tile.holds(d.c)) continue;
+        drapeAll({toPath(d.r)}, cSurf, M_CONCRETE, Color(176, 172, 164), -.02f);
+        for (size_t i = 0; i < d.r.size(); i++) {
+            const Wall q(d.r[(i + 1) % d.r.size()], d.r[i]);  // it looks into the way down
+            std::vector<float> t;
+            ter.splitLine(q.a, q.at(q.L), t);
+            for (size_t s = 0; s + 1 < t.size(); s++) {
+                const float a = q.L * t[s], b = q.L * t[s + 1];
+                if (inside(plaza, q.at((a + b) / 2, -.3f))) continue;
+                const float ga = ter.at(q.at(a, -.3f)), gb = ter.at(q.at(b, -.3f)), la = d.at(q.at(a)),
+                            lb = d.at(q.at(b));
+                if (ga < la + .02f && gb < lb + .02f) {  // it lies a little higher than the ground here
+                    cSurf[size_t(chunkOf(q.at((a + b) / 2)))].quad(q.P(b, gb - .1f), q.P(a, ga - .1f),
+                                                                   q.P(a, la + .012f), q.P(b, lb + .012f), -q.N(),
+                                                                   M_CONCRETE, Color(150, 147, 141), {a, ga}, {b, la});
+                    continue;
+                }
+                const bool high = ga > la + .3f || gb > lb + .3f;
+                const float ha = ga + (high ? .17f : .02f), hb = gb + (high ? .17f : .02f);
+                Mesh& m = cSurf[size_t(chunkOf(q.at((a + b) / 2)))];
+                const Color c(196, 192, 182);
+                m.quad(q.P(a, la - .15f), q.P(b, lb - .15f), q.P(b, hb), q.P(a, ha), q.N(), M_CONCRETE, c, {a, la},
+                       {b, ha});
+                if (!high) continue;
+                m.quad(q.P(a, ha), q.P(b, hb), q.P(b, hb, -.24f), q.P(a, ha, -.24f), {0, 1, 0}, M_CONCRETE, c, {a, 0},
+                       {b, .24f});
+                m.quad(q.P(b, hb - .2f, -.24f), q.P(a, ha - .2f, -.24f), q.P(a, ha, -.24f), q.P(b, hb, -.24f), -q.N(),
+                       M_CONCRETE, c, {a, 0}, {b, .2f});
+            }
+        }
+    }
     for (auto& d : ter.decks) {  // the side of a pavement that is held above the street
         if (!d.drawn || d.pit || !tile.holds(d.c)) continue;
         for (size_t i = 0; i < d.r.size(); i++) {
@@ -1084,11 +1329,15 @@ void World::surfaces(const Tile& tile, Laid& out) const {
             ter.splitLine(a, b, t);
             for (size_t s = 0; s + 1 < t.size(); s++) {
                 const vec2 p = mix(a, b, t[s]), q = mix(a, b, t[s + 1]);
-                const float hi = d.z + .13f, lp = std::min(hi, ter.at(p + n * .1f) - .2f),
-                            lq = std::min(hi, ter.at(q + n * .1f) - .2f);
-                cSurf[size_t(chunkOf(mix(p, q, .5f)))].quad(toWorld(p, lp), toWorld(q, lq), toWorld(q, hi),
-                                                            toWorld(p, hi), {n.x, 0, -n.y}, M_CONCRETE,
-                                                            Color(186, 182, 172), {0, 0}, {length(q - p), hi - lp});
+                const float hp = d.at(p) + d.kerb, hq = d.at(q) + d.kerb, lp = std::min(hp, ter.at(p + n * .1f) - .2f),
+                            lq = std::min(hq, ter.at(q + n * .1f) - .2f), L = length(b - a);
+                Mesh& m = cSurf[size_t(chunkOf(mix(p, q, .5f)))];
+                const vec3 out(n.x, 0, -n.y);
+                const uint32_t k = m.vert(toWorld(p, lp), out, d.mat, L * t[s], lp, d.colour);
+                m.vert(toWorld(q, lq), out, d.mat, L * t[s + 1], lq, d.colour);
+                m.vert(toWorld(q, hq), out, d.mat, L * t[s + 1], hq, d.colour);
+                m.vert(toWorld(p, hp), out, d.mat, L * t[s], hp, d.colour);
+                m.tri(k, k + 1, k + 2), m.tri(k, k + 2, k + 3);
             }
         }
     }
@@ -1604,7 +1853,7 @@ std::string World::parishAt(vec2 p) const {
 float World::paveAt(vec2 p) const {
     const float f = floorAt(p);
     if (!raised.at(p)) return f;
-    if (const Terrain::Deck* d = ter.deckAt(p)) return d->z + (d->drawn ? .13f : .03f);
+    if (const Terrain::Deck* d = ter.deckAt(p)) return d->at(p) + (d->drawn && !d->pit ? d->kerb : .03f);
     return f > ter.at(p) + .02f ? f : f + .13f;
 }
 float World::footAt(vec2 p) const {

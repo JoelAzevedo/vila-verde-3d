@@ -21,10 +21,11 @@ struct Plan {
     int layer;
     Color bark;
     uint64_t seed;
-    float cone = 0;    // 0 round crown, 1 pointed
-    float flat = 0;    // widest point: 0 in the middle, above zero higher up
-    float open = .5f;  // how ragged the outline is
-    int tone = 15;     // colour of the leaves, see the leaf shader; 15 is their own
+    float cone = 0;          // 0 round crown, 1 pointed
+    float flat = 0;          // widest point: 0 in the middle, above zero higher up
+    float open = .5f;        // how ragged the outline is
+    int tone = 15;           // colour of the leaves, see the leaf shader; 15 is their own
+    Color limb{0, 0, 0, 0};  // of the branches, where they are not like the stem
 };
 static float outline(const Plan& p, float t) {  // width of the crown at a height, 0..1
     if (t <= 0 || t >= 1) return 0;
@@ -93,6 +94,7 @@ static void branchlet(Mesh& m, Rng& g, const Plan& p, vec3 foot, vec3 axis, floa
 static Mesh grow(Plan p, int lod) {  // 0 for a walker next to it, 1 across the street, 2 farther away
     Mesh m;
     const bool close = lod == 0;
+    const Color limb = p.limb.a ? p.limb : p.bark;
     if (lod == 0) {
         p.leaf *= .7f;
         p.twigs = p.twigs * 9 / 5;
@@ -139,7 +141,7 @@ static Mesh grow(Plan p, int lod) {  // 0 for a walker next to it, 1 across the 
         if (!lod || k % 2 == 0)
             for (int i = 0, n = lod ? 2 : 4; i < n; i++)
                 m.tube(curve(float(i) / n), curve(float(i + 1) / n), lerp(r0, .012f, float(i) / n),
-                       lerp(r0, .012f, float(i + 1) / n), lod ? 3 : 5, M_BARK, p.bark);
+                       lerp(r0, .012f, float(i + 1) / n), lod ? 3 : 5, M_BARK, limb);
         const int S = lod ? 1 : p.sides;
         for (int j = 0; j < S; j++) {
             const float u = lerp(.38f, .98f, (j + .5f) / S);
@@ -148,8 +150,8 @@ static Mesh grow(Plan p, int lod) {  // 0 for a walker next to it, 1 across the 
             vec3 f = mix(q, to, g.range(.6f, .95f));
             if (!lod) {
                 const vec3 mid = mix(q, f, .5f) + vec3(0, .06f * length(f - q), 0);
-                m.tube(q, mid, r0 * .3f, r0 * .17f, 4, M_BARK, p.bark);
-                m.tube(mid, f, r0 * .17f, .007f, 3, M_BARK, p.bark);
+                m.tube(q, mid, r0 * .3f, r0 * .17f, 4, M_BARK, limb);
+                m.tube(mid, f, r0 * .17f, .007f, 3, M_BARK, limb);
             }
             const vec3 dir = normalize(f - q);
             const int T = lod ? 3 : p.twigs;
@@ -194,6 +196,25 @@ static const Plan& planOf(IT t) {
                 71,   .15f, 0,    .9f},
         plum{1.75f, .105f, 2.5f, 1.6f, 4.75f, 15, 7, 7, 900, .46f, .85f, LF_SHRUB, Color(150, 146, 132),
              87,    0,     .45f, .75f, 8},
+        birch{3.f,
+              .15f,
+              2.9f,
+              2.7f,
+              11.8f,
+              15,
+              6,
+              6,
+              460,
+              .5f,
+              -1.35f,
+              LF_LIME,
+              Color(236, 234, 226, 40),
+              19,
+              .22f,
+              -.2f,
+              1.5f,
+              15,
+              Color(116, 100, 90)},
         pollard{1.8f, .17f, 1.6f, 1.9f, 4.4f, 3, 6, 7, 0, .4f, .1f, LF_LIME, Color(112, 104, 92), 51, 0, .3f, .9f};
     switch (t) {
         case I_PLANE: return plane;
@@ -211,6 +232,7 @@ static const Plan& planOf(IT t) {
         case I_SAPLING: return sapling;
         case I_PLUM: return plum;
         case I_POLLARD: return pollard;
+        case I_BIRCH: return birch;
         default: return oak;
     }
 }
@@ -526,6 +548,7 @@ Mesh propMesh(IT t, int lod) {
         case I_LINDEN:
         case I_SAPLING:
         case I_PLUM:
+        case I_BIRCH:
         case I_SHRUB: return grow(planOf(t), lod);
         case I_AVENUE: return avenueTree(lod);
         case I_POLLARD: return pollardTree(lod);

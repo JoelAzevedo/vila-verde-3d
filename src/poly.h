@@ -20,6 +20,7 @@ bool inside(const Ring& r, vec2 p);
 bool inside(const Poly& r, vec2 p);
 vec2 centroid(const Ring& r);
 float distToSegment(vec2 p, vec2 a, vec2 b, float* t = nullptr);
+vec2 miter(const std::vector<vec2>& p, size_t i);  // left normal at a corner of a line, lengthened there; roads.cpp
 float distToRing(const Ring& r, vec2 p);
 Ring simplify(const Ring& r, float tol);  // drops duplicate and nearly collinear points
 void bounds(const Ring& r, vec2& lo, vec2& hi);

@@ -83,8 +83,8 @@ them, and its list `COVER` tells what the numbers mean. Where nobody has mapped 
 
 ## Traced by eye on the aerial photo of 2025
 
-`data/traced.geojson` has 9,297 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
-Direção-Geral do Território publishes under CC BY 4.0: 1,459 building outlines with their roofs, 2,279 single trees, car
+`data/traced.geojson` has 9,374 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
+Direção-Geral do Território publishes under CC BY 4.0: 1,465 building outlines with their roofs, 2,297 single trees, car
 parks, lawns, fields, vineyards, pools, solar panels, garden walls, and the beds, walls and paving strips of Praça do
 Município. The photo itself was not copied into the repository.
 
@@ -100,7 +100,7 @@ the changes at the next start. Useful properties of a building:
 
 ### House fronts
 
-783 buildings carry notes, opening by opening. 465 of them come from street pictures; the other 318 stand where no street sees
+788 buildings carry notes, opening by opening. 468 of them come from street pictures; the other 320 stand where no street sees
 them, are marked `unseen` and have plain walls. The other buildings of the model have no notes: the program gives them a height, a
 roof, windows, doors, balconies, colours and materials after what is usual in the region, by their size and by what the land-use map
 says about the place. `src/front.h` explains the notation. An example:
@@ -133,6 +133,7 @@ share one long balcony of iron scrolls, and another tall window.
 | `ridge`, `hip`, `pitch` | `front` or `deep`: a gabled roof runs along the street or away from it; heading of the one end that slopes; how steep it is |
 | `chimney` | `0` for none, or its place, size, height and colours, with `flared` for one with a wider top |
 | `level` | Metres east and north of the library: the heights of all drawn sides count from the ground at that place. With `=` before it, a height above the sea |
+| `ground_floor` | Height above the sea of the ground floor. Without it the program takes it from the ground before the front |
 | `crown` | Corners of the tiled roof, metres east and north of the library, where it covers only part of the building; the rest is flat |
 | `fall` | A roof with a single slope: heading in which it falls, and by how many metres |
 | `planes`, `soffit` | A roof told plane by plane: the corners of each as `u,w,z`, along the front from its left end, into the depth of the house and above the level its heights count from; planes are kept apart by `;` and may begin with `metal#…` or `concrete#…`. The walls rise to the tiles. Colour underneath and thickness of the roof |
@@ -143,10 +144,11 @@ A balcony written as `B5!` has a tray of concrete above it, the shape of the bal
 
 ### Fronts drawn piece by piece
 
-130 outlines follow `data/fronts.txt` instead of such notes: thirteen houses on the west side of Praça da República, from the
+133 outlines follow `data/fronts.txt` instead of such notes: thirteen houses on the west side of Praça da República, from the
 pharmacy to the pastry shop at the northern corner, eleven on its east side, from Edifício Gomes to Praça 5 de Outubro, and
 fifteen on the east side of Praça 5 de Outubro, from the corner opposite the filling station to Beco da Oliveira; the block on
-Rua 24 de Outubro opposite the town hall, on all four sides; and 82 in the quarter east of the centre, where some houses are made of two or three parts. There every
+Rua 24 de Outubro opposite the town hall, on all four sides; 82 in the quarter east of the centre, where some houses are made of two or three parts;
+and the three parts of the gym on Avenida Prof. Machado Vilela. There every
 frame, leaf, railing, step, gutter and lantern has its own place in metres: first along the front from its left end, then above
 the pavement. A building takes a front with the property `drawn0` = its name, for the first side of its outline, `drawn1` for
 the second and so on, and `drawnA` for the top floor that stands back; the other sides and the roof keep their notes.
@@ -172,6 +174,10 @@ pictures show it. The boards of its shops carry their names or trades in plain l
 Praça 5 de Outubro is shown as it was in June 2026, when numbers 84 to 90 had just been restored: dark green tiles between frames
 of clean granite, a storey of ribbed metal and a roof terrace behind them. The corner house opposite the filling station stood
 under scaffolding that month and is shown as it was in June 2022.
+
+The gym on Avenida Prof. Machado Vilela was measured on pictures of May 2024 from five places. Earlier versions had taken its terrace of artificial
+grass for a playing field on the ground. The platform of the flats by the roundabout near the hospital, with its eleven steps, comes from pictures
+of May 2024 from two places, the aerial photo and the laser survey.
 
 The quarter east of the centre lies between Avenida Marechal Humberto Delgado, Rua Fausto Feio, Rua Rainha Santa Isabel, Rua Dr.
 Domingos da Silva Pereira, Cachada and Cagide. Its fronts were measured on pictures of May 2024, most of them on two or three taken
@@ -213,15 +219,17 @@ courses.
 | `redo`, `noarea` | Nothing that follows from the map is drawn here: a junction that is drawn by hand instead; the car park or pitch of the map that holds this point is left out |
 | `court` | Playing field with the lines of its game: `sport` is `soccer`, `handball`, `basketball`, `tennis` or `none`; `colour` |
 | `lane`, `pavement` | The carriageway and the raised pavements of such a junction |
-| `terrace`, `pit` | Ground raised or sunk to the height `level`, with its walls |
+| `terrace`, `pit` | Ground raised or sunk to the height `level`, with its walls. `tilt` lets it slope: by how many per cent it rises towards the east and towards the north, such as `-8 -14.2` for the way down to the car park under Praça do Município; `level` is then the height in its middle, and the walls of a `pit` hold the ground beside it. `kerb` is how thick the paving on a `terrace` is, `look` what its walls are made of, such as `rubble #857f74` |
+| `ground` | A yard between a bank, a wall and a house, where the laser survey runs from one to the other. `heights` gives the height above the sea at each corner of the outline, one after the other; between them the ground goes on evenly |
+| `steps` | Broad steps along the edge of a `terrace`, which is the line, with the terrace on its left. `top` is the height above the sea of the first, `count` how many there are, each `rise` metres lower and `tread` metres further out than the one before; `look` is their stone |
 | `zebra` | A crossing from kerb to kerb: `length` along the street, `step` from stripe to stripe, `stripe` its width, `turn` its heading; `paint` = `0` if the stripes are of white cubes, drawn as `inset` |
-| `fence` | A garden wall, railing or clipped hedge with its gates, or `chain`: posts of rough granite with a chain between them. The railing may be one of those in `data/fronts.txt`; `over` lets brambles or vines lean over the wall. `src/yards.cpp` lists the words |
+| `fence` | A garden wall, railing or clipped hedge with its gates, or `chain`: posts of rough granite with a chain between them. The railing may be one of those in `data/fronts.txt`; `over` lets brambles or vines lean over the wall; `top`, such as `84.8 83.9`, gives the heights above the sea of the upper edge at the two ends, where it does not follow the ground. `src/yards.cpp` lists the words |
 | `litter` | Trodden earth under old trees, with leaves on it |
-| `tree` | `species` and `crown` in metres; `cedar` is a true cedar; `umbrella`, `ball` and `cone` are clipped trees; `ginkgo` may have a trunk clad in ivy up to `ivy` metres and a `hedge` round its foot; `plum` has purple leaves; `pollard` is cut back to its stumps every year |
+| `tree` | `species` and `crown` in metres; `cedar` is a true cedar; `umbrella`, `ball` and `cone` are clipped trees; `ginkgo` may have a trunk clad in ivy up to `ivy` metres and a `hedge` round its foot; `plum` has purple leaves; `pollard` is cut back to its stumps every year; `birch` has a white stem and hanging twigs |
 | `planting`, `inlay`, `lowwall` | On Praça do Município only: clipped hedges (a line with its `width`), beds of flowers (an area) and round bushes (a point with its `size`), each of a `plant`; what is let into the slabs, by its `look`: `brick`, `soil`, `buff`, `slot` for a gutter, `grate`; low walls and stone benches |
 | `lawn`, `verge` | Grass, with an edge of granite where a pavement meets it; a strip of it beside a carriageway. `look` = `worn` lets bare soil show |
 | `platform` | A raised floor at `top` metres above the sea, on a wall of `look`; `rail` lists the edges that have a railing |
-| `roofbox`, `solar`, `pool`, `canopy` | What stands on a roof; solar panels, which lie flat on a sloping roof; swimming pools; roofs on posts |
+| `roofbox`, `solar`, `roofwall`, `pool`, `canopy` | What stands on a roof; solar panels, which lie flat on a sloping roof; walls between the terraces on a roof, with their `height` and `colour`; swimming pools, with `up` = `1` on such a terrace; roofs on posts |
 | `monument` | Something with a model of its own, `model`, that looks to the compass heading `turn`: `war memorial`, `fountain`, `doll`, `woven fountain`, `old gateway`, `fireman`, `post box`, `flight` (an outside stair, `turn` is the way up, `up` the height at which it begins, `wall` the side with a wall), `glass terrace`, `rope terrace`, `corner awning` (sheets on a frame that goes round the corner of a house, with the tables below it), `zone sign`, `name board`, `way signs`, `arrow sign`, `crossing light`, `twin lamp`, `phone box`, `waste drum`, `no entry`, `stairwell` (steps down along `line` to `depth`, with a railing), `tables` (café tables with their chairs), `drum bin`, `granite table`, `notice pillar`, `old steps`, `lady fountain`, `plate` (a sign, or letters on a wall if its `colour` is `none`), `lattice mast`, `granite post` and others at the end of `src/park.cpp`, `src/street.cpp`, `src/kerbside.cpp`, `src/station.cpp` and `src/alivio.cpp` |
 | `hedge`, `shrubs`, `lilies`, `flowers` | Clipped hedges, along a line or over a whole area; loose bushes, with `bloom` = `spikes` acanthus; beds of flowers |
 | `path` | A path `width` metres wide along a line; with a `look` it is paved so, and `raised` = `1` lays it as high as a kerb |
@@ -250,6 +258,11 @@ library; `src/square.cpp` and `src/townhall.cpp` use it. The kerb is one straigh
 the same pictures: it rises by about 40 cm from the kerb to the foot of the town hall. Heights on the building agree to 10 cm
 from place to place. The grounds behind it, with the plums, the hedges, the path between them, the cycle path and the
 parking bays, come from eight pictures of May 2024 and the aerial photo, to about half a metre.
+
+The way down to the car park under its western corner, with the concrete shelter, the stairs and the sunken garden, was added for
+version 3.3.0 from three street pictures of May 2024, whose places follow from the corners of the library and of the town hall. The slope of the
+ramp, 16 per cent, and the level of the garden come from the laser survey, the crowns and trunks of its five birches from the pictures and the
+aerial photo. Sizes agree to about 20 cm.
 
 ### The plane avenue and the park
 
@@ -317,42 +330,46 @@ copies. What is behind the building, as far as no picture shows it, and everythi
 
 ## Ground
 
-`data/heights.csv` has 2,044 heights: longitude, latitude, metres above the sea and the scale of the map they come from, or a number that
-tells how they were found. 1,263 were read by eye from the public planning documents of the town council:
+`data/ground.bin` holds how high the bare earth lies, everywhere in the model's circle. It comes from the laser survey (LiDAR) that the
+Direção-Geral do Território had made of mainland Portugal: an aircraft measures the distance to the ground by laser, and from the
+points that came back from the earth itself the office makes a *Modelo Digital do Terreno*, without houses, trees or cars. It is open data
+under CC BY 4.0, at [cdd.dgterritorio.gov.pt](https://cdd.dgterritorio.gov.pt). It was read here from the tiles of
+[Mapterhorn](https://mapterhorn.com), .89 m from one pixel to the next, and put on two grids by `tools/make_ground.py`:
 
-- **787 at 1:1,000.** Survey by Infoportugal, approved by the Direção-Geral do Território on 16 June 2017, on the plans of the
-  detailed plan for the area of the fire station (*Plano de Pormenor da área envolvente ao Quartel dos Bombeiros*). The survey
-  states an accuracy of 0.30 m in plan and 0.40 m in height.
-- **476 at 1:10,000**, from the municipal map on page 8 of the same document, for the parts the survey does not reach. Its
-  heights are given to half a metre. 101 of them lie in the centre (scale 10000); the other 375 lie further out, up to 1.6 km from
-  the library (10001), and correct the relief measured from space there.
+| Grid | Reaches | Evened out over | Rounded to |
+|---|---|---|---|
+| every 2.5 m | 900 m from the library | 0.8 m | 1 cm |
+| every 5 m | from 880 to 2,800 m | 1.6 m | 5 cm |
 
-The other 781 were judged on street pictures:
+The head of the tool explains the file. The editions for phones take only the part they need out of it, with `tools/light_data.py`.
 
-| Number | How many | What they are, and how far they reach |
-|---|---|---|
-| 5000 | 366 | Places in the centre that the survey leaves out: the sanctuary of Alívio (120), the fire station, whose yard stands more than a metre above both streets (81), the green with the old gateway (49), the old church and its terrace (38), the lane behind Avenida Dr. Bernardo Brito Ferreira (27), the main street before the granite manor (21), the chapel of Santo António (18), the streets round Praça do Município (12) |
-| 5001 | 153 | The main road and the feet of the houses between Praça 5 de Outubro and Avenida Dr. Bernardo Brito Ferreira, Rua do Município and the lane behind it (116); the avenue between the square of the courthouse and the café (37). They move the ground right there and leave what lies more than about twenty metres away as it is |
-| 5002 | 150 | The pavement, the bays and the yard round the block on Rua 24 de Outubro. They move only the four metres round them |
-| 10002 | 96 | Streets of the quarter east of the centre, whose slope was worked out from one height of the council's map to the next. They count like the heights of the map |
-| 10003 | 16 | The same, but only for the four metres round them; among them gardens that lie higher than the street, behind their walls |
+**The council's survey.** `data/heights.csv` has 787 heights: longitude, latitude, metres above the sea and the scale of the map they come
+from. They were read by eye from a survey at 1:1,000 by Infoportugal, approved by the Direção-Geral do Território on 16 June 2017, on
+the plans of the detailed plan for the area of the fire station (*Plano de Pormenor da área envolvente ao Quartel dos Bombeiros*). It
+states an accuracy of 0.30 m in plan and 0.40 m in height. These points no longer shape the ground; they check it. In the middle, the laser
+lies 16 cm above them, for which no reason was found. All levels that had been worked out on street pictures hang on these points, so
+the laser's heights were lowered by those 16 cm. After that half of the points are met within 12 cm by the finished model and nine in
+ten within 54 cm. The largest difference, 3.8 m, is where something has been built since the survey.
 
-A street picture gives the slope of a street because the camera stands 2.5 m above the road: the height at which a wall, a window or a
-kerb further on is met by the level line of the picture tells how far the road has climbed. Several places in a row, each with
-something that the next one sees too, lead from one known height to another. The address of a picture also states how high its camera
-stands, in whole metres. This served to check the result, and in Rua Prof. José Bento Morais Soares, where no height of the map is
-near, to settle the level of the whole street. On the hill behind the health centre, along Rua
-Monsenhor Manuel Gonçalves Diogo, the map at 1:10,000 is older than the houses and streets, and the ground was up to eight metres too
-low there before.
+Up to version 3.2.0 the centre was laid through these points and through some 1,250 more, read from the council's map at 1:10,000 or judged
+on street pictures, and around it stood what satellites had measured, corrected with the same heights. Compared with the laser, half of that
+ground was more than half a metre off within 300 m of the library, one place in ten more than two metres, and in the woods between 2 and
+2.75 km half of it more than two metres.
 
-Around each spot of the ground the program lays a small plane through the nearest points, with less weight for the coarser map.
-A height judged on a picture counts for the ground right beside it, and streets are levelled only as far as their kerbs there.
-Between 60 and 150 m from the nearest point it goes over to the relief measured from space, which has first been moved to meet the
-heights of the council's map and of the streets: the difference at those points is spread smoothly between them. It then levels the
-streets and pitches a little, so that they are not bumpy. `--check` compares the result with the points of the survey: half of them are
-met within 12 cm, nine in ten within 46 cm.
+**Streets.** The survey still shows cars, and walls and banks close to a street pull its edges up or down. So each street is read every two
+metres in the middle of its carriageway: its height, and how much it falls to one side. Streets that go on into each other on the map are
+read as one. Through the readings of some twelve metres before and behind each place goes a curve, and what lies far off from the others
+counts for little. The pavement goes on from the edge of the carriageway, a kerb higher; a bank or a wall begins behind it. Paved
+squares and yards lie in small planes, as long as those stay within some ten centimetres of the survey.
 
-Three plain ESRI grids, which any GIS program opens, give the relief everywhere else, each wider and coarser than the one before:
+**Walls.** A grid of 2.5 m cannot follow a wall. Beside the terraces of the church, the chapels, the courthouse and the sanctuary, and beside
+raised pavements and sunken yards (`terrace` and `pit`, see below), the ground takes the height that the survey shows some steps away from the
+wall. Under a house, where nobody sees it, it takes the height before the nearest free wall. Low buildings between two blocks, which the survey
+took for ground, are houses in the model.
+
+Within 400 m of the library, 81 % of the places one can set foot on are within 10 cm of the laser survey and 94 % within 20 cm.
+
+**Beyond the circle** three plain ESRI grids, which any GIS program opens, give the relief, each wider and coarser than the one before:
 
 | File | Reaches | A point every | Source |
 |---|---|---|---|
@@ -362,9 +379,8 @@ Three plain ESRI grids, which any GIS program opens, give the relief everywhere 
 
 `tools/clip_region.py dem` cuts them. EU-DEM is a model of the Copernicus programme with a point every 25 m: *produced with funding by the
 European Union, © European Union, Copernicus Land Monitoring Service, European Environment Agency (EEA)*. SRTM is in the public domain.
-Compared with the survey, relief measured from space is off by about a metre on average and by up to five in the centre. Compared with the
-council's map around it, it is three metres off on average, too high in some places and too low in others, and up to nineteen on the
-steep wooded hills.
+Satellites see tree tops and roofs, so their heights are some metres off. At the edge of the circle they are bent to meet the laser's
+heights, and the difference fades out behind it.
 
 The heights were compared with known places in the same tile: the library is at 81.5 m, Bom Jesus do Monte at 413 m, Sameiro
 at 564 m and Braga cathedral at 192 m.
@@ -466,7 +482,7 @@ metres on the towers.
 | Bronze couple | Place, size, dress and pose, white slab and bench, from pictures of 2024 and 2026 | The figures themselves, which are our own |
 | Handkerchief memorial | Place, size and the idea of the handkerchief | Its embroidery |
 | New parish church | Front with tiles in navy frames, stone portal and triple window; tower with clock stage, gabled belfry and octagonal spire, 31.8 m with the cross; nave with round windows, gabled chapels, lantern; terrace with both stairs, walls, ramp, lawns, lamps and saint | The rear; how far the front stands from the map outline, about 2 m |
-| Praça do Município | Platform, granite slabs with their gutters and gratings, the labyrinth of hedges with its heart of wire, beds bush by bush, low walls, benches, ginkgos, lamps with geraniums, light portals, flagpoles, letters of the town's name, tower of petunias, two steel palms, three stairs to the car park, signs; most of it to about 10 cm | Exact species of the plants; the embroidery on the letters, which is our own |
+| Praça do Município | Platform, granite slabs with their gutters and gratings, the labyrinth of hedges with its heart of wire, beds bush by bush, low walls, benches, ginkgos, lamps with geraniums, light portals, flagpoles, letters of the town's name, tower of petunias, two steel palms, three stairs to the car park, the way down for cars with its shelter, stairs and garden, signs; most of it to about 10 cm | Exact species of the plants; the embroidery on the letters, which is our own |
 | Building with the bank, Praça do Município | The front on the square, the corner with its teeth and the side, from five places in June 2026 to about 10 cm: piers of grey granite, two parapets of granite slabs, red bay window, pergola, attic under an edge of raw concrete; shops, awnings and boards, with trades in plain letters | What stands behind the glass; the back, known only from the air |
 | Thirteen houses on the west side of Praça da República | Every opening, frame, balcony, railing, gutter, step, awning and lantern, measured on street pictures of May 2024 to about 10 cm: the pharmacy in blue and white tiles, the flats with the bank, the white and the red house, the front of wooden slats, the houses with rough-cast and orange tiles, the flats with red balconies, the shops and the supermarket, the flats at the corner; the glass room of the restaurant and the deck of the pastry shop | What stands behind the glass; the backs |
 | Eleven houses on the east side of Praça da República | Every opening, frame, balcony, railing, sign and awning, measured on street pictures of June 2022 and June 2024 to about 10 cm: the two jewellers, the bookshop with the granite stair beside it, the bank, the residence of the Misericórdia, the pastry shop with the awning round its corner, the white corner block with its glass balconies, the tavern of big granite blocks, the optician, the flats behind it; the kept front of Edifício Gomes | What stands behind the glass; most backs; the new storeys of Edifício Gomes, known only from the picture of its builder and from the air |

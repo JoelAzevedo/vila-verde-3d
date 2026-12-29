@@ -45,8 +45,6 @@ std::vector<Ring> churchLawns() {
 }
 
 void World::raiseTerrace() {
-    const float street = ter.at(at(16.5f, 0));
-    terrace = street + 2.75f;
     Ring r = {at(WALL - .2f, 24.9f), STAIR[0]};
     for (vec2 p : NORTH) r.push_back(p);
     for (vec2 p : {vec2(51.3f, -144.7f), vec2(45.5f, -169)}) r.push_back(p);
@@ -55,6 +53,8 @@ void World::raiseTerrace() {
     r.push_back(at(WALL - .2f, -20.3f));
     makeCCW(r);
     const vec2 mid(18, -150);
+    terrace = levelOf(r, 2.5f, [](vec2 p) { return across(p) > 0; }) - .03f;  // before the front
+    standFree(r, 3.4f);
     ter.decks.push_back({r, mid, 48, terrace});
     ter.each(mid - vec2(60, 60), mid + vec2(60, 60), [&](vec2 p, float& h) {
         if (length(p - mid) > 60 || !inside(r, p)) return;

@@ -107,7 +107,7 @@ struct App {
     float live = 0;    // seconds for which the town moves before it is saved, as it does in the window
     float speed = 1, timeS = 0, toast = 0, still = 0;
     std::string toastText, street, parish;
-    float streetT = 0;
+    float streetT = 0, steep = 0;  // how much the way ahead climbs, metres for each metre
     double mx = 0, my = 0;
     vec2 mouse;
     bool fly = false;
@@ -694,12 +694,21 @@ struct App {
             parish = world.in(m) ? world.parishAt(m) : "";
         }
         float g = world.land(m);
+        std::string slope;
+        if (walk) {  // of the way one looks along
+            const vec2 look = vec2(std::sin(cam.yaw), std::cos(cam.yaw)) * 3.f;
+            steep += ((world.land(m + look) - world.land(m - look)) / 6 - steep) * (1 - std::exp(-5 * dt));
+            if (const long k = std::lround(std::fabs(steep) * 100); k > 1)
+                slope = fmt(steep > 0 ? tr("  ·  climbs %ld %%", "  ·  sobe %ld %%")
+                                      : tr("  ·  falls %ld %%", "  ·  desce %ld %%"),
+                            k);
+        }
         std::string t = !street.empty() ? street
                         : world.in(m)   ? parish
                                         : tr("Outside the model", "Fora do modelo"),
                     s = fmt(tr("%.5f° N  %.5f° W", "%.5f° N  %.5f° O"), la, -lo),
                     s3 = length(m) > EDGE ? fmt(tr("%.0f m from the library", "a %.0f m da biblioteca"), length(m))
-                         : walk           ? fmt(tr("%.0f m above sea level", "%.0f m acima do nível do mar"), g)
+                         : walk           ? fmt(tr("%.0f m above sea level", "%.0f m acima do nível do mar"), g) + slope
                                           : fmt(tr("%.0f m above ground, %.0f m above sea",
                                                    "%.0f m acima do solo, %.0f m de altitude"),
                                                 cam.eye.y - g, cam.eye.y);
@@ -805,9 +814,10 @@ struct App {
         }
         if (!low || !stories.reading()) {  // the credit the map's licence asks for, wherever there is room
             const std::string credit =
-                tr("Map © OpenStreetMap contributors, Overture Maps, Microsoft; land use © DGT, relief © EU Copernicus",
-                   "Mapa © colaboradores do OpenStreetMap, Overture Maps, Microsoft; uso do solo © DGT, relevo © UE "
-                   "Copernicus");
+                tr("Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU "
+                   "Copernicus",
+                   "Mapa © colaboradores do OpenStreetMap, Overture Maps, Microsoft; terreno e uso do solo © DGT, serras "
+                   "© UE Copernicus");
             const float size = 11.5f * S;
             const size_t cut = r.text.width(credit, size, 1) > W - 30 * S ? credit.find("; ") : credit.size();
             float y = !bar || W / S >= WIDE ? H - 18 * S : (under + (narrow && env.source ? 110 : 18)) * S;
@@ -1721,7 +1731,7 @@ static int check() {
     std::vector<double> off;
     double sum = 0, squares = 0;
     for (auto& q : w.measured)
-        if (q.fine && w.in(q.p)) {
+        if (w.in(q.p)) {
             const double d = double(w.ter.at(q.p) - q.h);
             sum += d, squares += d * d;
             off.push_back(std::fabs(d));

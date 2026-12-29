@@ -53,7 +53,12 @@ void OnFoot::tick(const World& w, const Wish& k, float h, const Others& others) 
     vec2 go = k.go;
     if (const float l = length(go); l > 1) go = go / l;
     fast = k.run && go.y > .3f && !k.duck;
-    const float most = (k.duck ? DUCKED : fast ? RUN : WALK) * (go.y < -.3f ? .8f : 1.f);
+    // Uphill one gets slower, by a fifth where a street climbs one metre in ten, and downhill a little faster.
+    const vec2 way = length(v) > .3f ? normalize(v) : ahead;
+    const float climb = clampv((w.ter.at(p + way * 1.5f) - w.ter.at(p - way * 1.5f)) / 3, -.5f, .5f);
+    hill += (climb - hill) * (1 - std::exp(-4 * h));
+    const float pace = hill > 0 ? 1 / (1 + 2.5f * hill) : 1 - .7f * std::max(hill, -.12f);
+    const float most = (k.duck ? DUCKED : fast ? RUN : WALK) * (go.y < -.3f ? .8f : 1.f) * pace;
     const vec2 want = (right * go.x + ahead * go.y) * most;
     const bool pushing = length(go) > .02f;
     const float grip = ground ? (pushing ? 11.f : 13.f) : pushing ? 2.4f : .2f;

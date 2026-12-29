@@ -33,6 +33,7 @@ private:
     float rise = 0, air = 0, asked = 0;  // speed upwards; seconds without ground; since the jump key: may still jump
     float yaw = 0, duck = 0;
     bool fast = false;
+    float hill = 0;                                    // how steep the way is, metres up for each metre
     float lag = 0;                                     // the eyes follow steps a little later than the feet,
     vec2 aside;                                        // and a push aside
     float dip = 0, dipping = 0, swing = 0, phase = 0;  // of the head: after a jump, and with every step

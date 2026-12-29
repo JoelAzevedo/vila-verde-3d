@@ -9,6 +9,51 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.3.0
+
+2026-12-29 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.3.0/vila-verde-3.3.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.3.0/vila-verde-3.3.0-windows.exe)
+
+**Português**
+
+- Todo o terreno vem agora do levantamento por laser que a Direção-Geral do Território fez a partir do ar: só o chão, sem casas, árvores nem
+  carros. Antes, a menos de 300 m da biblioteca, metade do terreno estava mais de meio metro acima ou abaixo do sítio, e mais longe
+  chegava a haver erros de dez metros. Agora, no centro, em quatro de cada cinco sítios onde se põe o pé, o erro não chega a 10 cm.
+- As inclinações notam-se. A subir anda-se mais devagar, a descer um pouco mais depressa, e a barra diz quanto a rua sobe ou desce.
+- As ruas seguem o perfil verdadeiro, medido a meio da faixa. Os passeios, os pátios e as praças são planos até à borda, e os taludes e muros
+  começam atrás deles.
+- Na Praça do Município há agora a descida para o parque de estacionamento subterrâneo: a rampa, a cobertura de betão, as escadas, o jardim
+  rebaixado e as cinco bétulas, uma árvore nova no modelo.
+- O tribunal tem os seis degraus que descem para a avenida, e não cinco. As lojas em frente à câmara, a poente, e o parque do
+  supermercado na Rua dos Bombeiros têm os muros e as alturas certas.
+- Duas filas de lojas de um só piso, com terraços por cima, faltavam entre os prédios: na Avenida dos Combatentes da Guerra Colonial e
+  na Rua João Paulo II.
+- O prédio junto à rotunda do hospital está sobre a sua plataforma, com os onze degraus largos que dão a volta à esquina, os muros e as sebes.
+- O ginásio da Avenida Prof. Machado Vilela está como é, com as garagens, os terraços e o muro de pedra da viela ao lado. O relvado sintético de
+  um dos terraços aparecia como um campo de jogos no chão.
+- Os campos de jogos são planos, e nos taludes íngremes há erva em vez de calçada ou de terra lavrada.
+
+**English**
+
+- All the ground now comes from the laser survey that the Direção-Geral do Território, the Portuguese mapping agency, made from the air: the bare
+  earth, without houses, trees or cars. Before, within 300 m of the library, half of the ground lay more than half a metre too high or too
+  low, and further out there were errors of ten metres. Now, in the centre, four in five of the places one sets foot on are less than 10 cm off.
+- Slopes can be felt. One walks more slowly uphill and a little faster downhill, and the bar says how much the street climbs or falls.
+- Streets follow their true profile, read in the middle of the carriageway. Pavements, yards and squares lie even up to their edges, and banks and
+  walls begin behind them.
+- Praça do Município now has the way down to its underground car park: the ramp, the concrete shelter, the stairs, the sunken garden and the
+  five birches, a new tree in the model.
+- The courthouse has the six steps that lead down to the avenue, not five. The shops west of the town hall and the car park of
+  the supermarket on Rua dos Bombeiros have their walls and their right heights.
+- Two rows of shops of one storey with terraces on top were missing between blocks of flats: on Avenida dos Combatentes da Guerra Colonial and
+  on Rua João Paulo II.
+- The flats by the roundabout near the hospital stand on their platform, with the eleven broad steps that go round its corner, the walls and the
+  hedges.
+- The gym on Avenida Prof. Machado Vilela looks as it does there, with its garages, its terraces and the rubble wall along the lane beside it. The
+  artificial grass of one of the terraces used to appear as a playing field on the ground.
+- Playing fields are even, and steep banks have grass on them instead of paving or ploughed earth.
+
 ## 3.2.0
 
 2026-12-28 ·

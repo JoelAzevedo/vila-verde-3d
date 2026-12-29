@@ -285,6 +285,22 @@ void World::cover(Ground& gr) {
             });
     }
     for (auto& q : toPolys(inflate({toPath(courtTerrace())}, .8f))) paint(q.outer, G_PAVED);  // no green at its edge
+    // Nobody paves or ploughs a steep bank: between two terraces it is left to grass.
+    parallel(N, [&](int j) {
+        for (int i = 0; i < N; i++) {
+            const size_t q = size_t(j) * N + size_t(i);
+            const uint8_t c = cls.d[q];
+            const bool stone = c == G_PAVED || c == G_GRAVEL;
+            if (!(stone ? pid[q] < OWN : c == G_CROP || c == G_MAIZE || c == G_STUBBLE || c == G_SOIL)) continue;
+            const vec2 p = cls.centre(i, j);
+            if (!in(p, -6)) continue;
+            const float e = ter.at(p + vec2(1.3f, 0)) - ter.at(p - vec2(1.3f, 0)),
+                        n = ter.at(p + vec2(0, 1.3f)) - ter.at(p - vec2(0, 1.3f)),
+                        climb = std::sqrt(e * e + n * n) / 2.6f;
+            if (climb > (stone ? .27f : .36f) + .08f * vnoise(p.x / 3, p.y / 3, 95))
+                cls.d[q] = vnoise(p.x / 6, p.y / 6, 96) < .7f ? G_BANK : G_DRY;
+        }
+    });
     ownGround.assign(size_t(N) * N, 0);
     for (size_t q = 0; q < ownGround.size(); q++) ownGround[q] = pid[q] >= OWN;
     // contact shading around buildings
@@ -488,7 +504,7 @@ void World::vegetation() {
                          p = s.p[i] +
                              perpL(d) * (side * (s.width / 2 + (s.river ? g.range(2.8f, 6.5f) : g.range(1.2f, 4.f)))) +
                              d * g.range(-2, 2);
-                    if (free(p) && clear(p, 2, OC_ROAD | OC_WALK | OC_BUILD | OC_PATH | OC_LOT))
+                    if (free(p) && clear(p, 2, OC_ROAD | OC_WALK | OC_BUILD | OC_PATH | OC_LOT | OC_AREA))
                         plant(g.chance(.7f) ? I_OAK : I_PLANE, p, g.range(.6f, 1.12f));
                 }
     // back gardens: fruit trees and bushes
@@ -606,6 +622,7 @@ void World::vegetation() {
             if (d.f->is("species", "ginkgo")) t = I_GINKGO;
             else if (d.f->is("species", "plum")) t = I_PLUM;
             else if (d.f->is("species", "pollard")) t = I_POLLARD;
+            else if (d.f->is("species", "birch")) t = I_BIRCH;
             else if (d.f->is("species", "avenue")) t = I_AVENUE;
             else if (d.f->is("species", "orange")) t = I_ORANGE;
             else if (d.f->is("species", "olive")) t = I_OLIVE;

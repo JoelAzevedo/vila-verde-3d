@@ -174,7 +174,14 @@ struct Building {
     bool frontSet = false;                      // skin, balconies and accent come from the traced file
     std::vector<std::pair<Ring, Color>> boxes;  // rooms and plant on top of the roof
     std::vector<Ring> solar;                    // fields of solar panels on the roof
-    std::map<std::string, std::string> notes;   // the surveyed front, see front.h
+    std::vector<Ring> pools;                    // on a roof terrace
+    struct Screen {
+        std::vector<vec2> line;
+        float h;
+        Color c;
+    };
+    std::vector<Screen> screens;               // walls that part the terraces on a roof
+    std::map<std::string, std::string> notes;  // the surveyed front, see front.h
     float eave() const { return base + levels * levelH; }
 };
 struct Lot {
@@ -232,6 +239,7 @@ enum IT : int {
     I_SAPLING,  // a young plane with a bare stem
     I_PLUM,     // purple-leaved plums, cut into broad low crowns
     I_POLLARD,  // street trees cut back to stumps every year: a thick forked trunk, a few feathery sprays
+    I_BIRCH,    // silver birches: a white stem, a light crown of hanging twigs
     I_TREES,
     I_VINE = I_TREES,
     I_LAMP,
@@ -400,6 +408,8 @@ public:
     static bool in(vec2 p, float margin = 0) { return dot(p, p) < (MODEL_RADIUS - margin) * (MODEL_RADIUS - margin); }
     static bool meets(const Ring& r);  // whether any of it lies inside
     float land(vec2 p) const;          // height of the ground, also beyond the grid
+    float bare(vec2 p) const;          // the same before streets, squares and streams were laid
+    float levelOf(const Ring& r, float rim, const std::function<bool(vec2)>& counts = {}) const;
     float seenFromSpace(vec2 p) const;
     Projection proj;
     OsmData osm;
@@ -409,9 +419,6 @@ public:
     struct Height {
         vec2 p;
         float h;
-        bool fine;   // from the survey at 1:1000
-        bool close;  // judged on street pictures: true for the ground right there, not for what lies around
-        bool sure;   // along a street of the wider circle, worked out on its pictures
     };
     std::vector<Height> measured;
     std::vector<LandPatch> patches;
@@ -419,7 +426,16 @@ public:
     std::vector<Drawn> drawn;
     Paths tracedZone;  // everything in here comes from traced.geojson
     bool isTraced(vec2 p) const;
+    struct Scan {  // heights from a laser survey, on a grid round the library
+        float cell = 0;
+        int half = 0;  // points on each side of the one in the middle
+        std::vector<float> z;
+        float at(vec2 p) const;
+    };
+    std::vector<Scan> scans;    // data/ground.bin, the finest first
     std::array<Dem, 3> relief;  // heights measured by satellites, each file wider and coarser than the one before
+    std::vector<float> rim;     // how far these are off all round the edge of the survey
+    float edge = 0;             // its distance from the library
     Terrain ter;
     Stats stats;
     std::vector<RoadVert> rv;
@@ -437,8 +453,8 @@ public:
     std::vector<int> spans;  // roads that are bridges
     Poly town;
     Ring plaza, square;
-    std::vector<float> avenue;  // heights of the avenue beside the plaza, every 5 m
-    float terrace = 0;          // height of the ground round the parish church
+    std::vector<float> slab;  // heights of its paving, on a grid
+    float terrace = 0;        // height of the ground round the parish church
     std::vector<Chunk> chunks;
     std::vector<TerrainVertex> tv;
     std::vector<uint32_t> ti;
@@ -509,21 +525,31 @@ private:
     std::vector<Redo> redo;
     bool redrawn(vec2 p) const;
     void readRelief();
-    void trustSurvey();
-    float shift = 0;  // what was added to the satellite heights to meet the surveyed ones
+    bool readScans(const std::string& data);
+    void readSurvey();
+    std::vector<uint8_t> underHouses() const;  // ground.cpp
+    std::vector<uint8_t> pavedPoints(const std::vector<uint8_t>& streets) const;
+    void evenOut(const std::vector<float>& top, const std::vector<uint8_t>& paved,
+                 const std::function<float(size_t)>& much, std::vector<float>& to) const;
+    void layPavements(const std::vector<float>& seen, const std::vector<uint8_t>& paved,
+                      const std::vector<uint8_t>& streets, std::vector<float>& under);
+    void clearHouses();
+    void standFree(const Ring& r, float wide);  // ground beside a terrace
     void parseAreas();
     void parseBuildings();
     void narrow(Road& r) const;
     void parseRoads();
     void parseStreams();
     void shapeTerrain();
-    void raisePlaza();                    // square.cpp
-    void raiseTerrace();                  // parish.cpp
-    void raiseYard();                     // chapel.cpp
-    void raiseCourt();                    // court.cpp
-    void raiseDrawn();                    // square.cpp
-    void raiseAlivio();                   // alivio.cpp
-    void pavePlaza(const Paths& ground);  // square.cpp
+    void raisePlaza();    // square.cpp
+    void raiseTerrace();  // parish.cpp
+    void raiseYard();     // chapel.cpp
+    void raiseCourt();    // court.cpp
+    void layGround(const std::vector<uint8_t>& street);
+    void raiseDrawn();
+    void keepBeside(const Terrain::Deck& k);  // square.cpp
+    void raiseAlivio();                       // alivio.cpp
+    void pavePlaza(const Paths& ground);      // square.cpp
     Terrain deck() const;
     void layDeck(const Terrain& t, const Paths& p, std::vector<Mesh>& out, Mat m, Color c, float lift) const;
     struct Tile {  // a piece of the model

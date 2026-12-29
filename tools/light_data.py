@@ -14,6 +14,8 @@ import shutil
 import sys
 import xml.etree.ElementTree as ET
 
+import make_ground
+
 LAT0, LON0 = 41.64925280, -8.43605065  # the library, as in src/osm.h
 KX, KY = 83300.4, 111070.6
 REACH = float(sys.argv[3]) + 90  # metres
@@ -97,6 +99,19 @@ def heights(old, new):
         f.write("\n".join(keep) + "\n")
 
 
+def ground(old, new):
+    """The heights reach a little farther than the model: its square corners, and the land beyond has to meet them."""
+    with open(old, "rb") as f:
+        grids, shift = make_ground.unpack(f.read())
+    reach, kept = REACH + 170, []
+    for cell, radius, hole, unit, z in grids:
+        radius = min(radius, reach)
+        if radius > hole + 50:
+            kept.append((cell, radius, hole, unit, {p: z[p] for p in make_ground.inside(cell, radius, hole)}))
+    with open(new, "wb") as f:
+        f.write(make_ground.pack(kept, shift))
+
+
 def texture(old, new):
     from PIL import Image
     im = Image.open(old)
@@ -123,6 +138,8 @@ def main():
                 geojson(old, new)
             elif name == "heights.csv":
                 heights(old, new)
+            elif name == "ground.bin":
+                ground(old, new)
             elif name.endswith(".jpg"):
                 texture(old, new)
             else:

@@ -13,27 +13,6 @@ bool Dem::parse(const std::string& text) {
     for (float& v : z) s >> v;
     return bool(s);
 }
-void Dem::soften(float metres) {
-    for (int way = 0; way < 2; way++) {  // from west to east, then from north to south
-        const float cell = float(cs) * 111070.f * (way ? 1.f : std::cos(float(y0) * PI / 180)), s = metres / cell;
-        const int reach = int(3 * s) + 1, n = way ? nr : nc, m = way ? nc : nr;
-        std::vector<float> w(size_t(reach) + 1), line(static_cast<size_t>(n));
-        for (int k = 0; k <= reach; k++) w[size_t(k)] = std::exp(-float(k * k) / (2 * s * s));
-        auto at = [&](int j, int i) -> float& { return z[size_t(way ? i : j) * size_t(nc) + size_t(way ? j : i)]; };
-        for (int j = 0; j < m; j++) {
-            for (int i = 0; i < n; i++) line[size_t(i)] = at(j, i);
-            for (int i = 0; i < n; i++) {
-                float sum = 0, all = 0;
-                for (int k = -reach; k <= reach; k++)
-                    if (i + k >= 0 && i + k < n) {
-                        sum += w[size_t(std::abs(k))] * line[size_t(i + k)];
-                        all += w[size_t(std::abs(k))];
-                    }
-                at(j, i) = sum / all;
-            }
-        }
-    }
-}
 float Dem::sample(double lat, double lon) const {
     double x = (lon - x0) / cs, y = (y0 + (nr - 1) * cs - lat) / cs;
     int c = int(std::floor(x)), r = int(std::floor(y));
@@ -233,7 +212,8 @@ void Terrain::drape(const Poly& p, Mesh& m, Mat mat, Color c, float lift) const 
             std::vector<uint32_t> ix;
             triangulate(q, v, ix);
             const uint32_t f = uint32_t(m.v.size());
-            for (vec2 a : v) m.vert(toWorld(a, d.z + lift), {0, 1, 0}, mat, a.x, a.y, c);
+            const vec3 up = normalize(vec3(-d.tilt.x, 1, d.tilt.y));
+            for (vec2 a : v) m.vert(toWorld(a, d.at(a) + lift), up, mat, a.x, a.y, c);
             for (uint32_t k : ix) m.i.push_back(f + k);
         }
         rest = subtract(all, ring);

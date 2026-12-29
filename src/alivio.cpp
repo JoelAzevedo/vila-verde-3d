@@ -13,7 +13,7 @@ namespace {
 // Everything is drawn in the plan of the church: x to the east and y to the north from the middle of its front, heights
 // from its threshold.
 const vec2 ORIGIN(183.3f, -2537.2f), EAST = normalize(vec2(.9938f, .1115f)), NORTH = perpL(EAST);
-constexpr float LEVEL = 75.1f;
+constexpr float LEVEL = 75.6f;
 vec2 M(vec2 p) { return ORIGIN + EAST * p.x + NORTH * p.y; }
 Ring M(const Ring& r) {
     Ring o;
@@ -1623,6 +1623,7 @@ void World::raiseAlivio() {
     const Ring r = M(YARD);
     const vec2 mid = M({0, 38});
     if (!in(mid)) return;
+    standFree(r, 9);  // out here the survey is kept every five metres, and the stairs reach out
     ter.decks.push_back({r, mid, 54, LEVEL});
     const Ring lawn[] = {M(LAWN_E), M(LAWN_W)};
     ter.each(mid - vec2(60, 60), mid + vec2(60, 60), [&](vec2 p, float& h) {

@@ -610,6 +610,8 @@ void World::finishBuilding(Building& b) const {
     float zf = ter.at(fp);
     b.base = clampv(zf + .18f, lo + .1f, std::max(lo + .2f, hi + .25f));
     if (hi - b.base > 1.6f) b.base = hi - 1.6f;
+    if (const auto told = b.notes.find("ground_floor"); told != b.notes.end())
+        b.base = std::strtof(told->second.c_str(), nullptr);
     if (const auto up = b.notes.find("lift"); up != b.notes.end()) b.base += std::strtof(up->second.c_str(), nullptr);
 }
 int World::addBuilding(Building b) {
@@ -904,7 +906,7 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
                 if (inside(b.fp, p)) m.box(p, o.u, .45f, .4f, ze, ze + .9f, M_METAL, Color(206, 208, 208));
             }
         }
-        if (detail && box)
+        if (detail && box && b.screens.empty())  // no plant where people have their terraces
             for (int k = 0; k < 5; k++) {
                 vec2 p = o.c + o.u * (o.hu * 1.5f * (h01(b.seed, 22, k) - .5f)) +
                          o.v * (o.hv * 1.3f * (h01(b.seed, 23, k) - .5f));
@@ -1039,6 +1041,31 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
         }
         flatRoof(m, q.first, top, .12f, mix(b.wall, white, .3f), q.second);
     }
+    for (auto& r : b.pools)
+        for (int k = 0; k < 2; k++) {  // its edge, then the water
+            Ring o = r, v;
+            if (!k) {
+                o.clear();
+                for (auto& q : inflate({toPath(r)}, .45f, true))
+                    for (auto& p : q) o.push_back({float(p.x / 1000.), float(p.y / 1000.)});
+            }
+            std::vector<uint32_t> ix;
+            triangulate(Poly{o, {}}, v, ix);
+            const uint32_t f = uint32_t(m.v.size());
+            for (vec2 p : v)
+                m.vert(toWorld(p, ze + (k ? .3f : .26f)), {0, 1, 0}, k ? M_POOL : M_PAVER, p.x, p.y,
+                       k ? Color(96, 196, 214) : Color(236, 228, 214));
+            for (uint32_t i : ix) m.i.push_back(f + i);
+            for (size_t i = 0; !k && i < o.size(); i++) {
+                const Wall wl(o[i], o[(i + 1) % o.size()]);
+                if (wl.L > .01f) wl.rect(m, 0, wl.L, ze - .05f, ze + .26f, 0, M_PAVER, Color(236, 228, 214));
+            }
+        }
+    for (auto& s : b.screens)
+        for (size_t i = 0; i + 1 < s.line.size(); i++) {
+            const vec2 a = s.line[i], d = s.line[i + 1] - a;
+            m.box(a + d * .5f, normalize(d), length(d) / 2, .07f, ze - .05f, ze + s.h, M_PLASTER, s.c);
+        }
 }
 
 void meshBuilding(const World& w, const Building& b, Mesh& m, bool detail) {

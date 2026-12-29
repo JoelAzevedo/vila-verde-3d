@@ -107,7 +107,7 @@ void World::drawnAreas() {
     int64_t serial = -910000;
     for (auto& d : drawn) {
         Area a;
-        if (d.kind == "pool") a.kind = AK::Pool;
+        if (d.kind == "pool" && !d.f->is("up", "1")) a.kind = AK::Pool;
         else if (d.kind == "rubber") a.kind = AK::Playground;
         else if (d.kind == "parking") {
             a.kind = AK::Parking;
@@ -290,10 +290,14 @@ void World::drawnBuildings() {
         add.push_back(b);
     }
     for (auto& d : drawn)
-        if (d.kind == "roofbox" || d.kind == "solar")
+        if (d.kind == "roofbox" || d.kind == "solar" || d.kind == "roofwall" ||
+            (d.kind == "pool" && d.f->is("up", "1")))
             for (auto& b : add)
                 if (inside(b.fp, d.c)) {
                     if (d.kind == "solar") b.solar.push_back(d.r);
+                    else if (d.kind == "pool") b.pools.push_back(d.r);
+                    else if (d.kind == "roofwall")
+                        b.screens.push_back({d.r, d.f->num("height", 1.6f), colourOf(d.f->get("colour"))});
                     else b.boxes.emplace_back(squareUp(d.r), colourOf(d.f->get("roof_colour")));
                     break;
                 }

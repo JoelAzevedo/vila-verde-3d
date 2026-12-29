@@ -46,6 +46,11 @@ bool World::load(std::string& err) {
     if (!o.empty()) traced = readFeatures(readFile(o, &ok));
     o = findData("parishes.geojson");
     if (!o.empty()) parishes = readFeatures(readFile(o, &ok));
+    o = findData("ground.bin");
+    if (o.empty() || !readScans(readFile(o, &ok))) {
+        err = "could not read the height of the ground, data/ground.bin";
+        return false;
+    }
     o = findData("heights.csv");
     if (!o.empty()) surveyed = readFile(o, &ok);
     for (size_t k = 0; k < 2; k++)
@@ -1017,7 +1022,7 @@ std::vector<World::Step> World::steps() {
         {tr("Shaping the ground", "A moldar o terreno"), .46f,
          [this] {
              readRelief();
-             trustSurvey();
+             readSurvey();
              parseStreams();
              shapeTerrain();
          }},

@@ -13,7 +13,6 @@ struct Dem {  // ESRI ASCII grid in degrees
     std::vector<float> z;
     bool parse(const std::string& text);
     float sample(double lat, double lon) const;  // cubic B-spline
-    void soften(float metres);                   // evens out what is smaller than this: houses and trees
     bool holds(double lat, double lon) const {   // with a cell to spare on every side
         return lon > x0 + cs && lon < x0 + (nc - 2) * cs && lat > y0 + cs && lat < y0 + (nr - 2) * cs;
     }
@@ -36,8 +35,14 @@ struct Terrain {
         Ring r;
         vec2 c;
         float rad, z;
-        bool pit = false;    // or lower than it: a stairwell let into the ground
-        bool drawn = false;  // comes from data/traced.geojson
+        bool pit = false;      // or lower than it: a stairwell let into the ground
+        bool drawn = false;    // comes from data/traced.geojson
+        bool walls = false;    // a pit whose sides hold the ground beside it
+        float kerb = .13f;     // of the paving on it
+        vec2 tilt;             // how much it rises with every metre to the east and to the north
+        Mat mat = M_CONCRETE;  // of the walls that hold it
+        Color colour{186, 182, 172};
+        float at(vec2 p) const { return z + dot(tilt, p - c); }
     };
     struct Box {  // points of the grid
         int i0, i1, j0, j1;
