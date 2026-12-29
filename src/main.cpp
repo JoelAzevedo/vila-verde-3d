@@ -2480,7 +2480,7 @@ int main(int argc, char** argv) {
         H = std::max(400, deskH * 84 / 100);
     }
 #endif
-    app.win = glfwCreateWindow(offscreen ? 64 : W, offscreen ? 64 : H, "Vila Verde 3D render", mon, nullptr);
+    app.win = glfwCreateWindow(offscreen ? 64 : W, offscreen ? 64 : H, "Vila Verde 3D", mon, nullptr);
     if (!app.win) {
         complain(tr(
             "This program needs a graphics card with OpenGL 3.3 or newer. Updating its driver may help.",

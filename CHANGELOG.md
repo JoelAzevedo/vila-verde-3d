@@ -9,6 +9,28 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.5.2
+
+2026-12-29 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.2/vila-verde-3.5.2-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.2/vila-verde-3.5.2-windows.exe)
+
+**Português**
+
+- O brasão dos ecrãs de abertura é agora o verdadeiro, com o desenho de Sérgio Horta que se vê na Wikipédia. As linhas foram redesenhadas num
+  tamanho maior, para ficarem nítidas em qualquer ecrã.
+- Ícone novo, feito a partir do brasão: no separador do navegador, no ecrã principal do iPhone e do iPad e no programa para Windows.
+- A página tem endereço próprio: [vilaverde3d.com](https://vilaverde3d.com/). O endereço antigo, no GitHub, leva ao mesmo sítio.
+- A página chama-se agora "Vila Verde 3D".
+
+**English**
+
+- The coat of arms on the opening screens is now the real one, in the drawing by Sérgio Horta that Wikipedia shows. Its lines were drawn again at a
+  larger size, so that they are sharp on every screen.
+- A new icon made from the arms: in the tab of the browser, on the home screen of an iPhone or iPad, and in the program for Windows.
+- The page has an address of its own: [vilaverde3d.com](https://vilaverde3d.com/). The old address at GitHub leads to the same place.
+- The page is now called "Vila Verde 3D".
+
 ## 3.5.1
 
 2026-12-29 ·

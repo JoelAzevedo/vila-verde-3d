@@ -16,6 +16,7 @@ pictures and films made with it has to keep the credits of this list.
 | `data/relief_mid.asc`, `data/relief_far.asc` | Public domain | NASA SRTM |
 | `data/people.bin`, `data/textures/folk_*.jpg` | MIT | [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft, notice below; the figures simplified, their pictures laid out anew, the movements kept for 26 bones |
 | `data/textures/`, all others | [CC0](https://creativecommons.org/publicdomain/zero/1.0/); bark and twigs MIT | [ambientCG](https://ambientcg.com); bark and twigs from [ez-tree](https://github.com/dgreenheck/ez-tree), notice below |
+| `data/arms.png`, and the icons made from it: `windows/icon.ico`, `web/apple-touch-icon.png` | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Coat of arms of Vila Verde](https://commons.wikimedia.org/wiki/File:Crest_of_Vila_Verde_municipality_(Portugal).png) by Sérgio Horta, Wikimedia Commons; drawn again at a larger size, with a soft shadow. The arms themselves belong to the municipality |
 | `data/figures.bin` | MIT, like the program | The bodies come from [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0 |
 | `data/fonts/` | SIL Open Font License 1.1 | Inter and a subset of Playfair Display; the licences lie beside them |
 | `third_party/` | Boost, ISC, MIT and public domain | Clipper2, Earcut, stb, glad; the licences lie beside them |

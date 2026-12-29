@@ -9,9 +9,7 @@ import sys
 import urllib.parse
 from pathlib import Path
 
-ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#6fb0d2"/>
-<path d="M0 42q30-16 64 4v18H0z" fill="#33784a"/><path d="M15 57V31l17-13 17 13v26z" fill="#f7f2e6"/>
-<path d="M12 34 32 17l20 17" fill="none" stroke="#ca4f33" stroke-width="6" stroke-linecap="round"/><path d="M28 43h8v14h-8z" fill="#295459"/></svg>"""
+ICON = (Path(__file__).resolve().parent.parent / "web/icon.svg").read_text(encoding="utf-8")
 
 
 def main():

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Vila Verde 3D render</title>
+<title>Vila Verde 3D</title>
 <meta name="description" content="Interactive 3D model of Vila Verde, Braga, Portugal at real scale: a circle of 2.75 km around the library, as far as the sanctuary of Alívio. Walk through the streets, drive a car or fly a drone, jump to landmarks, change the time of day, measure distances and see which building outlines are mapped. A C++ program compiled to WebAssembly.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -111,7 +111,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
 <canvas id="canvas" tabindex="0" aria-label="3D view of Vila Verde. W A S D to move, mouse to look, F for the drone and the car." data-pt-label="Vista 3D de Vila Verde. W A S D para mover, rato para olhar, F para o drone e o carro."></canvas>
 <div id="start">
   <canvas id="table" aria-hidden="true"></canvas><canvas id="cards" aria-hidden="true"></canvas>
-  <h1>Vila Verde 3D render</h1>
+  <h1>Vila Verde 3D</h1>
   <img id="arms" src="arms.png" alt="Brasão de Vila Verde">
   <div id="languages"><button id="pt" lang="pt-PT" aria-label="Português"></button><button id="en" aria-label="English"></button></div>
   <p id="ask"><span lang="pt-PT">Escolha o idioma</span>&ensp;·&ensp;Choose a language</p>
@@ -294,7 +294,7 @@ const needlework=(()=>{
         for(let i=0;i<n;i++){const s=(from+i*P)*g;if(way){sew(x,side,X+3*g,Y+s);sew(x,side,X+(N-3-h)*g,Y+s,1,null,true)}else{sew(x,p,X+s,Y+gap*g);sew(x,down,X+s,Y+(M-gap-h)*g)}}}
       for(const i of[3,N-3-star[0].length])for(const j of(e=>[e,M-e-star.length])(room[0]?gap:3))sew(x,star,X+i*g,Y+j*g);
     }
-    const put=(e,x,y,w,h)=>Object.assign(e.style,{left:x/d+'px',top:y/d+'px',width:w/d+'px',height:h?h/d+'px':''}),a=$('arms'),aw=Math.round(ARMS*g*800/822);
+    const put=(e,x,y,w,h)=>Object.assign(e.style,{left:x/d+'px',top:y/d+'px',width:w/d+'px',height:h?h/d+'px':''}),a=$('arms'),aw=Math.round(ARMS*g*960/1008);
     put(a,Math.round((W-aw)/2),top,aw,ARMS*g);
     for(const l of['en','pt']){const b=card(l);put($(l),b.x-2*g,b.y-2*g,b.w+4*g,b.h+4*g)}
     $('ask').style.top=(card('en').y+(HIGH+5.6)*g)/d+'px';$('ask').style.fontSize=Math.max(3.4*g/d,13)+'px';

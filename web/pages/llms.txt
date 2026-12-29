@@ -1,4 +1,4 @@
-# Vila Verde 3D render
+# Vila Verde 3D
 
 > Interactive 3D model, at real scale (1:1), of the town of Vila Verde in the district of Braga, northern Portugal. It runs in the browser, is free and open source, and was made by Joel Azevedo. Modelo 3D interativo, à escala real, da vila de Vila Verde, no distrito de Braga: abre no navegador, é gratuito e de código aberto.
 
@@ -7,6 +7,7 @@
 - Accuracy: the centre, the quarter east of it and the sanctuary were made building by building from street pictures and the official aerial photo of 2025. Elsewhere the outlines of the houses are real and their fronts are typical of the region.
 - What visitors can do: walk through the town, drive a car or fly a drone, read @STORIES@ stories of its places with their sources, change the time of day, measure distances.
 - Editions: web page for computers and phones, program for Windows, one page that works offline.
+- Name: Vila Verde 3D; the repository is called vila-verde-3d-render (Vila Verde 3D render).
 - Technology: C++17, OpenGL 3.3, WebGL 2 and WebAssembly.
 - Version @VERSION@, @DATE@. Program under the MIT licence; the data keep licences of their own.
 - It is a personal project, not an official page of the municipality.

@@ -455,10 +455,16 @@ into the picture. The motifs are old ones of the lovers' handkerchiefs; these dr
 
 ## The opening screens
 
-The coat of arms, `data/arms.png`, is drawn by `tools/make_arms.py` from the description that the town council gives under
-[Heráldica](https://www.cm-vilaverde.pt/visitar/cultura/heraldica/): on silver, a red millstone between two green poplars with black
-trunks, uprooted; round each of them a black vine that ends in a purple bunch of grapes; in the base a wavy blue band; a silver
-mural crown of four towers; a white scroll with VILA VERDE in black. No existing drawing was copied.
+The coat of arms, `data/arms.png`, is the drawing that Wikipedia shows, made by Sérgio Horta and kept on
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Crest_of_Vila_Verde_municipality_(Portugal).png) under CC BY-SA 3.0. That file has
+413 x 434 dots, too few for a large screen, so `tools/make_arms.py` draws the same lines and colours again at 960 x 1008: how much ink a dot holds
+says where the edge of a line runs. It agrees with the description that the town council gives under
+[Heráldica](https://www.cm-vilaverde.pt/visitar/cultura/heraldica/): on silver, a red millstone between two green poplars with black trunks,
+uprooted; round each of them a black vine that ends in a purple bunch of grapes; in the base a wavy blue band; a silver mural crown of four
+towers; a white scroll with VILA VERDE in black.
+
+The small icon, `web/icon.svg`, is a plain shield after these arms, drawn for this model. `tools/make_icon.py` makes the icons of the page
+and of the Windows program from both.
 
 `data/embroidery.json` holds the cross-stitch patterns, one letter for each stitch, with the colours of the threads at the top. Doves,
 hearts, letters and flowers are old motifs of the lovers' handkerchiefs of Vila Verde; these patterns were drawn for this model.

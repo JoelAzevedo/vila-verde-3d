@@ -3,10 +3,11 @@
 Vila Verde, no distrito de Braga, em 3D e à escala real.<br>
 Vila Verde, in the district of Braga, Portugal, in 3D at real size.
 
-[![Experimentar no navegador / Try it in the browser](docs/images/try.svg)](https://joelazevedo.github.io/vila-verde-3d-render/)
+[![Experimentar no navegador / Try it in the browser](docs/images/try.svg)](https://vilaverde3d.com/)
 
-**<https://joelazevedo.github.io/vila-verde-3d-render/>**<br>
-No computador ou no telemóvel, sem instalar nada. / On a computer or a phone, with nothing to install.
+**<https://vilaverde3d.com/>**<br>
+No computador ou no telemóvel, sem instalar nada. / On a computer or a phone, with nothing to install.<br>
+Também em / Also at <https://joelazevedo.github.io/vila-verde-3d-render/>
 
 **[Português](#português)** · **[English](#english)**
 
@@ -14,7 +15,7 @@ No computador ou no telemóvel, sem instalar nada. / On a computer or a phone, w
 [browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [todas as versões / all versions](CHANGELOG.md)
 
-[![A biblioteca e a praça a norte dela / The library and the square to the north of it](docs/images/library.jpg)](https://joelazevedo.github.io/vila-verde-3d-render/)
+[![A biblioteca e a praça a norte dela / The library and the square to the north of it](docs/images/library.jpg)](https://vilaverde3d.com/)
 
 | | |
 |---|---|
@@ -77,7 +78,7 @@ para cada língua. Enquanto carrega, borda uma videira e conta factos da histór
 
 | | Ficheiro | Como se abre |
 |---|---|---|
-| **Na internet** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Abre logo no navegador, sem descarregar nem instalar nada. Num computador abre o círculo inteiro. Num telemóvel ou tablet abre uma edição mais leve, com a vila até 900 m da biblioteca e com comandos para os dedos. Funciona num iPhone 17. Se um aparelho não aguentar tanto, a página volta a abrir só com o centro, até 380 m. |
+| **Na internet** | **[vilaverde3d.com](https://vilaverde3d.com/)**<br>ou [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Abre logo no navegador, sem descarregar nem instalar nada. Num computador abre o círculo inteiro. Num telemóvel ou tablet abre uma edição mais leve, com a vila até 900 m da biblioteca e com comandos para os dedos. Funciona num iPhone 17. Se um aparelho não aguentar tanto, a página volta a abrir só com o centro, até 380 m. |
 | **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 42 MB | Duplo clique. Não se instala nada. Precisa do Windows 10 ou 11 de 64 bits e de uma placa gráfica com OpenGL 3.3. |
 | **Navegador** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 36 MB | Abra o `.zip` e faça duplo clique na página que está lá dentro. Funciona no Chrome, no Edge e no Firefox, mesmo sem internet. O Safari ainda não foi experimentado. |
 
@@ -333,8 +334,8 @@ Depois abra http://localhost:8000. A página escolhe a qualidade sozinha; para a
 `2` ao endereço. Com `?lang=pt` ou `?lang=en`, a página começa logo nessa língua, sem perguntar. No programa, o mesmo
 faz-se com `--lang pt` ou `--lang en`.
 
-A página que está em [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) tem
-quatro programas e escolhe um:
+A página que está em [vilaverde3d.com](https://vilaverde3d.com/) tem quatro programas e escolhe um. O endereço antigo,
+[joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/), leva à mesma página.
 
 | Pasta | O que é | Opção do CMake |
 |---|---|---|
@@ -408,7 +409,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | O limite de imagens por segundo; o que fica guardado de uma vez para a outra; um ensaio do limite com ecrãs de muitos tipos |
 | `web/` | Página à volta da versão para o navegador, com o seu próprio ecrã de carregamento; `isolate.js`, que lhe dá todos os processadores; `pages/`, a apresentação do modelo em português e em inglês e o `llms.txt` |
 | `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Criam e publicam uma versão; juntam a versão para o navegador num só ficheiro; preparam a página da internet; reduzem os dados à parte que cabe nas edições para telemóveis; comprimem os dados maiores |
-| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Recortam dados novos do mapa para esta área; fazem o ficheiro do terreno a partir do levantamento por laser; criam os materiais a partir das digitalizações; preparam as pessoas e leem os ficheiros de onde vêm; esculpem as estátuas; bordam o brasão; desenham o ícone |
+| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Recortam dados novos do mapa para esta área; fazem o ficheiro do terreno a partir do levantamento por laser; criam os materiais a partir das digitalizações; preparam as pessoas e leem os ficheiros de onde vêm; esculpem as estátuas; redesenham o brasão num tamanho maior; desenham o ícone |
 
 ### Dados e licenças
 
@@ -437,8 +438,9 @@ dados mantêm as licenças de quem os fez. [LICENSE-DATA.md](LICENSE-DATA.md) di
   Microsoft, licença MIT, e são preparados por `tools/make_people.py`.
 - Estátuas: os corpos vêm do modelo base do [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. O que vestem e têm nas mãos é
   criado por `tools/make_figures.py`.
-- Brasão: desenhado por `tools/make_arms.py` a partir da descrição heráldica publicada pela
-  [Câmara Municipal](https://www.cm-vilaverde.pt/visitar/cultura/heraldica/). Nenhum desenho existente foi copiado.
+- Brasão: [desenho de Sérgio Horta](https://commons.wikimedia.org/wiki/File:Crest_of_Vila_Verde_municipality_(Portugal).png) no Wikimedia
+  Commons, licença CC BY-SA 3.0, o mesmo que se vê na Wikipédia. `tools/make_arms.py` redesenha-o num tamanho maior. É o brasão do
+  município; este é um projeto pessoal e não uma página oficial.
 - O Google Maps e o Street View serviram apenas para consulta visual. Não há neste repositório nenhuma imagem, nenhum
   mosaico de mapa nem nenhum modelo 3D da Google.
 - O tipo de letra Inter e as letras do letreiro da vila, um subconjunto da Playfair Display, têm a licença SIL Open Font
@@ -481,7 +483,7 @@ each one are in [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
 
 | | File | How to open it |
 |---|---|---|
-| **On the web** | [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Opens straight in the browser, with nothing to download or install. On a computer it opens the whole circle. On a phone or tablet it opens a lighter edition, with the town up to 900 m from the library and controls for fingers. It works on an iPhone 17. If a device cannot take that much, the page opens again with the centre alone, up to 380 m. |
+| **On the web** | **[vilaverde3d.com](https://vilaverde3d.com/)**<br>or [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Opens straight in the browser, with nothing to download or install. On a computer it opens the whole circle. On a phone or tablet it opens a lighter edition, with the town up to 900 m from the library and controls for fingers. It works on an iPhone 17. If a device cannot take that much, the page opens again with the centre alone, up to 380 m. |
 | **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 42 MB | Double click. Nothing is installed. Needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3. |
 | **Browser** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 36 MB | Open the `.zip` and double click the page inside it. Works in Chrome, Edge and Firefox, even without an internet connection. Safari has not been tried yet. |
 
@@ -736,8 +738,8 @@ Then open http://localhost:8000. The page picks a quality by itself; to choose o
 With `?lang=en` or `?lang=pt` the page starts in that language without asking. In the program, `--lang en` or `--lang pt` does
 the same.
 
-The page at [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) holds four programs
-and picks one:
+The page at [vilaverde3d.com](https://vilaverde3d.com/) holds four programs and picks one. The older address,
+[joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/), leads to the same page.
 
 | Folder | What it is | CMake option |
 |---|---|---|
@@ -812,7 +814,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | The limit of pictures a second; what is remembered from one time to the next; a trial of the limit with screens of many kinds |
 | `web/` | The page around the browser version, with a loading screen of its own; `isolate.js`, which gives it all processors; `pages/`, the text about the model in Portuguese and English, and `llms.txt` |
 | `tools/release.sh`, `tools/standalone.py`, `tools/site.py`, `tools/light_data.py`, `tools/pack_data.py` | Make and publish a version; pack the browser version into one file; put the web page together; cut the data down to the part that the editions for phones hold; squeeze the larger data |
-| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Cut fresh map data for the area; make the file of the ground from the laser survey; build the materials from the scans; prepare the people and read the files they come from; sculpt the statues; embroider the coat of arms; draw the icon |
+| `tools/clip_region.py`, `tools/make_ground.py`, `tools/make_textures.py`, `tools/make_people.py`, `tools/fbx.py`, `tools/make_figures.py`, `tools/make_arms.py`, `tools/make_icon.py` | Cut fresh map data for the area; make the file of the ground from the laser survey; build the materials from the scans; prepare the people and read the files they come from; sculpt the statues; draw the coat of arms again at a larger size; draw the icon |
 
 ### Data and licences
 
@@ -841,8 +843,9 @@ that list with `--licences`, and the browser version brings it along as `licence
   © 2020 Microsoft, MIT licence, and are prepared by `tools/make_people.py`.
 - Statues: the bodies come from the basic model of [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. What they wear and hold
   is made by `tools/make_figures.py`.
-- Coat of arms: drawn by `tools/make_arms.py` from the heraldic description on the website of the
-  [town council](https://www.cm-vilaverde.pt/visitar/cultura/heraldica/). No existing drawing was copied.
+- Coat of arms: [drawing by Sérgio Horta](https://commons.wikimedia.org/wiki/File:Crest_of_Vila_Verde_municipality_(Portugal).png) on
+  Wikimedia Commons, CC BY-SA 3.0, the one that Wikipedia shows. `tools/make_arms.py` draws it again at a larger size. The arms are those
+  of the municipality; this is a personal project and not an official page.
 - Google Maps and Street View were only looked at. No Google image, map tile or 3D model is in this repository.
 - The Inter typeface and the letters of the town sign, a subset of Playfair Display, are under the SIL Open Font License.
   Clipper2, Earcut and stb are included in `third_party/` with their licences. The OpenGL loader there was generated with

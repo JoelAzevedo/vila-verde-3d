@@ -6,7 +6,7 @@
 #
 # The branch "downloads" has a history of its own, apart from the code. It holds one folder for each version and the folder
 # "latest" with the newest one, so the links to the newest version never change.
-# The branch "gh-pages" holds only the newest page, which GitHub Pages shows at https://joelazevedo.github.io/vila-verde-3d-render/
+# The branch "gh-pages" holds only the newest page, which GitHub Pages shows at the address below.
 #
 # Before a new version: raise the number in VERSION, describe it in CHANGELOG.md with its two links, commit and push.
 # Runs on Ubuntu, also inside Windows (WSL), and needs:
@@ -17,6 +17,14 @@ cd "$(dirname "$0")/.."
 
 V=$(<VERSION)
 LINKS=https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads
+# Whoever enters a domain in the settings of the repository (Pages, Custom domain) gets a file CNAME in "gh-pages". It is
+# kept, and the page then calls itself by that name.
+ADDRESS=https://joelazevedo.github.io/vila-verde-3d-render/
+DOMAIN=
+if git fetch -q origin gh-pages 2>/dev/null && DOMAIN=$(git rev-parse -q --verify FETCH_HEAD:CNAME); then
+  ADDRESS=https://$(git cat-file blob "$DOMAIN" | tr -cd 'a-zA-Z0-9.-')/
+fi
+export ADDRESS
 BROWSER=vila-verde-$V-browser.zip
 WINDOWS=vila-verde-$V-windows.exe
 TMP=$(mktemp -d)
@@ -101,6 +109,7 @@ END
 COMMIT=$(git commit-tree "$(git write-tree)" ${EARLIER:+-p "$EARLIER"} -m "Version $V")
 rm -f "$GIT_INDEX_FILE"
 while read -r F; do put "$(git hash-object -w --no-filters "dist/site/$F")" "$F"; done < <(cd dist/site && find . -type f -printf '%P\n')
+[[ -z $DOMAIN ]] || put "$DOMAIN" CNAME
 PAGE=$(git commit-tree "$(git write-tree)" -m "Web page, version $V")  # without the earlier ones, which nobody needs
 unset GIT_INDEX_FILE
 git -c http.postBuffer=524288000 push -q origin "$COMMIT:refs/heads/downloads"
@@ -111,4 +120,4 @@ git push -q origin "v$V" 2>/dev/null || echo "The tag v$V could not be pushed. T
 echo "Version $V is on GitHub:"
 echo "  $LINKS/$V/$BROWSER"
 echo "  $LINKS/$V/$WINDOWS"
-echo "The web page follows in a minute or two: https://joelazevedo.github.io/vila-verde-3d-render/"
+echo "The web page follows in a minute or two: $ADDRESS"
