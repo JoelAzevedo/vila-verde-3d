@@ -474,15 +474,15 @@
     ]
   },
   {
-    "name": {"en": "Secondary school", "pt": "Escola Secundária"},
-    "line": {"en": "Blades of steel at the roundabout", "pt": "Lâminas de aço na rotunda"},
+    "name": {"en": "Tradição em Movimento", "pt": "Tradição em Movimento"},
+    "line": {"en": "The sculpture by the secondary school", "pt": "A escultura junto à escola secundária"},
     "at": [276.4, -431.7], "up": 5.5,
     "view": [262.4, -417.4, 1.75, 276.4, -431.7, 6.2],
     "events": [
       {
         "when": {"en": "May 2005", "pt": "Maio de 2005"},
-        "en": "Seven sculptors worked in the open air on pieces for the municipality. “Tradição em Movimento”, by João Sotero, was made for a place beside the school.",
-        "pt": "Sete escultores trabalharam ao ar livre em peças para o concelho. “Tradição em Movimento”, de João Sotero, foi feita para junto da escola.",
+        "en": "Seven sculptors worked in the open air on pieces for the municipality. This one, by João Sotero, was made for a place beside the school.",
+        "pt": "Sete escultores trabalharam ao ar livre em peças para o concelho. Esta, de João Sotero, foi feita para junto da escola.",
         "source": "RTP/Lusa 2005"
       },
       {
@@ -501,15 +501,21 @@
     "events": [
       {
         "when": {"en": "At first", "pt": "No início"},
-        "en": "This was the cooperative wine cellar of Vila Verde, with more than 7,000 m² under cover.",
-        "pt": "Era a Adega Cooperativa de Vila Verde, com mais de 7000 m² de área coberta.",
+        "en": "Wine was made here: this was the cooperative cellar of Vila Verde.",
+        "pt": "Aqui fazia-se vinho: era a Adega Cooperativa de Vila Verde.",
         "source": "Municipality 2018|Município 2018"
       },
       {
         "when": {"en": "9 August 2018", "pt": "9 de agosto de 2018"},
-        "en": "The first stone was laid for turning it into a centre for arts and shows. The old wine vats were to become part of a museum.",
+        "en": "The first stone was laid for its new life as a centre for arts and shows. The old wine vats would be part of a museum.",
         "pt": "Foi lançada a primeira pedra da sua transformação em centro de artes e espetáculos. As antigas cubas do vinho seriam parte de um museu.",
         "source": "Municipality 2018|Município 2018"
+      },
+      {
+        "when": {"en": "June 2023", "pt": "Junho de 2023"},
+        "en": "The council announced that work on the building was done: 7,000 m² under cover, with a stage and seating that can be taken away. The first event was the grilled pork festival of the Santo António celebrations.",
+        "pt": "A Câmara anunciou o fim das obras no edifício: 7000 m² cobertos, com palco e bancada amovíveis. Para começar, recebeu o Festival da Febra, nas festas de Santo António.",
+        "source": "Municipality 2023|Município 2023"
       }
     ]
   },
@@ -530,25 +536,31 @@
   {
     "name": {"en": "Abbot of Priscos", "pt": "Abade de Priscos"},
     "line": {"en": "The priest who cooked for a king", "pt": "O padre que cozinhou para um rei"},
-    "at": [371.5, -695.4], "up": 3.2,
-    "view": [366, -701.4, 1.75, 386, -688.6, 2.6],
+    "at": [-1719, -1436], "up": 3.2,
+    "view": [-1733, -1446, 1.75, -1702, -1436, 5],
     "events": [
       {
         "when": "1834",
-        "en": "Manuel Joaquim Machado Rebelo was born on 29 March in Turiz, next to the town. He studied at the seminary in Braga.",
-        "pt": "Manuel Joaquim Machado Rebelo nasceu a 29 de março em Turiz, ao lado da vila. Estudou no seminário de Braga.",
-        "source": "Abbot of Priscos|Abade de Priscos"
+        "en": "Manuel Joaquim Machado Rebelo was born here in Turiz on 29 March and baptised in its church four days later.",
+        "pt": "Manuel Joaquim Machado Rebelo nasceu aqui em Turiz a 29 de março e foi batizado na igreja da freguesia quatro dias depois.",
+        "source": "Abbot of Priscos|Abade de Priscos; Interpretive centre of Priscos|Centro Interpretativo de Priscos"
+      },
+      {
+        "when": "1861",
+        "en": "He became a priest in January and said his first mass on the 27th, also in the church of Turiz.",
+        "pt": "Foi ordenado padre em janeiro e celebrou a primeira missa no dia 27, também na igreja de Turiz.",
+        "source": "Interpretive centre of Priscos|Centro Interpretativo de Priscos"
       },
       {
         "when": {"en": "The cook", "pt": "O cozinheiro"},
-        "en": "King Luís had him run the kitchen at royal banquets and made him a royal chaplain. The pudding that bears his name is his best-known dish.",
+        "en": "King Luís put him in charge of the kitchen for royal banquets and made him Royal Chaplain. The pudding that bears his name is his best-known creation.",
         "pt": "O rei D. Luís entregou-lhe a cozinha de banquetes reais e fez dele Capelão Real. O pudim com o seu nome é a criação mais conhecida.",
         "source": "Abbot of Priscos|Abade de Priscos"
       },
       {
         "when": "1930",
-        "en": "He died on 24 September, aged 96, at the Casa do Reguengo in this parish. Rua do Reguengo begins some 400 m to the east.",
-        "pt": "Morreu a 24 de setembro, com 96 anos, na Casa do Reguengo, nesta freguesia. A Rua do Reguengo começa uns 400 m para nascente.",
+        "en": "He died on 24 September, aged 96, at Casa do Reguengo in the parish of São Paio de Vila Verde, and was buried in Turiz. An avenue of the parish is named after him.",
+        "pt": "Morreu a 24 de setembro, com 96 anos, na Casa do Reguengo, em São Paio de Vila Verde, e foi sepultado em Turiz. Uma avenida da freguesia tem o nome dele.",
         "source": "Abbot of Priscos|Abade de Priscos; OpenStreetMap"
       }
     ]
@@ -556,8 +568,8 @@
   {
     "name": {"en": "Vilaverdense FC", "pt": "Vilaverdense FC"},
     "line": {"en": "The football club", "pt": "O clube de futebol"},
-    "at": [297.5, -414.6], "up": 3.4,
-    "view": [260.5, -436.2, 1.75, 290, -424, 4.2],
+    "at": [1106, -37], "up": 3.4,
+    "view": [1121, -52, 1.75, 1072, 18, 3],
     "events": [
       {
         "when": {"en": "January 1953", "pt": "Janeiro de 1953"},
@@ -572,16 +584,16 @@
         "source": "Azevedo 1958"
       },
       {
-        "when": "2023",
-        "en": "At home, it knocked Farense, of the first league, out of the Portuguese Cup, 3–2.",
-        "pt": "Em casa, afastou da Taça de Portugal o Farense, da I Liga, por 3–2.",
-        "source": "RTP 2023"
+        "when": {"en": "The ground", "pt": "O campo"},
+        "en": "Campo da Cruz do Reguengo opened in 2005. The wall at its entrance reads “Estádio Municipal de Vila Verde”.",
+        "pt": "O Campo da Cruz do Reguengo abriu em 2005. Na parede da entrada lê-se “Estádio Municipal de Vila Verde”.",
+        "source": "zerozero.pt; Street pictures 2024|Imagens de rua de 2024"
       },
       {
-        "when": {"en": "The ground", "pt": "O campo"},
-        "en": "It plays at Cruz do Reguengo, 1 km north-east of here and outside this model.",
-        "pt": "Joga na Cruz do Reguengo, 1 km a nordeste daqui e já fora deste modelo.",
-        "source": "OpenStreetMap"
+        "when": {"en": "22 October 2023", "pt": "22 de outubro de 2023"},
+        "en": "On this ground it knocked Farense, of the first league, out of the Portuguese Cup, 3–2.",
+        "pt": "Neste campo, afastou da Taça de Portugal o Farense, da I Liga, por 3–2.",
+        "source": "RTP 2023"
       }
     ]
   }

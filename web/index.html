@@ -94,8 +94,8 @@ html:not(.laid) #start>*{opacity:0}
 #notes.short p{font-size:11.5px}#notes.wide.short #lite{display:none}
 #sheet{opacity:0;pointer-events:none;transition:opacity .4s .2s!important}
 :is(.load,.fail) #sheet{opacity:1!important}
-#note{position:absolute;left:var(--in);right:var(--in);margin:0;color:#604e3c;line-height:1.3}
-.fail #note{color:#342a24;top:34%!important;font-size:var(--letter)!important}
+#note{position:absolute;left:var(--in);right:var(--in);margin:0;color:#604e3c;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fail #note{white-space:normal;color:#342a24;top:34%!important;font-size:var(--letter)!important}
 #next,#needle{opacity:0}
 #sewn{transition:opacity .45s}
 .unpicked #sewn{opacity:0}
@@ -110,7 +110,7 @@ html:not(.laid) #start>*{opacity:0}
 @keyframes come{from{opacity:0}}
 @keyframes go{to{opacity:0}}
 @keyframes sew{50%{transform:translate(3%,-10%) rotate(-7deg)}}
-.fail :is(#needle,#facts){display:none}
+.fail :is(#needle,#word,#facts){display:none}
 @media(max-width:1040px){
 html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not(.held) .bar>*{flex:none}html:not(.held) .bar kbd{display:none}
 .held .bar{width:max-content;flex-wrap:wrap;justify-content:center;gap:2px;padding:4px}.held .bar>*{height:29px;padding:0 8px;font-size:13px}.held .bar select{height:29px;padding-right:0;background-image:none}.held #place{width:56px}
@@ -128,7 +128,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
   <div id="languages"><button id="pt" class="cloth" lang="pt-PT" aria-label="Português"><canvas></canvas></button><button id="en" class="cloth" aria-label="English"><canvas></canvas></button></div>
   <p id="ask"><span lang="pt-PT">Escolha o idioma</span>&ensp;·&ensp;Choose a language</p>
   <div id="notes"><p id="lite" hidden></p><p id="last"></p></div>
-  <div id="sheet" class="cloth"><canvas></canvas><p id="note"></p><div id="facts" aria-live="polite"></div></div>
+  <div id="sheet" class="cloth"><canvas></canvas><canvas id="word" aria-hidden="true"></canvas><p id="note"></p><div id="facts" aria-live="polite"></div></div>
 </div>
 <div class="stick" id="stick" aria-hidden="true"><i></i></div>
 <div class="lift"><button id="up" aria-label="Go up, jump, or change the view" data-pt-label="Subir, saltar, ou mudar a vista"><i>↑</i><span class="f" data-pt="Saltar">Jump</span><span class="c" data-pt="Vista">View</span></button><button id="down" aria-label="Go down" data-pt-label="Descer"><i>↓</i></button></div>
@@ -303,13 +303,15 @@ const needlework=(()=>{
     put($('arms'),...at(0,tall?310:150),tall?256*k:252*k,(tall?268.8:264.6)*k);
     cloth(town,pieces[1],...at(0,tall?1030:752),scale*k,0);town.style.setProperty('--aside',tall?'0px':-345*k+'px');
     for(const l of['pt','en']){const s=l==='pt'?-1:1;cloth($(l),pieces[l==='pt'?2:3],...at(tall?294*s:850*s,tall?1918:756),(tall?.93:1)*k,tall?s*1.7:s*2.5)}
-    const p=pieces[sheetPiece],z=tall?.985:1,sheet=$('sheet');cloth(sheet,p,...at(tall?0:505,tall?2020:752),z*k,0);
-    const letter=Math.max((tall?46:29)*k,tall?15:12.5),small=Math.max((tall?36:22)*k,12);sheet.style.setProperty('--letter',letter+'px');sheet.style.setProperty('--in',(RIM+(tall?96:84))*z*k+'px');
-    $('note').style.fontSize=small+'px';$('note').style.top=(RIM+(tall?92:118))*z*k+'px';$('facts').style.fontSize=letter+'px';$('facts').style.top=(RIM+(tall?92:118))*z*k+small*1.3+letter*(tall?.5:.9)+'px';
+    const p=pieces[sheetPiece],z=tall?.985:1,sheet=$('sheet');cloth(sheet,p,...at(tall?0:505,tall?2045:752),z*k,0);
+    const letter=Math.max((tall?46:29)*k,tall?14.5:11.5),small=Math.max((tall?36:22)*k,12);sheet.style.setProperty('--letter',letter+'px');sheet.style.setProperty('--in',(RIM+(tall?96:84))*z*k+'px');
+    $('note').style.fontSize=small+'px';$('note').style.top=(RIM+(tall?208:178))*z*k+'px';$('facts').style.fontSize=letter+'px';$('facts').style.top=(RIM+(tall?208:178))*z*k+small*1.3+letter*(tall?.4:.55)+'px';if(chosen)placeWord();
     const ask=$('ask'),size=Math.max((tall?44:24)*k,13);ask.style.fontSize=size+'px';ask.style.top=y+(tall?2230*k:1243*k-size*.7)+'px';
     const wide=!tall,e=$('notes'),low=tall?y+2230*k+size*3.3:y+1060*k;e.classList.toggle('short',wide?H<560:W<380);e.classList.toggle('wide',wide);
-    e.style.setProperty('--low',(tall?y+2432*k:low)+'px');Object.assign(e.style,{left:(wide?24:16)+'px',right:(wide?24:16)+'px',top:low+'px',bottom:(wide?H-(y+1280*k)+10:6)+'px'});e.style.setProperty('--side',Math.max(120,x-(560*k+24))+'px');
+    e.style.setProperty('--low',(tall?y+2482*k:low)+'px');Object.assign(e.style,{left:(wide?24:16)+'px',right:(wide?24:16)+'px',top:low+'px',bottom:(wide?H-(y+1280*k)+10:6)+'px'});e.style.setProperty('--side',Math.max(120,x-(560*k+24))+'px');
   };
+  const word=()=>pieces[chosen==='pt'?8:9],large=()=>tall?1.4:.88;   // what the sheet says at its top; 20 units of its cloth lie to the left of it
+  const placeWord=()=>{const p=word(),s=large()*k,z=tall?.985*k:k;put($('word'),(RIM+(tall?96:84))*z+(p.w/2-20)*s,(RIM+(tall?118:108))*z,p.w*s,p.h*s)};
   // ---- the pictures, as large as the screen shows them; where that is not too much, twice as fine
   const pitch=p=>Math.max(4,Math.round(2*p))/2;   // of the weave: threads that fall between the dots would make stripes
   const faint=p=>Math.min(1,Math.max(.2,p/1.5-.6));   // where the dots cannot show it
@@ -329,8 +331,9 @@ const needlework=(()=>{
     if(!chosen){for(const l of['pt','en']){const p=pieces[l==='pt'?2:3];picture($(l).firstElementChild,p,tall?.93:1,[p],true)}picture(sewn,pieces[1],scale,[pieces[1]])}
     picture(base,pieces[0],scale,[pieces[0]],true);picture($('sheet').firstElementChild,pieces[sheetPiece],tall?.985:1,[pieces[sheetPiece]],true);
     for(const[e,p]of[[$('one'),pieces[6]],[$('two'),pieces[7]]])picture(e,{...p,w:p.w-2*RIM,h:p.h-2*RIM},tall?.77:1,[p]);
-    if(chosen){trace();unpick()}
+    if(chosen){trace();unpick();sewWord()}
   };
+  const sewWord=()=>{const p=word();picture($('word'),{...p,w:p.w-2*RIM,h:p.h-2*RIM},large(),[p])};
   // ---- while the model loads: a drawing in pencil, and the town sewn over it from the heart outwards
   const trace=()=>{
     const q=scale*k*dpr*fine,W=base.width,H=base.height,x=base.getContext('2d');x.lineJoin=x.lineCap='round';x.strokeStyle='rgba(112,134,180,.62)';
@@ -365,7 +368,7 @@ const needlework=(()=>{
     mark(l){marked=l;for(const b of['pt','en'])$(b).classList.toggle('marked',b===l)},
     // the languages go, the thread of the map as well: what stays is the drawing under it, and the sheet for the facts
     async open(l,now){
-      chosen=l;trace();if(now||calm)root.classList.add('still');root.classList.add('open','unpicked');
+      chosen=l;placeWord();sewWord();trace();if(now||calm)root.classList.add('still');root.classList.add('open','unpicked');
       if(!root.classList.contains('still'))await new Promise(r=>setTimeout(r,480));
       for(const c of $('languages').querySelectorAll('canvas'))c.width=c.height=1;
       sewn.style.transition='none';done=0;unpick();root.classList.remove('unpicked');sew(pieces[1].t.length*.012|0,calm?0:.4);
@@ -382,13 +385,15 @@ const needlework=(()=>{
 
 // OPEN is the share of the way for getting the program itself.
 const FIRST=.015,OPEN=.14,go={at:0,from:0,to:0,s:1};
-let begun=0,toldAt=0,fact=0;
+let begun=0,toldAt=0,fact=0,step='';
 const slide=(from,to,s)=>{Object.assign(go,{at:performance.now(),from,to,s});needlework.grow(from,to,s,up&&!many);$('town').setAttribute('aria-valuenow',Math.round(from*100))};
-const left=()=>{const t=performance.now(),p=go.from+(go.to-go.from)*Math.min(1,(t-go.at)/1000/go.s);return p>.02?(t-begun)/1000*(1-p)/p:60};
+const share=()=>go.from+(go.to-go.from)*Math.min(1,(performance.now()-go.at)/1000/go.s);
+const left=()=>{const p=share();return p>.02?(performance.now()-begun)/1000*(1-p)/p:60};
+const say=n=>{if(n)step=n;if(root.classList.contains('load'))$('note').textContent=Math.round(share()*100)+tr('%','\u00a0%')+' · '+step};
 const tell=()=>{const f=facts[fact%facts.length],a=document.createElement('article'),h=document.createElement('h2'),p=document.createElement('p'),l=tr('en','pt');
   h.textContent=f.when[l]||f.when;p.textContent=f[l];a.append(h,p);const old=$('facts').lastElementChild;$('facts').append(a);if(old){old.className='gone';setTimeout(()=>old.remove(),600)}
   toldAt=performance.now();a.time=1600+f[l].length*50;try{localStorage.fact=++fact%facts.length}catch(e){}};
-const turn=()=>{if(facts.length&&root.classList.contains('load')&&performance.now()-toldAt>$('facts').lastElementChild.time&&left()>4)tell()};
+const turn=()=>{say();if(facts.length&&root.classList.contains('load')&&performance.now()-toldAt>$('facts').lastElementChild.time&&left()>4)tell()};
 const painted=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
 const begin=async(l,quick)=>{
   portuguese=l==='pt';root.lang=portuguese?'pt-PT':'en';
@@ -397,7 +402,7 @@ const begin=async(l,quick)=>{
   if(portuguese)for(const e of document.querySelectorAll('[data-pt],[data-pt-label],[data-pt-title]')){const d=e.dataset;if(d.pt)e.textContent=d.pt;if(d.ptLabel)e.setAttribute('aria-label',d.ptLabel);if(d.ptTitle)e.title=d.ptTitle}
   try{fact=+localStorage.fact||0}catch(e){}
   await needlework.open(l,quick);
-  begun=performance.now();$('note').textContent=tr('Opening the model','A abrir o modelo');root.classList.add('load');
+  begun=performance.now();root.classList.add('load');say(tr('Opening the model','A abrir o modelo'));
   if(facts.length)tell();
   await painted();whole?slide(FIRST,OPEN,2.5):slide(FIRST,FIRST+.005,1);await painted();
   fetchProgram();setInterval(turn,250);
@@ -432,7 +437,7 @@ var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.war
   },
   keep(name,value){try{localStorage[name]=value}catch(e){}},
   note(what){diary.put(what,.96)},
-  stage(name,from,to,s){diary.put(name,OPEN+(1-OPEN)*from);$('note').textContent=name;slide(OPEN+(1-OPEN)*from,OPEN+(1-OPEN)*to,s);turn()},   // the program says what comes next
+  stage(name,from,to,s){diary.put(name,OPEN+(1-OPEN)*from);slide(OPEN+(1-OPEN)*from,OPEN+(1-OPEN)*to,s);say(name);turn()},   // the program says what comes next
   onRuntimeInitialized(){
     root.classList.toggle('touch',touch);Module._vv_touch(touch);
     Module._vv_language(portuguese);

@@ -922,6 +922,21 @@ const Building* World::buildingAt(vec2 p, float within) const {
     return nullptr;
 }
 
+// The top of a building's walls. The list of buildings does not know it for those that were modelled one by one.
+static float wallTop(const Building& b) {
+    switch (b.landmark) {
+        case LM_LIBRARY:
+        case LM_TOWNHALL: return b.base + 10.5f;
+        case LM_COURT: return b.base + 9.8f;
+        case LM_NEWCHURCH: return b.base + 13;
+        case LM_BARBUDO: return b.base + 16;
+        case LM_FIRE_HALL:
+        case LM_AVENUE_WHITE:
+        case LM_ALIVIO_OLD: return b.base + 12;
+        case LM_ALIVIO: return b.base + 21;
+        default: return b.eave();
+    }
+}
 bool World::sees(vec3 from, vec3 to) const {
     vec2 a = toMap(from), b = toMap(to);
     const int n = int(length(b - a) / 2.5f);
@@ -930,7 +945,7 @@ bool World::sees(vec3 from, vec3 to) const {
         vec2 p = mix(a, b, t);
         if (!(occ.get(p) & OC_BUILD)) continue;
         const Building* q = buildingAt(p, 0);
-        if (q && lerp(from.y, to.y, t) < q->eave() && !inside(q->fp, b)) return false;
+        if (q && lerp(from.y, to.y, t) < wallTop(*q) && !inside(q->fp, b)) return false;
     }
     return true;
 }

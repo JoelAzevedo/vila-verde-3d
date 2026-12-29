@@ -26,7 +26,8 @@ program shows the name of the parish where the street has none.
 
 `data/vila_verde.osm` holds everything from OpenStreetMap that touches the circle of 2.85 km around the library: 17,111 points, 1,680 lines and outlines
 and 2 relations. The latest edit in it is from 13 October 2026. User names and edit history were removed; positions and
-tags are unchanged.
+tags are unchanged. A few names that are misspelt or out of date there are put right when the map is read; the list is in
+`src/osm.cpp`.
 
 It was cut from a regional extract of north-west Portugal kept in the public GitHub repository
 `JoaoMachado05/PentaMove`. To refresh it, download Portugal from [Geofabrik](https://download.geofabrik.de/europe/portugal.html)
@@ -557,16 +558,16 @@ the text says so.
 | Granite manor | What street pictures of June 2026 show; no source with its name or age was found |
 | House of Knowledge | [Municipality: concept](https://www.cm-vilaverde.pt/living/conhecimento/conceito/?lang=en) and [origin](https://www.cm-vilaverde.pt/living/conhecimento/?lang=en); street pictures of 2024 |
 | Chapel of Senhor do Ribeiro | The names of the street and of the brook from OpenStreetMap; street pictures of 2024; no source on its age was found |
-| Secondary school | [RTP/Lusa, 7 May 2005](https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671); street pictures of 2024 |
-| Abbot of Priscos | [Municipality](https://www.cm-vilaverde.pt/?p=22792); where Rua do Reguengo begins from OpenStreetMap |
-| Vilaverdense FC | Azevedo 1958 (founded on 18 January, office with the firemen); [Sofascore](https://www.sofascore.com/en-us/football/team/lank-fc-vilaverdense/81835) (25 January); RTP on the cup match of 2023; the ground from OpenStreetMap |
+| Tradição em Movimento | [RTP/Lusa, 7 May 2005](https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671); street pictures of 2024 |
+| Abbot of Priscos | [Municipality](https://www.cm-vilaverde.pt/?p=22792) (born and buried in Turiz, died at Casa do Reguengo); [Interpretive centre of Priscos](https://centrointerpretativopriscos.com/o-abade-cozinheiro/) (baptism on 2 April 1834 and first mass on 27 January 1861 in the church of Turiz); the avenue with his name from OpenStreetMap. His marker stands before that church |
+| Vilaverdense FC | Azevedo 1958 (founded on 18 January, office with the firemen); [Sofascore](https://www.sofascore.com/en-us/football/team/lank-fc-vilaverdense/81835) (25 January); [RTP, 22 October 2023](https://www.rtp.pt/noticias/futebol-nacional/lank-vilaverdense-abate-farense_d1523548) on the cup match, played at Campo da Cruz do Reguengo; [zerozero](https://www.zerozero.pt/stadium.php?id=949) on the ground, which opened in 2005; the words at its entrance from street pictures of 2024; its place from OpenStreetMap |
 | Sweetheart handkerchiefs | [Mostra de Vila Verde](https://fbb.pt); [Council of Europe](https://www.coe.int/en/web/interculturalcities/vila-verde); [Government of Portugal](https://portugal.gov.pt/pt/gc25/comunicacao/noticias/lencos-de-namorados-do-minho-recebem-protecao-de-indicacao-geografica-na-ue) |
 | Granite fountain | *O Vilaverdense*, 4 April 1971. It tells of the fountain of 1865 and where it was to go; that the one in the park is the same is likely but not stated |
 | Fairground | Azevedo 1958; [Infopédia](https://www.infopedia.pt/$vila-verde); the programme of the harvest festival of 2024 on cm-vilaverde.pt |
 | Court | [SIPA 16392](http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=16392) |
 | Music academy | [SIPA 11872](http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872); [Music academy](https://acmvv.pt/wp-content/uploads/2022/01/PROJETO-EDUCATIVO-2020-2023-Atualizado-19.01.2022.pdf) |
 | Hospital | *O Vilaverdense*, [27 May 1956](https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7702/1/O%20Vilaverdense_0006_1956-05-27.pdf) and [7 January 1962](https://aqualibri.cimcavado.pt/bitstream/20.500.12940/8764/1/O%20Vilaverdense_0147_1962-01-07.pdf) |
-| Adega Cultural | [Municipality, 9 August 2018](https://cm-vilaverde-pro.skillmind.pt/lancamento-da-1-a-pedra-da-adega-cultural-de-vila-verde-adega-convertida-em-moderno-centro-de-artes-e-espetaculos/) |
+| Adega Cultural | [Municipality, 9 August 2018](https://cm-vilaverde-pro.skillmind.pt/lancamento-da-1-a-pedra-da-adega-cultural-de-vila-verde-adega-convertida-em-moderno-centro-de-artes-e-espetaculos/) and [7 June 2023](https://www.cm-vilaverde.pt/concluidos-trabalhos-de-reabilitacao-do-edificio-da-adega-cultural-de-vila-verde/) |
 | Fire station | Azevedo 1958 |
 
 *O Vilaverdense* is the town's paper; its old issues are in the digital library of the Cávado, that of 1964 under the number

@@ -19,6 +19,8 @@ public:
         float up = 3, h = 2, th = 3;  // of the three, above the ground there
         std::vector<Event> events;
         bool read = false, asked = false;
+        float clear = 0;   // 1 while nothing stands before its marker, 0 behind a house, in between while it changes
+        double drawn = 0;  // when the marker was last in the picture
     };
     struct Box {
         float x0, y0, x1, y1;

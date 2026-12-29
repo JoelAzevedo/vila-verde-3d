@@ -235,6 +235,23 @@ static std::string unescape(const char* a, const char* b) {
 }
 
 // A tiny pull parser: walks over elements and hands out attributes. Enough for .osm files.
+// Names that the map has misspelt or out of date, and what they should be; nothing where one name on the spot is
+// enough.
+static const std::string& rightName(const std::string& name, int64_t way) {
+    static const std::map<std::string, std::string> RIGHT = {
+        {"Praça das Comunidades Germinadas", "Praça das Comunidades Geminadas"},
+        {"Rua Doutor Francisco Pieto", "Rua Doutor Francisco Prieto"},
+        {"Rua de Lampada", "Rua de Lâmpada"},
+        {"Igreja de Geme", "Igreja de Gême"},
+        {"Parque Empresarial de Geme", "Parque Empresarial de Gême"},
+        {"Campo de Futebol do Vilaverdense", "Campo da Cruz do Reguengo"},
+        {"Länk Futebol Clube Vilaverdense", ""}};  // what the club was called until 2024
+    static const std::string none;
+    if (way == 159377841) return none;  // the second pitch, which has the name of the club
+    const auto at = RIGHT.find(name);
+    return at == RIGHT.end() ? name : at->second;
+}
+
 bool OsmData::parse(const std::string& xml) {
     const char* p = xml.data();
     const char* end = p + xml.size();
@@ -317,7 +334,10 @@ bool OsmData::parse(const std::string& xml) {
             Tags* t = node ? &node->tags : way ? &way->tags : rel ? &rel->tags : nullptr;
             a.clear();
             b.clear();
-            if (t && attr(ne, e, "k", a) && attr(ne, e, "v", b)) t->kv.emplace_back(a, b);
+            if (t && attr(ne, e, "k", a) && attr(ne, e, "v", b)) {
+                if (a == "name") b = std::string(rightName(b, way ? way->id : 0));
+                if (a != "name" || !b.empty()) t->kv.emplace_back(a, b);
+            }
         }
     }
     for (size_t i = 0; i < ways.size(); i++) wayIndex[ways[i].id] = i;

@@ -166,8 +166,9 @@ void Stories::markers(Ui& u, const View& v, std::vector<Box>& used) {
         bool hidden;
     };
     std::vector<Mark> list;
+    const double now = clockTime();
     for (size_t k = 0; k < all.size(); k++) {
-        const Story& s = all[k];
+        Story& s = all[k];
         const vec3 base = toWorld(s.at, v.world.floorAt(s.at));
         const float d = length(base - v.eye);
         if (d > 1500) continue;
@@ -178,7 +179,12 @@ void Stories::markers(Ui& u, const View& v, std::vector<Box>& used) {
         const float x = (c.x / c.w * .5f + .5f) * v.W, y = (.5f - c.y / c.w * .5f) * v.H,
                     foot = g.w > 1 ? (.5f - g.y / g.w * .5f) * v.H : y;
         if (x < 0 || x > v.W || y < 16 * S || y > v.H) continue;
-        list.push_back({int(k), d, x, y, foot, !v.world.sees(v.eye, p)});
+        // On a house in front of it, a marker would seem to speak of that house. Only the one that is read stays.
+        const bool hidden = !v.world.sees(v.eye, p);
+        s.clear =
+            now - s.drawn > .3 ? float(!hidden) : clampv(s.clear + float(now - s.drawn) * (hidden ? -5 : 5), 0.f, 1.f);
+        s.drawn = now;
+        if (s.clear > 0 || int(k) == card) list.push_back({int(k), d, x, y, foot, hidden});
     }
     std::sort(list.begin(), list.end(), [](const Mark& a, const Mark& b) { return a.d < b.d; });
     std::vector<std::pair<Mark, Box>> kept;
@@ -202,7 +208,7 @@ void Stories::markers(Ui& u, const View& v, std::vector<Box>& used) {
     for (size_t i = kept.size(); i-- > 0;) {  // the near ones on top
         auto& [m, b] = kept[i];
         const bool full = b.x1 - b.x0 > 30 * S, hot = b.has(v.mouse);
-        const float alpha = hot || m.k == card ? 1.f : m.hidden ? .5f : 1.f;
+        const float alpha = m.k == card ? 1.f : all[size_t(m.k)].clear;
         if (m.foot > b.y1 + 3 * S)
             u.line({m.x, b.y1}, {m.x, std::min(m.foot, b.y1 + 54 * S)}, 1.6f * S, INK.withA(int(200 * alpha)));
         if (full) {

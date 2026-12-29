@@ -9,6 +9,37 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.5.4
+
+2026-12-29 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.4/vila-verde-3.5.4-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.4/vila-verde-3.5.4-windows.exe)
+
+**Português**
+
+- O Vilaverdense FC está agora no seu campo, a Cruz do Reguengo, a cerca de 1,1 km da biblioteca. A marca tinha ficado junto à escola
+  secundária desde o tempo em que o modelo só mostrava o centro.
+- O Abade de Priscos está agora em Turiz, onde nasceu, foi batizado e está sepultado. Antes estava junto à igreja velha de São Paio.
+- A marca da rotunda da escola tem agora o nome da escultura, «Tradição em Movimento», e a história da Adega Cultural conta o fim das obras,
+  em 2023.
+- As marcas e os nomes já não se veem através das casas. Antes, em frente à biblioteca, lia-se na fachada «Câmara Municipal de Vila Verde».
+- Nomes corrigidos: Praça das Comunidades Geminadas, Rua Doutor Francisco Prieto, Rua de Lâmpada, Igreja de Gême. O campo do Vilaverdense
+  tinha três nomes ao mesmo tempo e agora tem só o seu.
+- O ecrã de carregamento diz agora «A carregar», com a percentagem do que já está feito.
+
+**English**
+
+- Vilaverdense FC is now at its own ground, Cruz do Reguengo, about 1.1 km from the library. Its marker had stayed beside the secondary
+  school since the time when the model only showed the centre.
+- The Abbot of Priscos is now in Turiz, where he was born, baptised and buried. He used to stand by the old church of São Paio.
+- The marker at the roundabout by the school now has the name of the sculpture, "Tradição em Movimento", and the story of the Adega Cultural
+  tells how the building work ended in 2023.
+- Markers and names no longer show through houses. In front of the library, "Câmara Municipal de Vila Verde" used to be written across its
+  facade.
+- Names put right: Praça das Comunidades Geminadas, Rua Doutor Francisco Prieto, Rua de Lâmpada, Igreja de Gême. The football ground had three
+  names at once and now has only its own.
+- The loading screen now says "Loading", with the percentage of what is done.
+
 ## 3.5.3
 
 2026-12-29 ·

@@ -207,6 +207,8 @@ struct Label {
     vec3 p;
     int kind = 0;
     float prio = 0;
+    float clear = 0;  // as with the markers of the stories
+    double drawn = 0;
 };  // 0 landmark, 1 place, 2 business, 3 water
 struct Sign {  // name of a shop on its front
     std::string text;

@@ -759,14 +759,22 @@ def sheet(wide, high):
     p = Piece(wide, high, 31)
     p.edge(RED, 24, 12.5)
     p.hem(ORANGE, 38, 4.6, 15, 2.4)
-    p.sprig(75 - wide / 2, high / 2 - 64, -0.12, 0.95, SKY, RED, GOLD)
-    p.sprig(wide / 2 - 75, 78 - high / 2, math.pi - 0.12, 1.0, GOLD, RED, PINK)
+    p.sprig(wide / 2 - 75, high / 2 - 64, math.pi + 0.12, 0.95, SKY, RED, GOLD, -1)  # the last line of a fact is short
+    p.sprig(wide / 2 - 70, 76 - high / 2, math.pi - 0.12, 1.0 if wide > 800 else 0.84, GOLD, RED, PINK)
     return p
 
 
 def name(words):
     p = Piece(700, 200, 41)
     p.words([(w, DARKRED) for w in words], 0, 40, 104, 8.6)
+    return p
+
+
+def loading(words):
+    """what the sheet with the facts says at its top; 20 dots of cloth to the left of it"""
+    wide = round(sum(strokes(word, 56)[1] for word in words) + 56 * 0.42 * (len(words) - 1)) + 40
+    p = Piece(wide, 130, 51)
+    p.words([(w, RED) for w in words], 0, 24, 56, 5.2)
     return p
 
 
@@ -778,7 +786,8 @@ def main():
     large.words(rainbow("guarda-a contigo, meu bem, que é tão tua como é minha.", 2), 0, 486, 29, 2.7)
     map_ = Piece(1130, 1130, 11)
     pencil = town(map_)
-    pieces = [large, map_, card(1), card(0), sheet(640, 600), sheet(1130, 780), name(["Vila", "Verde"]), name(["3D", "render"])]
+    pieces = [large, map_, card(1), card(0), sheet(640, 660), sheet(1130, 830), name(["Vila", "Verde"]), name(["3D", "render"]),
+              loading(["A", "carregar"]), loading(["Loading"])]
 
     out = bytearray()
 

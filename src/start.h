@@ -28,7 +28,7 @@ public:
     void loading(Ui& u, float w, float h, float scale, const char* stage, float done, float left, double now);
 
 private:
-    enum Part { TABLE, MAP, STREETS, PLAN, SHEET, FIRST, SECOND, EN, PT, ARMS, PARTS };
+    enum Part { TABLE, MAP, STREETS, PLAN, SHEET, WORD, FIRST, SECOND, EN, PT, ARMS, PARTS };
     struct Thing {
         vec2 at;                // its middle, in dots of the window
         float w = 0, h = 0;     // with the rim around it

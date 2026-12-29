@@ -113,7 +113,7 @@ void StartScreen::place(float w, float h, float scale, double now) {
         for (Part p : {MAP, STREETS, PLAN}) put(p, Sewing::LARGE, 0, tall ? 1030 : 752, map, 0, RIM);
         put(PT, Sewing::PORTUGUESE, tall ? -294 : -850, tall ? 1918 : 756, tall ? .93f : 1, tall ? -1.7f : -2.5f, RIM);
         put(EN, Sewing::ENGLISH, tall ? 294 : 850, tall ? 1918 : 756, tall ? .93f : 1, tall ? 1.7f : 2.5f, RIM);
-        put(SHEET, tall ? Sewing::TALL_FACTS : Sewing::FACTS, tall ? 0 : 505, tall ? 2020 : 752, tall ? .985f : 1, 0,
+        put(SHEET, tall ? Sewing::TALL_FACTS : Sewing::FACTS, tall ? 0 : 505, tall ? 2045 : 752, tall ? .985f : 1, 0,
             RIM);
         Thing &arms = things[ARMS], &table = things[TABLE];
         arms.w = (tall ? 256 : 252) * k, arms.h = arms.w * 1.05f;
@@ -153,6 +153,7 @@ void StartScreen::place(float w, float h, float scale, double now) {
     drop(PLAN);
     things[PLAN].tex = texture(p, true);
     sew(SHEET, {tall ? Sewing::TALL_FACTS : Sewing::FACTS}, true);
+    drop(WORD);
     if (done >= 0) {  // the streets begin again, up to where they were
         const int n = done;
         done = -1;
@@ -324,8 +325,21 @@ void StartScreen::loading(Ui& u, float w, float h, float scale, const char* stag
     const auto fade = [&](Color c, float a) { return c.withA(int(255 * a * come)); };
     const float x = sheet.at.x - sheet.w / 2 + (RIM + (tall ? 96 : 84)) * sheet.s, room = 2 * (sheet.at.x - x);
     const float small = std::max((tall ? 36 : 22) * k, 12 * S),
-                top = sheet.at.y - sheet.h / 2 + (RIM + (tall ? 92 : 118)) * sheet.s;
-    u.text(x, top + small, small, stage, fade(DIM, 1), 0, 1);
+                top = sheet.at.y - sheet.h / 2 + (RIM + (tall ? 208 : 178)) * sheet.s;
+    Thing& word = things[WORD];  // embroidered, 20 units of cloth to the left of it
+    if (!word.tex && !art.pieces.empty()) {
+        const int piece = l ? Sewing::CARREGAR : Sewing::LOADING;
+        const Sewing::Piece& p = art.pieces[size_t(piece)];
+        word.s = k * (tall ? 1.4f : .88f);
+        word.w = std::round(float(p.w) * word.s);
+        word.h = std::round(float(p.h) * word.s);
+        sew(WORD, {piece}, false);
+    }
+    word.at = {std::round(x - 20 * word.s) + word.w / 2,
+               std::round(sheet.at.y - sheet.h / 2 + (RIM + (tall ? 118 : 108)) * sheet.s - word.h / 2) + word.h / 2};
+    show(u, word, come);
+    const std::string step = std::to_string(int(bar * 100 + .5f)) + (l ? " %" : "%") + " · " + stage;
+    u.text(x, top + small, small, step, fade(DIM, 1), 0, 1);
 
     if (facts.empty()) return;
     if (!leaving && now - since > readingTime(facts[fact].text[l]) && left > 4) {
@@ -338,11 +352,11 @@ void StartScreen::loading(Ui& u, float w, float h, float scale, const char* stag
         lines.clear();
     }
     if (lines.empty()) {
-        size = std::max((tall ? 46 : 29) * k, (tall ? 15 : 12.5f) * S);
+        size = std::max((tall ? 46 : 29) * k, (tall ? 14.5f : 11.5f) * S);
         lines = font->lines(facts[fact].text[l], size, room, 1);
     }
     const float s = float(now - since), a = clampv(leaving ? 1 - s / OUT : s / IN, 0.f, 1.f);
-    const float first = top + 1.3f * small + size * (tall ? 1.6f : 2);
+    const float first = top + 1.3f * small + size * (tall ? 1.5f : 1.65f);
     u.text(x, first, size, facts[fact].when[l], fade(RED, a));
     for (size_t i = 0; i < lines.size(); i++)
         u.text(x, first + size * LEAD * float(i + 1), size, lines[i], fade(INK, a), 0, 1);

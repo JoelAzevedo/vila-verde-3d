@@ -1111,6 +1111,7 @@ struct App {
         vec2 m = toMap(cam.eye);
         float g = world.land(m), h = std::max(2.f, cam.eye.y - g);
         int shown = 0;
+        const double now = clockTime();
         for (auto& l : world.labels) {
             if ((l.kind == 2 && labelMode != 1) || (l.kind == 0 && stories.named(l.p))) continue;
             float d = length(l.p - cam.eye), lim = l.kind == 2   ? 130 + h * .8f
@@ -1132,9 +1133,13 @@ struct App {
             bool hit = b.x0 < 0 || b.x1 > float(fbW);
             for (auto& q : used) hit |= b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0;
             if (hit) continue;
-            bool hidden = (l.kind == 0 || l.kind == 2) && d < 900 && !world.sees(cam.eye, l.p);
-            if (hidden && l.kind == 2) continue;
-            if (hidden) al *= .5f;  // behind other buildings
+            // On a house in front of it, a name would seem to be the name of that house.
+            const bool hidden = l.kind != 3 && d < 900 && !world.sees(cam.eye, l.p);
+            l.clear = now - l.drawn > .3 ? float(!hidden)
+                                         : clampv(l.clear + float(now - l.drawn) * (hidden ? -5 : 5), 0.f, 1.f);
+            l.drawn = now;
+            if (l.clear <= 0) continue;
+            al *= l.clear;
             used.push_back(b);
             if (++shown > 46) break;
             vec4 bt = r.viewProj.mul(l.p - vec3(0, l.kind == 1 ? 26.f : l.prio >= 8 ? 1.5f : 3.f, 0));

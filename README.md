@@ -68,8 +68,8 @@ passa através de paredes, muros, árvores, carros nem pessoas.
 
 Ao abrir, o programa mostra um lenço de namorados com o mapa da vila: as ruas são os ramos, a biblioteca é o coração e as flores são
 sítios com história. Dois lenços mais pequenos perguntam se quer continuar em português ou em inglês. Enquanto o modelo carrega, as
-ruas são bordadas uma a uma, a começar na biblioteca, ao lado de factos da história da vila; as fontes de cada um estão em
-[docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
+ruas são bordadas uma a uma, a começar na biblioteca. Ao lado lê-se quanto já está feito e factos da história da vila; as fontes de
+cada um estão em [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
 
 ![A escolha da língua: o mapa da vila bordado num lenço, o brasão e um lenço para cada língua](docs/images/choice-pt.jpg)
 
@@ -94,7 +94,8 @@ Estes dois links dão sempre a versão mais recente. As versões numeradas, com 
 
 Vinte e três marcas verdes mostram os sítios com história. Estão numeradas do mais importante para o menos. Clique numa e um cartão
 conta o que ali aconteceu, com as datas e as fontes. No fim, propõe o sítio seguinte e o que está mais perto: um clique leva-o
-até lá. A tecla `I` ou o botão «Histórias» mostra a lista completa. A pé, o programa avisa quando passa ao lado de um deles.
+até lá. A tecla `I` ou o botão «Histórias» mostra a lista completa. A pé, o programa avisa quando passa ao lado de um deles. Uma marca só
+aparece quando nenhuma casa a tapa; o minimapa mostra todas.
 
 ![O cartão com a história do monumento aos mortos da Grande Guerra](docs/images/story-pt.jpg)
 
@@ -114,7 +115,7 @@ Só é contado o que está numa fonte, e quando as fontes não chegam, o texto d
 | Fachadas dos outros edifícios | **Estimadas.** Fora do centro, as janelas, as varandas, as cores e os materiais são os habituais na região e não os de cada casa. No centro, os anexos, armazéns e casas que não se veem de nenhuma rua ficam com as paredes lisas, tal como duas casas que o Street View tem desfocadas. |
 | Biblioteca, câmara municipal, tribunal, solar de granito, igreja matriz, igreja velha, Casa do Conhecimento, academia de música, capelas de Santo António e do Senhor do Ribeiro, portal antigo, café e posto de turismo, posto de combustível, quartel dos bombeiros, os dois prédios em frente ao hospital, Praça do Município, avenida dos plátanos, jardim, monumentos e fontes; no Alívio, a igreja, a capela, o adro, a alameda e o parque | **Modelados um a um** a partir de imagens do Street View de 2024 e 2026. As alturas e os pormenores foram medidos à vista, com um erro de cerca de meio metro junto ao chão e de um ou dois metros nas torres. |
 | Obras de artistas vivos ou recentes: o relevo do tribunal, a estátua do Professor Machado Vilela, o monumento aos Lenços de Namorados, o casal em bronze, a boneca do parque infantil com as suas pinturas, a fonte de aço entrançado da rotunda, as lâminas de aço junto à escola secundária, o bombeiro, a imagem do nicho e as imagens de Nossa Senhora no Alívio | **De desenho próprio.** Estão no sítio certo, com o tamanho, o material e o tema dos verdadeiros, mas não são cópias. |
-| Ruas, caminhos, ribeiros, paragens de autocarro, nomes | **Do mapa.** OpenStreetMap. A largura das ruas segue o tipo de rua, menos nas que foram medidas na fotografia aérea. |
+| Ruas, caminhos, ribeiros, paragens de autocarro, nomes | **Do mapa.** OpenStreetMap, com alguns nomes corrigidos. A largura das ruas segue o tipo de rua, menos nas que foram medidas na fotografia aérea. |
 | Pavimento, passeios, lugares de estacionamento, muros, gradeamentos, sebes, portões e jardins | **Vistos em imagens ao nível da rua** em parte das ruas e colocados sobre a fotografia aérea. Nas outras seguem o que é habitual na região. Os cruzamentos do centro foram desenhados um a um sobre a fotografia aérea, e depois tudo o que há entre as ruas, quadrado a quadrado: quintais, pátios, acessos, anexos. Fora do centro, quase tudo isto é estimado. |
 | Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2279 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
 | Campos e bosques à volta | **Da carta oficial** de uso do solo de 2025, que diz o que há em cada terreno: pinhal, eucaliptal, vinha, milho, prado. As 240 000 árvores são postas pelo programa. |
@@ -474,8 +475,8 @@ As in the street, nobody passes through walls, fences, trees, cars or people.
 
 When it opens, the program shows a lovers' handkerchief with the map of the town: the streets are its stems, the library is its heart,
 and the flowers are places with a story. Two smaller handkerchiefs ask whether to go on in Portuguese or in English. While the model
-loads, the streets are sewn one after the other, beginning at the library, next to facts from the history of the town; the sources of
-each one are in [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
+loads, the streets are sewn one after the other, beginning at the library. Beside them you read how much is done and facts from the
+history of the town; the sources of each one are in [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
 
 ![The choice of language: the map of the town sewn on a handkerchief, the arms, and a handkerchief for each language](docs/images/choice-en.jpg)
 
@@ -500,7 +501,8 @@ These two links always give the newest version. The numbered versions, each with
 
 Twenty-three green markers show the places that have a story. They are numbered from the most important to the least. Click one and a
 card tells what happened there, with dates and sources. At the end it suggests the next place and the closest one: a click takes
-you there. The `I` key or the button "Stories" shows the whole list. On foot, the program tells you when you pass by one of them.
+you there. The `I` key or the button "Stories" shows the whole list. On foot, the program tells you when you pass by one of them. A
+marker only shows while no house stands before it; the minimap shows them all.
 
 ![The card with the story of the war memorial](docs/images/story-en.jpg)
 
@@ -520,7 +522,7 @@ Only what a source says is told, and where the sources fall short, the text says
 | Fronts of the other buildings | **Estimated.** Outside the centre, the windows, balconies, colours and materials are those usual in the region, not those of each house. In the centre, the annexes, sheds and houses that no street has a view of keep plain walls, like two houses that are blurred in Street View. |
 | Library, town hall, court, granite manor, parish church, old church, House of Knowledge, music academy, chapels of Santo António and Senhor do Ribeiro, old gateway, café and tourist office, filling station, fire station, the two buildings opposite the hospital, Praça do Município, plane avenue, park, monuments and fountains; at Alívio the church, the chapel, the yard, the avenue and the park | **Modelled one by one** after Street View pictures of 2024 and 2026. Heights and details were measured by eye, good to about half a metre near the ground and one or two metres on the towers. |
 | Works of living or recent artists: the relief on the courthouse, the statue of Professor Machado Vilela, the memorial to the lovers' handkerchiefs, the bronze couple, the doll in the playground with her paintings, the woven steel fountain of the roundabout, the steel blades by the secondary school, the fireman, the picture in the shrine and the images of Our Lady at Alívio | **Of our own design.** They stand in the right place, with the size, material and subject of the real ones, but they are not copies. |
-| Streets, paths, streams, bus stops, names | **Mapped.** OpenStreetMap. Street widths follow the type of street, except where they were measured on the aerial photo. |
+| Streets, paths, streams, bus stops, names | **Mapped.** OpenStreetMap, with some names corrected. Street widths follow the type of street, except where they were measured on the aerial photo. |
 | Road surfaces, pavements, parking bays, walls, railings, hedges, gates and gardens | **Seen on street pictures** in part of the streets and placed on the aerial photo. In the others they follow what is usual in the region. The junctions of the centre were drawn one by one on the aerial photo, and then everything between the streets, square by square: gardens, yards, drives, annexes. Outside the centre nearly all of this is estimated. |
 | Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,279 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
 | Fields and woods around | **From the official map** of land use of 2025, which tells what is on each piece of land: pines, eucalyptus, vines, maize, meadow. The 240,000 trees are placed by the program. |
