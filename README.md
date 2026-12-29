@@ -1,8 +1,8 @@
 # Descarregar / Download
 
 Versões prontas a usar do [Vila Verde 3D render](https://github.com/JoelAzevedo/vila-verde-3d-render), uma pasta por versão.
-A pasta `latest` tem a mais recente, que é a 3.5.2.<br>
+A pasta `latest` tem a mais recente, que é a 3.5.3.<br>
 Ready-to-use versions of [Vila Verde 3D render](https://github.com/JoelAzevedo/vila-verde-3d-render), one folder each.
-The folder `latest` holds the newest, which is 3.5.2.
+The folder `latest` holds the newest, which is 3.5.3.
 
 [O que mudou em cada versão / What changed in each version](https://github.com/JoelAzevedo/vila-verde-3d-render/blob/main/CHANGELOG.md)
