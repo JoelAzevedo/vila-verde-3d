@@ -114,19 +114,15 @@ void Ui::line(vec2 a, vec2 b, float w, Color c) {
     vec2 p[4] = {a - n, b - n, b + n, a + n}, t[4] = {{5, 5}, {5, 5}, {5, 5}, {5, 5}};
     quad(p, t, c, 0, 10, 10, 0);
 }
-void Ui::picture(float x, float y, float w, float h, float alpha) {
-    vec2 p[4] = {{x, y}, {x + w, y}, {x + w, y + h}, {x, y + h}}, t[4] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+static void corners(vec2 m, vec2 half, float turn, vec2 p[4]) {
+    const vec2 a = vec2(std::cos(turn), std::sin(turn)) * half.x, b = vec2(-std::sin(turn), std::cos(turn)) * half.y;
+    p[0] = m - a - b, p[1] = m + a - b, p[2] = m + a + b, p[3] = m - a + b;
+}
+void Ui::picture(GLuint tex, vec2 m, vec2 half, float turn, float alpha) {
+    vec2 p[4], t[4] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+    corners(m, half, turn, p);
+    changes.push_back({v.size(), tex});
     quad(p, t, Color(255, 255, 255, int(255 * alpha)), 4, 0, 0, 0);
-}
-void Ui::stitch(float x, float y, float g, Color c, float thread) {
-    const float a = -.2f, b = 1.25f;  // the ends of the threads and the shadow go a little further
-    vec2 p[4] = {{x + a * g, y + a * g}, {x + b * g, y + a * g}, {x + b * g, y + b * g}, {x + a * g, y + b * g}},
-         t[4] = {{a, a}, {b, a}, {b, b}, {a, b}};
-    quad(p, t, c, 5, g, thread, 0);
-}
-void Ui::cloth(float x, float y, float w, float h, float g, Color c, bool lamp) {
-    vec2 p[4] = {{x, y}, {x + w, y}, {x + w, y + h}, {x, y + h}}, t[4] = {{0, 0}, {w, 0}, {w, h}, {0, h}};
-    quad(p, t, c, 6, g, lamp ? w : 0, h);
 }
 void Ui::strand(vec2 a, vec2 b, float w, Color c) {
     const float l = length(b - a) + w, r = w / 2, e = 1;  // with a dot more on each side for a soft edge
@@ -137,12 +133,11 @@ void Ui::strand(vec2 a, vec2 b, float w, Color c) {
          t[4] = {{-e, -e}, {l + e, -e}, {l + e, w + e}, {-e, w + e}};
     quad(p, t, c, 0, l, w, r);
 }
-void Ui::shade(float x, float y, float w, float h, float soft, Color c) {
-    const float a = w / 2 + soft, b = h / 2 + soft;
-    const vec2 m(x + w / 2, y + h / 2);
-    vec2 t[4] = {{-a, -b}, {a, -b}, {a, b}, {-a, b}}, p[4];
-    for (int i = 0; i < 4; i++) p[i] = m + t[i];
-    quad(p, t, c, 7, w / 2, h / 2, soft);
+void Ui::shade(vec2 m, vec2 half, float turn, float soft, Color c) {
+    const vec2 all = half + vec2(soft, soft);
+    vec2 p[4], t[4] = {-all, {all.x, -all.y}, all, {-all.x, all.y}};
+    corners(m, all, turn, p);
+    quad(p, t, c, 5, half.x, half.y, soft);
 }
 void Ui::minimap(float cx, float cy, float r, vec2 c, float m, float head, float H) {
     vec2 p[4] = {{cx - r, cy - r}, {cx + r, cy - r}, {cx + r, cy + r}, {cx - r, cy + r}}, t[4];

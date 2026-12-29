@@ -50,5 +50,5 @@ set(WEB ${CMAKE_SOURCE_DIR}/web)
 set(FONTS ${DATA}/fonts/Inter-Medium-latin.ttf ${DATA}/fonts/Inter-SemiBold-latin.ttf)
 add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/index.html
   COMMAND ${CMAKE_COMMAND} -DWEB=${WEB} -DDATA=${DATA} -DOUT=${CMAKE_BINARY_DIR} -P ${WEB}/page.cmake
-  DEPENDS vila_verde ${WEB}/index.html ${WEB}/page.cmake ${DATA}/history.json ${DATA}/embroidery.json ${DATA}/arms.png ${FONTS})
+  DEPENDS vila_verde ${WEB}/index.html ${WEB}/page.cmake ${DATA}/history.json ${DATA}/start.txt ${DATA}/arms.png ${FONTS})
 add_custom_target(page ALL DEPENDS ${CMAKE_BINARY_DIR}/index.html)

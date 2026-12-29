@@ -466,8 +466,17 @@ towers; a white scroll with VILA VERDE in black.
 The small icon, `web/icon.svg`, is a plain shield after these arms, drawn for this model. `tools/make_icon.py` makes the icons of the page
 and of the Windows program from both.
 
-`data/embroidery.json` holds the cross-stitch patterns, one letter for each stitch, with the colours of the threads at the top. Doves,
-hearts, letters and flowers are old motifs of the lovers' handkerchiefs of Vila Verde; these patterns were drawn for this model.
+`data/start.txt` holds the needlework: 33,000 stitches, each with its place, its length, its colour and its kind of thread, in the order in
+which they are sewn. `tools/make_start.py` designs it. The large handkerchief is a map of the streets within about 900 m of the library, from
+OpenStreetMap: main streets are dark stems, the others light ones, and the brook, the ribeiro de Pedome, is the blue line. The heart is the library, and
+the flowers stand at places from `data/stories.json`. A street is sewn after those between it and the library, so the map grows from the heart
+outwards while the model loads. Birds with letters, hearts, keys, grapes and flowers are old motifs of the lovers' handkerchiefs of Vila Verde;
+these were drawn for this model, and the verse was written for it. The words follow Playwrite Portugal by TypeTogether, the handwriting that is
+taught in Portuguese schools.
+
+`src/needle.cpp` for the program, and `web/index.html` for the page, lay each stitch as a thread with fibres, sheen and shadow, as fine as the
+screen shows it. There are no pictures of the embroidery in the repository. The picture that a message or a post shows for the address of the
+page, `docs/images/preview.jpg`, was sewn with the same tools under a picture of the model.
 
 ## Centre and scale
 

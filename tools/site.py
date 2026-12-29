@@ -15,7 +15,14 @@ from pathlib import Path
 
 ADDRESS = os.environ.get("ADDRESS", "https://joelazevedo.github.io/vila-verde-3d-render/")  # release.sh knows if there is a domain
 REPOSITORY = "https://github.com/JoelAzevedo/vila-verde-3d-render"
-NAME = TITLE = "Vila Verde 3D"
+NAME = "Vila Verde 3D"
+TITLE = NAME + ": visita virtual a Vila Verde, Braga"  # in the tab and in the lists of search engines
+# what a message or a post shows where someone shares the address: these words over a picture, docs/images/preview.jpg
+SHARED = (NAME + " · Passeie pela vila à escala real",
+          "A pé, de carro ou com um drone, no navegador e sem instalar nada. Walk, drive or fly through Vila Verde, Portugal, in your browser.")
+PICTURE = "vila-verde-3d.jpg"
+SEEN = {"pt_PT": "A praça da biblioteca de Vila Verde no modelo 3D; por baixo, em pano bordado, o brasão e as palavras Vila Verde 3D",
+        "en_GB": "The square of the library of Vila Verde in the 3D model; below, on embroidered cloth, the coat of arms and the words Vila Verde 3D"}
 ABOUT = ("Ande por Vila Verde (Braga) a pé, de carro ou com um drone, à escala real, sem instalar nada. "
          "Walk, drive or fly through Vila Verde (Braga, Portugal) at real scale, with nothing to install.")
 PICTURES = ("library", "alivio", "town", "praca", "overview")  # of docs/images, on the pages about the model
@@ -66,14 +73,14 @@ def knowledge(version, day):
              "sameAs": ["https://pt.wikipedia.org/wiki/Vila_Verde", "https://en.wikipedia.org/wiki/Vila_Verde"]}
     model = {"@type": "3DModel", "@id": ADDRESS + "#model", "name": "Modelo 3D de Vila Verde, Braga, à escala real",
              "alternateName": "3D model of Vila Verde, Braga, Portugal, at real scale", "url": ADDRESS, "contentUrl": ADDRESS,
-             "contentLocation": {"@id": place["@id"]}, "creator": {"@id": author["@id"]}, "thumbnailUrl": ADDRESS + "preview.jpg",
+             "contentLocation": {"@id": place["@id"]}, "creator": {"@id": author["@id"]}, "thumbnailUrl": ADDRESS + PICTURE,
              "license": REPOSITORY + "/blob/main/LICENSE-DATA.md", "uploadDate": "2026-12-25", "isAccessibleForFree": True}
     app = {"@type": "WebApplication", "@id": ADDRESS + "#app", "name": NAME,
            "alternateName": ["Vila Verde 3D render", "Modelo 3D de Vila Verde", "3D model of Vila Verde"], "url": ADDRESS, "description": ABOUT,
            "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "WebGL 2",
            "softwareVersion": version, "datePublished": "2026-12-25", "dateModified": day, "inLanguage": ["pt-PT", "en"],
            "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
-           "image": ADDRESS + "preview.jpg", "screenshot": ADDRESS + "images/library.jpg", "about": {"@id": place["@id"]},
+           "image": ADDRESS + PICTURE, "screenshot": ADDRESS + "images/library.jpg", "about": {"@id": place["@id"]},
            "author": {"@id": author["@id"]}, "license": "https://opensource.org/license/mit", "sameAs": REPOSITORY}
     code = {"@type": "SoftwareSourceCode", "@id": ADDRESS + "#code", "name": NAME, "codeRepository": REPOSITORY,
             "programmingLanguage": "C++", "author": {"@id": author["@id"]}, "license": "https://opensource.org/license/mit",
@@ -89,12 +96,18 @@ def head(address, title, about, locale, facts):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{about}">
 <meta property="og:url" content="{address}">
-<meta property="og:image" content="{ADDRESS}preview.jpg">
+<meta property="og:image" content="{ADDRESS}{PICTURE}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{SEEN[locale]}">
 <meta property="og:locale" content="{locale}">
 <meta property="og:locale:alternate" content="{other}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{about}">
+<meta name="twitter:image" content="{ADDRESS}{PICTURE}">
+<meta name="twitter:image:alt" content="{SEEN[locale]}">
 <meta name="author" content="Joel Azevedo">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#d6c8ac">
@@ -174,7 +187,7 @@ def main():
         page = page.replace("@VERSION@", version)
     ask = "Choose a language</p>\n"
     assert page.count(f"<title>{NAME}</title>\n") == 1 and page.count(ask) == 1, "web/index.html has changed, adapt this script"
-    page = page.replace(f"<title>{NAME}</title>\n", f"<title>{TITLE}</title>\n" + icons() + head(ADDRESS, TITLE, ABOUT, "pt_PT", knowledge(version, day)))
+    page = page.replace(f"<title>{NAME}</title>\n", f"<title>{TITLE}</title>\n" + icons() + head(ADDRESS, *SHARED, "pt_PT", knowledge(version, day)))
     page = re.sub(r'(<meta name="description" content=").*?"',
                   r'\1Modelo 3D interativo de Vila Verde (Braga), à escala real: ande a pé, de carro ou com um drone, no navegador, sem instalar nada. '
                   r'Interactive 3D model of Vila Verde, Braga, Portugal, free and open source."', page, count=1)
@@ -187,7 +200,8 @@ def main():
     text_pages(root, target, version, day)
     (target / "index.html").write_text(page, encoding="utf-8")
     for name in ("docs/images/preview.jpg", "web/icon.svg", "web/favicon.ico", "web/apple-touch-icon.png"):
-        shutil.copy(root / name, target)
+        shutil.copy(root / name, target)  # preview.jpg for those who still know the picture by its first name
+    shutil.copy(root / "docs/images/preview.jpg", target / PICTURE)
     shutil.copy(root / "data/fonts/Inter-LICENSE.txt", target)
     (target / "licences.txt").write_text("\n\n".join((root / n).read_text(encoding="utf-8") for n in ("LICENSE", "LICENSE-DATA.md")),
                                          encoding="utf-8")

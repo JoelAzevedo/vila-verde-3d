@@ -2139,31 +2139,7 @@ inline const char* const UI_FS = R"GLSL(
     in vec4 vC;
     flat in vec4 vK;
     uniform sampler2D uFont, uMini;
-    layout(location = 0) out vec4 oC;  // vK.x: 0 box, 1 text, 2 minimap, 3 ring, 4 picture, 5 stitch, 6 cloth, 7 shadow
-    float thread(vec2 p, vec2 a, vec2 b) {
-        vec2 d = b - a;
-        return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.));
-    }
-    // A cross-stitch, p in stitches: one thread over the other, round, with its shadow on the cloth.
-    // web/index.html draws them the same way.
-    vec4 crossStitch(vec2 p, vec3 c, float dots, float r) {
-        float d1 = thread(p, vec2(.13, .87), vec2(.87, .13)), d2 = thread(p, vec2(.13), vec2(.87)),
-              a1 = clamp(.5 - (d1 - r) * dots, 0., 1.), a2 = clamp(.5 - (d2 - r) * dots, 0., 1.),
-              s1 = .56 + .36 * sqrt(max(1. - d1 * d1 / (r * r), 0.)),
-              s2 = .7 + .48 * sqrt(max(1. - d2 * d2 / (r * r), 0.));
-        p -= vec2(.05, .1);
-        float d = min(thread(p, vec2(.13, .87), vec2(.87, .13)), thread(p, vec2(.13), vec2(.87))),
-              s = .34 * clamp(1. - (d - r * .6) / .2, 0., 1.), a = 1. - (1. - a1) * (1. - a2), all = a + s * (1. - a);
-        return vec4(mix(vec3(.235, .17, .11), min(c * mix(s1, s2, a2), 1.), a / max(all, 1e-3)), all);
-    }
-    vec3 cloth(vec2 p, vec3 c, float t) {  // threads of t dots, over and under
-        vec2 k = floor(p / t), f = p / t - k - .5;
-        bool over = mod(k.x + k.y, 2.) < .5;
-        float q = over ? f.x : f.y, s = 1. - .62 * q * q;
-        s += (fract(sin(mod(over ? k.x : k.y + 31., 64.) * 12.9898) * 43758.5453) - .5) * .05;
-        if (abs(f.x) > .36 && abs(f.y) > .36) s *= .8;
-        return c * mix(.94, s, ss(1., 2., t));
-    }
+    layout(location = 0) out vec4 oC;  // vK.x: 0 box, 1 text, 2 minimap, 3 ring, 4 picture, 5 shadow
     void main() {
         if (vK.x < .5) {
             vec2 h = vK.yz * .5;
@@ -2198,13 +2174,6 @@ inline const char* const UI_FS = R"GLSL(
         } else if (vK.x < 4.5) {
             vec4 c = texture(uMini, vT);
             oC = vec4(c.rgb / max(c.a, 1e-3), c.a * vC.a);
-        } else if (vK.x < 5.5) {
-            oC = crossStitch(vT, vC.rgb, vK.y, vK.z);
-            oC.a *= vC.a;
-        } else if (vK.x < 6.5) {
-            vec3 c = cloth(vT, vC.rgb, vK.y * .5);
-            if (vK.z > 0.) c *= 1.09 - .3 * length((vT / vK.zw - vec2(.42, .36)) * vec2(1.05, .95));  // a lamp above it
-            oC = vec4(c, vC.a);
         } else {
             vec2 q = 1. - vec2(ss(-vK.w, vK.w, abs(vT.x) - vK.y), ss(-vK.w, vK.w, abs(vT.y) - vK.z));
             oC = vec4(vC.rgb, vC.a * q.x * q.y);

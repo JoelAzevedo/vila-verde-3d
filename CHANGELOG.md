@@ -9,6 +9,34 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.5.3
+
+2026-12-29 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.3/vila-verde-3.5.3-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.3/vila-verde-3.5.3-windows.exe)
+
+**Português**
+
+- Página de entrada nova: um lenço de namorados com o mapa de Vila Verde. As ruas verdadeiras são os ramos, a biblioteca é o coração e as
+  flores são sítios com história. O nome do projeto está bordado ao lado do brasão, e há um lenço mais pequeno para cada língua. Os
+  desenhos e a quadra são originais.
+- Depois de se escolher a língua fica só o ecrã de carregamento: as ruas são bordadas uma a uma, a começar na biblioteca, ao lado dos
+  factos da história da vila.
+- O programa para Windows abre com os mesmos bordados. Cada ponto é desenhado à medida do ecrã, por isso fica nítido em qualquer tamanho.
+- Quando se partilha o endereço da página, a mensagem mostra uma imagem nova, com a praça da biblioteca e o nome bordado, e um texto
+  que diz o que é. No separador do navegador lê-se "Vila Verde 3D: visita virtual a Vila Verde, Braga".
+
+**English**
+
+- A new start page: a lovers' handkerchief with the map of Vila Verde. The real streets are its stems, the library is its heart, and the
+  flowers are places with a story. The name of the project is embroidered beside the coat of arms, and there is a smaller handkerchief for
+  each language. The drawings and the verse are original.
+- Once the language has been chosen, only the loading screen is left: the streets are sewn one after the other, beginning at the library,
+  next to facts from the history of the town.
+- The program for Windows opens with the same embroidery. Every stitch is drawn for the size of the screen, so it is sharp at any size.
+- Where somebody shares the address of the page, the message shows a new picture, with the square of the library and the embroidered name,
+  and words that say what it is. The tab of the browser reads "Vila Verde 3D: visita virtual a Vila Verde, Braga".
+
 ## 3.5.2
 
 2026-12-29 ·

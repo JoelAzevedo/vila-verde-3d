@@ -59,14 +59,16 @@ public:
     void ring(float x, float y, float r, float thick, Color c);
     void line(vec2 a, vec2 b, float w, Color c);
     void minimap(float cx, float cy, float r, vec2 centre, float metres, float heading, float screenH);
-    // Needlework, see start.cpp. g is the size of a stitch in dots.
     bool whole = false;  // the small map shows more than the town: it needs the one of the whole circle
-    GLuint shown = 0;    // the picture that picture() puts down, its colours multiplied by their alpha
-    void picture(float x, float y, float w, float h, float alpha);
-    void stitch(float x, float y, float g, Color c, float thread);  // a cross in the square that begins at x, y
-    void cloth(float x, float y, float w, float h, float g, Color c, bool lamp = false);
+    // For the first screens, see start.cpp. A picture has its colours multiplied by their alpha.
+    struct Change {
+        size_t from;  // from this corner on, picture() shows...
+        GLuint tex;   // ...this
+    };
+    std::vector<Change> changes;
+    void picture(GLuint tex, vec2 middle, vec2 half, float turn, float alpha);
     void strand(vec2 a, vec2 b, float w, Color c);                        // a line with round ends
-    void shade(float x, float y, float w, float h, float soft, Color c);  // the soft shadow of a box
+    void shade(vec2 middle, vec2 half, float turn, float soft, Color c);  // the soft shadow of a box
 
 private:
     void quad(const vec2 p[4], const vec2 t[4], Color c, float a, float b, float d, float e);

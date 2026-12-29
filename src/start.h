@@ -1,9 +1,10 @@
 // The screens before the town is there: first the choice of a language, then the progress, with a piece of local
-// history to read meanwhile. They look like needlework, for Vila Verde is known for its lovers' handkerchiefs: the arms
-// of the village on a cloth of flax, a handkerchief for each language with a dove that brings a letter, and a vine that
-// is stitched while the town is being built. The patterns are in data/embroidery.json; the page of the browser version
-// draws the same by itself (web/index.html).
+// history to read meanwhile. They look like needlework, for Vila Verde is known for its lovers' handkerchiefs: on a
+// table with a cloth of linen lie a large one with the map of the town and a small one for each language, with a dove
+// that brings a letter. While the town is being built, its streets are sewn, from the library outwards. The page of the
+// browser version draws the same by itself (web/index.html).
 #pragma once
+#include "needle.h"
 #include "text.h"
 
 namespace vv {
@@ -12,12 +13,6 @@ struct Fact {
     std::string when[2], text[2];  // in English and in Portuguese
 };
 std::vector<Fact> readHistory();  // data/history.json
-
-struct Pattern {  // rows of stitches; a dot is bare cloth, a letter the colour of a thread
-    int w = 0, h = 0;
-    std::vector<std::string> row;
-    char at(int x, int y) const { return x < 0 || y < 0 || x >= w || y >= h ? '.' : row[size_t(y)][size_t(x)]; }
-};
 
 class StartScreen {
 public:
@@ -33,32 +28,38 @@ public:
     void loading(Ui& u, float w, float h, float scale, const char* stage, float done, float left, double now);
 
 private:
-    struct Box {
-        float x = 0, y = 0, w = 0, h = 0;
+    enum Part { TABLE, MAP, STREETS, PLAN, SHEET, FIRST, SECOND, EN, PT, ARMS, PARTS };
+    struct Thing {
+        vec2 at;                // its middle, in dots of the window
+        float w = 0, h = 0;     // with the rim around it
+        float s = 1, turn = 0;  // dots to a unit of the design; radians
+        GLuint tex = 0;
     };
-    void place(float w, float h, float scale);
-    void table(Ui& u) const;  // the cloth of flax, its border and the arms
-    void kerchief(Ui& u, const Box& b, float lift, float sewn, float alpha) const;
-    // How far a pattern is stitched: before(x, y) from 0 to 1, against `sewn`. What is not yet done shows as thin
-    // lines.
-    void sew(Ui& u, const Pattern& p, float x, float y, float sewn, const std::function<float(int, int)>& order,
-             float alpha = 1, bool mirrored = false, const Color* plain = nullptr) const;
-    Box card(int language) const;
-    void needle(Ui& u, vec2 tip, double now, float alpha) const;
+    void place(float w, float h, float scale, double now);
+    void sew(Part part, std::initializer_list<int> pieces, bool linen);
+    void show(Ui& u, const Thing& t, float alpha = 1, vec2 aside = {}, float larger = 1) const;
+    void shadow(Ui& u, const Thing& t, float alpha, vec2 aside, float lift) const;
+    void head(Ui& u) const;   // the table, the name and the arms
+    void grow(int stitches);  // sews the streets up to this one
+    void needle(Ui& u, vec2 tip, float g, double now, float alpha) const;
+    void drop(Part part);
 
     const Text* font = nullptr;
-    std::map<std::string, Pattern> art;
-    std::map<char, Color> thread;
-    GLuint arms = 0;
-    float armsWide = 1;                           // its width, when it is 1 high
-    float S = 0, W = 0, H = 0, g = 6, size = 20;  // the window, a stitch and the letters, in dots
-    float top = 0;                                // where the arms begin
-    float sheet = 60;                             // height of the handkerchief with the facts, in stitches
-    float sewn[2] = {0, 0}, lift[2] = {0, 0};     // of the two languages
-    double leftAt = -1e9, seen = -1;              // when the language was chosen, when the last picture was drawn
+    Sewing art;
+    Thing things[PARTS];
+    float S = 0, W = 0, H = 0, k = 0;  // the window, and dots to a unit of the design
+    float made = 0;                    // the k that the pictures were made for
+    int fine = 1;                      // dots of a picture to one of the window
+    bool tall = false;                 // the window stands
+    double sizedAt = 0;
+    Picture streets;                  // as far as they are sewn
+    int done = -1;                    // stitches of them; -1 before the first
+    float lift[2] = {0, 0};           // of the two languages
+    double leftAt = -1e9, seen = -1;  // when the language was chosen, when the last picture was drawn
     float bar = 0;
     std::vector<Fact> facts;
     std::vector<std::string> lines;  // the fact on the screen, broken to the width of the column
+    float size = 20;                 // of its letters
     size_t fact = 0;
     bool leaving = false;           // it fades out, to make room for the next one
     double since = -1, before = 0;  // when it came or began to leave; time of the last picture

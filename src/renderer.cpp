@@ -2123,19 +2123,24 @@ void Renderer::flushUi(int W, int H) {
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE);
     pUi.use();
     bindTextures();
-    if (ui.shown) bindTex(T_MINI, GL_TEXTURE_2D, ui.shown);
     pUi.set("uFont", int(T_FONT));
     pUi.set("uMini", int(T_MINI));
     pUi.set("uRes", vec2(float(W), float(H)));
     glBindVertexArray(gUi.vao);
     glBindBuffer(GL_ARRAY_BUFFER, gUi.vbo);
     glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(ui.v.size() * sizeof(UiVertex)), ui.v.data(), GL_STREAM_DRAW);
-    glDrawArrays(GL_TRIANGLES, 0, GLsizei(ui.v.size()));
+    size_t from = 0;
+    for (size_t i = 0; i <= ui.changes.size(); i++) {
+        const size_t to = i < ui.changes.size() ? ui.changes[i].from : ui.v.size();
+        if (to > from) glDrawArrays(GL_TRIANGLES, GLint(from), GLsizei(to - from));
+        if (i < ui.changes.size()) bindTex(T_MINI, GL_TEXTURE_2D, ui.changes[i].tex);
+        from = to;
+    }
     glBindVertexArray(0);
     glDisable(GL_BLEND);
     glEnable(GL_DEPTH_TEST);
     ui.v.clear();
-    ui.shown = 0;
+    ui.changes.clear();
 }
 
 }  // namespace vv

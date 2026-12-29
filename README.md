@@ -66,13 +66,14 @@ Está escrito em C++17 com OpenGL. Pode andar pelas ruas a pé ou de carro, voar
 mudar a hora e a data e medir distâncias. Há pessoas nos passeios e nas esplanadas e carros a circular. Tal como na rua, não se
 passa através de paredes, muros, árvores, carros nem pessoas.
 
-Ao abrir, o programa mostra o brasão da vila e pergunta se quer continuar em português ou em inglês: há um lenço de namorados
-para cada língua. Enquanto carrega, borda uma videira e conta factos da história da vila; as fontes de cada um estão em
+Ao abrir, o programa mostra um lenço de namorados com o mapa da vila: as ruas são os ramos, a biblioteca é o coração e as flores são
+sítios com história. Dois lenços mais pequenos perguntam se quer continuar em português ou em inglês. Enquanto o modelo carrega, as
+ruas são bordadas uma a uma, a começar na biblioteca, ao lado de factos da história da vila; as fontes de cada um estão em
 [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
 
-![A escolha da língua: o brasão e dois lenços bordados](docs/images/choice-pt.jpg)
+![A escolha da língua: o mapa da vila bordado num lenço, o brasão e um lenço para cada língua](docs/images/choice-pt.jpg)
 
-![O programa a carregar, com um facto da história da vila](docs/images/start-pt.jpg)
+![O programa a carregar: as ruas a serem bordadas, com um facto da história da vila](docs/images/start-pt.jpg)
 
 ### Descarregar
 
@@ -401,7 +402,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/shaders*.h` | Desenho: sombras, reflexos, neblina, fusão de fotogramas, curva de tons |
 | `src/hidden.cpp` | O que fica escondido atrás das casas e não precisa de ser desenhado |
 | `src/textures.cpp`, `data/textures/` | Materiais e folhas |
-| `src/start.cpp`, `src/words.h`, `data/history.json`, `data/embroidery.json`, `data/arms.png` | Escolha da língua, ecrã de carregamento e factos da história da vila, em português e em inglês; os bordados, ponto por ponto; o brasão |
+| `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/arms.png` | Escolha da língua, ecrã de carregamento e factos da história da vila, em português e em inglês; os bordados, ponto por ponto; o brasão |
 | `src/stories.cpp`, `data/stories.json` | Marcas, cartões e textos das histórias dos sítios, em português e em inglês |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/windows.cpp`, `windows/` | Janela, câmara, controlos e painéis; a barra com as ferramentas; dados e ícone dentro do `.exe` de Windows |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | O trabalho feito à parte enquanto se anda: pormenores, paredes e caminhos do que está à frente; os materiais feitos de antemão; a memória repartida pelos processadores no navegador |
@@ -444,7 +445,7 @@ dados mantêm as licenças de quem os fez. [LICENSE-DATA.md](LICENSE-DATA.md) di
 - O Google Maps e o Street View serviram apenas para consulta visual. Não há neste repositório nenhuma imagem, nenhum
   mosaico de mapa nem nenhum modelo 3D da Google.
 - O tipo de letra Inter e as letras do letreiro da vila, um subconjunto da Playfair Display, têm a licença SIL Open Font
-  License. O Clipper2, o Earcut e o stb estão em `third_party/`, com as respetivas licenças. O carregador de OpenGL que lá
+  License. As palavras bordadas seguem a Playwrite Portugal, da TypeTogether, a letra que se ensina nas escolas, com a mesma licença. O Clipper2, o Earcut e o stb estão em `third_party/`, com as respetivas licenças. O carregador de OpenGL que lá
   está foi gerado com o [glad](https://github.com/Dav1dde/glad), cujo resultado é do domínio público, com partes da Khronos
   sob a Apache 2.0. A curva de tons é a AgX, na forma publicada por Benjamin Wrensch, licença MIT.
 
@@ -471,13 +472,14 @@ Written in C++17 with OpenGL. You can walk or drive through the streets, fly a d
 of the places you pass, change the time and date, and measure distances. There are people on the pavements and outside the cafés, and cars on the road.
 As in the street, nobody passes through walls, fences, trees, cars or people.
 
-When it opens, the program shows the arms of the town and asks whether to go on in Portuguese or in English: there is a lovers'
-handkerchief for each language. While it loads, it embroiders a vine and tells facts from the history of the town; the sources of
+When it opens, the program shows a lovers' handkerchief with the map of the town: the streets are its stems, the library is its heart,
+and the flowers are places with a story. Two smaller handkerchiefs ask whether to go on in Portuguese or in English. While the model
+loads, the streets are sewn one after the other, beginning at the library, next to facts from the history of the town; the sources of
 each one are in [docs/DATA.md](docs/DATA.md#history-on-the-start-screen).
 
-![The choice of language: the arms and two embroidered handkerchiefs](docs/images/choice-en.jpg)
+![The choice of language: the map of the town sewn on a handkerchief, the arms, and a handkerchief for each language](docs/images/choice-en.jpg)
 
-![The program while it loads, with a fact from the history of the town](docs/images/start-en.jpg)
+![The program while it loads: the streets are being sewn, next to a fact from the history of the town](docs/images/start-en.jpg)
 
 ### Download
 
@@ -806,7 +808,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/shaders*.h` | Drawing: shadows, mirror images, haze, frame blending, tone curve |
 | `src/hidden.cpp` | What is hidden behind houses and need not be drawn |
 | `src/textures.cpp`, `data/textures/` | Materials and leaves |
-| `src/start.cpp`, `src/words.h`, `data/history.json`, `data/embroidery.json`, `data/arms.png` | Choice of the language, loading screen and facts from the history of the town, in English and Portuguese; the embroidery, stitch by stitch; the coat of arms |
+| `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/arms.png` | Choice of the language, loading screen and facts from the history of the town, in English and Portuguese; the embroidery, stitch by stitch; the coat of arms |
 | `src/stories.cpp`, `data/stories.json` | Markers, cards and texts of the stories of the places, in English and in Portuguese |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/windows.cpp`, `windows/` | Window, camera, controls and panels; the bar with the tools; data and icon inside the Windows `.exe` |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | The work that is done on the side while one moves: details, walls and ways of what lies ahead; the materials made ahead; memory shared out among the processors in a browser |
@@ -847,7 +849,8 @@ that list with `--licences`, and the browser version brings it along as `licence
   Wikimedia Commons, CC BY-SA 3.0, the one that Wikipedia shows. `tools/make_arms.py` draws it again at a larger size. The arms are those
   of the municipality; this is a personal project and not an official page.
 - Google Maps and Street View were only looked at. No Google image, map tile or 3D model is in this repository.
-- The Inter typeface and the letters of the town sign, a subset of Playfair Display, are under the SIL Open Font License.
+- The Inter typeface and the letters of the town sign, a subset of Playfair Display, are under the SIL Open Font License. The
+  embroidered words follow Playwrite Portugal by TypeTogether, the handwriting taught in schools, under the same licence.
   Clipper2, Earcut and stb are included in `third_party/` with their licences. The OpenGL loader there was generated with
   [glad](https://github.com/Dav1dde/glad), whose output is in the public domain, with parts from Khronos under Apache 2.0.
   The tone curve is AgX in the form published by Benjamin Wrensch, MIT licence.
