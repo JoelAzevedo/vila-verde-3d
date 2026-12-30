@@ -14,6 +14,7 @@ public:
     void start(const std::string& vs, const std::string& fs, const std::string& defs = "");
     bool done() const;  // finish() will not have to wait
     bool finish(std::string& err);
+    void drop();
     void use() const {
         if (!used) first();
         glUseProgram(id);

@@ -5,6 +5,7 @@
 #include "pace.h"
 #include "renderer.h"
 #include "settings.h"
+#include "sound.h"
 #include "start.h"
 #include "stories.h"
 #include "today.h"
@@ -106,9 +107,11 @@ struct App {
     Camera cam;
     Env env;
     Today today;
+    Sound sound;
     vec2 nowAt[2];  // the button that goes back to the present hour
     bool ready = false, stats = false;
     bool help = false, mini = true, uiOn = true, drag = false, touch = false;
+    bool loud = false;  // somebody wanted sound the last time
     std::string first;  // the story at whose place one begins: --place, or ?place= in the address of the page
     int labelMode = 0, measure = 0;
     vec3 mA, mB;
@@ -116,7 +119,7 @@ struct App {
     float live = 0;    // seconds for which the town moves before it is saved, as it does in the window
     float speed = 1, timeS = 0, toast = 0, still = 0;
     std::string toastText, street, parish;
-    vec2 streetP{1e9f, 0};  // where the name of the street was looked up
+    vec2 streetP{1e9f, 0};         // where the name of the street was looked up
     float streetT = 0, steep = 0;  // how much the way ahead climbs, metres for each metre
     double mx = 0, my = 0;
     vec2 mouse;
@@ -396,6 +399,7 @@ struct App {
     Pace pace;
     Toolbar tools;
     float barHigh = 72;                    // from the lower edge to the top of the bar, in the units of the interface
+    float barRight = 0;                    // how much of the width of the page lies left of the bar's right end
     bool sliding = false, posing = false;  // the hours follow the mouse; a picture is being saved, without the bar
     std::string paceText() const {
         return pace.limit ? fmt(tr("Max %d FPS", "Máx. %d FPS"), pace.limit) : tr("No FPS limit", "Sem limite de FPS");
@@ -413,6 +417,39 @@ struct App {
                 s += tr(", and a browser draws no more", ", e um navegador não desenha mais");
         }
         say(s, pace.beyond() ? 5.f : 2.6f);
+    }
+    // How much detail is drawn: what the visitor has chosen, or else what the graphics card turns out to be good for.
+    int wanted = -1, highest = 2;  // -1: automatic; highest: what was not too much for the card
+    bool waits = false;            // somebody who has asked for another level
+    std::string levelText() const {
+        static const char* const EN[] = {"automatic", "low", "medium", "high"};
+        static const char* const PT[] = {"automáticos", "baixos", "médios", "altos"};
+        return tr("Graphics: ", "Gráficos: ") + std::string(tr(EN[wanted + 1], PT[wanted + 1]));
+    }
+    void levelTo(int k) {
+        wanted = clampv(k, -1, 2);
+        keep("level", wanted);
+        const int to = wanted < 0 ? clampv(int(kept("fits", double(r.q.level))), 0, highest) : wanted;
+        r.change(Quality::of(to));
+        waits = r.changing();
+        say(levelText() + (waits ? tr(". A moment...", ". Um momento...") : ""), waits ? 60.f : 2.6f);
+    }
+    void refit(int to) {  // on its own account
+        keep("fits", to);
+        r.change(Quality::of(to));
+    }
+    void changeLevel() {  // once a picture
+        if (!r.changing() || r.changeStep() < 1) return;
+        most = share = 1;
+        paceFrom = settledAt = clockTime();
+        paceFrames = weak = strong = 0;
+        if (std::exchange(waits, false)) say(levelText());
+    }
+    void soundTo(bool to) {
+        if (!sound.turn(to))
+            return say(tr("There is nothing here to play sound with", "Aqui não há com que tocar o som"));
+        keep("sound", to);
+        say(to ? tr("Sound: on", "Som: ligado") : tr("Sound: off", "Som: desligado"));
     }
     void use() {  // the story of what one looks at, or else of what is beside one
         if (stories.reading()) return stories.close();
@@ -470,8 +507,9 @@ struct App {
         bool sh = mods & GLFW_MOD_SHIFT;
         if (k >= GLFW_KEY_0 && k <= GLFW_KEY_9) go(k - GLFW_KEY_0);
         switch (k) {
-            case GLFW_KEY_F: {
-                const Way w = Way((int(going()) + (sh ? 2 : 1)) % 3);
+            case GLFW_KEY_F:
+            case GLFW_KEY_G: {  // up with the drone or into the car, and with the same key back on foot
+                const Way there = k == GLFW_KEY_F ? Way::Drone : Way::Car, w = going() == there ? Way::Foot : there;
                 take(w);
                 if (going() == w)
                     say(w == Way::Foot    ? tr("On foot", "A pé")
@@ -494,8 +532,12 @@ struct App {
             case GLFW_KEY_H:
             case GLFW_KEY_F1: help = !help; break;
             case GLFW_KEY_M: mini = !mini; break;
-            case GLFW_KEY_G: stats = !stats; break;
+            case GLFW_KEY_F3: stats = !stats; break;
             case GLFW_KEY_X: limitTo(pace.next(sh ? -1 : 1)); break;
+            case GLFW_KEY_J:
+                if (!LIGHT) levelTo(sh ? (wanted < 0 ? 2 : wanted - 1) : wanted < 2 ? wanted + 1 : -1);
+                break;
+            case GLFW_KEY_O: soundTo(!sound.on()); break;
             case GLFW_KEY_I: stories.list(); break;
             case GLFW_KEY_ENTER:
             case GLFW_KEY_KP_ENTER:
@@ -579,7 +621,18 @@ struct App {
         clockRun = false;
         today.now(env);
     }
-    bool onNow(vec2 p) const { return uiOn && p.x > nowAt[0].x && p.x < nowAt[1].x && p.y > nowAt[0].y && p.y < nowAt[1].y; }
+    bool onNow(vec2 p) const {
+        return uiOn && p.x > nowAt[0].x && p.x < nowAt[1].x && p.y > nowAt[0].y && p.y < nowAt[1].y;
+    }
+    // Up or down with the drone, at the edge of the picture: 1, -1 or 0 where neither is.
+    vec2 liftAt[2]{};
+    int lifting = 0;  // while the button of the mouse is down there
+    float lift = 0;   // what the keys ask for
+    int onLift(vec2 p) const {
+        if (!uiOn || p.x < liftAt[0].x || p.x > liftAt[1].x || p.y < liftAt[0].y || p.y > liftAt[1].y) return 0;
+        const float t = (p.y - liftAt[0].y) / (liftAt[1].y - liftAt[0].y);
+        return t < .36f ? 1 : t > .64f ? -1 : 0;
+    }
     void click(vec2 p) {
         int to;
         if (onNow(p)) return present();
@@ -597,7 +650,11 @@ struct App {
                 case Toolbar::NAMES: return key(GLFW_KEY_L, 0);
                 case Toolbar::SOURCE: return key(GLFW_KEY_V, 0);
                 case Toolbar::MEASURE: return key(GLFW_KEY_R, 0);
+                case Toolbar::LEVEL: return levelTo(wanted < 2 ? wanted + 1 : -1);
+                case Toolbar::SOUND: return soundTo(!sound.on());
                 case Toolbar::LIMIT: return limitTo(pace.next(1));
+                case Toolbar::SPEED: return faster(mouseSpeed > 2.9f ? .5f / mouseSpeed : 1.25f);
+                case Toolbar::SETTINGS:
                 case Toolbar::HOUR:
                 case Toolbar::MOUSE: return;
                 case Toolbar::NONE: break;
@@ -693,7 +750,8 @@ struct App {
         vec3 f = cam.dir(), rt = normalize(cross(f, {0, 1, 0})), in(0);
         float fw = (K(GLFW_KEY_W) || K(GLFW_KEY_UP)) - (K(GLFW_KEY_S) || K(GLFW_KEY_DOWN)) + axes[1],
               sd = (K(GLFW_KEY_D) || K(GLFW_KEY_RIGHT)) - (K(GLFW_KEY_A) || K(GLFW_KEY_LEFT)) + axes[0],
-              up = (K(GLFW_KEY_E) || K(GLFW_KEY_SPACE)) - (K(GLFW_KEY_Q) || K(GLFW_KEY_C)) + axes[2];
+              up = (K(GLFW_KEY_E) || K(GLFW_KEY_SPACE)) - (K(GLFW_KEY_Q) || K(GLFW_KEY_C)) + axes[2] + float(lifting);
+        lift = up;
         bool fast = K(GLFW_KEY_LEFT_SHIFT) || K(GLFW_KEY_RIGHT_SHIFT);
         if (fly) {
             flyT += dt / flyD;
@@ -942,7 +1000,8 @@ struct App {
         nowAt[0] = nowAt[1] = {};
         if (!narrow && !today.live && !held) {  // back to the hour that it is
             const std::string n = tr("Now ", "Agora ") + clk(moment().hours);
-            const float size = (touch ? 15 : 13) * S, high = (touch ? 38 : 30) * S, wide = r.text.width(n, size) + 28 * S;
+            const float size = (touch ? 15 : 13) * S, high = (touch ? 38 : 30) * S,
+                        wide = r.text.width(n, size) + 28 * S;
             nowAt[0] = {W - 14 * S - wide, 78 * S}, nowAt[1] = nowAt[0] + vec2(wide, high);
             u.box(nowAt[0].x, nowAt[0].y, wide, high, 10 * S, panel);
             if (!touch && onNow(mouse)) u.box(nowAt[0].x, nowAt[0].y, wide, high, 10 * S, Color(255, 255, 255, 40));
@@ -984,7 +1043,12 @@ struct App {
             t.on[Toolbar::MEASURE] = measure > 0;
             t.hours = env.hours;
             t.clock = a;
-            t.limit = paceText();
+            t.settings = {
+                {Toolbar::LEVEL, levelText()},
+                {Toolbar::SOUND, sound.on() ? tr("Sound: on", "Som: ligado") : tr("Sound: off", "Som: desligado")},
+                {Toolbar::LIMIT, paceText()},
+                {Toolbar::SPEED,
+                 fmt(tr("Mouse speed %.0f %%", "Velocidade do rato: %.0f %%"), double(mouseSpeed) * 100)}};
             for (int k = 1; k <= NPLACES; k++)
                 t.places.push_back(tr(PLACES[k % NPLACES].en, PLACES[k % NPLACES].pt));  // the overview comes last
             t.held = held;
@@ -993,10 +1057,12 @@ struct App {
             barHigh = (H - tools.top) / S;
         } else tools.hide();
         // minimap
+        float edge = H - (barHigh + 20) * S;  // where the right side is still free
         if (mini && !narrow && !touch) {
-            const bool above = page > 0 ? W / S < 1565 : tools.right > W - 214 * S;  // the bar would touch it
+            const bool above = (page > 0 ? barRight * W : tools.right) > W - 214 * S;  // the bar would touch it
             float R = 84 * S, x = W - R - 20 * S, y = H - R - (above ? barHigh + 20 : 20) * S,
                   span = cam.eye.y - g < 40 ? 260.f : clampv((cam.eye.y - g) * 2.2f, 330.f, EDGE * 1.03f);
+            edge = y - R - 4 * S;
             u.ring(x, y, R + 4 * S, R + 4 * S, Color(16, 24, 26, 210));
             vec2 centre = span > EDGE * .7f || length(m) > EDGE ? mid : m;
             if (length(m) > EDGE) span = EDGE * 1.03f;
@@ -1015,6 +1081,7 @@ struct App {
             u.ring(x + n.x, y + n.y, 9 * S, 9 * S, Color(16, 24, 26, 235));
             u.text(x + n.x - r.text.width("N", 11 * S) / 2, y + n.y + 4 * S, 11 * S, "N", ink);
         }
+        climber(u, S, W, edge - 12 * S, cam.eye.y - g, under * S + 90 * S);
         if (!low || !stories.reading()) {  // the credit the map's licence asks for, wherever there is room
             const std::string credit = tr(
                 "Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU "
@@ -1036,18 +1103,19 @@ struct App {
         if (bar && !touch && !help) {  // how to move, over the bar that has the keys of the tools
             const std::string k =
                 going() == Way::Foot
-                    ? tr("WASD walk, Shift run, Space jump, C crouch, right button closer, E story, F drone, H all "
-                         "the keys",
+                    ? tr("WASD walk, Shift run, Space jump, C crouch, right button closer, E story, F drone, G car, "
+                         "H all the keys",
                          "WASD andar, Shift correr, Espaço saltar, C agachar, botão direito aproximar, E história, "
-                         "F drone, H todas as teclas")
+                         "F drone, G carro, H todas as teclas")
                 : going() == Way::Car
-                    ? tr("WASD drive, Shift faster, Space handbrake, C view from inside, E story, F on foot, H all the "
-                         "keys",
-                         "WASD conduzir, Shift mais depressa, Espaço travão de mão, C vista de dentro, E história, F a "
-                         "pé, H todas as teclas")
-                    : tr("WASD fly, E Q up and down, Shift faster, right button or wheel closer, F car, H all the keys",
-                         "WASD voar, E Q subir e descer, Shift mais depressa, botão direito ou roda aproximar, F carro, "
-                         "H todas as teclas");
+                    ? tr("WASD drive, Shift faster, Space handbrake, C view from inside, E story, G on foot, F drone, "
+                         "H all the keys",
+                         "WASD conduzir, Shift mais depressa, Espaço travão de mão, C vista de dentro, E história, G a "
+                         "pé, F drone, H todas as teclas")
+                    : tr("WASD fly, Space up, C down, Shift faster, right button or wheel closer, F on foot, G car, H all "
+                         "the keys",
+                         "WASD voar, Espaço subir, C descer, Shift mais depressa, botão direito ou roda aproximar, F a pé, "
+                         "G carro, H todas as teclas");
             const float w = r.text.width(k, 12.5f * S, 1);
             if (w < W - 44 * S) {
                 u.box((W - w) / 2 - 10 * S, H - (barHigh + 26) * S, w + 20 * S, 21 * S, 7 * S, Color(16, 24, 26, 140));
@@ -1056,14 +1124,15 @@ struct App {
         }
         if (help) {
             const char* L[][2] = {
-                {"F, Shift F", tr("On foot, drone, car, or back again", "A pé, drone, carro, ou ao contrário")},
+                {"F", tr("Drone; again: on foot", "Drone; outra vez: a pé")},
+                {"G", tr("Car; again: on foot", "Carro; outra vez: a pé")},
                 {"W A S D", tr("Move, fly or drive (arrow keys too)", "Andar, voar ou conduzir (também com as setas)")},
                 {tr("Mouse", "Rato"),
                  tr("Look around, after a click into the town", "Olhar em volta, depois de clicar na vila")},
                 {"Shift", tr("Run, or go faster", "Correr, ou ir mais depressa")},
-                {tr("Space, C", "Espaço, C"), tr("On foot: jump, crouch. Car: handbrake, view",
-                                                 "A pé: saltar, agachar. Carro: travão de mão, vista")},
-                {"E  Q", tr("Drone: up and down", "Drone: subir e descer")},
+                {tr("Space, C", "Espaço, C"),
+                 tr("Drone: up, down. On foot: jump, crouch", "Drone: subir, descer. A pé: saltar, agachar")},
+                {"", tr("Car: handbrake, view from inside", "Carro: travão de mão, vista de dentro")},
                 {"E", tr("On foot, by car: story of what is ahead", "A pé, de carro: história do que está à frente")},
                 {tr("Right button", "Botão direito"), tr("See things closer", "Ver mais de perto")},
                 {tr("Wheel", "Roda"), tr("Closer or further away", "Aproximar ou afastar")},
@@ -1083,7 +1152,10 @@ struct App {
                 {"M, U", tr("Minimap, hide all panels", "Minimapa, esconder todos os painéis")},
                 {"X, Shift X",
                  tr("FPS limit: 60, 90, 120, 144, 240, none", "Limite de FPS: 60, 90, 120, 144, 240, nenhum")},
-                {"G", tr("Drawing speed", "Velocidade de desenho")},
+                {"J, Shift J",
+                 tr("Graphics: automatic, low, medium, high", "Gráficos: automáticos, baixos, médios, altos")},
+                {"O", tr("Sound on and off", "Ligar e desligar o som")},
+                {"F3", tr("Drawing speed", "Velocidade de desenho")},
                 {"P", tr("Save a picture", "Guardar uma imagem")},
                 {"F11", tr("Full screen", "Ecrã inteiro")},
                 {"Esc", tr("Free the mouse, quit", "Libertar o rato, sair")}};
@@ -1113,6 +1185,33 @@ struct App {
         float al = std::min(1.f, toast * 2), w = r.text.width(toastText, 15 * S) + 30 * S, y = float(fbH) - up * S;
         r.ui.box((W - w) / 2, y, w, 34 * S, 17 * S, Color(16, 24, 26, int(210 * al)));
         r.ui.text((W - w) / 2 + 15 * S, y + 22 * S, 15 * S, toastText, Color(255, 255, 255, int(255 * al)));
+    }
+    // How high the drone is, with the keys that take it up and down. Phones have two buttons of the page for that.
+    void climber(Ui& u, float S, float W, float bottom, float high, float top) {
+        liftAt[0] = liftAt[1] = {};
+        const float w = 96 * S, h = 118 * S, x = W - w - 20 * S, y = bottom - h;
+        if (going() != Way::Drone || touch || help || y < top) return;
+        liftAt[0] = {x, y}, liftAt[1] = {x + w, bottom};
+        const Color ink(255, 255, 255), dark(20, 32, 34);
+        u.box(x, y, w, h, 14 * S, Color(16, 24, 26, 210));
+        const int over = held ? 0 : onLift(mouse);
+        for (int way_ : {1, -1}) {
+            const bool on = way_ > 0 ? lift > 0 : lift < 0;
+            const float yc = way_ > 0 ? y + 23 * S : bottom - 23 * S, size = 12 * S;
+            if (on || over == way_)
+                u.box(x + 5 * S, yc - 18 * S, w - 10 * S, 36 * S, 10 * S, on ? ink : Color(255, 255, 255, 40));
+            const std::string k = way_ > 0 ? tr("Space", "Espaço") : "C";
+            const float kw = std::max(20 * S, r.text.width(k, size) + 12 * S), all = kw + 8 * S + 12 * S,
+                        kx = x + (w - all) / 2, ax = kx + kw + 14 * S, d = 6 * S * float(way_);
+            u.box(kx, yc - 10 * S, kw, 20 * S, 5 * S, on ? Color(20, 32, 34, 40) : Color(255, 255, 255, 46));
+            u.text(kx + (kw - r.text.width(k, size)) / 2, yc + size * .36f, size, k, on ? dark : ink);
+            const Color c = on ? dark : ink;
+            u.line({ax, yc + d}, {ax, yc - d}, 2 * S, c);
+            u.line({ax - 4.4f * S, yc - d * .22f}, {ax, yc - d}, 2 * S, c);
+            u.line({ax + 4.4f * S, yc - d * .22f}, {ax, yc - d}, 2 * S, c);
+        }
+        const std::string v = fmt("%.0f m", double(std::max(0.f, high)));
+        u.text(x + (w - r.text.width(v, 17 * S)) / 2, y + h / 2 + 6 * S, 17 * S, v, ink);
     }
     void heights() {  // the surveyed points around the camera, each with its height
         const float S = ui;
@@ -1208,7 +1307,7 @@ struct App {
     std::mutex spentLock;
     std::vector<std::pair<std::string, double>> spent;                // seconds that each part of the start took
     static constexpr int MIXES = TEX_LAYERS + LEAF_LAYERS + FIGURES;  // pictures, which come before all else
-    static constexpr float MIX = 3.8f, COMPILE = .6f, LIGHT = .6f;    // seconds of these on an ordinary computer
+    static constexpr float MIX = 3.8f, COMPILE = .6f, GATHER = .6f;   // seconds of these on an ordinary computer
 
     void speak(Lang l) {  // chosen on the start page, for the next time as well
         lang = l;
@@ -1226,9 +1325,9 @@ struct App {
     }
     void begin() {
         steps = world.steps();
-        steps.insert(steps.begin(), {tr("Opening the files", "A abrir os ficheiros"), .08f,
-                                     [this] {
-                                         badMap = !world.load(mapError) || !r.people.load(mapError) || !r.arms.load(mapError);
+        steps.insert(steps.begin(), {tr("Opening the files", "A abrir os ficheiros"), .08f, [this] {
+                                         badMap = !world.load(mapError) || !r.people.load(mapError) ||
+                                                  !r.arms.load(mapError);
                                          stories.load();
                                      }});
 #if VV_ALONE
@@ -1329,10 +1428,10 @@ struct App {
         const float mix = MIX * (.52f * std::min(1.f, float(texCount) / float(MIXES)) +
                                  .48f * clampv(float(texCount - MIXES) / float(r.mixes() - MIXES), 0.f, 1.f)),
                     card = COMPILE * r.programsDone();
-        all = town + MIX + COMPILE + LIGHT;
+        all = town + MIX + COMPILE + GATHER;
         if (next)
             *next = k < steps.size()                        ? steps[k].seconds
-                    : mixed                                 ? LIGHT
+                    : mixed                                 ? GATHER
                     : texCount >= MIXES && r.programsLeft() ? COMPILE - card
                                                             : MIX - mix;
         return before + (mixed ? MIX : mix) + card;
@@ -1351,12 +1450,15 @@ struct App {
         foot.stand(world, toMap(cam.eye));
         say(touch
                 ? tr("Tap a number to read the story of that place", "Toque num número para ler a história desse local")
-                : tr("Click to look around with the mouse, and walk with W A S D. F changes to the drone and the car.",
-                     "Clique para olhar em volta com o rato e ande com W A S D. F muda para o drone e para o carro."),
+                : tr("Click to look around with the mouse, and walk with W A S D. F is the drone, G the car.",
+                     "Clique para olhar em volta com o rato e ande com W A S D. F é o drone, G é o carro."),
             10);
+        if (loud) sound.turn(true);
         if (first.empty()) return;
         if (const int k = stories.find(first); k >= 0) arrive(k);
-        else if (LIGHT) say(tr("That place is only in the edition for computers", "Esse local só existe na edição para computador"), 10);
+        else if (LIGHT)
+            say(tr("That place is only in the edition for computers", "Esse local só existe na edição para computador"),
+                10);
     }
     void arrive(int k) {  // on foot at the place of a story, its card open
         stories.open(k);
@@ -1579,6 +1681,7 @@ struct App {
 #endif
             return;
         }
+        changeLevel();
         timeS += dt;
         lookAhead();
         counted++;
@@ -1607,6 +1710,10 @@ struct App {
         if (std::min(jump, 24 - jump) > .9f) r.restart();  // nothing of the old light may linger in the new picture
         drawnHours = env.hours;
         accompany();
+        if (sound.on()) {
+            const vec2 ear = toMap(cam.eye);
+            sound.listen(world, r.cars(), env, ear, cam.eye.y - world.land(ear), cam.yaw, dt);
+        }
         const double begun = clockTime();
         r.perPart = stats;
         r.watch(true);
@@ -1750,6 +1857,21 @@ struct App {
             }
         }
         r.sharp = base * share;
+        judge(now);
+    }
+    // Nobody has chosen how much detail there is to be. If the card cannot keep up although it draws far fewer pixels,
+    // it gets a lower level, and one that has little to do gets a higher one, but never again one that was too much.
+    double settledAt = 0;
+    int weak = 0, strong = 0;
+    void judge(double now) {
+        if (wanted >= 0 || LIGHT || r.changing() || now - std::max(readyAt, settledAt) < 12) return;
+        const int l = r.q.level;
+        const float full = r.cardMs / (share * share);  // for a picture with all its pixels, 0 if nobody knows
+        const bool few = pace.limit && pace.limit < 50;
+        weak = l > 0 && (full > 0 ? full > 27 : share < .6f && !few) ? weak + 1 : 0;
+        strong = l < highest && full > 0 && full < (l ? 5.f : 6.f) ? strong + 1 : 0;
+        if (weak >= 4) highest = l - 1, refit(l - 1);
+        else if (strong >= 5) refit(l + 1);
     }
 #ifndef __EMSCRIPTEN__
     int winX = 80, winY = 80, winW = 1440, winH = 860;  // the window before it filled the screen
@@ -1865,7 +1987,7 @@ struct App {
         std::vector<int> near;
         for (size_t k = 0; k < world.buildings.size(); k++)
             if (length(world.buildings[k].c) < 700) near.push_back(int(k));
-        int done = 0, wrong = 0;
+        int done = 0, wrong = 0, grains = 0;
         size_t with = 0, without = 0;
         for (int t = 0; t < count * 20 && done < count; t++) {
             const Building& b =
@@ -1901,7 +2023,10 @@ struct App {
                 most = std::max(most, d);
             }
             if (++done % 25 == 0) logf("  %d views\n", done);
-            if (differ) {
+            // Far away a dot of a wall's foot may show through the ground above it. A house that is missing is more
+            // than that.
+            if (differ && differ < 40) grains++;
+            else if (differ) {
                 wrong++;
                 logf("  %d dots differ by up to %d: --cam %.2f,%.2f,%.2f,%.2f,%.2f\n", differ, most, double(p.x),
                      double(p.y), double(cam.eye.y - world.groundAt(p)), double(cam.yaw * 180 / PI),
@@ -1909,8 +2034,9 @@ struct App {
             }
         }
         r.hidden.on = true;
-        logf("Hidden houses\n  %d views, %d of them differ; %.1f instead of %.1f million triangles a picture\n", done,
-             wrong, double(with) / done * 1e-6, double(without) / done * 1e-6);
+        logf(
+            "Hidden houses\n  %d views, %d of them differ, %d more by single dots; %.1f instead of %.1f million triangles a picture\n",
+            done, wrong, grains, double(with) / done * 1e-6, double(without) / done * 1e-6);
         return wrong ? 1 : 0;
     }
     // Films a walk: every picture in turn as raw RGB, the upper row first, into a file or a pipe. With `every` above 1
@@ -2301,7 +2427,9 @@ static void onButton(GLFWwindow* w, int b, int a, int) {
     }
     if (a == GLFW_PRESS) {
         app.drag = true;
-        app.onCard = app.onNow(app.mouse) || (app.uiOn && (app.stories.covers(app.mouse) || app.tools.covers(app.mouse)));
+        app.lifting = b == GLFW_MOUSE_BUTTON_LEFT ? app.onLift(app.mouse) : 0;
+        app.onCard = app.lifting || app.onNow(app.mouse) ||
+                     (app.uiOn && (app.stories.covers(app.mouse) || app.tools.covers(app.mouse)));
         app.sliding =
             b == GLFW_MOUSE_BUTTON_LEFT && app.uiOn && !app.stories.covers(app.mouse) && app.tools.grab(app.mouse);
         if (app.sliding) app.slide(app.tools.hourAt(app.mouse));
@@ -2309,17 +2437,19 @@ static void onButton(GLFWwindow* w, int b, int a, int) {
         app.my = y;
         app.still = 0;
     } else {
+        if (app.lifting) app.drag = false;
         if (app.drag && app.still < 5) {
             int ww, wh;
             windowSize(w, ww, wh);
             const vec2 at(float(x * app.fbW / std::max(1, ww)), float(y * app.fbH / std::max(1, wh)));
             // a click into the town takes the mouse again
-            if (b == GLFW_MOUSE_BUTTON_LEFT && !app.measure && !app.stories.reading() &&
-                !app.onNow(at) && !(app.uiOn && (app.stories.covers(at) || app.tools.covers(at))))
+            if (b == GLFW_MOUSE_BUTTON_LEFT && !app.measure && !app.stories.reading() && !app.onNow(at) &&
+                !(app.uiOn && (app.stories.covers(at) || app.tools.covers(at))))
                 app.hold(true);
             else app.click(at);
         }
         app.drag = app.sliding = false;
+        app.lifting = 0;
     }
 }
 static void onMove(GLFWwindow* w, double x, double y) {
@@ -2340,8 +2470,10 @@ static void onMove(GLFWwindow* w, double x, double y) {
 #else
     static GLFWcursor* const hand = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
     app.start.point(app.mouse);
-    const bool on =
-        app.start.choosing ? app.start.under(app.mouse) != StartScreen::NOTHING : (!app.drag && (app.onNow(app.mouse) || (app.uiOn && (app.stories.links(app.mouse) || app.tools.links(app.mouse)))));
+    const bool on = app.start.choosing
+                        ? app.start.under(app.mouse) != StartScreen::NOTHING
+                        : (!app.drag && (app.onNow(app.mouse) || app.onLift(app.mouse) ||
+                                         (app.uiOn && (app.stories.links(app.mouse) || app.tools.links(app.mouse)))));
     if (pointing != on) glfwSetCursor(w, (pointing = on) ? hand : nullptr);
 #endif
     if (app.sliding) app.slide(app.tools.hourAt(app.mouse));
@@ -2403,7 +2535,9 @@ EMSCRIPTEN_KEEPALIVE void vv_jump() {  // the upper button for the other thumb
     app.leap = app.walks();
     if (app.rides()) app.key(GLFW_KEY_C, 0);
 }
-EMSCRIPTEN_KEEPALIVE void vv_first(int letter) { app.first += char(letter); }  // the place where one begins, letter by letter
+EMSCRIPTEN_KEEPALIVE void vv_first(int letter) {
+    app.first += char(letter);
+}  // the place where one begins, letter by letter
 EMSCRIPTEN_KEEPALIVE void vv_way(int k) { app.take(Way(clampv(k, 0, 2))); }
 EMSCRIPTEN_KEEPALIVE void vv_settings(float mouse, int still, int fps) {
     app.mouseSpeed = clampv(mouse, .15f, 8.f);
@@ -2414,6 +2548,13 @@ EMSCRIPTEN_KEEPALIVE void vv_fps(int limit) {
     if (app.ready) app.limitTo(limit);
 }
 EMSCRIPTEN_KEEPALIVE int vv_limit() { return app.pace.limit; }
+EMSCRIPTEN_KEEPALIVE void vv_wanted(int level) { app.wanted = clampv(level, -1, 2); }  // before the start
+EMSCRIPTEN_KEEPALIVE void vv_level(int level) {
+    if (app.ready) app.levelTo(level);
+}
+EMSCRIPTEN_KEEPALIVE int vv_graphics() { return app.wanted; }
+EMSCRIPTEN_KEEPALIVE void vv_loud() { app.loud = true; }         // before the start
+EMSCRIPTEN_KEEPALIVE int vv_quality() { return app.r.q.level; }  // the one that is drawn
 EMSCRIPTEN_KEEPALIVE int vv_choice(int k) {  // the limits one can choose from, 0 for none; -1 after the last one
     const std::vector<int> all = app.pace.choices();
     return k >= 0 && k < int(all.size()) ? all[size_t(k)] : -1;
@@ -2425,7 +2566,9 @@ EMSCRIPTEN_KEEPALIVE void vv_tap(float x, float y) {
 // The most of the resolution that may be drawn, less on small screens with many dots.
 EMSCRIPTEN_KEEPALIVE void vv_sharp(float share) { app.base = clampv(share, .3f, 1.f); }
 EMSCRIPTEN_KEEPALIVE void vv_touch(int on) { app.touch = on; }
-EMSCRIPTEN_KEEPALIVE void vv_bar(float high) { app.barHigh = high; }  // the bar of the page can have two rows
+EMSCRIPTEN_KEEPALIVE void vv_bar(float high, float right) {
+    app.barHigh = high, app.barRight = right;
+}  // it can have two rows
 EMSCRIPTEN_KEEPALIVE void vv_language(int portuguese) {  // the page asked for it, and keeps it
     lang = portuguese ? Lang::Portuguese : Lang::English;
     app.enter();
@@ -2434,7 +2577,8 @@ EMSCRIPTEN_KEEPALIVE int vv_state() {
     return app.failed() ? -1
            : app.ready && !app.r.warming()
                ? 1 | (app.env.source ? 4 : 0) | (app.measure ? 8 : 0) | (app.labelMode << 4) |
-                     (app.stories.reading() ? 64 : 0) | (int(app.going()) << 7) | (app.today.live ? 512 : 0)
+                     (app.stories.reading() ? 64 : 0) | (int(app.going()) << 7) | (app.today.live ? 512 : 0) |
+                     (app.sound.on() ? 1024 : 0)
                : 0;
 }
 }
@@ -2477,7 +2621,8 @@ int main(int argc, char** argv) {
 #endif
     std::string shot, view, camArg;
     int W = 1440, H = 860, fps = -1;
-    bool doCheck = false, doFacts = false, dated = false, noUi = false, full = false, sized = false, picked = false, spoken = false, mouse = false;
+    bool doCheck = false, doFacts = false, dated = false, noUi = false, full = false, sized = false, picked = false,
+         spoken = false, mouse = false;
 #ifndef __EMSCRIPTEN__
     lang = systemLang();
 #endif
@@ -2591,7 +2736,10 @@ int main(int argc, char** argv) {
     }
     const std::string card = (const char*)glGetString(GL_RENDERER);
     logf("OpenGL %s, %s\n", (const char*)glGetString(GL_VERSION), card.c_str());
-    if (!picked && !offscreen) app.r.q = Quality::of(Quality::suits(card));
+    if (!picked && !offscreen) {
+        app.wanted = clampv(int(kept("level", -1)), -1, 2);
+        app.r.q = Quality::of(app.wanted >= 0 ? app.wanted : int(kept("fits", Quality::suits(card))));
+    } else app.wanted = app.r.q.level;
 #endif
     std::string err;
     if (!app.r.init(err)) {
@@ -2637,6 +2785,19 @@ int main(int argc, char** argv) {
                     if (app.fly) app.cam = app.to, app.fly = false;
                     else app.cam.eye = toWorld(app.foot.p, app.foot.feet + OnFoot::EYES);
                 } else complain("There is no place " + v.substr(1));
+            } else if (v[0] ==
+                       'q') {  // the last one again, after a change of the level of quality while the town is in use
+                app.r.change(Quality::of(clampv(std::atoi(v.c_str() + 1), 0, 2)));
+                double all = clockTime(), most = 0;
+                int steps = 0;
+                for (; app.r.changing(); steps++) {
+                    const double from = clockTime();
+                    app.r.changeStep();
+                    glFinish();
+                    most = std::max(most, clockTime() - from);
+                }
+                logf("level %d after %d steps, %.1f s in all and %.3f s the longest\n", app.r.q.level, steps,
+                     clockTime() - all, most);
             } else if (!v.empty()) app.cam = app.placeCam(clampv(std::atoi(v.c_str()), 0, NPLACES - 1));
             if (!c.empty() && !keys && !app.rides()) {
                 float q[6] = {0, 0, 50, 0, 0, 62};
@@ -2680,8 +2841,10 @@ int main(int argc, char** argv) {
     if (!dated) app.today.arrive(app.env);
     app.asked = fps >= 0 ? fps : clampv(int(kept("fps", Pace::USUAL)), 0, Pace::MOST);
     if (!mouse) app.mouseSpeed = clampv(float(kept("mouse", 1)), .15f, 8.f);
+    app.loud = kept("sound", 0) > 0;
     app.follow();
     glfwSetWindowPosCallback(app.win, [](GLFWwindow*, int, int) { app.moved(); });
+    glfwSetWindowIconifyCallback(app.win, [](GLFWwindow*, int away) { app.sound.hush(away); });
     app.start.choosing = !spoken;
     if (!spoken)  // the one that somebody chose here before, else that of the computer
         if (const double l = kept("language", -1); l >= 0) lang = l > 0 ? Lang::Portuguese : Lang::English;

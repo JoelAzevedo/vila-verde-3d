@@ -18,16 +18,24 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;tou
 button,select,input{font:inherit;color:inherit}
 .bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:14px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100vw - 24px);opacity:0;visibility:hidden;transition:opacity .4s}
 .on .bar{opacity:1;visibility:visible}
-.bar button,.pick,.time,.free{display:flex;align-items:center;gap:7px;height:44px;border:0;border-radius:9px;background:none;padding:0 11px;font-size:14.5px;white-space:nowrap}
-.bar button,.pick select{cursor:pointer}
-.bar kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.18);font:600 11.5px/1 Inter,system-ui,sans-serif}
-.bar button[aria-pressed=true] kbd{background:rgba(20,32,34,.16)}
+.bar button,.panel button,.pick,.time,.free{display:flex;align-items:center;gap:7px;height:44px;border:0;border-radius:9px;background:none;padding:0 11px;font-size:14.5px;white-space:nowrap}
+.bar button,.panel button,.pick select{cursor:pointer}
+.bar kbd,.panel kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.18);font:600 11.5px/1 Inter,system-ui,sans-serif}
+.bar button[aria-pressed=true] kbd,.panel button[aria-pressed=true] kbd{background:rgba(20,32,34,.16)}
 .pick{padding-right:0}
-.bar select{height:44px;border:0;border-radius:9px;padding:0;white-space:nowrap;appearance:none;-webkit-appearance:none;max-width:190px;text-overflow:ellipsis;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;padding-right:28px}
+.bar select,.panel select{height:44px;border:0;border-radius:9px;padding:0;white-space:nowrap;appearance:none;-webkit-appearance:none;max-width:190px;text-overflow:ellipsis;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;padding-right:28px}
 #place{width:78px}
-.bar select option{color:#111;background:#fff}
-@media(hover:hover){.bar button:hover,.pick:hover{background-color:rgba(255,255,255,.14)}}
-.bar button[aria-pressed=true]{background:#fff;color:#142022}
+.bar select option,.panel select option{color:#111;background:#fff}
+@media(hover:hover){.bar button:hover,.panel button:hover,.pick:hover{background-color:rgba(255,255,255,.14)}}
+.bar button[aria-pressed=true],.panel button[aria-pressed=true]{background:#fff;color:#142022}
+/* what is set once and then left alone: a list above the bar. On a touch screen it goes in with the other tools */
+.panel{position:fixed;display:none;flex-direction:column;gap:2px;min-width:236px;padding:6px;border-radius:14px;background:rgba(16,24,26,.92)}
+.listed.on:not(.held) .panel{display:flex}
+.panel>*{height:40px}.panel select{height:40px;flex:1;max-width:none}
+#settings::after{content:"";width:6px;height:6px;margin:-4px 3px 0 1px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);opacity:.75}
+.listed #settings{background:#fff;color:#142022}.listed #settings::after{margin-top:3px;transform:rotate(225deg)}
+.touch #settings,.held #settings{display:none}
+#sound .yes,#sound[aria-pressed=true] .no{display:none}#sound[aria-pressed=true] .yes{display:inline}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 .time output{width:42px;text-align:right;font-variant-numeric:tabular-nums}
 /* on foot the mouse looks around and there is no pointer: the bar stays and tells the keys, and how to get the mouse back */
@@ -46,7 +54,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .touch.on:not(.reading,.more) .stick{display:block}.touch.on:not(.reading,.more) .lift{display:flex}
 /* on a touch screen the bar has four buttons, and the rest of the tools behind the last of them */
 #more,#full{display:none}
-.touch #more,.touch.wide #full{display:flex}
+.touch #more,.wide #full{display:flex}
 html.touch:not(.held) .bar{flex-wrap:wrap;justify-content:center;overflow:visible;width:max-content}
 .touch .bar>.rest{order:-1}
 .touch.more .bar::before{content:"";flex-basis:100%;height:0}   /* the four stay in a row of their own, where they were */
@@ -124,15 +132,16 @@ html:not(.laid) #start>*{opacity:0}
 #go:hover{background:#822021}#go:hover svg:last-child{translate:3px}#read a:hover{color:var(--red);text-decoration-style:solid;text-decoration-color:currentColor}#tongue button:hover{color:var(--red)}}
 html:not(.open,.load,.fail) #town:focus-visible{translate:0 -3px}#town:focus-visible::after{opacity:1}#town:focus-visible #badge{opacity:1;translate:-50% 0}
 #start :focus-visible{outline:2px solid #342a24;outline-offset:4px;border-radius:4px}#start #go:focus-visible{border-radius:10px}#start #tongue :focus-visible{outline-offset:-5px}
-#notes{position:absolute;left:50%;right:14px;bottom:calc(8px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;font-size:12.5px;line-height:1.36;color:#5a4936}
+#notes{position:absolute;left:50%;width:min(596px,49.5%);bottom:calc(8px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;font-size:12.5px;line-height:1.36;color:#5a4936}
 #notes p{margin:0;text-wrap:balance}
+#notes .version{pointer-events:auto}#notes a{padding:.5em 0;color:inherit;text-underline-offset:3px}
 #last{pointer-events:auto;font-family:Inter,sans-serif;font-size:12px;-webkit-user-select:text;user-select:text}
 #last:empty,#lite[hidden]{display:none}
 /* the sheet with the facts comes where the text was */
 #enter,#sheet{grid-column:2;grid-row:1}
 #sheet{--u:calc(var(--side)/690);width:calc(var(--u)*670);height:calc(var(--u)*690);opacity:0;visibility:hidden;transition:opacity .4s .2s}
 :is(.load,.fail) #sheet{opacity:1;visibility:visible}
-:is(.leave,.open,.load,.fail) :is(#tongue,#enter,#start figcaption,#badge){opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+:is(.leave,.open,.load,.fail) :is(#tongue,#enter,#start figcaption,#badge,.version){opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 :is(.open,.load,.fail) #start{overflow:hidden}
 .open #town{transition:opacity .35s,translate var(--go),scale var(--go)}.open #start header{transition:translate var(--go)}
 #note{position:absolute;left:var(--in);right:var(--in);margin:0;color:#604e3c;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -166,10 +175,10 @@ html:not(.open,.load,.fail) #town:focus-visible{translate:0 -3px}#town:focus-vis
 #doves{margin-top:clamp(20px,var(--h)*.036,40px);--d:clamp(.19px,var(--side)*.0005,.3px)}
 #enter p{margin:.6em 0 0;max-width:36ch;font-size:clamp(16px,var(--side)*.044,20px)}
 #read{margin:1em 0 0}
-#notes{position:static;padding:14px 0 calc(16px + env(safe-area-inset-bottom))}
+#notes{position:static;width:auto;padding:14px 0 calc(16px + env(safe-area-inset-bottom))}
 #sheet{display:none;width:min(100vw - 20px,620px);--u:calc(min(100vw - 20px,620px)/1160);height:calc(var(--u)*860)}
 :is(.open,.load,.fail) #sheet{display:block}
-:is(.open,.load,.fail) :is(#enter,#start figcaption,#start header p,#tongue){display:none}
+:is(.open,.load,.fail) :is(#enter,#start figcaption,#start header p,#tongue,.version){display:none}
 .leave #start header p{opacity:0;transition:opacity .2s}
 :is(.open,.load,.fail) #start{--side:clamp(140px,min(100vw - 36px,var(--h) - var(--pad) - 136*var(--n) - var(--gap) - min(100vw - 20px,620px)*.742 - 44px),600px)}
 :is(.open,.load,.fail) #start main{gap:14px}
@@ -209,7 +218,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
       </div>
       <div id="sheet" class="cloth"><canvas></canvas><canvas id="word" aria-hidden="true"></canvas><p id="note"></p><div id="facts" aria-live="polite"></div></div>
     </main>
-    <div id="notes"><p id="lite" hidden></p><p id="last"></p></div>
+    <div id="notes"><!--version--><p id="lite" hidden></p><p id="last"></p></div>
   </div>
 </div>
 <div class="stick" id="stick" aria-hidden="true"><i></i></div>
@@ -220,20 +229,25 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
     <option value="" data-pt="Ir para">Go to</option><option value="1" data-pt="Biblioteca">Library</option><option value="2" data-pt="Praça do Município">Town square</option><option value="3" data-pt="Igreja nova">New parish church</option><option value="4" data-pt="Capela de Santo António">Chapel of Santo António</option><option value="5">Praça da República</option><option value="6" data-pt="Campo da Feira">Fairground</option><option value="7" data-pt="Quartel dos Bombeiros">Fire station</option><option value="8" data-pt="Hospital da Misericórdia">Hospital</option><option value="9" data-pt="Santuário do Alívio">Alívio sanctuary</option><option value="10" data-pt="Escola Secundária">Secondary school</option><option value="0" data-pt="Vista geral">Overview</option>
   </select></label>
   <button id="stories" aria-pressed="false"><kbd aria-hidden="true">I</kbd><span data-pt="Histórias">Stories</span></button>
-  <div class="ways" role="group" aria-label="How to go about" data-pt-label="Como andar"><button id="foot" aria-pressed="true" aria-label="On foot" data-pt-label="A pé"><kbd aria-hidden="true">F</kbd><svg viewBox="0 0 24 24"><circle cx="13" cy="4.2" r="1.9" fill="currentColor" stroke="none"/><path d="M12.6 8.2l-1.4 5.6 3.2 2.9.9 4.6M11 14.2L9.4 17.6l-2 3.6M12.4 8.4L8.8 10.2l-.7 3.2M13 9.2l2.1 2.6 2.7.6"/></svg><span data-pt="A pé">On foot</span></button><button id="drone" aria-pressed="false" aria-label="Drone"><svg viewBox="0 0 24 24"><path d="M2.5 6.5h7M14.5 6.5h7M6 6.5v4.5h12V6.5M8.5 11v2.5a1.5 1.5 0 001.5 1.5h4a1.5 1.5 0 001.5-1.5V11M7 15l-1.5 3.5M17 15l1.5 3.5"/><circle cx="12" cy="17.3" r="1.5"/></svg><span>Drone</span></button><button id="car" aria-pressed="false" aria-label="Car" data-pt-label="Carro"><svg viewBox="0 0 24 24"><path d="M4.8 16.5H2.7v-3.7l2-1.2 2.3-4.3h8l3.3 4.2 3 1.1v3.9h-2M9.2 16.5h5.7M5 11.6h13"/><circle cx="7" cy="16.7" r="2"/><circle cx="17" cy="16.7" r="2"/></svg><span data-pt="Carro">Car</span></button></div>
+  <div class="ways" role="group" aria-label="How to go about" data-pt-label="Como andar"><button id="foot" aria-pressed="true" aria-label="On foot" data-pt-label="A pé"><svg viewBox="0 0 24 24"><circle cx="13" cy="4.2" r="1.9" fill="currentColor" stroke="none"/><path d="M12.6 8.2l-1.4 5.6 3.2 2.9.9 4.6M11 14.2L9.4 17.6l-2 3.6M12.4 8.4L8.8 10.2l-.7 3.2M13 9.2l2.1 2.6 2.7.6"/></svg><span data-pt="A pé">On foot</span></button><button id="drone" aria-pressed="false" aria-label="Drone"><kbd aria-hidden="true">F</kbd><svg viewBox="0 0 24 24"><path d="M2.5 6.5h7M14.5 6.5h7M6 6.5v4.5h12V6.5M8.5 11v2.5a1.5 1.5 0 001.5 1.5h4a1.5 1.5 0 001.5-1.5V11M7 15l-1.5 3.5M17 15l1.5 3.5"/><circle cx="12" cy="17.3" r="1.5"/></svg><span>Drone</span></button><button id="car" aria-pressed="false" aria-label="Car" data-pt-label="Carro"><kbd aria-hidden="true">G</kbd><svg viewBox="0 0 24 24"><path d="M4.8 16.5H2.7v-3.7l2-1.2 2.3-4.3h8l3.3 4.2 3 1.1v3.9h-2M9.2 16.5h5.7M5 11.6h13"/><circle cx="7" cy="16.7" r="2"/><circle cx="17" cy="16.7" r="2"/></svg><span data-pt="Carro">Car</span></button></div>
   <label class="time rest"><kbd aria-hidden="true">T</kbd><input id="hour" type="range" min="0" max="23.95" step="0.05" value="10.6" aria-label="Time of day" data-pt-label="Hora do dia"><output id="clock">10:36</output><button id="now" type="button" title="The hour that it is now in Vila Verde" data-pt-title="A hora que é agora em Vila Verde"><span data-pt="Agora">Now</span></button></label>
   <button id="names" class="rest" aria-pressed="true"><kbd aria-hidden="true">L</kbd><span data-pt="Nomes">Names</span></button>
   <button id="real" class="rest" aria-pressed="false" title="Blue: front seen from the street. Orange: seen only from the air, walls left plain. Green dots: height measured by surveyors." data-pt-title="Azul: fachada vista da rua. Laranja: visto só do ar, paredes deixadas lisas. Pontos verdes: altura medida por topógrafos."><kbd aria-hidden="true">V</kbd><span data-pt="O que é real">What is real</span></button>
   <button id="tape" class="rest" aria-pressed="false"><kbd aria-hidden="true">R</kbd><span data-pt="Medir">Measure</span></button>
-  <label class="pick rest"><kbd aria-hidden="true">X</kbd><select id="fps" aria-label="Most frames per second" data-pt-label="Máximo de imagens por segundo" title="The most pictures a second. With more of them movement looks smoother, and the computer works harder." data-pt-title="O máximo de imagens por segundo. Com mais, o movimento fica mais fluido e o computador trabalha mais."></select></label>
-  <button id="full" class="rest" aria-pressed="false"><span data-pt="Ecrã inteiro">Full screen</span></button>
+  <button id="settings" aria-expanded="false" aria-controls="panel"><span data-pt="Definições">Settings</span></button>
   <button id="more" aria-expanded="false"><span data-pt="Mais">More</span></button>
   <span class="free"><kbd>Esc</kbd><span data-pt="Usar o rato aqui">Use the mouse here</span></span>
+</div>
+<div class="panel" id="panel" role="group" aria-label="Settings" data-pt-label="Definições">
+  <label class="pick rest" id="graphics"><kbd aria-hidden="true">J</kbd><select id="level" aria-label="Graphics" data-pt-label="Gráficos" title="How much detail is drawn. Automatic finds out what suits this computer." data-pt-title="Quanto pormenor é desenhado. Em automático, o programa descobre o que convém a este computador."><option value="-1" data-pt="Gráficos: automáticos">Graphics: automatic</option><option value="0" data-pt="Gráficos: baixos">Graphics: low</option><option value="1" data-pt="Gráficos: médios">Graphics: medium</option><option value="2" data-pt="Gráficos: altos">Graphics: high</option></select></label>
+  <label class="pick rest"><kbd aria-hidden="true">X</kbd><select id="fps" aria-label="Most frames per second" data-pt-label="Máximo de imagens por segundo" title="The most pictures a second. With more of them movement looks smoother, and the computer works harder." data-pt-title="O máximo de imagens por segundo. Com mais, o movimento fica mais fluido e o computador trabalha mais."></select></label>
+  <button id="sound" class="rest" aria-pressed="false" title="Wind, leaves, birds, water and the cars that pass. Off, it costs nothing." data-pt-title="Vento, folhas, pássaros, água e os carros que passam. Desligado, não gasta nada."><kbd aria-hidden="true">O</kbd><span class="no" data-pt="Som: desligado">Sound: off</span><span class="yes" data-pt="Som: ligado">Sound: on</span></button>
+  <button id="full" class="rest" aria-pressed="false"><span data-pt="Ecrã inteiro">Full screen</span></button>
 </div>
 <div id="said" role="status" aria-live="polite"></div>
 <script>
 {
-const $=i=>document.getElementById(i),root=document.documentElement,cv=$('canvas'),K={I:73,L:76,V:86,R:82};
+const $=i=>document.getElementById(i),root=document.documentElement,cv=$('canvas'),K={I:73,L:76,V:86,R:82,O:79};
 let touch=matchMedia('(pointer:coarse)').matches;   // fingers rather than a mouse; see fingers()
 const facts=[/*history*/];                    // data/history.json, put here by web/page.cmake
 // The web site has two more programs next to the first, for phones and tablets and for computers with little memory: one holds the
@@ -518,9 +532,12 @@ if(light){let line='';                        // where a phone closed it; stays 
   try{if(line)localStorage.closed=JSON.stringify({v:V,line});else{const c=JSON.parse(localStorage.closed||'{}');if(c.v===V)line=c.line}}catch(e){}
   $('last').textContent=line;
 }
-// 0 for phones and small machines, 2 for graphics cards made for games
-const level=(()=>{const q=/[?&]quality=([012])/.exec(location.search);if(q)return+q[1];if(!gl||touch||(navigator.hardwareConcurrency||8)<=4)return 0;const e=gl.getExtension('WEBGL_debug_renderer_info'),n=e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'';
-  return/RTX|RX\s?[5-9]\d{3}|GTX 1[06][6-9]0|Arc.*[AB]\d{3}|Apple M\d+ (Pro|Max|Ultra)/i.test(n)?2:/SwiftShader|llvmpipe|Basic Render/i.test(n)?0:1})(),low=level<1;
+// How much detail is drawn: what the address or the visitor has chosen; what turned out to suit this computer the last time; or else 0 for
+// phones and small machines and 2 for graphics cards made for games. The program goes on from there, see judge() in main.cpp.
+const past=n=>{try{const v=localStorage[n];return/^[012]$/.test(v)&&!light?+v:-1}catch(e){return-1}};
+const wanted=(q=>q?+q[1]:past('level'))(/[?&]quality=([012])/.exec(location.search));
+const level=(()=>{if(wanted>=0)return wanted;if(past('fits')>=0)return past('fits');if(!gl||touch||(navigator.hardwareConcurrency||8)<=4)return 0;const e=gl.getExtension('WEBGL_debug_renderer_info'),n=e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'';
+  return/RTX|RX\s?[5-9]\d{3}|GTX 1[06][6-9]0|Arc.*[AB]\d{3}|Apple M\d+ (Pro|Max|Ultra)/i.test(n)?2:/SwiftShader|llvmpipe|Basic Render/i.test(n)?0:1})();let low=level<1;
 speak(portuguese?'pt':'en');
 if(gl){const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}   // it has told what the card can do
 const size=()=>{const d=Math.min(devicePixelRatio||1,light&&spare?1.5:2,light?Math.sqrt(2.1e6/(innerWidth*innerHeight)):9);return[Math.max(1,Math.round(innerWidth*d)),Math.max(1,Math.round(innerHeight*d)),d]};
@@ -545,7 +562,7 @@ var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.war
     Module._vv_language(portuguese);
     const place=/[?&]place=([a-z0-9-]+)/.exec(location.search);   // of a story, where one then begins
     let mouse=1,fps=60;try{mouse=+localStorage.mouse||1;fps=+(localStorage.fps||60)}catch(e){}
-    Module._vv_settings(mouse,matchMedia('(prefers-reduced-motion:reduce)').matches,fps>=0?fps:60);
+    Module._vv_settings(mouse,matchMedia('(prefers-reduced-motion:reduce)').matches,fps>=0?fps:60);Module._vv_wanted(wanted);if(light)$('graphics').remove();try{if(+localStorage.sound)Module._vv_loud()}catch(e){}
     painted().then(()=>{
       up=true;cv.tabIndex=0;
       try{focus();for(const c of place?place[1]:'')Module._vv_first(c.charCodeAt(0));Module._vv_start(spare?-spare:level,...size())}catch(e){if(e!=='unwind')fail('The 3D view could not start: '+e,'Não foi possível iniciar a vista 3D: '+e)}
@@ -591,25 +608,36 @@ else{
 }
 addEventListener('resize',()=>{if(!root.classList.contains('on'))needlework.place();if(up){Module._vv_resize(...size());focus()}});
 cv.addEventListener('webglcontextlost',()=>fail('The graphics card stopped drawing. Reload to start again.','A placa gráfica deixou de desenhar. Recarregue a página para começar de novo.'));
-addEventListener('keydown',e=>{if(e.key==='Tab'||(e.target.closest&&e.target.closest('.bar')))e.stopImmediatePropagation()},true);   // the toolbar keeps its own keys
+addEventListener('keydown',e=>{if(e.key==='Tab'||(e.target.closest&&e.target.closest('.bar,.panel')))e.stopImmediatePropagation()},true);   // the toolbar keeps its own keys
 const press=(b,on)=>b.setAttribute('aria-pressed',on);
 const clock=h=>{const m=Math.round(h*60)%1440;$('clock').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 // The limit of pictures a second: 60, or what somebody chose here or with X. The program adds what this screen shows to the choices.
 const rates=()=>{const e=$('fps'),all=[];for(let k=0,v;(v=Module._vv_choice(k))>=0;k++)all.push(v);
   if(e.all!==String(all)){e.all=String(all);e.replaceChildren(...all.map(v=>new Option(v?tr('Max ','Máx. ')+v+' FPS':tr('No FPS limit','Sem limite de FPS'),v)))}
-  if(document.activeElement!==e||e.value==='')e.value=Module._vv_limit()};
+  if(document.activeElement!==e||e.value==='')e.value=Module._vv_limit();
+  const g=$('level');if(g&&document.activeElement!==g)g.value=Module._vv_graphics();
+  const few=Module._vv_quality()<1;if(few!==low){low=few;focus()}};   // another level has been taken over
+if($('level'))$('level').onchange=e=>{if(up)Module._vv_level(+e.target.value);cv.focus()};
 $('fps').onchange=e=>{if(up)Module._vv_fps(+e.target.value);cv.focus()};
-const poll=setInterval(()=>{if(!up)return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();Module._vv_bar(innerHeight-$('bar').getBoundingClientRect().top);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on','tips');if(ask('speed'))key(71);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(tr('in the town for ','na vila há ')+Math.round((performance.now()-begun)/1000)+' s',1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
+const poll=setInterval(()=>{if(!up)return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();{const b=$('bar').getBoundingClientRect();Module._vv_bar(innerHeight-b.top,b.right/innerWidth)};if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on','tips');if(ask('speed'))key(292);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(tr('in the town for ','na vila há ')+Math.round((performance.now()-begun)/1000)+' s',1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);press($('sound'),!!(s&1024));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
 const key=k=>up&&Module._vv_key(k,0);
-$('stories').onclick=()=>key(K.I);['foot','drone','car'].forEach((w,k)=>$(w).onclick=()=>up&&Module._vv_way(k));$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);
+$('stories').onclick=()=>key(K.I);['foot','drone','car'].forEach((w,k)=>$(w).onclick=()=>up&&Module._vv_way(k));$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);$('sound').onclick=()=>key(K.O);
 $('place').onchange=e=>{if(up&&e.target.value!=='')Module._vv_go(+e.target.value);e.target.value='';cv.focus()};
 $('hour').oninput=e=>{if(up)Module._vv_hours(+e.target.value);clock(+e.target.value)};$('hour').onchange=()=>$('hour').blur();$('now').onclick=()=>up&&Module._vv_now();
-for(const b of document.querySelectorAll('.bar button'))b.addEventListener('click',()=>cv.focus());
+for(const b of document.querySelectorAll('.bar button:not(#settings),.panel button'))b.addEventListener('click',()=>cv.focus());
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{const on=document.pointerLockElement===cv;root.classList.toggle('held',on);if(on)cv.focus();if(up)Module._vv_held(on)});
 document.addEventListener('mousemove',e=>{if(up&&document.pointerLockElement===cv&&Math.abs(e.movementX)<900)Module._vv_turn(e.movementX,e.movementY,raw)});
 // A screen can be touched and a computer have both: whatever was used last decides which controls there are.
-const fingers=on=>{touch=on;root.classList.toggle('touch',on);more(false);if(on&&document.pointerLockElement)document.exitPointerLock();if(up)Module._vv_touch(on)};
+const fingers=on=>{touch=on;root.classList.toggle('touch',on);more(false);list();if(on&&document.pointerLockElement)document.exitPointerLock();if(up)Module._vv_touch(on)};
+// The settings: how much detail, how many pictures a second, sound, the whole screen.
+const panel=$('panel'),settings=[...panel.children],open=on=>{
+  if(on){const b=$('settings').getBoundingClientRect();panel.style.right=Math.max(12,innerWidth-b.right)+'px';panel.style.bottom=innerHeight-$('bar').getBoundingClientRect().top+8+'px'}
+  root.classList.toggle('listed',on);$('settings').setAttribute('aria-expanded',on)};
+const list=()=>{open(false);if(touch)$('more').before(...settings);else panel.append(...settings)};list();
+$('settings').onclick=()=>open(!root.classList.contains('listed'));
+addEventListener('pointerdown',e=>{if(root.classList.contains('listed')&&!e.target.closest('#panel,#settings'))open(false)},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});addEventListener('resize',()=>open(false));
 const more=on=>{root.classList.toggle('more',on);$('more').setAttribute('aria-expanded',on)};
 addEventListener('pointerdown',e=>{if(up&&(e.pointerType!=='mouse')!==touch)fingers(!touch)},true);
 $('more').onclick=()=>more(!root.classList.contains('more'));

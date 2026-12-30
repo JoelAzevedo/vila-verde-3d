@@ -45,6 +45,9 @@ QUESTIONS = {
         ("É preciso instalar alguma coisa?",
          "Não. O modelo abre no navegador. Num telemóvel ou num tablet abre uma edição mais leve, com a vila até 900 m da biblioteca. "
          "Também há um programa para Windows e uma versão que funciona sem internet."),
+        ("O modelo está lento no meu computador. O que posso fazer?",
+         "Na barra em baixo, abra «Definições» e escolha gráficos médios ou baixos. Em automático, o modelo ajusta-se sozinho ao fim de alguns "
+         "segundos. Veja também se o navegador tem a aceleração gráfica ligada, porque sem ela é o processador que desenha tudo."),
         ("As casas são iguais às verdadeiras?",
          "No centro, no bairro a nascente dele e no Santuário do Alívio, os edifícios foram copiados um a um. Nas outras zonas, só a "
          "posição e o contorno são reais. No próprio modelo, o botão «O que é real» mostra a diferença."),
@@ -61,6 +64,9 @@ QUESTIONS = {
         ("Does anything have to be installed?",
          "No. The model opens in the browser. A phone or a tablet gets a lighter edition with the town up to 900 m from the library. "
          "There is also a program for Windows and a version that works without a network."),
+        ("The model is slow on my computer. What can I do?",
+         "Open “Settings” in the bar at the bottom and choose medium or low graphics. On automatic, the model adapts by itself after some seconds. "
+         "See as well whether graphics acceleration is switched on in the browser, because without it the processor has to draw everything."),
         ("Do the houses look like the real ones?",
          "In the centre, in the quarter east of it and at the sanctuary of Alívio, the buildings were copied one by one. Elsewhere only "
          "their position and outline are real. In the model itself, the button “What is real” shows the difference."),
@@ -89,6 +95,9 @@ def knowledge(version, day):
            "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "WebGL 2",
            "softwareVersion": version, "datePublished": "2026-12-25", "dateModified": day, "inLanguage": ["pt-PT", "en"],
            "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+           "featureList": ["Andar a pé, de carro ou com um drone · Walk, drive or fly a drone", "Locais com história, com datas e fontes · Places with a story, with dates and sources",
+                           "A luz de qualquer hora e data, a começar pela de agora · The light of any hour and date, beginning with now",
+                           "Som ambiente · Sound of the town", "Gráficos de baixos a altos · Graphics from low to high", "Medir distâncias · Measure distances"],
            "image": ADDRESS + PICTURE, "screenshot": ADDRESS + "images/library.jpg", "about": {"@id": place["@id"]},
            "author": {"@id": author["@id"]}, "license": "https://opensource.org/license/mit", "sameAs": REPOSITORY}
     code = {"@type": "SoftwareSourceCode", "@id": ADDRESS + "#code", "name": NAME, "codeRepository": REPOSITORY,
@@ -146,7 +155,7 @@ def icons(up=""):
 def marked(line):
     """The few marks of the change log that a page needs: links, bold, code"""
     line = line.replace("&", "&amp;").replace("<", "&lt;")
-    line = re.sub(r"\[(.*?)\]\((.*?)\)", r'<a href="\2">\1</a>', line)
+    line = re.sub(r"\[(.*?)\]\((.*?)\)", lambda m: f'<a href="{"" if "://" in m[2] else REPOSITORY + "/blob/main/"}{m[2]}">{m[1]}</a>', line)
     return re.sub(r"`(.*?)`", r"<code>\1</code>", re.sub(r"\*\*(.*?)\*\*", r"<b>\1</b>", line))
 
 
@@ -156,7 +165,33 @@ def news(code):
     parts = [f"<h3>{word} {number}, {uptodate.date(day, code)}</h3>\n<ul>\n" + "\n".join(f"<li>{marked(p)}</li>" for p in told[code])
              + "\n</ul>" for number, day, told in uptodate.versions()[:uptodate.NEWEST]]
     return (f"{parts[0]}\n<details>\n<summary>{before}</summary>\n" + "\n".join(parts[1:])
-            + f'\n</details>\n<p><a href="{REPOSITORY}/blob/main/CHANGELOG.md">{every}</a></p>')
+            + f'\n</details>\n<p><a href="../{places.CHANGES[code]}/">{every}</a></p>')
+
+
+def changes(code, version, day):
+    """(title, description, body) of the page that tells what is new in every version, from the change log"""
+    today, files = uptodate.date(day, code), REPOSITORY + "/raw/downloads"
+    if code == "pt":
+        title, head, before = "O que mudou em cada versão do Vila Verde 3D", "O que mudou", "As versões anteriores"
+        about = "As novidades do modelo 3D de Vila Verde, versão a versão, com a data de cada uma e os ficheiros para descarregar."
+        lead = f"A versão atual é a {version}, de {today}. A página abre sempre a mais recente."
+        go, windows, word, both = "Explorar o modelo 3D", "Programa para Windows", "Versão", ("página para usar sem internet", "Windows")
+    else:
+        title, head, before = "What changed in each version of Vila Verde 3D", "What changed", "The versions before"
+        about = "What is new in the 3D model of Vila Verde, version by version, with the date of each and the files to download."
+        lead = f"The current version is {version}, of {today}. The page always opens the newest one."
+        go, windows, word, both = "Explore the 3D model", "Program for Windows", "Version", ("page for use without internet", "Windows")
+    parts = []
+    for number, date, told in uptodate.versions():
+        file = f"{files}/{number}/vila-verde-{number}"
+        parts.append(f"""<h2>{word} {number}</h2>
+<p class="note">{uptodate.date(date, code)} · <a href="{file}-browser.zip">{both[0]} (.zip)</a> · <a href="{file}-windows.exe">{both[1]} (.exe)</a></p>
+<ul>
+""" + "\n".join(f"<li>{marked(p)}</li>" for p in told[code]) + "\n</ul>")
+    return title, about, f"""<h1>{head}</h1>
+<p class="lead">{lead}</p>
+<p class="go"><a href="../?lang={code}">{go}</a><a href="{files}/latest/vila-verde-windows.exe">{windows}</a></p>
+""" + "\n".join(parts[:5]) + f"\n<details>\n<summary>{before}</summary>\n" + "\n".join(parts[5:]) + "\n</details>\n"
 
 
 # What there is to read, under the button of the start page: one line, in the language that the page has at the moment
@@ -164,6 +199,10 @@ READ = """<nav id="read" aria-label="Vila Verde">
           <p class="pt" lang="pt"><a href="historia/">História em datas</a><a href="locais/">{places} locais com história</a><a href="sobre/">Sobre o modelo</a></p>
           <p class="en" lang="en"><a href="history/">History in dates</a><a href="places/">{places} places with a story</a><a href="about/">About the model</a></p>
         </nav>"""
+
+
+# At the foot of the start page: which version this is, of which day, and what is new in it
+NOW = """<p class="pt version" lang="pt">Versão {version}, de {pt} · <a href="novidades/">O que mudou</a></p><p class="en version" lang="en">Version {version}, {en} · <a href="whats-new/">What changed</a></p>"""
 
 
 def alternates(paths):
@@ -231,6 +270,14 @@ def town_pages(root, target, version, day):
                     {"@type": "ListItem", "position": k, "name": town.title(p, code), "url": ADDRESS + town.path(p, code)} for k, p in enumerate(town.of, 1)]}]
             write(paths, code, title, about, body, facts)
         seen.append((paths, None))
+    paths = {code: f"{places.CHANGES[code]}/" for code in ("pt", "en")}
+    for code in paths:
+        title, about, body = changes(code, version, day)
+        url = ADDRESS + paths[code]
+        facts = [town.crumbs(code, (title, url)), {"@type": "WebPage", "@id": url + "#page", "url": url, "name": title, "description": about, "inLanguage": TONGUE[code],
+                                                   "isPartOf": {"@id": ADDRESS + "#site"}, "author": {"@id": ADDRESS + "#author"}, "dateModified": day}]
+        write(paths, code, title, about, body, facts)
+    seen.append((paths, None))
     for place in town.of:
         paths = {code: town.path(place, code) for code in ("pt", "en")}
         for code in paths:
@@ -349,6 +396,8 @@ def main():
                   r'\1Modelo 3D interativo de Vila Verde (Braga), à escala real: ande a pé, de carro ou com um drone, no navegador, sem instalar nada. '
                   r'Interactive 3D model of Vila Verde, Braga, Portugal, free and open source."', page, count=1)
     page = page.replace(ask, READ.format(places=len(json.loads((root / "data/stories.json").read_text(encoding="utf-8")))))
+    assert page.count("<!--version-->") == 1, "web/index.html has changed, adapt this script"
+    page = page.replace("<!--version-->", NOW.format(version=version, pt=uptodate.date(day, "pt"), en=uptodate.date(day, "en")))
     page = page.replace("<body>\n", f"""<body>
 <noscript><h1>Modelo 3D de Vila Verde, Braga</h1><p>{ABOUT}</p><p><a href="sobre/">Sobre o modelo</a> · <a href="about/">About the model</a> ·
 <a href="{REPOSITORY}">GitHub</a></p></noscript>

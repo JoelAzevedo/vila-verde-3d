@@ -1,5 +1,6 @@
 #pragma once
 #include <chrono>
+#include <memory>
 #include <unordered_map>
 
 #include "ahead.h"
@@ -147,8 +148,13 @@ public:
     // As soon as the town stands the cars and people can find their places, on a thread of their own while it goes to
     // the graphics card. `c` and `e` are those of the first picture.
     void populate(const World& w, const Camera& c, const Env& e);
-    void allThere();                   // waits until they have
-    void upload(World& w);             // moves the generated town to the GPU and frees the CPU copies
+    void allThere();  // waits until they have
+    // Another level of quality while the town is in use. What depends on it is made on the side, a little with every
+    // picture, and taken over all at once, so that nobody sees it being made.
+    void change(const Quality& to);
+    bool changing() const { return bool(heir); }
+    float changeStep();     // how much of it is done; 1 when it has just been taken over, or there was nothing to do
+    void upload(World& w);  // moves the generated town to the GPU and frees the CPU copies
     bool uploadPart(World& w, int k);  // the same piece by piece, false after the last one
     // In a page the first pictures come in parts, with a few more of the graphics programs in each: a phone does not
     // stand all of them at once.
@@ -197,6 +203,7 @@ public:
     // Moves a round body out of the way of cars and people; `driving`: it belongs to the visitor's own car.
     vec2 around(vec2 p, float r, bool driving = false) const;
     void guest(const Traffic::Guest& g) { traffic.guest = g; }
+    const Traffic& cars() const { return traffic; }
     float crowns(const World& w, vec2 p, float r) const;  // the top of the highest tree that reaches so close
     float covered(vec2 p) const;                          // how high a van or a coach rises there, 0 where none is
     mat4 viewProj;
@@ -207,7 +214,11 @@ public:
     ~Renderer() { allThere(); }
 
 private:
-    bool peopled = false;  // cars and people know the town
+    std::unique_ptr<Renderer> heir;  // makes ready what is to change
+    bool mixing = false;             // and has begun with the materials
+    void take(Renderer& r);          // its things for ours
+    void drop();                     // gives all that depends on the level back to the graphics card
+    bool peopled = false;            // cars and people know the town
 #if !VV_ALONE
     std::thread early;
 #endif
@@ -218,6 +229,13 @@ private:
         pUi{"letters"}, pBake{"tree pictures"}, pGrass{"grass"}, pSign{"signs"}, pObjP{"mirrored walls"},
         pTerP{"mirrored land"}, pImpP{"mirrored trees"}, pPane{"car windows"}, pRail{"glass"}, pFolk{"walkers"},
         pFolkDark{"shadows of walkers"}, pTrees{"outlines of trees"};
+    static constexpr Program Renderer::* LEVELLED[] = {
+        // those that differ from level to level
+        &Renderer::pObj,  &Renderer::pObjI,   &Renderer::pTer,  &Renderer::pImp,  &Renderer::pSha,
+        &Renderer::pShaI, &Renderer::pShaImp, &Renderer::pWire, &Renderer::pGlow, &Renderer::pGtxt,
+        &Renderer::pBake, &Renderer::pGrass,  &Renderer::pSign, &Renderer::pObjP, &Renderer::pTerP,
+        &Renderer::pImpP, &Renderer::pPane,   &Renderer::pRail, &Renderer::pFolk, &Renderer::pFolkDark,
+        &Renderer::pTrees};
     std::vector<Program*> waiting;
     size_t started = 0;              // programs in all
     const Program* asked = nullptr;  // the one that was asked last whether it is ready, and since when
@@ -270,12 +288,12 @@ private:
     int driver = -1;
     GpuMesh gTorso, gArms;
     GLuint tArms = 0, tArmsN = 0;
-    Range own;               // both in bFolk
-    vec2 climbs;             // how the car leans, metres up for each one ahead and to the left
-    float since = 0;         // seconds since the picture before
+    Range own;        // both in bFolk
+    vec2 climbs;      // how the car leans, metres up for each one ahead and to the left
+    float since = 0;  // seconds since the picture before
     void atWheel(float* body);
-    std::vector<float> bones;      // of everybody in the picture, a row each
-    struct {                       // the same in the picture before
+    std::vector<float> bones;  // of everybody in the picture, a row each
+    struct {                   // the same in the picture before
         std::vector<float> bones, lines;
         std::unordered_map<uint64_t, int> now, was;  // who has which row
     } before;

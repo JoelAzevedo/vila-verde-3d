@@ -227,4 +227,12 @@ void Sky::draw(const mat4& inv) const {
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 
+void Sky::drop() {
+    for (Program* p : programs()) p->drop();
+    for (GLuint* t : {&env, &shadow, &vol, &lut, pano, pano + 1, pano + 2}) glDeleteTextures(1, t), *t = 0;
+    for (GLuint* f : {fPano, fPano + 1, fPano + 2, &fEnv, &fShade}) glDeleteFramebuffers(1, f), *f = 0;
+    glDeleteVertexArrays(1, &vEmpty);
+    vEmpty = 0;
+}
+
 }  // namespace vv

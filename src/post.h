@@ -42,6 +42,7 @@ public:
                 float frame);
     void show(const PostSettings& s, GLuint out, int w, int h, float night) const;  // all of it in a plain picture
     void forget() { blended = 0; }
+    void drop();  // gives everything back to the graphics card
 
 private:
     static constexpr int LEVELS = LIGHT ? 5 : 7;  // sizes of blur; phones leave out the finest and the widest

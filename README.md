@@ -80,15 +80,25 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.7.0**, 30 de dezembro de 2026
+
+- A tecla `F` levanta o drone e a `G` entra no carro. A mesma tecla traz de volta ao chão. Antes, a `F` passava pelos três e era fácil ir parar ao carro sem querer.
+- Com o drone vê-se à direita a altura em metros, com as teclas para subir (`Espaço`) e para descer (`C`). As setas também se podem clicar.
+- Qualidade gráfica à escolha: automática, baixa, média ou alta (tecla `J`). Muda enquanto se anda, sem recarregar. Em automático, o programa descobre o que convém ao computador.
+- Som da vila, desligado de início (tecla `O`): vento e folhas, pássaros conforme a hora e a época do ano, água, trânsito e os carros que passam. Desligado não gasta nada.
+- Na barra, «Definições» junta o que se escolhe uma vez: gráficos, limite de FPS, som e ecrã inteiro.
+- No computador, tudo o que está perto já tem o pormenor completo quando a vila aparece, e o que fica mais à frente ganha-o mais cedo. Por engano, desde a 3.4.0 o programa seguia aí o ritmo dos telemóveis.
+- A página de entrada mostra a versão, a data da última atualização e uma ligação para [o que mudou](https://vilaverde3d.com/novidades/).
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.6.1**, 30 de dezembro de 2026
 
 - Saiu o muro que atravessava a Avenida Dr. Bernardo Brito Ferreira junto à Sevilhana Grill e que não existe. Mais sete muros noutras ruas entravam na faixa de rodagem e já não entram, entre eles o da Casa do Brinquedo, na N101.
 - Ninguém fica debaixo de água no rio Homem: quem entra no rio anda com água até às coxas, o drone não mergulha e os carros não entram.
 - As histórias do rio Homem e de Santa Engrácia começam agora na margem do rio e em frente à capela.
 - O repositório chama-se agora [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). As ligações com o nome antigo continuam a funcionar.
-
-<details>
-<summary>As versões anteriores</summary>
 
 **3.6.0**, 30 de dezembro de 2026
 
@@ -100,15 +110,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - O projeto chama-se agora simplesmente Vila Verde 3D e deixou de mostrar o brasão do município, porque não é uma página oficial. O ícone é o coração do lenço, que no mapa bordado marca a biblioteca.
 - Conduzir é mais natural: as mãos seguram o volante, rodam-no uma de cada vez e metem as mudanças, e o carro já não fica preso em cantos apertados.
 - Edifícios novos feitos a partir da realidade: a Aliança Artesanal, com o portão aberto e o muro das letras, e seis casas à volta dela, no cimo da avenida; os dois prédios junto à escola secundária, com a academia de estudos; a Casa do Brinquedo e a capela de Santa Engrácia. Mais de trinta casas a sul do centro têm agora as janelas, portas e varandas que lá se veem.
-
-**3.5.4**, 29 de dezembro de 2026
-
-- O Vilaverdense FC está agora no seu campo, a Cruz do Reguengo, a cerca de 1,1 km da biblioteca. A marca tinha ficado junto à escola secundária desde o tempo em que o modelo só mostrava o centro.
-- O Abade de Priscos está agora em Turiz, onde nasceu, foi batizado e está sepultado. Antes estava junto à igreja velha de São Paio.
-- A marca da rotunda da escola tem agora o nome da escultura, «Tradição em Movimento», e a história da Adega Cultural conta o fim das obras, em 2023.
-- As marcas e os nomes já não se veem através das casas. Antes, em frente à biblioteca, lia-se na fachada «Câmara Municipal de Vila Verde».
-- Nomes corrigidos: Praça das Comunidades Geminadas, Rua Doutor Francisco Prieto, Rua de Lâmpada, Igreja de Gême. O campo do Vilaverdense tinha três nomes ao mesmo tempo e agora tem só o seu.
-- O ecrã de carregamento diz agora «A carregar», com a percentagem do que já está feito.
 
 </details>
 <!-- end -->
@@ -243,15 +244,20 @@ olham em volta, conversam, ouvem, telefonam e sentam-se. Pestanejam, e mexem os 
 umas para outras, e nos meses frios há menos mangas curtas. Escolhem um destino, seguem pelos passeios e pelas passadeiras, esperam pelos
 carros, desviam-se umas das outras e param nas montras.
 
-Há três níveis de qualidade: 0 para máquinas modestas, 1 para o uso normal e 2 para placas gráficas rápidas. O programa
-escolhe o nível pela placa gráfica, baixa a resolução quando ela não acompanha e volta a subi-la quando pode. A tecla `G`
-mostra quantas imagens faz por segundo e quanto tempo leva cada parte do trabalho. Para escolher o nível, inicie-o com `--quality 0`,
-`1` ou `2`.
+A qualidade gráfica escolhe-se em «Definições» ou com a tecla `J`: baixa para máquinas modestas, média para o uso normal, alta para placas
+gráficas rápidas. Muda enquanto se anda, sem recarregar nada. De início está em automático: o programa escolhe o nível pela placa gráfica e muda-o
+sozinho se ela não acompanhar, ou se tiver pouco que fazer. Em qualquer nível, baixa a resolução quando é preciso e volta a subi-la quando pode. A
+tecla `F3` mostra quantas imagens faz por segundo e quanto tempo leva cada parte do trabalho. Ao iniciar o programa também se pode indicar o nível,
+com `--quality 0`, `1` ou `2`. Num telemóvel ou num tablet abre uma edição mais leve, com um só nível.
 
 O programa não passa das 60 imagens por segundo (60 FPS), para o movimento ser regular e o computador não aquecer sem razão. O
-limite sobe-se no último botão da barra ou com a tecla `X`: 90, 120, 144 ou 240, o valor do próprio ecrã, ou sem limite. Se a placa gráfica não chegar ao número escolhido, a imagem
-perde um pouco de nitidez. Num navegador nunca há mais imagens do que as que o ecrã mostra. A escolha fica guardada: no navegador, ou
+limite sobe-se em «Definições» ou com a tecla `X`: 90, 120, 144 ou 240, o valor do próprio ecrã, ou sem limite. Se a placa gráfica não chegar ao número escolhido, a imagem
+perde um pouco de nitidez. Num navegador nunca há mais imagens do que as que o ecrã mostra. As escolhas ficam guardadas: no navegador, ou
 em `%LOCALAPPDATA%\Vila Verde 3D Render\settings.txt`, com a velocidade do rato.
+
+O som também se liga em «Definições», ou com a tecla `O`. Ouve-se a aragem e de vez em quando uma rajada, as folhas junto às árvores, pássaros
+conforme a hora e a época do ano, grilos nas noites de verão, a água das fontes e dos ribeiros, o trânsito ao longe e os carros que passam. Nada é
+gravado: o programa faz tudo a partir de ruído e de alguns tons. De início está desligado, e assim não gasta nem tempo nem memória.
 
 ### Compilar e executar
 
@@ -283,8 +289,8 @@ experimentada com o Wine. Em macOS ainda não foi experimentado.
 
 ### Controlos
 
-Há três formas de andar pela vila, e a tecla `F` passa de uma para a seguinte: **a pé**, em frente à biblioteca, que é como se começa,
-com um **drone** ou de **carro**. Um clique na vila prende o rato, que passa a olhar em volta; `Esc` solta-o. Em baixo há uma barra com as
+Há três formas de andar pela vila: **a pé**, em frente à biblioteca, que é como se começa, com um **drone** (tecla `F`) ou de **carro**
+(tecla `G`). A mesma tecla traz de volta ao chão. Um clique na vila prende o rato, que passa a olhar em volta; `Esc` solta-o. Em baixo há uma barra com as
 ferramentas e a tecla de cada uma.
 
 | A pé | Drone | Carro |
@@ -293,7 +299,8 @@ ferramentas e a tecla de cada uma.
 
 | Tecla | Ação |
 |---|---|
-| `F`, `Shift` `F` | A pé, drone, carro; ou pela ordem contrária |
+| `F` | Levantar o drone; outra vez: a pé |
+| `G` | Entrar no carro; outra vez: a pé |
 | `W` `A` `S` `D` ou setas | Andar, voar ou conduzir |
 | Rato | Olhar em volta |
 | Botão direito | Ver mais de perto |
@@ -307,8 +314,10 @@ ferramentas e a tecla de cada uma.
 | `V` | Mostrar o que é real |
 | `M`, `U` | Minimapa; esconder todos os painéis |
 | `P` | Guardar uma imagem |
+| `J`, `Shift` `J` | Gráficos: automáticos, baixos, médios ou altos |
+| `O` | Ligar e desligar o som |
 | `X`, `Shift` `X` | Limite de FPS: 60, 90, 120, 144, 240 ou nenhum; também com `--fps 120` ao iniciar o programa |
-| `G` | Velocidade do desenho e tempo de cada parte do trabalho |
+| `F3` | Velocidade do desenho e tempo de cada parte do trabalho |
 | Clique numa marca verde | Ler a história do sítio |
 | `I`, `Enter` | Lista das histórias; ir para a seguinte |
 | `B` | A cabeça, a pé, e o drone balançam ao andar, ou ficam parados |
@@ -330,7 +339,7 @@ Quanto mais alto está, mais depressa vai. Passa por cima dos telhados, mas não
 
 | Tecla | Ação |
 |---|---|
-| `E`, `Q` | Subir e descer |
+| `Espaço`, `C` | Subir, descer; à direita vê-se a altura e pode-se clicar nas setas |
 | `Shift` | Mais depressa |
 | Roda do rato | Avançar ou recuar |
 
@@ -455,7 +464,8 @@ inteiro, com `?light` a edição para telemóveis e com `?one` o programa com um
 
 1. Escreva o número novo em `VERSION`. Em `CHANGELOG.md`, acrescente uma secção com esse número, os dois links e o que mudou.
 2. Execute `python3 tools/uptodate.py`, que põe neste README as novidades, a lista dos sítios e os números do modelo. As imagens são
-   feitas de novo por `tools/pictures.py`, a partir dos sítios que estão em [docs/pictures.txt](docs/pictures.txt).
+   feitas de novo por `tools/pictures.py`, a partir dos sítios que estão em [docs/pictures.txt](docs/pictures.txt). Se a vila ou os painéis
+   mudaram de aspeto, escreva lá também a versão em que isso aconteceu.
 3. Faça commit e push para `main`.
 4. Execute `tools/release.sh` em Ubuntu, que também pode ser o do WSL no Windows. Se o README ou as imagens tiverem ficado para trás, o
    script para e diz o que falta.
@@ -503,6 +513,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/stories.cpp`, `data/stories.json` | Marcas, cartões e textos das histórias dos sítios, em português e em inglês |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Janela, câmara, controlos e painéis; a barra com as ferramentas; as letras; dados e ícone dentro do `.exe` de Windows |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | O trabalho feito à parte enquanto se anda: pormenores, paredes e caminhos do que está à frente; os materiais feitos de antemão; a memória repartida pelos processadores no navegador |
+| `src/sound.cpp` | O som ambiente: de que é feito, o que se ouve em cada sítio e quem o toca |
 | `src/film.cpp` | Os passeios para filmar |
 | `src/core.h`, `src/mesh.h`, `src/poly.cpp`, `src/world.h` | O que todos usam: contas, cores, malhas, polígonos; a vila inteira, tal como passa de uns para os outros |
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | O limite de imagens por segundo; o que fica guardado de uma vez para a outra; um ensaio do limite com ecrãs de muitos tipos |
@@ -582,15 +593,25 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.7.0**, 30 December 2026
+
+- The `F` key takes off with the drone and `G` gets into the car. The same key brings you back to the ground. Before, `F` went through all three, and it was easy to end up in the car without wanting to.
+- With the drone, the height in metres is shown on the right, with the keys to go up (`Space`) and down (`C`). The arrows can be clicked too.
+- Choose the quality of the graphics: automatic, low, medium or high (`J` key). It changes while you walk, without loading again. On automatic, the program finds out what suits the computer.
+- The sound of the town, switched off at first (`O` key): wind and leaves, birds by the hour and the season, water, traffic and the cars that pass. Switched off, it costs nothing.
+- In the bar, "Settings" brings together what is chosen once: graphics, FPS limit, sound and full screen.
+- On a computer, everything nearby has its full detail as soon as the town appears, and what lies ahead gets it earlier. By mistake, the program had kept to the pace of phones there since 3.4.0.
+- The start page shows the version, the date of the last update and a link to [what changed](https://vilaverde3d.com/whats-new/).
+
+<details>
+<summary>The versions before</summary>
+
 **3.6.1**, 30 December 2026
 
 - The wall that crossed Avenida Dr. Bernardo Brito Ferreira beside Sevilhana Grill, and which does not exist, is gone. Seven more walls in other streets reached into the carriageway and no longer do, among them the one at the House of Toys on the N101.
 - Nobody ends up under water in the river Homem: whoever goes in wades thigh-deep, the drone does not dive, and cars stay out.
 - The stories of the river Homem and of Santa Engrácia now begin on the river bank and in front of the chapel.
 - The repository is now called [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). Links with the older name keep working.
-
-<details>
-<summary>The versions before</summary>
 
 **3.6.0**, 30 December 2026
 
@@ -602,15 +623,6 @@ library. Beside them you read how much is done and facts from the history of the
 - The project is now simply called Vila Verde 3D, and it no longer shows the coat of arms of the municipality, because it is not an official page. The icon is the heart of the handkerchief, which marks the library on the embroidered map.
 - Driving feels more natural: the hands hold the wheel, turn it one at a time and change gears, and the car no longer gets stuck in tight corners.
 - New buildings made after the real ones: Aliança Artesanal with its open gate and the wall with the letters, and six houses round it at the upper end of the avenue; the two blocks of flats near the secondary school, with the study academy; the House of Toys and the chapel of Santa Engrácia. More than thirty houses south of the centre now have the windows, doors and balconies that one sees there.
-
-**3.5.4**, 29 December 2026
-
-- Vilaverdense FC is now at its own ground, Cruz do Reguengo, about 1.1 km from the library. Its marker had stayed beside the secondary school since the time when the model only showed the centre.
-- The Abbot of Priscos is now in Turiz, where he was born, baptised and buried. He used to stand by the old church of São Paio.
-- The marker at the roundabout by the school now has the name of the sculpture, "Tradição em Movimento", and the story of the Adega Cultural tells how the building work ended in 2023.
-- Markers and names no longer show through houses. In front of the library, "Câmara Municipal de Vila Verde" used to be written across its facade.
-- Names put right: Praça das Comunidades Geminadas, Rua Doutor Francisco Prieto, Rua de Lâmpada, Igreja de Gême. The football ground had three names at once and now has only its own.
-- The loading screen now says "Loading", with the percentage of what is done.
 
 </details>
 <!-- end -->
@@ -744,15 +756,20 @@ make phone calls and sit. They blink, and their lips move when they speak. The c
 fewer short sleeves in the cold months. They choose where to go, follow pavements and crossings, wait for cars, step around each other and stop at
 shop windows.
 
-There are three levels of quality: 0 for modest hardware, 1 as the usual and 2 for fast graphics cards. The program picks
-the level by the graphics card, lowers the resolution when the card cannot keep up and raises it again when it can. The `G`
-key shows how many pictures it makes per second and how long each part of the work takes. To choose the level, start the
-program with `--quality 0`, `1` or `2`.
+The quality of the graphics is chosen in "Settings" or with the `J` key: low for modest hardware, medium as the usual, high for fast graphics
+cards. It changes while you walk, with nothing to load again. It begins on automatic: the program picks the level by the graphics card and changes
+it by itself if the card cannot keep up, or has little to do. At every level it lowers the resolution when it must and raises it again when it can.
+The `F3` key shows how many pictures it makes per second and how long each part of the work takes. The level can also be given when starting the
+program, with `--quality 0`, `1` or `2`. On a phone or a tablet a lighter edition opens, with one level only.
 
 The program never goes beyond 60 pictures a second (60 FPS), so that movement stays even and the computer does not run hot for
-nothing. The limit is raised with the last button of the bar or with the `X` key: 90, 120, 144 or 240, the rate of your own screen, or no limit. If the graphics card cannot reach the
-number you chose, the picture gets a little softer. In a browser there are never more pictures than the screen shows. The choice is
+nothing. The limit is raised in "Settings" or with the `X` key: 90, 120, 144 or 240, the rate of your own screen, or no limit. If the graphics card cannot reach the
+number you chose, the picture gets a little softer. In a browser there are never more pictures than the screen shows. The choices are
 remembered: by the browser, or in `%LOCALAPPDATA%\Vila Verde 3D Render\settings.txt`, together with the speed of the mouse.
+
+Sound is turned on in "Settings" as well, or with the `O` key. You hear the breeze and now and then a gust, the leaves near trees, birds by the
+hour and the season, crickets on summer nights, the water of the fountains and brooks, traffic in the distance and the cars that pass. Nothing is a
+recording: the program makes it all from noise and a few tones. It begins switched off, and then it costs neither time nor memory.
 
 ### Build and run
 
@@ -784,8 +801,8 @@ not been tried on macOS.
 
 ### Controls
 
-There are three ways to go about in the town, and the key `F` changes from one to the next: **on foot**, in front of the library, which is
-how you begin, with a **drone**, or by **car**. A click into the town takes the mouse, which then looks around; `Esc` frees it. At the bottom
+There are three ways to go about in the town: **on foot**, in front of the library, which is how you begin, with a **drone** (key `F`), or by
+**car** (key `G`). The same key brings you back to the ground. A click into the town takes the mouse, which then looks around; `Esc` frees it. At the bottom
 there is a bar with the tools and the key of each.
 
 | On foot | Drone | Car |
@@ -794,7 +811,8 @@ there is a bar with the tools and the key of each.
 
 | Key | Action |
 |---|---|
-| `F`, `Shift` `F` | On foot, drone, car; or the other way round |
+| `F` | Up with the drone; again: on foot |
+| `G` | Into the car; again: on foot |
 | `W` `A` `S` `D` or arrows | Walk, fly or drive |
 | Mouse | Look around |
 | Right button | Look closer |
@@ -808,8 +826,10 @@ there is a bar with the tools and the key of each.
 | `V` | Show what is real |
 | `M`, `U` | Minimap; hide all panels |
 | `P` | Save a picture |
+| `J`, `Shift` `J` | Graphics: automatic, low, medium or high |
+| `O` | Sound on and off |
 | `X`, `Shift` `X` | FPS limit: 60, 90, 120, 144, 240 or none; also with `--fps 120` when starting the program |
-| `G` | Drawing speed, and the time that each part of the work takes |
+| `F3` | Drawing speed, and the time that each part of the work takes |
 | Click a green marker | Read the story of the place |
 | `I`, `Enter` | List of the stories; go to the next one |
 | `B` | Your head, on foot, and the drone sway as they move, or keep still |
@@ -831,7 +851,7 @@ higher it is, the faster it goes. It passes over the roofs, but not through the 
 
 | Key | Action |
 |---|---|
-| `E`, `Q` | Up and down |
+| `Space`, `C` | Up, down; the height is shown on the right, and its arrows can be clicked |
 | `Shift` | Faster |
 | Wheel | Move forward or back |
 
@@ -956,7 +976,8 @@ the edition for phones, and with `?one` the program with one processor.
 
 1. Write the new number in `VERSION`. In `CHANGELOG.md`, add a section with that number, the two links and what changed.
 2. Run `python3 tools/uptodate.py`, which puts the news, the list of places and the numbers of the model into this README. The pictures are
-   made again by `tools/pictures.py`, from the places in [docs/pictures.txt](docs/pictures.txt).
+   made again by `tools/pictures.py`, from the places in [docs/pictures.txt](docs/pictures.txt). If the town or the panels look different
+   now, write there as well in which version that happened.
 3. Commit and push to `main`.
 4. Run `tools/release.sh` on Ubuntu, which can be the one inside Windows (WSL). If the README or the pictures have fallen behind, the script
    stops and says what is missing.
@@ -1005,6 +1026,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/stories.cpp`, `data/stories.json` | Markers, cards and texts of the stories of the places, in English and in Portuguese |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Window, camera, controls and panels; the bar with the tools; the letters; data and icon inside the Windows `.exe` |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | The work that is done on the side while one moves: details, walls and ways of what lies ahead; the materials made ahead; memory shared out among the processors in a browser |
+| `src/sound.cpp` | The sound of the town: what it is made of, what is heard at each place and who plays it |
 | `src/film.cpp` | The walks to be filmed |
 | `src/core.h`, `src/mesh.h`, `src/poly.cpp`, `src/world.h` | What all of them use: sums, colours, meshes, polygons; the whole town, as it is handed from one to the next |
 | `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | The limit of pictures a second; what is remembered from one time to the next; a trial of the limit with screens of many kinds |

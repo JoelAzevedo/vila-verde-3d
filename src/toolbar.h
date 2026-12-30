@@ -10,18 +10,36 @@ namespace vv {
 
 class Toolbar {
 public:
-    enum Tool { NONE = -1, PLACES, STORIES, FOOT, DRONE, CAR, HOUR, NAMES, SOURCE, MEASURE, LIMIT, MOUSE };
+    enum Tool {
+        NONE = -1,
+        PLACES,
+        STORIES,
+        FOOT,
+        DRONE,
+        CAR,
+        HOUR,
+        NAMES,
+        SOURCE,
+        MEASURE,
+        SETTINGS,
+        LEVEL,
+        SOUND,
+        LIMIT,
+        SPEED,
+        MOUSE
+    };
     struct State {
         bool on[MOUSE + 1] = {};  // which of them are in use
         float hours = 12;
-        std::string clock, limit;
-        std::vector<std::string> places;  // where one can go, the overview last
-        bool held = false;                // the mouse belongs to the view, so there is no pointer
+        std::string clock;
+        std::vector<std::string> places;                     // where one can go, the overview last
+        std::vector<std::pair<Tool, std::string>> settings;  // how each of them is set at present
+        bool held = false;                                   // the mouse belongs to the view, so there is no pointer
         vec2 mouse;
     };
 
     void draw(Ui& u, const Text& f, const State& s, float W, float H, float S);
-    void hide() { spots.clear(), menu = false, left = right = 0; }
+    void hide() { spots.clear(), open = NONE, left = right = 0; }
 
     bool covers(vec2 p) const { return at(p) || inPanel(p); }
     bool links(vec2 p) const { return at(p) != nullptr; }
@@ -29,7 +47,7 @@ public:
     Tool click(vec2 p, int& place);
     bool grab(vec2 p);           // the button went down on the scale of the hours
     float hourAt(vec2 p) const;  // where the mouse is on it
-    bool menu = false;           // the list of places is open
+    Tool open = NONE;            // the list that is open: PLACES or SETTINGS
 
     float left = 0, right = 0, top = 0;  // where the bar is, for what stands beside it and above
 

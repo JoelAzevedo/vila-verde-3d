@@ -9,6 +9,40 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.7.0
+
+2026-12-30 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.7.0/vila-verde-3.7.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.7.0/vila-verde-3.7.0-windows.exe)
+
+**Português**
+
+- A tecla `F` levanta o drone e a `G` entra no carro. A mesma tecla traz de volta ao chão. Antes, a `F` passava pelos três e era fácil ir
+  parar ao carro sem querer.
+- Com o drone vê-se à direita a altura em metros, com as teclas para subir (`Espaço`) e para descer (`C`). As setas também se podem clicar.
+- Qualidade gráfica à escolha: automática, baixa, média ou alta (tecla `J`). Muda enquanto se anda, sem recarregar. Em automático, o
+  programa descobre o que convém ao computador.
+- Som da vila, desligado de início (tecla `O`): vento e folhas, pássaros conforme a hora e a época do ano, água, trânsito e os carros que
+  passam. Desligado não gasta nada.
+- Na barra, «Definições» junta o que se escolhe uma vez: gráficos, limite de FPS, som e ecrã inteiro.
+- No computador, tudo o que está perto já tem o pormenor completo quando a vila aparece, e o que fica mais à frente ganha-o mais cedo. Por
+  engano, desde a 3.4.0 o programa seguia aí o ritmo dos telemóveis.
+- A página de entrada mostra a versão, a data da última atualização e uma ligação para [o que mudou](https://vilaverde3d.com/novidades/).
+
+**English**
+
+- The `F` key takes off with the drone and `G` gets into the car. The same key brings you back to the ground. Before, `F` went through all
+  three, and it was easy to end up in the car without wanting to.
+- With the drone, the height in metres is shown on the right, with the keys to go up (`Space`) and down (`C`). The arrows can be clicked too.
+- Choose the quality of the graphics: automatic, low, medium or high (`J` key). It changes while you walk, without loading again. On
+  automatic, the program finds out what suits the computer.
+- The sound of the town, switched off at first (`O` key): wind and leaves, birds by the hour and the season, water, traffic and the cars
+  that pass. Switched off, it costs nothing.
+- In the bar, "Settings" brings together what is chosen once: graphics, FPS limit, sound and full screen.
+- On a computer, everything nearby has its full detail as soon as the town appears, and what lies ahead gets it earlier. By mistake, the
+  program had kept to the pace of phones there since 3.4.0.
+- The start page shows the version, the date of the last update and a link to [what changed](https://vilaverde3d.com/whats-new/).
+
 ## 3.6.1
 
 2026-12-30 ·

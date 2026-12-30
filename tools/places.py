@@ -13,6 +13,7 @@ from html import escape
 LAT0, LON0, KX, KY = 41.64925280, -8.43605065, 83300.4, 111070.6  # the library, and metres for a degree there, as in src/osm.h
 FOLDER = {"pt": "locais", "en": "places"}
 DATES = {"pt": "historia", "en": "history"}
+CHANGES = {"pt": "novidades", "en": "whats-new"}  # what is new in each version, see tools/site.py
 ROUND = {"pt": "norte nordeste nascente sudeste sul sudoeste poente noroeste".split(),
          "en": "north north-east east south-east south south-west west north-west".split()}
 SINCE = "2026-12-30"  # the day of the first of these pages
@@ -337,12 +338,12 @@ class Places:
         if code == "pt":
             head, lead = "A história de Vila Verde", f"Contam-na {n} locais, de {first} até hoje, com datas, fontes e imagens do modelo 3D."
             buttons, label = ("A história em datas", f"Os {n} locais"), "Locais com história"
-            links = (("O modelo 3D no navegador", up), ("Sobre o modelo", up + model), ("Versões para descarregar", self.repository + "/blob/main/CHANGELOG.md"),
+            links = (("O modelo 3D no navegador", up), ("Sobre o modelo", up + model), ("O que mudou em cada versão", f"{up}{CHANGES[code]}/"),
                      ("Código no GitHub", self.repository))
         else:
             head, lead = "The history of Vila Verde", f"{n} places tell it, from {first} until today, with dates, sources and pictures from the 3D model."
             buttons, label = ("History in dates", f"The {n} places"), "Places with a story"
-            links = (("The 3D model in the browser", up), ("About the model", up + model), ("Versions to download", self.repository + "/blob/main/CHANGELOG.md"),
+            links = (("The 3D model in the browser", up), ("About the model", up + model), ("What changed in each version", f"{up}{CHANGES[code]}/"),
                      ("Code on GitHub", self.repository))
         listed = "\n".join(f'<li><a href="{up}{self.path(s["id"], code)}"{" aria-current=\"page\"" if s["id"] == here else ""}>{escape(s["name"][code])}</a></li>'
                            for s in self.stories)

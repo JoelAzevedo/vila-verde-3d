@@ -76,7 +76,8 @@ void World::parseRoads() {
         Road r;
         r.id = w.id;
         r.cls = it->second;
-        const std::string& names = w.tags.get("name");  // "one | E,N | the other" changes at that place, see data/names.txt
+        const std::string& names =
+            w.tags.get("name");  // "one | E,N | the other" changes at that place, see data/names.txt
         r.name = names.substr(0, names.find(" | "));
         r.ref = w.tags.get("ref");
         const Tags& t = w.tags;
@@ -1857,8 +1858,8 @@ int World::nearestRoad(vec2 p, float maxDist, float* s, bool named) const {
     float bd = maxDist;
     for (size_t k = 0; k < roads.size(); k++) {
         auto& r = roads[k];
-        if (r.cls > (named ? RC::Track : RC::Service) || (named && r.name.empty() && r.later.empty()) || p.x < r.lo.x - bd || p.x > r.hi.x + bd ||
-            p.y < r.lo.y - bd || p.y > r.hi.y + bd)
+        if (r.cls > (named ? RC::Track : RC::Service) || (named && r.name.empty() && r.later.empty()) ||
+            p.x < r.lo.x - bd || p.x > r.hi.x + bd || p.y < r.lo.y - bd || p.y > r.hi.y + bd)
             continue;
         float a = 0;
         for (size_t i = 0; i + 1 < r.v.size(); i++) {
@@ -1895,7 +1896,8 @@ float World::paveAt(vec2 p) const {
 }
 float World::footAt(vec2 p) const {
     const float f = paveAt(p);
-    return std::max({f > ter.at(p) + .02f ? f : f + .012f, solid.stair(p), spans.empty() ? f : groundAt(p), river(p) - WADE});
+    return std::max(
+        {f > ter.at(p) + .02f ? f : f + .012f, solid.stair(p), spans.empty() ? f : groundAt(p), river(p) - WADE});
 }
 float World::river(vec2 p) const {
     float near = 1e9f, h = -1e9f;

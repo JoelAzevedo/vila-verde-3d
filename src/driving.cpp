@@ -123,7 +123,8 @@ void Driving::change(const Wish& k, float dt) {
         if (want != gear && hands.change()) next = want;
     }
     clutch = hands.busy() && hands.lever() > 0 && hands.lever() < 1;
-    const float to = std::max(std::fabs(k.gas) > .02f && kmh < 6 ? 1250.f : 850.f, turns(hands.lever() > .5f ? next : gear));
+    const float to =
+        std::max(std::fabs(k.gas) > .02f && kmh < 6 ? 1250.f : 850.f, turns(hands.lever() > .5f ? next : gear));
     revs += (std::min(to, 5600.f) - revs) * (1 - std::exp(-dt * 9));
 }
 
@@ -174,7 +175,8 @@ void Driving::tick(const World& w, const Wish& k, float h, const Others& others)
     // would turn over, and the pull to the side builds up gently. The wheel itself has some weight, too.
     const float fast = std::max(v * v, 1.f), limit = std::min(.6f, std::atan(L * (k.hurry ? 6.4f : 5.6f) / fast)),
                 want = clampv(k.wheel, -1.f, 1.f) * limit,
-                quick = std::min(8.f / STEERING, 21 * L / fast) * (std::fabs(want) < std::fabs(pose.wheel) ? 1.3f : 1.f),
+                quick =
+                    std::min(8.f / STEERING, 21 * L / fast) * (std::fabs(want) < std::fabs(pose.wheel) ? 1.3f : 1.f),
                 to = clampv((want - pose.wheel) * 12, -quick, quick);
     turning += clampv(to - turning, -quick * h * 11, quick * h * 11);
     pose.wheel = clampv(pose.wheel + turning * h, -.6f, .6f);
@@ -194,9 +196,11 @@ void Driving::tick(const World& w, const Wish& k, float h, const Others& others)
             vec2 r = at;
             vec2 off =
                 w.solid.lines(at).clear(r, R, floor + KERB) ? r - at : normalize(old - at + vec2(1e-5f, 0)) * .04f;
-            // Steps, the edge of a terrace, or a river. A car that hangs over one already may go on wherever that makes it no worse.
+            // Steps, the edge of a terrace, or a river. A car that hangs over one already may go on wherever that makes
+            // it no worse.
             const float step = foot - w.footAt(old), slope = .3f * length(at - old) + 1e-4f;
-            if ((foot > floor + KERB + .12f && step > slope) || (foot < floor - .7f && -step > slope) || (w.deep(at) && !w.deep(old)))
+            if ((foot > floor + KERB + .12f && step > slope) || (foot < floor - .7f && -step > slope) ||
+                (w.deep(at) && !w.deep(old)))
                 off += normalize(old - at + (q - at) * .05f) * .03f;
             if (others) off += others(at, R) - at;
             const float deep = length(off);
@@ -266,10 +270,12 @@ Camera Chase::step(const World& w, const Driving& c, float dt, const std::functi
         // car brakes, gathers speed or pulls to the side.
         const CarFacts& f = carFacts(c.type);
         const vec3 s = f.seat;
-        const float bend = c.v * std::tan(c.pose.wheel) / (f.front - f.rear), side = sway ? c.v * bend : 0;  // radians a second; m/s2
+        const float bend = c.v * std::tan(c.pose.wheel) / (f.front - f.rear),
+                    side = sway ? c.v * bend : 0;  // radians a second; m/s2
         if (dt > 0) pull += (clampv((c.v - was) / dt, -9.f, 6.f) - pull) * near(9);
         was = c.v;
-        head += (vec2(clampv(sway ? -pull * .0045f : 0.f, -.025f, .035f), clampv(-side * .005f, -.03f, .03f)) - head) * near(7);
+        head += (vec2(clampv(sway ? -pull * .0045f : 0.f, -.025f, .035f), clampv(-side * .005f, -.03f, .03f)) - head) *
+                near(7);
         into += (clampv(bend * .28f, -.17f, .17f) - into) * near(4.5f);
         const float tilt = std::atan(dot(c.lean, perpR(c.d))) * .8f - side * .0035f;
         roll += (-tilt - roll) * near(9);

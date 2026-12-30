@@ -23,6 +23,7 @@ public:
     bool prepare();  // makes the noise in slices, true while there is more to do
     void update(vec3 sun, float cloudiness, float nightness, float time, bool atOnce);
     void draw(const mat4& inverseViewProjection) const;  // background, into the bound picture
+    void drop();                                         // gives everything back to the graphics card
 
 private:
     Program pCloud{"clouds"}, pEnv{"light of the sky"}, pShade{"shadows of clouds"}, pSky{"sky"};

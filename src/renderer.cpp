@@ -157,9 +157,9 @@ bool Renderer::startPrograms() {
             pSign.start(GTXT_VS, SIGN_FS);
             pPane.start(OBJ_VS, C + PANE_FS, M + "#define INST\n#define ONE\n");
             pRail.start(OBJ_VS, C + PANE_FS, M + "#define ONE\n");
-            pFolk.start(
-                FOLK_VS, C + FOLK_FS,
-                F + M + "#define MOVES\n" + LINE + (post.plain ? "" : "#define BEFORE " + std::to_string(CROWD) + "\n"));
+            pFolk.start(FOLK_VS, C + FOLK_FS,
+                        F + M + "#define MOVES\n" + LINE +
+                            (post.plain ? "" : "#define BEFORE " + std::to_string(CROWD) + "\n"));
             pFolkDark.start(FOLK_VS, DARK_FS, LINE + "#define DARK\n");
             pTrees.start(OBJ_VS, std::string(LEAF_LIB) + PRE_FS, "#define INST\n#define MOVES\n");
             for (Program* p :
@@ -193,6 +193,78 @@ int Renderer::finishPrograms(std::string& err) {
         return 1;  // a driver that never answers must not stop us
     waiting.erase(waiting.begin());
     return p->finish(err) ? 1 : -1;
+}
+
+// ---------------------------------------------------------------- another level of quality while the town is in use
+void Renderer::change(const Quality& to) {
+    if (heir) heir->drop(), heir.reset();
+    if (to.level == q.level && to.spare == q.spare) return;
+    heir = std::make_unique<Renderer>();
+    heir->q = to;
+}
+float Renderer::changeStep() {
+    if (!heir) return 1;
+    using Clock = std::chrono::steady_clock;
+    const auto began = Clock::now();
+    Renderer& r = *heir;
+    GLint fb, vp[4];
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fb);
+    glGetIntegerv(GL_VIEWPORT, vp);
+    std::string err;
+    bool well = true, ready = false;
+    if (!r.vEmpty) well = r.init(err);
+    else if (r.startPrograms()) {
+    } else if (!r.mixing) r.mixing = true, r.mix();
+    else if (r.texStep < r.mixes() - 2) {
+        while (r.texStep < r.mixes() - 2 && r.mixReady() && Clock::now() - began < std::chrono::milliseconds(4))
+            r.textureStep();
+    } else if (r.programsLeft()) well = r.finishPrograms(err) >= 0;
+    else ready = !r.textureStep();  // pictures of the trees, then the clouds bit by bit
+    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(fb));
+    glViewport(vp[0], vp[1], vp[2], vp[3]);
+    glBindVertexArray(0);
+    if (!well) logf("%s\n", err.c_str());
+    else if (ready) take(r);
+    const float share = .05f + .6f * float(r.texStep) / float(r.mixes()) + .35f * r.programsDone();
+    if (!well || ready) r.drop(), heir.reset();
+    bindTextures();
+    return heir ? std::min(share, .99f) : 1;
+}
+void Renderer::take(Renderer& r) {
+    for (auto p : LEVELLED) std::swap(this->*p, r.*p);
+    for (auto t : {&Renderer::tAlb, &Renderer::tNrm, &Renderer::tLeaf, &Renderer::tLeafN, &Renderer::tNoise,
+                   &Renderer::tImpA, &Renderer::tImpN, &Renderer::tShadow, &Renderer::fShadow, &Renderer::tCube,
+                   &Renderer::fCube, &Renderer::dCube, &Renderer::tFolk, &Renderer::tFolkN, &Renderer::tArms,
+                   &Renderer::tArmsN, &Renderer::plainRead})
+        std::swap(this->*t, r.*t);
+    std::swap(texAvg, r.texAvg);
+    for (int t = 0; t < I_COUNT; t++) std::swap(props[t], r.props[t]);
+    std::swap(sky, r.sky);
+    std::swap(post, r.post);
+    std::swap(q, r.q);
+    for (Square& s : squares) s = {};  // shadows and mirror pictures begin anew
+    cubeSide = cubeDone = 0;
+    anew = true;
+    post.forget();
+}
+void Renderer::drop() {
+    allThere();
+    for (auto p : LEVELLED) (this->*p).drop();
+    pUi.drop();
+    for (Program* p : surround.programs()) p->drop();
+    sky.drop();
+    post.drop();
+    for (GLuint* t : {&tAlb, &tNrm, &tLeaf, &tLeafN, &tNoise, &tMini[0], &tImpA, &tImpN, &tShadow, &tCube, &dCube,
+                      &tFolk, &tFolkN, &tArms, &tArmsN, &text.atlas})
+        glDeleteTextures(1, t), *t = 0;
+    for (GLuint* f : {&fShadow, &fCube}) glDeleteFramebuffers(1, f), *f = 0;
+    glDeleteSamplers(1, &plainRead);
+    for (Prop& p : props) {
+        for (GpuMesh& m : p.lod) freeMesh(m);
+        freeMesh(p.glass);
+    }
+    freeMesh(gUi);
+    glDeleteVertexArrays(1, &vEmpty);
 }
 
 // The materials, the leaves, the things and the cars, one after the other. What needs no graphics card is made in
@@ -278,10 +350,12 @@ bool Renderer::textureStep() {
     if (k == DRIVER) {
         if (o.a.empty()) return true;
         glBindTexture(GL_TEXTURE_2D_ARRAY, tArms);
-        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, ARMS_WIDE, ARMS_WIDE * 2, 1, GL_RGBA, GL_UNSIGNED_BYTE, o.a.data());
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, ARMS_WIDE, ARMS_WIDE * 2, 1, GL_RGBA, GL_UNSIGNED_BYTE,
+                        o.a.data());
         if (!tArmsN) return true;
         glBindTexture(GL_TEXTURE_2D_ARRAY, tArmsN);
-        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, ARMS_WIDE, ARMS_WIDE * 2, 1, GL_RG, GL_UNSIGNED_BYTE, o.b.data());
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, ARMS_WIDE, ARMS_WIDE * 2, 1, GL_RG, GL_UNSIGNED_BYTE,
+                        o.b.data());
         return true;
     }
     if (k < PICTURES) {
@@ -1629,8 +1703,8 @@ void Renderer::person(const Program& p, bool shadow) {
     bindTex(T_FOLK, GL_TEXTURE_2D_ARRAY, tFolk);
     if (tArmsN) bindTex(T_FOLKN, GL_TEXTURE_2D_ARRAY, tFolkN);
 }
-// The driver of the visitor's own car: `body` has the bones of a figure whose arms are to be found, for two lines behind
-// it.
+// The driver of the visitor's own car: `body` has the bones of a figure whose arms are to be found, for two lines
+// behind it.
 void Renderer::atWheel(float* body) {
     const Traffic::Guest& g = traffic.guest;
     const CarFacts& car = carFacts(g.type);
@@ -1652,7 +1726,9 @@ void Renderer::atWheel(float* body) {
     arms.pose(s, g.hold, since, to);
     // what the body has of them goes along
     for (int k = 0; k < 2; k++)
-        for (auto [b, a] : {std::pair<int, int>{k ? B_ARM_R : B_ARM_L, Arms::UPPER}, {k ? B_FORE_R : B_FORE_L, Arms::FORE}, {k ? B_HAND_R : B_HAND_L, Arms::HAND}}) {
+        for (auto [b, a] : {std::pair<int, int>{k ? B_ARM_R : B_ARM_L, Arms::UPPER},
+                            {k ? B_FORE_R : B_FORE_L, Arms::FORE},
+                            {k ? B_HAND_R : B_HAND_L, Arms::HAND}}) {
             float* m = body + b * 12;
             std::memcpy(m, to + (k * Arms::EACH + a) * 12, 48);
             for (int r = 0; r < 3; r++) m[r * 4 + 3] -= m[r * 4 + 1] * Arms::MIDDLE;

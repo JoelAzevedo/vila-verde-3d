@@ -5,9 +5,9 @@
     python3 tools/uptodate.py --check [vila_verde]       changes nothing, and stops if something is behind
 
 What it writes: the newest versions from CHANGELOG.md, the list of places from data/stories.json, and the numbers of docs/facts.json,
-each at its place in both languages. What it looks at besides: that every picture of docs/pictures.txt was made with this version or
-an earlier one of the same series (3.6.2 may keep the pictures of 3.6.0), that both languages show the same pictures, and that the
-list of the code leaves no file out. With the path of the program it also asks the program for the numbers.
+each at its place in both languages. What it looks at besides: that every picture of docs/pictures.txt was made after the town last
+changed (that list says when), that both languages show the same pictures, and that the list of the code leaves no file out. With the
+path of the program it also asks the program for the numbers.
 
 tools/release.sh runs the check, so no version goes out with a README that is behind it. tools/site.py uses the same lists for the
 pages about the model.
@@ -129,8 +129,9 @@ def behind(page, program):
     shown = [set(re.findall(r"docs/images/([\w-]+)\.jpg", p)) for p in (page[top:half], page[half:])]
     plain = [{re.sub("-(pt|en)$", "", n) for n in s} for s in shown]
     out += [f"README.md: only one language shows {n}.jpg" for n in sorted(plain[0] ^ plain[1])]
-    series = text("VERSION").strip().rsplit(".", 1)[0]
     import pictures  # needs Pillow
+    order = lambda number: [int(x) for x in re.findall(r"\d+", number)]
+    since = re.search(r"^# since (\d+\.\d+\.\d+):", text("docs/pictures.txt"), re.M)[1]
     for name in sorted({*re.findall(r"docs/images/([\w-]+)\.jpg", page)} - {*pictures.pictures()}):
         out.append(f"docs/pictures.txt does not say how {name}.jpg is made")
     for s in json.loads(text("data/stories.json")):
@@ -138,7 +139,7 @@ def behind(page, program):
             out.append(f"docs/pictures.txt has no picture of the place {s['id']}")
     for name in pictures.pictures():
         made = pictures.made(name)
-        if made.rsplit(".", 1)[0] != series:
+        if order(made) < order(since):
             out.append(f"docs/images/{name}.jpg was made with version {made or 'unknown'}: run tools/pictures.py")
     for path in sorted([*ROOT.glob("src/*.cpp"), *ROOT.glob("src/*.h"), *ROOT.glob("tools/*")]):
         stem = re.escape(f"{path.parent.name}/{path.stem}")

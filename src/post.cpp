@@ -227,4 +227,12 @@ void Post::show(const PostSettings& s, GLuint out, int w, int h, float night) co
     glBindVertexArray(0);
 }
 
+void Post::drop() {
+    for (Program* p : {&pCorners, &pSoften, &pAir, &pBlend, &pTrace, &pDown, &pUp, &pEye, &pFinal}) p->drop();
+    for (Target* t : {&scene, &corners, &soft, &lit, past, past + 1, eye, eye + 1}) t->free();
+    for (Target& t : glow) t.free();
+    glDeleteVertexArrays(1, &vEmpty);
+    vEmpty = 0;
+}
+
 }  // namespace vv

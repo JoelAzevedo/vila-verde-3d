@@ -416,9 +416,9 @@ public:
     float footAt(vec2 p) const;           // what one stands on: pavement, step, bridge or ground
     static constexpr float WADE = .55f;   // nobody goes deeper into a river
     float river(vec2 p) const;            // its surface; where there is none, far below everything
-    bool deep(vec2 p) const { return river(p) > groundAt(p) + .3f; }           // too deep for a car
-    float dry(vec2 p) const { return std::max(land(p), river(p)); }            // the ground, or the water over it
-    Mask raised;                          // the ground that is paved at the height of a kerb
+    bool deep(vec2 p) const { return river(p) > groundAt(p) + .3f; }  // too deep for a car
+    float dry(vec2 p) const { return std::max(land(p), river(p)); }   // the ground, or the water over it
+    Mask raised;  // the ground that is paved at the height of a kerb
 
     static bool in(vec2 p, float margin = 0) { return dot(p, p) < (MODEL_RADIUS - margin) * (MODEL_RADIUS - margin); }
     static bool meets(const Ring& r);  // whether any of it lies inside
@@ -659,7 +659,7 @@ enum {
     LM_AVENUE_ARCADE,
     LM_BANK,      // the corner of Praça do Município: bank.cpp
     LM_ARTISANS,  // where the lovers' handkerchiefs are sewn: artisans.cpp
-    LM_ALIVIO,  // the sanctuary in Soutelo, and the old chapel behind it: alivio.cpp
+    LM_ALIVIO,    // the sanctuary in Soutelo, and the old chapel behind it: alivio.cpp
     LM_ALIVIO_OLD
 };
 

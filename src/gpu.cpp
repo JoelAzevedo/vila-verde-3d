@@ -100,6 +100,12 @@ bool Program::finish(std::string& err) {
     cache.clear();
     return ok;
 }
+void Program::drop() {
+    if (id) glDeleteProgram(id);
+    id = 0;
+    used = false;
+    cache.clear();
+}
 GLint Program::loc(const char* n) const {
     auto i = cache.find(n);
     if (i != cache.end()) return i->second;

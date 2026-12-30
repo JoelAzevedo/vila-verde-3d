@@ -26,12 +26,13 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
     };
     std::vector<Item> items = {
         {PLACES, "1-9", tr("Go to", "Ir para")}, {STORIES, "I", tr("Stories", "Histórias")},
-        {FOOT, "F", tr("On foot", "A pé")},      {DRONE, "", tr("Drone", "Drone")},
-        {CAR, "", tr("Car", "Carro")},           {HOUR, "T", s.clock},
+        {FOOT, "", tr("On foot", "A pé")},       {DRONE, "F", tr("Drone", "Drone")},
+        {CAR, "G", tr("Car", "Carro")},          {HOUR, "T", s.clock},
         {NAMES, "L", tr("Names", "Nomes")},      {SOURCE, "V", tr("What is real", "O que é real")},
-        {MEASURE, "R", tr("Measure", "Medir")},  {LIMIT, "X", s.limit}};
+        {MEASURE, "R", tr("Measure", "Medir")},  {SETTINGS, "", tr("Settings", "Definições")}};
     if (s.held) items.push_back({MOUSE, "Esc", tr("Use the mouse here", "Usar o rato aqui")});
-    if (s.held) menu = false;
+    if (s.held) open = NONE;
+    auto lists = [](Tool t) { return t == PLACES || t == SETTINGS; };
 
     // As large as the bar of the page; where the window is narrow first the scale goes, then everything gets smaller.
     float Z = S, total = 0;
@@ -41,7 +42,7 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
         for (auto& i : items) {
             const float key = *i.key ? std::max(20 * Z, f.width(i.key, 11.5f * Z) + 11 * Z) + 7 * Z : 0;
             const float word = i.what == HOUR ? 42 * Z : f.width(i.word, 14.5f * Z);
-            i.w = 22 * Z + key + word + (i.what == HOUR && scale ? 141 * Z : 0) + (i.what == PLACES ? 15 * Z : 0);
+            i.w = 22 * Z + key + word + (i.what == HOUR && scale ? 141 * Z : 0) + (lists(i.what) ? 15 * Z : 0);
             total += i.w;
         }
     };
@@ -60,11 +61,11 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
     u.box(x, y0, total, h + 12 * Z, 14 * Z, PANEL);
     panels.push_back({x, y0, x + total, H, NONE, -1});
     x += 6 * Z;
-    float listX = x;
+    float listX = x, listEnd = x;
     for (auto& i : items) {
         const Spot b{x, yc - h / 2, x + i.w, yc + h / 2, i.what, -1};
-        const bool on = s.on[i.what] || (i.what == PLACES && menu), over = !s.held && b.has(s.mouse);
-        if (i.what == PLACES) listX = x;
+        const bool on = s.on[i.what] || i.what == open, over = !s.held && b.has(s.mouse);
+        if (i.what == open) listX = x, listEnd = x + i.w;
         if (on) u.box(x, yc - h / 2, i.w, h, 9 * Z, INK);
         else if (over) u.box(x, yc - h / 2, i.w, h, 9 * Z, Color(255, 255, 255, 40));
         else if (i.what == MOUSE) u.box(x, yc - h / 2, i.w, h, 9 * Z, Color(255, 255, 255, 26));
@@ -91,28 +92,43 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
             px += w + 13 * Z;
         }
         u.text(px, yc + 5.2f * Z, 14.5f * Z, i.word, on ? DARK : i.what == MOUSE ? DIM : INK);
-        if (i.what == PLACES) {  // an arrow: there is a list
-            const float ax = x + i.w - 15 * Z, ay = yc + (menu ? 1.5f : -1.5f) * Z, d = (menu ? -4.f : 4.f) * Z;
+        if (lists(i.what)) {  // an arrow: there is a list
+            const bool up = i.what == open;
+            const float ax = x + i.w - 15 * Z, ay = yc + (up ? 1.5f : -1.5f) * Z, d = (up ? -4.f : 4.f) * Z;
             u.line({ax - 4 * Z, ay}, {ax, ay + d}, 1.6f * Z, on ? DARK : DIM);
             u.line({ax, ay + d}, {ax + 4 * Z, ay}, 1.6f * Z, on ? DARK : DIM);
         }
         if (!s.held) spots.push_back(b);
         x += i.w + 4 * Z;
     }
-    if (!menu) return;
+    if (open == NONE) return;
+    struct Row {
+        std::string key, word;
+        Tool what;
+        int place;
+    };
+    std::vector<Row> rows;
+    if (open == PLACES)
+        for (size_t k = 0; k < s.places.size(); k++) {
+            const int number = k + 1 == s.places.size() ? 0 : int(k) + 1;
+            rows.push_back({std::to_string(number), s.places[k], PLACES, number});
+        }
+    else
+        for (auto& [what, word] : s.settings)
+            rows.push_back({what == LEVEL ? "J" : what == SOUND ? "O" : what == LIMIT ? "X" : "+", word, what, 0});
     float w = 0;
-    for (auto& p : s.places) w = std::max(w, f.width(p, 14.5f * Z));
-    const float row = 34 * Z, lh = row * float(s.places.size()) + 12 * Z, lw = w + 62 * Z, ly = y0 - 8 * Z - lh;
-    u.box(listX, ly, lw, lh, 12 * Z, Color(16, 24, 26, 232));
-    panels.push_back({listX, ly, listX + lw, y0, NONE, -1});
-    for (size_t k = 0; k < s.places.size(); k++) {
-        const int number = k + 1 == s.places.size() ? 0 : int(k) + 1;
-        const Spot b{
-            listX + 6 * Z, ly + 6 * Z + row * float(k), listX + lw - 6 * Z, ly + 6 * Z + row * float(k + 1), PLACES,
-            number};
+    for (auto& r : rows) w = std::max(w, f.width(r.word, 14.5f * Z));
+    const float row = 34 * Z, lh = row * float(rows.size()) + 12 * Z, lw = w + 62 * Z, ly = y0 - 8 * Z - lh,
+                lx = open == PLACES ? listX : std::min(listX, listEnd - lw);
+    u.box(lx, ly, lw, lh, 12 * Z, Color(16, 24, 26, 232));
+    panels.push_back({lx, ly, lx + lw, y0, NONE, -1});
+    for (size_t k = 0; k < rows.size(); k++) {
+        const Spot b{lx + 6 * Z,      ly + 6 * Z + row * float(k),
+                     lx + lw - 6 * Z, ly + 6 * Z + row * float(k + 1),
+                     rows[k].what,    rows[k].place};
         if (b.has(s.mouse)) u.box(b.x0, b.y0, b.x1 - b.x0, row, 8 * Z, Color(255, 255, 255, 40));
-        const float c = cap(u, f, b.x0 + 9 * Z, (b.y0 + b.y1) / 2, Z, std::to_string(number), false);
-        u.text(b.x0 + 19 * Z + c, (b.y0 + b.y1) / 2 + 5.2f * Z, 14.5f * Z, s.places[k], INK);
+        const float c = cap(u, f, b.x0 + 9 * Z, (b.y0 + b.y1) / 2, Z, rows[k].key, false);
+        u.text(b.x0 + 19 * Z + c, (b.y0 + b.y1) / 2 + 5.2f * Z, 14.5f * Z, rows[k].word, INK);
         spots.push_back(b);
     }
 }
@@ -131,10 +147,11 @@ bool Toolbar::inPanel(vec2 p) const {
 Toolbar::Tool Toolbar::click(vec2 p, int& place) {
     place = -1;
     const Spot* b = at(p);
-    if (!b) return menu = false, NONE;
+    if (!b) return open = NONE;
     const Tool t = b->what;
     place = b->place;
-    menu = t == PLACES && place < 0 && !menu;
+    if (t != LEVEL && t != SOUND && t != LIMIT && t != SPEED)  // these can be used again and again
+        open = (t == PLACES || t == SETTINGS) && place < 0 && open != t ? t : NONE;
     return t;
 }
 
