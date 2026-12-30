@@ -1190,7 +1190,16 @@ inline const char* const OBJ_FS = R"GLSL(
         }
     }
     else if (vM == 37) {  // balustrades: alpha is the kind
-        if (a8 < 100.) {  // glass
+        if (abs(a8 - 74.) < 1.5) {  // water that falls: bright threads run down it
+            float fall = uTime * 1.7, a = textureLod(uNoise, vec2(vUV.x * 3.1, (vUV.y - fall) * .33), 0.).r,
+                  b = textureLod(uNoise, vec2(vUV.x * 6.7 + .37, (vUV.y - fall * 1.1) * .8), 0.).g,
+                  on = ss(.36, .66, a * .6 + b * .4);
+            alpha = mix(.5, .96, on);
+            alb = mix(vec3(.3, .35, .36), vec3(.86, .9, .92), on);
+            gloss = 1.;
+            f0 = .04;
+            trans = .6;
+        } else if (a8 < 100.) {  // glass
             alpha = .5;
             gloss = 1.05;
             f0 = .06;
@@ -1227,21 +1236,25 @@ inline const char* const OBJ_FS = R"GLSL(
                                   )GLSL"
                                   R"GLSL(
     else if (vM == 38 || vM == 42) {  // water
-        bool pool = vM == 42;
+        bool pool = vM == 42, trough = !pool && a8 < 40.;
         vec2 q = vec2(P.x, -P.z);
-        float t = uTime * (pool ? .35 : .8);
-        vec2 fl = pool ? vec2(.02, .03) : vec2(1, 0);
-        vec2 u = pool ? q : vUV;
+        float t = uTime * (pool ? .35 : .8), from = max(length(vUV), .01);
+        vec2 fl = pool ? vec2(.02, .03) : vec2(trough ? 0. : 1., 0);
+        vec2 u = pool || trough ? q : vUV;
         vec2 n1 = textureLod(uNoise, u * .11 - fl * t * .05, 0.).rg - .5,
              n2 = textureLod(uNoise, u * .31 + vec2(.3, .7) * t * .04 - fl * t * .09, 0.).gr - .5,
              n3 = textureLod(uNoise, u * .97 - fl * t * .21 + n1 * .1, 0.).rg - .5;
         vec2 k = (n1 + n2 + n3 * .5) * (pool ? .1 : .17) * ss(400., 20., eye);
+        if (trough)  // rings run out from where water falls in
+            k = k * .7 + vUV / from * sin(from * 44. - uTime * 11.) * .34 * exp(-from * 3.4) * ss(30., 8., eye) *
+                         (a8 < 17. ? ss(.56, .3, from) : 1.);  // a ring in open water dies before its disc ends
         N = normalize(vec3(k.x, 1., k.y));
         alb = pool ? vec3(.08, .42, .5) * (1. + .35 * (textureLod(uNoise, q * .4 + n1 * .4 + t * .03, 0.).a))
                    : col * vec3(.62, .5, .42) * mix(.55, 1.1, textureLod(uNoise, u * .05, 0.).r);
         gloss = 1.1;
         f0 = .02;
         if (pool) emi = vec3(.02, .4, .5) * uNight * .1;
+        if (trough) alb = mix(alb, vec3(.62, .66, .65), .8 * ss(.075, .025, from + (n3.x + n2.y) * .06));  // foam
     }
     else if (vM == 47) {  // blinds, louvres, roller shutters, garage doors
         float pitch = max(a8, 1.) * .004, w = max(fw.y / pitch, .004), y = fract(vUV.y / pitch), far_ = sat(w * 1.6 - .25);

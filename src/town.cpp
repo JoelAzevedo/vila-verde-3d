@@ -56,6 +56,7 @@ bool World::load(std::string& err) {
         err = "could not read the height of the ground, data/ground.bin";
         return false;
     }
+    if (o = findData("gaps.bin"); !o.empty() && !seeking) readGaps(readFile(o, &ok));
     o = findData("heights.csv");
     if (!o.empty()) surveyed = readFile(o, &ok);
     for (size_t k = 0; k < 2; k++)
@@ -416,6 +417,9 @@ void World::occupancy() {
             for (auto& q : v) occ.fill(q, [&](uint8_t& c) { c |= bit; });
         });
     };
+    lanes = Mask();
+    lanes.add(toPolys(pCarriage));
+    lanes.add(toPolys(pSett));
     put(pCarriage, OC_ROAD);
     put(pSett, OC_ROAD);
     put(pPark, OC_ROAD);
@@ -522,7 +526,7 @@ void World::gardens() {
         l.urban = urban;
         l.t = t;
         l.n = n;
-        l.o = f + t * ((a + c) / 2) + n * (edge - .2f);
+        l.o = f + t * ((a + c) / 2) + n * (edge - (noted ? .2f : .38f));  // the wall stands on the edge of the street
         l.w = c - a;
         l.d = d - edge;
         vec2 gp, go;
@@ -999,31 +1003,43 @@ bool World::detailPart(int c, size_t part, Mesh& out) const {
     };
     if (!LIGHT) return make(out, true), true;
     Mesh m;  // what takes too much memory for a phone is drawn there as it looks from afar
+    m.most = 16000;
     make(m, true);
-    if (m.v.size() > 16000) m = {}, make(m, false);
+    if (m.full()) m = {}, make(m, false);
     out.append(m);
     return true;
 }
 
-void World::rough(vec2 lo, vec2 hi, Mesh& out) const {
+std::vector<World::Thing> World::thingsIn(vec2 lo, vec2 hi) const {
     auto meets = [&](vec2 a, vec2 b) { return a.x < hi.x && b.x > lo.x && a.y < hi.y && b.y > lo.y; };
     auto near = [&](const Ring& r, float more) {
         vec2 a, b;
         bounds(r, a, b);
         return meets(a - vec2(more, more), b + vec2(more, more));
     };
+    std::vector<Thing> out;
     for (size_t c = 0; c < chunks.size(); c++) {
         const Chunk& k = chunks[c];
         if (!k.used || !meets(k.from, k.to)) continue;
         for (int n : k.buildings)
-            if (const Building& b = buildings[size_t(n)]; !b.landmark && near(b.fp, 3))
-                meshBuilding(*this, b, out, false);
+            if (const Building& b = buildings[size_t(n)]; !b.landmark && near(b.fp, 3)) out.push_back({Thing::HOUSE, n});
         for (int n : k.lots)
-            if (near(lots[size_t(n)].r, 2)) meshLot(*this, lots[size_t(n)], out, false);
+            if (near(lots[size_t(n)].r, 2)) out.push_back({Thing::LOT, n});
         for (int n : k.fences)
-            if (near(drawn[size_t(n)].r, 15)) meshDrawn(*this, drawn[size_t(n)], out, false);
-        out.append(kept[c]);
+            if (near(drawn[size_t(n)].r, 15)) out.push_back({Thing::FENCE, n});
+        if (!kept[c].i.empty()) out.push_back({Thing::KEPT, int(c)});
     }
+    return out;
+}
+const Mesh& World::plain(const Thing& t, Mesh& own) const {
+    const size_t n = size_t(t.n);
+    if (t.kind == Thing::KEPT) return kept[n];
+    own.v.clear();
+    own.i.clear();
+    if (t.kind == Thing::HOUSE) meshBuilding(*this, buildings[n], own, false);
+    else if (t.kind == Thing::LOT) meshLot(*this, lots[n], own, false);
+    else meshDrawn(*this, drawn[n], own, false);
+    return own;
 }
 
 std::vector<World::Step> World::steps() {

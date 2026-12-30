@@ -97,19 +97,21 @@ bool Program::finish(std::string& err) {
         err += t;
     }
     for (GLuint k : part) glDeleteShader(k);
-    cache.clear();
+    slots.clear();
+    known.clear();
     return ok;
 }
 void Program::drop() {
     if (id) glDeleteProgram(id);
     id = 0;
     used = false;
-    cache.clear();
+    slots.clear();
+    known.clear();
 }
-GLint Program::loc(const char* n) const {
-    auto i = cache.find(n);
-    if (i != cache.end()) return i->second;
-    return cache[n] = glGetUniformLocation(id, n);
+Program::Slot& Program::seek(const char* n) const {
+    const auto [i, fresh] = slots.try_emplace(n);
+    if (fresh) i->second.at = glGetUniformLocation(id, n);
+    return *(known[n] = &i->second);
 }
 
 static GpuMesh makeMesh(size_t vertices, const Vertex* v, size_t indices, const uint32_t* i) {
@@ -184,12 +186,24 @@ void texParams(GLenum t, bool linear, bool mips, bool repeat, bool aniso) {
     }
     if (aniso && mx > 1) glTexParameterf(t, 0x84FE, std::min(LIGHT ? 2.f : 8.f, mx));
 }
+// How many sizes there are down to a single dot. In a browser a texture gets the memory for all of them at once.
+// Otherwise it gets it when it is used for the first time, and until then an iPhone has it twice.
+static int sizes(const TexSpec& s, int w, int h) {
+    int n = 1;
+    while (s.mips && (std::max(w, h) >> n) > 0) n++;
+    return n;
+}
 GLuint tex2D(const TexSpec& s, int w, int h, const void* data, bool aniso) {
     GLuint t;
     glGenTextures(1, &t);
-    glBindTexture(GL_TEXTURE_2D, t);
+    bindTex(0, GL_TEXTURE_2D, t);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+#ifdef __EMSCRIPTEN__
+    glTexStorage2D(GL_TEXTURE_2D, sizes(s, w, h), s.internal, w, h);
+    if (data) glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, s.format, s.type, data);
+#else
     glTexImage2D(GL_TEXTURE_2D, 0, GLint(s.internal), w, h, 0, s.format, s.type, data);
+#endif
     if (s.mips) glGenerateMipmap(GL_TEXTURE_2D);
     texParams(GL_TEXTURE_2D, s.linear, s.mips, s.repeat, aniso);
     return t;
@@ -197,28 +211,57 @@ GLuint tex2D(const TexSpec& s, int w, int h, const void* data, bool aniso) {
 GLuint texLayers(GLenum target, const TexSpec& s, int w, int h, int layers) {
     GLuint t;
     glGenTextures(1, &t);
-    glBindTexture(target, t);
-    int lv = 1;
-    if (s.mips)
-        while ((std::max(w, h) >> lv) > 0) lv++;
-    for (int l = 0; l < lv; l++)
+    bindTex(0, target, t);
+    const int n = sizes(s, w, h);
+#ifdef __EMSCRIPTEN__
+    glTexStorage3D(target, n, s.internal, w, h, layers);
+#else
+    for (int l = 0; l < n; l++)
         glTexImage3D(target, l, GLint(s.internal), std::max(1, w >> l), std::max(1, h >> l),
                      target == GL_TEXTURE_3D ? std::max(1, layers >> l) : layers, 0, s.format, s.type, nullptr);
+#endif
     texParams(target, s.linear, s.mips, s.repeat);
     return t;
+}
+static Easel place;
+const Easel& drawnInto() { return place; }
+void drawInto(GLuint frame) { glBindFramebuffer(GL_FRAMEBUFFER, place.frame = frame); }
+void setView(GLint x, GLint y, GLsizei w, GLsizei h) {
+    place.x = x, place.y = y, place.w = w, place.h = h;
+    glViewport(x, y, w, h);
+}
+void goBack(Easel p) {
+    drawInto(p.frame);
+    setView(p.x, p.y, p.w, p.h);
+}
+static GLuint held[32][4];  // by place and kind of texture. The first place is for work on them and is not to be relied on
+static GLuint& heldAt(int unit, GLenum target) {
+    return held[unit][target == GL_TEXTURE_2D ? 0 : target == GL_TEXTURE_2D_ARRAY ? 1 : target == GL_TEXTURE_3D ? 2 : 3];
 }
 void bindTex(int unit, GLenum target, GLuint id) {
     glActiveTexture(GLenum(GL_TEXTURE0 + unit));
     glBindTexture(target, id);
+    heldAt(unit, target) = id;
+}
+void holdTex(int unit, GLenum target, GLuint id) {
+    if (!unit || !id || heldAt(unit, target) != id) bindTex(unit, target, id);
+}
+void dropTex(GLuint& id) {
+    if (!id) return;
+    for (auto& place : held)
+        for (GLuint& k : place)
+            if (k == id) k = 0;
+    glDeleteTextures(1, &id);
+    id = 0;
 }
 
 void Target::free() {
-    for (GLuint& t : tex) {
-        if (t) glDeleteTextures(1, &t);
-        t = 0;
+    for (GLuint& t : tex) dropTex(t);
+    dropTex(depth);
+    if (fb) {
+        if (place.frame == fb) drawInto(0);
+        glDeleteFramebuffers(1, &fb);
     }
-    if (depth) glDeleteTextures(1, &depth);
-    if (fb) glDeleteFramebuffers(1, &fb);
     depth = fb = 0;
     w = h = 0;
 }
@@ -231,7 +274,7 @@ bool Target::size(int W, int H, const TexSpec& a, const TexSpec* b, GLuint depth
     h = H;
     glActiveTexture(GL_TEXTURE0);
     glGenFramebuffers(1, &fb);
-    glBindFramebuffer(GL_FRAMEBUFFER, fb);
+    drawInto(fb);
     tex[0] = tex2D(a, W, H);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex[0], 0);
     if (b) {
@@ -251,7 +294,7 @@ bool Target::size(int W, int H, const TexSpec& a, const TexSpec* b, GLuint depth
 GLuint frameFor(GLuint tex, int level) {
     GLuint f;
     glGenFramebuffers(1, &f);
-    glBindFramebuffer(GL_FRAMEBUFFER, f);
+    drawInto(f);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, level);
     return f;
 }
@@ -302,7 +345,7 @@ bool gpuCheck(std::string& err) {
     Target t;
     t.size(4, 4, HDR);
     const bool ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    drawInto(0);
     t.free();
     if (!ok) err = "This graphics card cannot draw into floating-point pictures.";
     return ok;

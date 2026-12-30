@@ -98,8 +98,8 @@ them, and its list `COVER` tells what the numbers mean. Where nobody has mapped 
 
 ## Traced by eye on the aerial photo of 2025
 
-`data/traced.geojson` has 9,484 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
-Direção-Geral do Território publishes under CC BY 4.0: 1,478 building outlines with their roofs, 2,322 single trees, car
+`data/traced.geojson` has 9,505 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
+Direção-Geral do Território publishes under CC BY 4.0: 1,478 building outlines with their roofs, 2,325 single trees, car
 parks, lawns, fields, vineyards, pools, solar panels, garden walls, and the beds, walls and paving strips of Praça do
 Município. The photo itself was not copied into the repository.
 
@@ -112,6 +112,13 @@ the changes at the next start. Useful properties of a building:
 | `roof`, `roof_colour` | `hip`, `gable`, `sheet` (metal gable) or `flat`; a colour such as `#965c50` |
 | `shops` | `1` for shops on the ground floor |
 | `front`, `ground`, `wall_colour`, `accent`, `ground_colour`, `balcony` | A rough description, for buildings without the notes below |
+
+### Paved up to the walls
+
+Between a street and the wall beside it a strip of ground is left over that nobody drew. `data/gaps.bin` fills it: the program looks for
+such strips up to 2.5 m wide in the town and up to 1.2 m elsewhere (`World::leftOver` in `src/roads.cpp`), and `tools/gaps.py` compares
+each with the aerial photo of 2025 in true colours and in infrared, in which plants shine. Where something really grows, the strip stays
+green; the other 12,000 m² are paved like the street or the pavement beside them. Run the tool again after streets, walls or houses have changed.
 
 ### House fronts
 

@@ -379,6 +379,7 @@ struct Drawn {  // a feature of data/traced.geojson in map coordinates
     vec2 c;
 };
 
+struct Berth;     // of a parked car, see cars.h
 struct Crossing {  // a zebra crossing: its middle, the direction of the street and half the width of that
     vec2 p, d;
     float half;
@@ -403,7 +404,14 @@ public:
     void packSurfaces();          // of the streets; pack() does it as well, if nobody asked before
     // Adds a part of the close-up geometry of a chunk, which is made on demand: false when there is no such part.
     bool detailPart(int chunk, size_t part, Mesh& out) const;
-    void rough(vec2 lo, vec2 hi, Mesh& out) const;  // the plain shapes of all that stands in a box, for solid.h
+    struct Thing {  // something that stands there and does not come from `inst`
+        enum : uint8_t { KEPT, HOUSE, LOT, FENCE } kind;
+        int n;
+    };
+    std::vector<Thing> thingsIn(vec2 lo, vec2 hi) const;   // all that reach into a box, for solid.h
+    const Mesh& plain(const Thing& t, Mesh& own) const;    // the plain shape of one, made in `own` unless it is kept
+    // For squares of `side` metres, `n` by `n` of them from `lo` on: no floor there or close beside lies higher.
+    std::vector<float> ceilings(vec2 lo, float side, int n) const;
     std::string streetAt(vec2 p) const;
     std::string parishAt(vec2 p) const;
     const Building* buildingAt(vec2 p, float within) const;
@@ -502,6 +510,13 @@ public:
         std::vector<uint8_t> rgba;
     };
     std::array<Mini, 2> minis{Mini{SHEET_N / 2, TOWN_HALF, {}}, Mini{SHEET_N, WIDE_HALF, {}}};
+    struct Gap {  // paving that goes up to the wall beside a street: data/gaps.bin, made by tools/gaps.py
+        int kind;  // 0 pavement, 1 setts, 2 asphalt
+        Clipper2Lib::Path64 p;
+        vec2 lo, hi;
+    };
+    std::vector<Gap> gaps;
+    bool seeking = false;  // looks for the gaps itself, which takes a second or two, and does without the file
 
     // helpers shared by the generator modules
     static int chunkOf(vec2 p) {
@@ -520,6 +535,15 @@ public:
     vec2 roadPoint(const Road& r, float s, vec2* dir = nullptr, float* h = nullptr, float* half = nullptr) const;
     int nearestRoad(vec2 p, float maxDist, float* s = nullptr, bool named = false) const;
     void add(IT t, vec2 p, float scale, float yaw, float tint = 0, float a = 0, float b = 0, float lift = 0);
+    struct Beside {  // where something stands along a street
+        float off = 0, half = 0;  // from its middle; half its width there
+        vec2 u, out;              // the way it goes; from its middle to the thing
+    };
+    bool streetBy(vec2 p, float reach, const Road& r, Beside& o) const;  // see aside.cpp
+    bool aside(IT t, float scale, vec2& p) const;
+    vec2 setBack(const Berth& b) const;
+    bool leavesRoom(const Berth& b) const;
+    Mask lanes;  // the carriageways, with the bays beside them that were drawn as one with them
     void addAt(IT t, vec3 p, float scale, float yaw, float tint = 0, float a = 0, float b = 0);
     float distTo(vec2 p) const { return length(p); }
     int addBuilding(Building b);
@@ -553,6 +577,7 @@ private:
     void standFree(const Ring& r, float wide);  // ground beside a terrace
     void parseAreas();
     void parseBuildings();
+    std::vector<vec2> settle();  // how far each corner of the streets has to move
     void narrow(Road& r) const;
     void parseRoads();
     void parseStreams();
@@ -585,11 +610,15 @@ private:
     static std::vector<Tile> tiles();
     void beginSurfaces();
     void surfaces(int go, int goes);
+    void readGaps(const std::string& s);
     struct Laid {  // the streets of a piece
         std::vector<Mesh> surf, over;
         Paths island, bed, build, park, carriage, sett, walk, dirt, foot, cycle, ride;
         Polys raised;
+        std::vector<Gap> gaps;
     };
+    Paths leftOver(const Tile& tile, const std::vector<std::reference_wrapper<const Drawn>>& drawn, const Paths& paved,
+                   const Paths& houses, const Paths& planted, const Paths& ways) const;
     void surfaces(const Tile& tile, Laid& out) const;
     // Lays stones along the streets: carriageways in a herringbone, bays and pavements in rows.
     void pave(const Paths& p, std::vector<Mesh>& out, Mat m, Color c, float lift, bool carriageway) const;

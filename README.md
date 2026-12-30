@@ -52,7 +52,7 @@ Também em / Also at <https://joelazevedo.github.io/vila-verde-3d/>
 
 Vila Verde como modelo 3D à escala real: uma unidade no programa é um metro na vila.
 
-O modelo é um círculo com 2,75 km de raio à volta da biblioteca, em todas as direções: 24 km², com 7550 edifícios e 189 km de
+O modelo é um círculo com 2,75 km de raio à volta da biblioteca, em todas as direções: 24 km², com 7549 edifícios e 189 km de
 ruas. Apanha a vila toda e partes das freguesias vizinhas: Loureira, Turiz, Sabariz, Gême, Esqueiros, e Soutelo com o
 Santuário de Nossa Senhora do Alívio. A nascente passa o rio Homem e entra no concelho de Amares. À volta, até 36 km, estão as
 serras e os vales, com o relevo verdadeiro e as cores do que lá existe. O terreno do círculo foi medido por laser a partir do ar: as
@@ -80,6 +80,18 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.8.2**, 30 de dezembro de 2026
+
+- As ruas estão livres. Na Praça 5 de Outubro havia árvores no meio da rua, e o mesmo se via noutros sítios: 49 árvores, candeeiros, sinais e outros objetos saíram das faixas, e os carros estacionados estão nos lugares de estacionamento. Todas as ruas foram verificadas por programa, e as que estavam tortas ou estreitas foram corrigidas pela fotografia aérea de 2025.
+- Entre o passeio e o muro já não cresce relva que não existe. O pavimento vai até ao muro ou à casa, em 12 000 m² espalhados por todo o modelo. A fotografia aérea em infravermelho, onde as plantas brilham, disse onde há mesmo verde; aí ficou.
+- A Travessa do Chelo vai de muro a muro. O pátio ao fundo da Rua Fausto Feio é de asfalto, com o muro castanho e o jardim por cima.
+- A água corre nas quatro fontes: a de granito e a de ferro, a da rotunda do Autarca e a do Santuário do Alívio. A cruz que se via na água parada da fonte da Praça da República era um erro e desapareceu.
+- As árvores de folha vermelha têm uma copa a sério, e nos arbustos redondos já não se vê a bola lisa por dentro.
+- Anda mais leve e deixou de prender. Nos telemóveis, cada imagem precisa de metade das ordens à placa gráfica. O chão que se pisa, as casas com mais pormenor e os caminhos de quem passeia são preparados em bocados pequenos. Num teste a correr pelo centro, a 3.8.1 prendia 13 imagens em 555, uma delas durante 0,8 segundos; agora não prende nenhuma em 591.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.8.1**, 30 de dezembro de 2026
 
 - Se o telemóvel ou o computador tirar os gráficos à página, o modelo recomeça sozinho e volta ao mesmo sítio. Antes a imagem ficava preta, e a mensagem que explicava porquê desaparecia logo. Se não voltar, há um botão para recarregar.
@@ -92,9 +104,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - O coração dos Bombeiros está à frente do quartel, e já não por cima da estrada.
 - Nos telemóveis, a origem dos mapas vê-se nos primeiros segundos e depois em «Mais». Assim a imagem fica mais livre.
 
-<details>
-<summary>As versões anteriores</summary>
-
 **3.8.0**, 30 de dezembro de 2026
 
 - Os painéis dentro do modelo têm agora o aspeto da página de entrada: linho com um pesponto, botões vermelhos e a mesma letra. À noite, o linho é mais escuro, para não encandear.
@@ -103,16 +112,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - O minimapa está num bastidor de bordar, com as ruas a linha verde e o rio a azul, como no lenço da página de entrada.
 - A hora muda-se puxando um botão de quatro furos ao longo de uma linha. No telemóvel, é com um botão igual que se anda.
 - De carro, a velocidade aparece por cima do minimapa.
-
-**3.7.0**, 30 de dezembro de 2026
-
-- A tecla `F` levanta o drone e a `G` entra no carro. A mesma tecla traz de volta ao chão. Antes, a `F` passava pelos três e era fácil ir parar ao carro sem querer.
-- Com o drone vê-se à direita a altura em metros, com as teclas para subir (`Espaço`) e para descer (`C`). As setas também se podem clicar.
-- Qualidade gráfica à escolha: automática, baixa, média ou alta (tecla `J`). Muda enquanto se anda, sem recarregar. Em automático, o programa descobre o que convém ao computador.
-- Som da vila, desligado de início (tecla `O`): vento e folhas, pássaros conforme a hora e a época do ano, água, trânsito e os carros que passam. Desligado não gasta nada.
-- Na barra, «Definições» junta o que se escolhe uma vez: gráficos, limite de FPS, som e ecrã inteiro.
-- No computador, tudo o que está perto já tem o pormenor completo quando a vila aparece, e o que fica mais à frente ganha-o mais cedo. Por engano, desde a 3.4.0 o programa seguia aí o ritmo dos telemóveis.
-- A página de entrada mostra a versão, a data da última atualização e uma ligação para [o que mudou](https://vilaverde3d.com/novidades/).
 
 </details>
 <!-- end -->
@@ -200,15 +199,15 @@ juntar um sítio, copie uma entrada em `data/stories.json`, outra em `web/pages/
 | Limite do modelo | Um círculo com 2,75 km de raio à volta da biblioteca, o suficiente para apanhar o Santuário do Alívio. O centro, feito casa a casa, é a «zona central» do programa estratégico de reabilitação urbana de Vila Verde, de novembro de 2022, lida à vista no mapa da câmara à escala 1:5000. |
 | Terreno do círculo | **Medido por laser a partir do ar.** Vem do levantamento LiDAR da Direção-Geral do Território, que deixa só o chão, sem casas nem árvores. O modelo tem um ponto a cada 2,5 m até 900 m da biblioteca e a cada 5 m até à borda. A menos de 400 m da biblioteca, quatro em cada cinco sítios onde se põe o pé ficam a menos de 10 cm do que o laser mediu. Conferido com 787 altitudes de um levantamento topográfico da câmara à escala 1:1000: metade fica a menos de 12 cm e nove em cada dez a menos de 54 cm. As maiores diferenças estão em sítios onde entretanto se construiu. |
 | Serras à volta | **Medidas por satélites.** O modelo europeu EU-DEM, do programa Copernicus, com um ponto a cada 25 m, e mais longe dados da NASA. |
-| Contornos e telhados de 1469 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
+| Contornos e telhados de 1468 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
 | Contornos dos outros 6081 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap. A posição é real. A altura e o telhado são estimados. |
-| Fachadas de 599 edifícios, no centro e a nascente dele | **Vistas uma a uma no Street View** e apontadas abertura a abertura: pisos e respetivas alturas, janelas, portas, montras, varandas e o tipo de guarda, molduras de granito, azulejos, cores, beirais, toldos, desgaste. Em cerca de 120 deles as fachadas foram medidas em imagens da rua e desenhadas peça a peça: as 24 casas dos dois lados da Praça da República, as 15 do lado nascente da Praça 5 de Outubro e o quarteirão da Rua 24 de Outubro em frente à câmara, com um erro de cerca de 10 cm, e mais de 70 edifícios do bairro a nascente do centro, com um erro de cerca de 30 cm. Uma delas, o Edifício Gomes, é nova: os pisos de cima seguem a imagem que o construtor publicou. Os lados que não se veem da rua são estimados. |
+| Fachadas de 598 edifícios, no centro e a nascente dele | **Vistas uma a uma no Street View** e apontadas abertura a abertura: pisos e respetivas alturas, janelas, portas, montras, varandas e o tipo de guarda, molduras de granito, azulejos, cores, beirais, toldos, desgaste. Em cerca de 120 deles as fachadas foram medidas em imagens da rua e desenhadas peça a peça: as 24 casas dos dois lados da Praça da República, as 15 do lado nascente da Praça 5 de Outubro e o quarteirão da Rua 24 de Outubro em frente à câmara, com um erro de cerca de 10 cm, e mais de 70 edifícios do bairro a nascente do centro, com um erro de cerca de 30 cm. Uma delas, o Edifício Gomes, é nova: os pisos de cima seguem a imagem que o construtor publicou. Os lados que não se veem da rua são estimados. |
 | Fachadas dos outros edifícios | **Estimadas.** Fora do centro, as janelas, as varandas, as cores e os materiais são os habituais na região e não os de cada casa. No centro, os anexos, armazéns e casas que não se veem de nenhuma rua ficam com as paredes lisas, tal como duas casas que o Street View tem desfocadas. |
 | Biblioteca, câmara municipal, tribunal, solar de granito, igreja matriz, igreja velha, Casa do Conhecimento, academia de música, capelas de Santo António e do Senhor do Ribeiro, portal antigo, café e posto de turismo, posto de combustível, quartel dos bombeiros, os dois prédios em frente ao hospital, Praça do Município, avenida dos plátanos, jardim, monumentos e fontes; no Alívio, a igreja, a capela, o adro, a alameda e o parque | **Modelados um a um** a partir de imagens do Street View de 2024 e 2026. As alturas e os pormenores foram medidos à vista, com um erro de cerca de meio metro junto ao chão e de um ou dois metros nas torres. |
 | Obras de artistas vivos ou recentes: o relevo do tribunal, a estátua do Professor Machado Vilela, o monumento aos Lenços de Namorados, o casal em bronze, a boneca do parque infantil com as suas pinturas, a fonte de aço entrançado da rotunda, as lâminas de aço junto à escola secundária, o bombeiro, a imagem do nicho e as imagens de Nossa Senhora no Alívio | **De desenho próprio.** Estão no sítio certo, com o tamanho, o material e o tema dos verdadeiros, mas não são cópias. |
 | Ruas, caminhos, ribeiros, paragens de autocarro, nomes | **Do mapa.** OpenStreetMap. Os nomes das ruas foram comparados com a lista dos CTT e com as placas, e corrigidos em `data/names.txt`. A largura das ruas segue o tipo de rua, menos nas que foram medidas na fotografia aérea. |
 | Pavimento, passeios, lugares de estacionamento, muros, gradeamentos, sebes, portões e jardins | **Vistos em imagens ao nível da rua** em parte das ruas e colocados sobre a fotografia aérea. Nas outras seguem o que é habitual na região. Os cruzamentos do centro foram desenhados um a um sobre a fotografia aérea, e depois tudo o que há entre as ruas, quadrado a quadrado: quintais, pátios, acessos, anexos. Fora do centro, quase tudo isto é estimado. |
-| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2322 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
+| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2325 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
 | Campos e bosques à volta | **Da carta oficial** de uso do solo de 2025, que diz o que há em cada terreno: pinhal, eucaliptal, vinha, milho, prado. As 242 000 árvores são postas pelo programa. |
 | Materiais das paredes, dos telhados e do chão | **Digitalizações de materiais iguais**, com a cor de cada casa. Não são fotografias das próprias paredes. |
 | Carros, pessoas, candeeiros, bancos, plantas dos jardins privados | **Estimados.** É o programa que os coloca. Os carros não são de nenhuma marca e as pessoas não são ninguém em particular. |
@@ -492,6 +491,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/extent.cpp`, `src/ground.cpp`, `data/ground.bin` | O terreno medido por laser, os sítios onde um muro o corta e a passagem dele para as serras à volta; o chão debaixo do que foi construído |
 | `src/landuse.cpp`, `src/traced.cpp` | Põem no modelo a carta de uso do solo e o que foi traçado sobre a fotografia aérea |
 | `src/roads.cpp` | Ruas, passeios, lancis, marcas, passadeiras, pontes, água; o perfil de cada rua |
+| `src/aside.cpp`, `tools/gaps.py`, `data/gaps.bin` | Tiram das faixas o que lá não pode estar; o pavimento que vai até aos muros, conferido com a fotografia aérea |
 | `src/town.cpp`, `src/buildings.cpp` | Decidem o que é cada edifício; pavilhões, edifícios públicos e telhados |
 | `src/front.cpp`, `src/facade.h`, `src/yards.cpp` | Fachadas a partir dos apontamentos feitos na rua; muros, gradeamentos, sebes, portões e árvores talhadas |
 | `src/elevation.cpp`, `data/fronts.txt` | As fachadas das praças da República e 5 de Outubro, da Rua 24 de Outubro e do bairro a nascente do centro, peça a peça, a partir das suas medidas |
@@ -539,7 +539,8 @@ dados mantêm as licenças de quem os fez. [LICENSE-DATA.md](LICENSE-DATA.md) di
   Microsoft ML Buildings, também com a Open Database License.
 - Uso do solo: Carta de Uso e Ocupação do Solo de 2025, © [Direção-Geral do Território](https://www.dgterritorio.gov.pt),
   CC BY 4.0, recortada e simplificada. `data/traced.geojson` foi desenhado à vista sobre o ortofoto de 2025 da
-  mesma entidade, também CC BY 4.0. O ortofoto em si não está neste repositório.
+  mesma entidade, também CC BY 4.0, e o mesmo ortofoto em infravermelho disse em `data/gaps.bin` onde há verde junto aos muros. O
+  ortofoto em si não está neste repositório.
 - Terreno: Modelo Digital do Terreno do levantamento por laser (LiDAR) de Portugal continental, © [Direção-Geral do
   Território](https://cdd.dgterritorio.gov.pt), CC BY 4.0, lido nos mosaicos do [Mapterhorn](https://mapterhorn.com) e posto em grelha por
   `tools/make_ground.py`. As 787 altitudes com que é conferido foram lidas à vista em documentos públicos da
@@ -568,7 +569,7 @@ ponto de interesse.
 
 Vila Verde as a 3D model at real size: one unit in the program is one metre in the town.
 
-The model is a circle, 2.75 km around the library in every direction: 24 km² with 7,550 buildings and 189 km of streets. It takes in
+The model is a circle, 2.75 km around the library in every direction: 24 km² with 7,549 buildings and 189 km of streets. It takes in
 the whole town and parts of the parishes around it: Loureira, Turiz, Sabariz, Gême, Esqueiros, and Soutelo with the sanctuary of
 Nossa Senhora do Alívio. In the east it crosses the river Homem into the municipality of Amares. Around it, as far as 36 km, lie the
 hills and valleys, with their true relief and the colours of what is there. The ground of the circle was measured by laser from the air:
@@ -597,6 +598,18 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.8.2**, 30 December 2026
+
+- The streets are clear. On Praça 5 de Outubro trees stood in the middle of the street, and the same was to be seen elsewhere: 49 trees, lamps, signs and other things are off the carriageways, and parked cars stand in their bays. A program checked every street, and those that were crooked or too narrow were corrected with the aerial photo of 2025.
+- Between the pavement and the wall there is no more grass that does not exist. The paving goes up to the wall or the house, on 12,000 m² all over the model. The aerial photo in infrared, where plants shine, told where something really grows; there it stayed green.
+- Travessa do Chelo reaches from wall to wall. The yard at the end of Rua Fausto Feio is of asphalt, with the brown wall and the garden above it.
+- Water runs in the four fountains: the granite one and the iron one, that of the Autarca roundabout and that of the sanctuary of Alívio. The cross on the still water of the fountain on Praça da República was a mistake and is gone.
+- The trees with red leaves have a proper crown, and in the round bushes the smooth ball inside no longer shows.
+- It runs lighter and no longer gets stuck. On phones, each picture needs half as many orders to the graphics card. The ground that is walked on, the houses with most detail and the ways of the people in the streets are prepared in small pieces. In a test run through the centre, 3.8.1 got stuck for 13 pictures in 555, one of them for 0.8 seconds; now it does for none in 591.
+
+<details>
+<summary>The versions before</summary>
+
 **3.8.1**, 30 December 2026
 
 - If the phone or the computer takes the graphics away from the page, the model begins again by itself and goes back to the same place. Before, the picture went black, and the message that told why disappeared at once. If it does not come back, there is a button to reload.
@@ -609,9 +622,6 @@ library. Beside them you read how much is done and facts from the history of the
 - The heart of the fire station stands before the station, no longer over the street.
 - On phones, whose the maps are is shown for the first seconds and then under "More". That leaves the picture freer.
 
-<details>
-<summary>The versions before</summary>
-
 **3.8.0**, 30 December 2026
 
 - The panels inside the model now look like the start page: linen with a seam, red buttons and the same letters. At night the linen is a darker one, so that it does not glare.
@@ -620,16 +630,6 @@ library. Beside them you read how much is done and facts from the history of the
 - The minimap is held by an embroidery frame, with the streets in green thread and the river in blue, as on the handkerchief of the start page.
 - The hour is changed by pulling a button with four holes along a thread. On a phone you walk with a button like it.
 - By car, the speed is shown above the minimap.
-
-**3.7.0**, 30 December 2026
-
-- The `F` key takes off with the drone and `G` gets into the car. The same key brings you back to the ground. Before, `F` went through all three, and it was easy to end up in the car without wanting to.
-- With the drone, the height in metres is shown on the right, with the keys to go up (`Space`) and down (`C`). The arrows can be clicked too.
-- Choose the quality of the graphics: automatic, low, medium or high (`J` key). It changes while you walk, without loading again. On automatic, the program finds out what suits the computer.
-- The sound of the town, switched off at first (`O` key): wind and leaves, birds by the hour and the season, water, traffic and the cars that pass. Switched off, it costs nothing.
-- In the bar, "Settings" brings together what is chosen once: graphics, FPS limit, sound and full screen.
-- On a computer, everything nearby has its full detail as soon as the town appears, and what lies ahead gets it earlier. By mistake, the program had kept to the pace of phones there since 3.4.0.
-- The start page shows the version, the date of the last update and a link to [what changed](https://vilaverde3d.com/whats-new/).
 
 </details>
 <!-- end -->
@@ -717,15 +717,15 @@ add a place, copy an entry in `data/stories.json`, another in `web/pages/places.
 | Edge of the model | A circle, 2.75 km around the library, just wide enough to take in the sanctuary of Alívio. The centre, which was made house by house, is the "zona central" of the strategic programme for the urban renewal of Vila Verde, November 2022, read by eye from the council's map at 1:5,000. |
 | Ground of the circle | **Measured by laser from the air.** It comes from the LiDAR survey of the Direção-Geral do Território, which leaves only the bare earth, without houses or trees. The model has a point every 2.5 m up to 900 m from the library and every 5 m up to its edge. Within 400 m of the library, four in five of the places one sets foot on are within 10 cm of what the laser saw. Checked with 787 heights from a survey of the council at 1:1,000: half of them are met within 12 cm and nine in ten within 54 cm. The largest differences are where something has been built since. |
 | Hills around it | **Measured by satellites.** The European model EU-DEM of the Copernicus programme, with a point every 25 m, and further away data of NASA. |
-| Outlines and roofs of 1,469 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
+| Outlines and roofs of 1,468 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
 | Outlines of the other 6,081 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap. Their position is real. Height and roof are estimated. |
-| Fronts of 599 buildings, in the centre and east of it | **Looked at one by one in Street View** and noted opening by opening: floors and their heights, windows, doors, shop windows, balconies and the kind of railing, granite frames, tiles, colours, eaves, awnings, wear. The fronts of about 120 of them were measured on street pictures and drawn piece by piece: the 24 houses on both sides of Praça da República, the 15 on the east side of Praça 5 de Outubro and the block on Rua 24 de Outubro opposite the town hall, to about 10 cm, and more than 70 buildings of the quarter east of the centre, to about 30 cm. One of them, Edifício Gomes, is new: its upper storeys follow the picture that its builder published. Sides that cannot be seen from a street are estimated. |
+| Fronts of 598 buildings, in the centre and east of it | **Looked at one by one in Street View** and noted opening by opening: floors and their heights, windows, doors, shop windows, balconies and the kind of railing, granite frames, tiles, colours, eaves, awnings, wear. The fronts of about 120 of them were measured on street pictures and drawn piece by piece: the 24 houses on both sides of Praça da República, the 15 on the east side of Praça 5 de Outubro and the block on Rua 24 de Outubro opposite the town hall, to about 10 cm, and more than 70 buildings of the quarter east of the centre, to about 30 cm. One of them, Edifício Gomes, is new: its upper storeys follow the picture that its builder published. Sides that cannot be seen from a street are estimated. |
 | Fronts of the other buildings | **Estimated.** Outside the centre, the windows, balconies, colours and materials are those usual in the region, not those of each house. In the centre, the annexes, sheds and houses that no street has a view of keep plain walls, like two houses that are blurred in Street View. |
 | Library, town hall, court, granite manor, parish church, old church, House of Knowledge, music academy, chapels of Santo António and Senhor do Ribeiro, old gateway, café and tourist office, filling station, fire station, the two buildings opposite the hospital, Praça do Município, plane avenue, park, monuments and fountains; at Alívio the church, the chapel, the yard, the avenue and the park | **Modelled one by one** after Street View pictures of 2024 and 2026. Heights and details were measured by eye, good to about half a metre near the ground and one or two metres on the towers. |
 | Works of living or recent artists: the relief on the courthouse, the statue of Professor Machado Vilela, the memorial to the lovers' handkerchiefs, the bronze couple, the doll in the playground with her paintings, the woven steel fountain of the roundabout, the steel blades by the secondary school, the fireman, the picture in the shrine and the images of Our Lady at Alívio | **Of our own design.** They stand in the right place, with the size, material and subject of the real ones, but they are not copies. |
 | Streets, paths, streams, bus stops, names | **Mapped.** OpenStreetMap. The names of the streets were compared with the list of the postal service and with the name plates, and put right in `data/names.txt`. Street widths follow the type of street, except where they were measured on the aerial photo. |
 | Road surfaces, pavements, parking bays, walls, railings, hedges, gates and gardens | **Seen on street pictures** in part of the streets and placed on the aerial photo. In the others they follow what is usual in the region. The junctions of the centre were drawn one by one on the aerial photo, and then everything between the streets, square by square: gardens, yards, drives, annexes. Outside the centre nearly all of this is estimated. |
-| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,322 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
+| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,325 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
 | Fields and woods around | **From the official map** of land use of 2025, which tells what is on each piece of land: pines, eucalyptus, vines, maize, meadow. The 242,000 trees are placed by the program. |
 | Materials of walls, roofs and ground | **Scans of the same kind of material**, in the colour of each house. They are not photos of the walls themselves. |
 | Cars, people, lamps, benches, plants in private gardens | **Estimated.** The program places them. The cars are of no make and the people are nobody in particular. |
@@ -1009,6 +1009,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/extent.cpp`, `src/ground.cpp`, `data/ground.bin` | The ground measured by laser, the places where a wall cuts it, and how it passes into the hills around; the ground under what was built |
 | `src/landuse.cpp`, `src/traced.cpp` | Put the land-use map and what was traced on the aerial photo into the model |
 | `src/roads.cpp` | Streets, pavements, kerbs, markings, crossings, bridges, water; the profile of each street |
+| `src/aside.cpp`, `tools/gaps.py`, `data/gaps.bin` | Keep the carriageways free of what cannot stand there; the paving that goes up to the walls, checked with the aerial photo |
 | `src/town.cpp`, `src/buildings.cpp` | Decide what each building is; halls, public buildings and roofs |
 | `src/front.cpp`, `src/facade.h`, `src/yards.cpp` | House fronts from the notes taken in the street; walls, railings, hedges, gates and clipped trees |
 | `src/elevation.cpp`, `data/fronts.txt` | The fronts of Praça da República, Praça 5 de Outubro, Rua 24 de Outubro and the quarter east of the centre, piece by piece, from their measurements |
@@ -1056,7 +1057,8 @@ that list with `--licences`, and the browser version brings it along as `licence
   ML Buildings, also under the Open Database License.
 - Land use: Carta de Uso e Ocupação do Solo 2025, © [Direção-Geral do Território](https://www.dgterritorio.gov.pt), CC BY
   4.0, cut and simplified. `data/traced.geojson` was drawn by eye over the orthophoto of 2025 by the same
-  office, also CC BY 4.0. The photo itself is not in this repository.
+  office, also CC BY 4.0, and the same photo in infrared told for `data/gaps.bin` where green grows beside the walls. The photo itself
+  is not in this repository.
 - Ground: digital terrain model of the laser survey (LiDAR) of mainland Portugal, © [Direção-Geral do
   Território](https://cdd.dgterritorio.gov.pt), CC BY 4.0, read from the tiles of [Mapterhorn](https://mapterhorn.com) and put on a grid by
   `tools/make_ground.py`. The 787 heights it is checked with were read by eye from public documents of the

@@ -311,7 +311,7 @@ void fountain(const Site& s) {
                  return 1 - .06f * std::fabs(std::sin(a * 4 + up * 34)) - .05f * std::fabs(std::sin(a * 4 - up * 34));
              })
                     : std::function<float(float, float)>());
-    // the front: a tap over a half-round bowl
+    // the front: a tap over a half-round bowl, and the water that runs from it
     s.turned(.49f, 0,
              {{.03f, .9f},
               {.13f, .94f},
@@ -327,6 +327,14 @@ void fountain(const Site& s) {
     s.bar(s.P(.6f, 0, 1.71f), s.P(.61f, 0, 1.64f), .018f, .015f, 8, M_STEEL, bronze, true);
     s.bar(s.P(.55f, 0, 1.72f), s.P(.55f, 0, 1.77f), .01f, .01f, 6, M_STEEL, bronze);
     s.box(.555f, 0, .008f, .035f, 1.765f, 1.78f, M_STEEL, bronze);
+    {
+        Ring half;
+        for (int k = 0, n = s.fine ? 14 : 6; k <= n; k++)
+            half.push_back({.49f + .245f * std::sin(PI * float(k) / float(n)),
+                            -.245f * std::cos(PI * float(k) / float(n))});
+        s.pond(half, {.613f, 0}, 1.135f);
+        s.falls({.613f, 0, 1.645f}, {.06f, 0, -.35f}, 1.135f, .0105f);
+    }
     // the trough on its left, filled by a spout from that side
     const float x = .38f, y = -1.86f, a = 1.3f, b = .9f, w = .17f;
     auto frame = [&](float hx, float hy) {
@@ -349,8 +357,10 @@ void fountain(const Site& s) {
         s.m.quad(s.P(in[j].x, in[j].y, .81f), s.P(in[i].x, in[i].y, .81f), s.P(deep[i].x, deep[i].y, .4f),
                  s.P(deep[j].x, deep[j].y, .4f), M_GRANITE, wet.scale(.8f));
     }
-    s.loft(deep, .5f, deep, .56f, M_SOLAR, Color(34, 42, 36), true);
+    const float up = .59f, back = w + .06f * (.81f - up) / .41f;  // where the water stands, and how far it reaches
+    s.pond(frame(a - back, b - back), {.305f, -1.36f}, up);
     s.bar(s.P(.22f, -.66f, 1.28f), s.P(.28f, -.98f, 1.26f), .025f, .02f, 8, M_STEEL, bronze);
+    s.falls({.281f, -.985f, 1.258f}, {.065f, -1.02f, -.05f}, up, .016f);
     // two worn stones lie before it
     Rng g(77);
     for (vec2 p : {vec2(1.05f, .1f), vec2(.98f, .72f)}) {
@@ -385,6 +395,8 @@ void ironFountain(const Site& s) {
         s.turned(d * .34f, 0, {{.03f, .68f}, {.1f, .7f}, {.18f, .78f}, {.2f, .84f}, {.17f, .84f}, {.0f, .78f}},
                  s.fine ? 18 : 8, M_STEEL, iron);
         s.bar(s.P(d * .34f, 0, .7f), s.P(d * .3f, 0, .36f), .035f, .05f, 8, M_STEEL, iron);
+        s.pond(Site::round({d * .34f, 0}, .135f, s.fine ? 14 : 6), {d * .36f, 0}, .812f);
+        s.falls({d * .302f, 0, 1.205f}, {d * .19f, 0, -.2f}, .812f, .0085f);
     }
 }
 

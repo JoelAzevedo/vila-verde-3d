@@ -107,9 +107,7 @@ void Surround::build(const World& w, const float* tall, const float* wide, int s
         glBindTexture(GL_TEXTURE_2D_ARRAY, ground);
         glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, k, G, G, 1, GL_RED, GL_FLOAT, g.data());
     }
-    GLint old, vp[4];
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old);
-    glGetIntegerv(GL_VIEWPORT, vp);
+    const Easel old = drawnInto();
     {
         constexpr int F = LIGHT ? 512 : 2048;  // of the middle 1024 m
         Raster<float> f(F, 1024.f / F, 0);
@@ -142,7 +140,7 @@ void Surround::build(const World& w, const float* tall, const float* wide, int s
     bounce = texLayers(GL_TEXTURE_2D_ARRAY, m, G / 2, G / 2, LAYERS);
     glGenFramebuffers(LAYERS, fBounce);
     for (int k = 0; k < LAYERS; k++) {
-        glBindFramebuffer(GL_FRAMEBUFFER, fBounce[k]);
+        drawInto(fBounce[k]);
         glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, bounce, 0, k);
     }
     glGenVertexArrays(1, &vEmpty);
@@ -151,7 +149,7 @@ void Surround::build(const World& w, const float* tall, const float* wide, int s
     glDisable(GL_BLEND);
     GLuint f;
     glGenFramebuffers(1, &f);
-    glBindFramebuffer(GL_FRAMEBUFFER, f);
+    drawInto(f);
     pSeen.use();
     bindTex(0, GL_TEXTURE_3D, 0);
     pSeen.set("uTop", 1);
@@ -168,14 +166,13 @@ void Surround::build(const World& w, const float* tall, const float* wide, int s
                 glFramebufferTextureLayer(GL_FRAMEBUFFER, bufs[k], seen, 0, sheet * 8 + half * 4 + k);
             }
             glDrawBuffers(4, bufs);
-            glViewport(0, 0, n, n);
+            setView(0, 0, n, n);
             pSeen.set("uStorey", vec4{z[0], z[1], z[2], z[3]});
             glDrawArrays(GL_TRIANGLES, 0, 3);
         }
     }
-    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(old));
+    goBack(old);
     glDeleteFramebuffers(1, &f);
-    glViewport(vp[0], vp[1], vp[2], vp[3]);
     glBindVertexArray(0);
     last = {0, 0, 0};
 }
@@ -183,13 +180,11 @@ void Surround::build(const World& w, const float* tall, const float* wide, int s
 void Surround::light(vec3 sun, vec3 sunCol, vec3 skyE) {
     if (!seen || dot(sun, last) > .99999f) return;
     last = sun;
-    GLint old, vp[4];
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old);
-    glGetIntegerv(GL_VIEWPORT, vp);
+    const Easel old = drawnInto();
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_BLEND);
     glBindVertexArray(vEmpty);
-    glViewport(0, 0, SHEET_N / 4, SHEET_N / 4);
+    setView(0, 0, SHEET_N / 4, SHEET_N / 4);
     pBounce.use();
     bindTex(4, GL_TEXTURE_3D, seen);
     pBounce.set("uTop", 1);
@@ -200,7 +195,7 @@ void Surround::light(vec3 sun, vec3 sunCol, vec3 skyE) {
     pBounce.set("uSunCol", sunCol);
     pBounce.set("uSkyE", skyE);
     for (int k = 0; k < LAYERS; k++) {
-        glBindFramebuffer(GL_FRAMEBUFFER, fBounce[k]);
+        drawInto(fBounce[k]);
         bindTex(1, GL_TEXTURE_2D, top[k]);
         bindTex(2, GL_TEXTURE_2D, height[k]);
         bindTex(3, GL_TEXTURE_2D, albedo[k]);
@@ -210,8 +205,7 @@ void Surround::light(vec3 sun, vec3 sunCol, vec3 skyE) {
     }
     bindTex(0, GL_TEXTURE_2D_ARRAY, bounce);
     glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
-    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(old));
-    glViewport(vp[0], vp[1], vp[2], vp[3]);
+    goBack(old);
     glEnable(GL_DEPTH_TEST);
     glBindVertexArray(0);
 }

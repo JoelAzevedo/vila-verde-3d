@@ -147,6 +147,8 @@ struct Mesh {
         i.clear();
     }
     bool empty() const { return i.empty(); }
+    size_t most = 0;  // more corners than this are not wanted: whoever draws may stop, the mesh is thrown away; 0: all
+    bool full() const { return most && v.size() > most; }
     uint32_t vert(vec3 p, vec3 n, Mat m, float u, float w, Color c) {
         v.push_back({p, snorm(n.x), snorm(n.y), snorm(n.z), uint8_t(m), u, w, c});
         return uint32_t(v.size() - 1);

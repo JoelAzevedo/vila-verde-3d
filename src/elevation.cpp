@@ -231,7 +231,10 @@ public:
                 c = unite(c, {toPath(shape(gapOf(p), 0, 0))});
             }
         plane = 0;
-        for (auto& p : e.pieces) one(p), count++;
+        for (auto& p : e.pieces) {
+            if (m.full()) return;
+            one(p), count++;
+        }
     }
 
 private:
@@ -386,24 +389,51 @@ private:
                         w = std::min({l, r, (q.y - z0) / .5f, 1.f});
             return smoothst(0, 1, w);
         };
-        const uint32_t k = uint32_t(m.v.size());
-        for (int j = 0; j <= nz; j++)
-            for (int i = 0; i <= nu; i++) {
-                const vec2 q = at(i, j);
-                m.vert(P(q.x, q.y, o), N, f.mat, q.x * f.su, q.y * f.sv, dirty(c, q.x, q.y, fade(q)));
-            }
-        for (int j = 0; j < nz; j++)
-            for (int i = 0; i < nu; i++) {
-                bool free = true;
-                for (int e_ = 0; e_ < 5 && free; e_++) {
-                    const vec2 q = e_ < 4 ? at(i + (e_ & 1), j + (e_ >> 1)) : (at(i, j) + at(i + 1, j + 1)) / 2;
-                    for (auto& h : holes) free &= !inside(h.outer, q);
+        // Which points of a row lie in an opening: one asks where the row crosses its outline.
+        std::vector<float> x;
+        auto taken = [&](std::vector<char>& in, int n, float y, auto across) {
+            in.assign(size_t(n), 0);
+            for (auto& h : holes) {
+                x.clear();
+                for (size_t a = 0, b = h.outer.size() - 1; a < h.outer.size(); b = a++) {
+                    const vec2 A = h.outer[a], B = h.outer[b];
+                    if ((A.y > y) != (B.y > y)) x.push_back((B.x - A.x) * (y - A.y) / (B.y - A.y) + A.x);
                 }
-                if (!free) continue;
-                const uint32_t a = k + uint32_t(j * (nu + 1) + i), d = a + uint32_t(nu + 1);
-                m.tri(a, a + 1, d + 1);
-                m.tri(a, d + 1, d);
+                if (x.empty()) continue;
+                std::sort(x.begin(), x.end());
+                size_t k = 0;
+                for (int i = 0; i < n; i++) {
+                    while (k < x.size() && across(i) >= x[k]) k++;
+                    if ((x.size() - k) & 1) in[size_t(i)] = 1;
+                }
             }
+        };
+        const uint32_t NONE = ~0u;
+        std::vector<char> low, high, mid;
+        std::vector<uint32_t> below(size_t(nu) + 1, NONE), above;  // the corners of a row that a cell needs
+        auto corner = [&](std::vector<uint32_t>& row, int i, int j) {
+            uint32_t& c_ = row[size_t(i)];
+            if (c_ == NONE) {
+                const vec2 q = at(i, j);
+                c_ = m.vert(P(q.x, q.y, o), N, f.mat, q.x * f.su, q.y * f.sv, dirty(c, q.x, q.y, fade(q)));
+            }
+            return c_;
+        };
+        taken(low, nu + 1, z0, [&](int i) { return at(i, 0).x; });
+        for (int j = 0; j < nz && !m.full(); j++) {
+            taken(high, nu + 1, at(0, j + 1).y, [&](int i) { return at(i, 0).x; });
+            taken(mid, nu, ((at(0, j) + at(0, j + 1)) / 2).y, [&](int i) { return ((at(i, 0) + at(i + 1, 0)) / 2).x; });
+            above.assign(size_t(nu) + 1, NONE);
+            for (int i = 0; i < nu; i++) {
+                const size_t n = size_t(i);
+                if (low[n] || low[n + 1] || high[n] || high[n + 1] || mid[n]) continue;
+                const uint32_t a = corner(below, i, j), b = corner(below, i + 1, j), d = corner(above, i + 1, j + 1);
+                m.tri(a, b, d);
+                m.tri(a, d, corner(above, i, j + 1));
+            }
+            below.swap(above);
+            low.swap(high);
+        }
         grime.much = 0;
     }
 

@@ -1,5 +1,7 @@
 // Thin wrappers over OpenGL: shader programs, textures and off-screen pictures.
 #pragma once
+#include <cstring>
+
 #include "gl.h"
 #include "mesh.h"
 
@@ -19,13 +21,32 @@ public:
         if (!used) first();
         glUseProgram(id);
     }
-    GLint loc(const char* n) const;
-    void set(const char* n, int v) const { glUniform1i(loc(n), v); }
-    void set(const char* n, float v) const { glUniform1f(loc(n), v); }
-    void set(const char* n, vec2 v) const { glUniform2f(loc(n), v.x, v.y); }
-    void set(const char* n, vec3 v) const { glUniform3f(loc(n), v.x, v.y, v.z); }
-    void set(const char* n, vec4 v) const { glUniform4f(loc(n), v.x, v.y, v.z, v.w); }
-    void set(const char* n, const mat4& m) const { glUniformMatrix4fv(loc(n), 1, GL_FALSE, m.m); }
+    // Names are texts of the source: they are known by where they lie. A value that the program already has is not sent
+    // again; most of them stay the same for a whole picture or longer, and to a browser every call is a letter to
+    // another process.
+    GLint loc(const char* n) const {  // for whoever sends the value itself
+        Slot& s = slot(n);
+        s.size = 0;
+        return s.at;
+    }
+    void set(const char* n, int v) const {
+        if (const Slot& s = slot(n); s.news(&v, sizeof v)) glUniform1i(s.at, v);
+    }
+    void set(const char* n, float v) const {
+        if (const Slot& s = slot(n); s.news(&v, sizeof v)) glUniform1f(s.at, v);
+    }
+    void set(const char* n, vec2 v) const {
+        if (const Slot& s = slot(n); s.news(&v, sizeof v)) glUniform2f(s.at, v.x, v.y);
+    }
+    void set(const char* n, vec3 v) const {
+        if (const Slot& s = slot(n); s.news(&v, sizeof v)) glUniform3f(s.at, v.x, v.y, v.z);
+    }
+    void set(const char* n, vec4 v) const {
+        if (const Slot& s = slot(n); s.news(&v, sizeof v)) glUniform4f(s.at, v.x, v.y, v.z, v.w);
+    }
+    void set(const char* n, const mat4& m) const {
+        if (const Slot& s = slot(n); s.news(m.m, sizeof m.m)) glUniformMatrix4fv(s.at, 1, GL_FALSE, m.m);
+    }
 
     mutable bool wired = false;  // its pictures have been given their places
 
@@ -33,7 +54,23 @@ private:
     mutable bool used = false;
     void first() const;
     GLuint part[2] = {0, 0};
-    mutable std::unordered_map<std::string, GLint> cache;
+    struct Slot {
+        GLint at = -1;
+        mutable size_t size = 0;  // of what it was given last; 0 when that is not known
+        mutable char last[sizeof(mat4)];
+        bool news(const void* v, size_t n) const {
+            if (at < 0 || (n == size && !std::memcmp(v, last, n))) return false;
+            std::memcpy(last, v, size = n);
+            return true;
+        }
+    };
+    mutable std::unordered_map<std::string, Slot> slots;
+    mutable std::unordered_map<const char*, Slot*> known;
+    Slot& slot(const char* n) const {
+        const auto i = known.find(n);
+        return i != known.end() ? *i->second : seek(n);
+    }
+    Slot& seek(const char* n) const;
 };
 
 struct GpuMesh {
@@ -41,11 +78,28 @@ struct GpuMesh {
     GLsizei count = 0, glass = 0;  // corners; those of the glass stand behind the others
     uint64_t used = 0;
     size_t bytes = 0;
-    std::vector<Slice> in;  // its squares, where they are known
+    std::vector<Slice> in;    // its squares, where they are known
+    mutable uint8_t fed = 0;  // from what kind of list it is repeated, see instPointers() in renderer.cpp
 };
 GpuMesh makeMesh(const Mesh& m);
 GpuMesh makeMesh(MeshList& m);  // empties the list on the way
 void freeMesh(GpuMesh& g);
+// For what is sent anew with every picture. A buffer gets one of a few sizes, a little more than it needs: the graphics
+// of iPhones keep the old ones to use them again, but only for the very same size. When it was another one with every
+// picture, they ended the picture halfway every now and then to clear them away.
+constexpr size_t roomFor(size_t n) {
+    size_t p = 64;
+    while (p < n) p *= 2;
+    return p / 4 * 3 >= n ? p / 4 * 3 : p;
+}
+template <class T>
+void stream(GLuint buffer, std::vector<T>& v) {
+    const size_t n = v.size();
+    v.resize(roomFor(n));
+    glBindBuffer(GL_ARRAY_BUFFER, buffer);
+    glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(v.size() * sizeof(T)), v.data(), GL_STREAM_DRAW);
+    v.resize(n);
+}
 
 struct TexSpec {
     GLenum internal, format, type;
@@ -57,7 +111,21 @@ constexpr TexSpec HDR{GL_RGBA16F, GL_RGBA, GL_HALF_FLOAT}, RGBA8{GL_RGBA8, GL_RG
 void texParams(GLenum target, bool linear, bool mips, bool repeat, bool aniso = false);
 GLuint tex2D(const TexSpec& s, int w, int h, const void* data = nullptr, bool aniso = false);
 GLuint texLayers(GLenum target, const TexSpec& s, int w, int h, int layers);  // 2D array or 3D
-void bindTex(int unit, GLenum target, GLuint id);
+void bindTex(int unit, GLenum target, GLuint id);  // and what is done with textures next is done with this one
+void holdTex(int unit, GLenum target, GLuint id);  // for drawing only: nothing happens when it is there already
+void dropTex(GLuint& id);                          // frees it
+
+// Where one draws, and into what part of it. Whoever draws elsewhere for a while takes note of it and goes back there.
+// The program keeps it in mind itself: to ask the graphics card, a browser has to stop and wait for its other process.
+struct Easel {
+    GLuint frame = 0;
+    GLint x = 0, y = 0;
+    GLsizei w = 0, h = 0;
+};
+const Easel& drawnInto();
+void drawInto(GLuint frame);
+void setView(GLint x, GLint y, GLsizei w, GLsizei h);
+void goBack(Easel p);
 
 // A picture to draw into: up to three colour textures and a depth texture. Allocated again when the size changes.
 struct Target {
@@ -66,8 +134,8 @@ struct Target {
     bool size(int W, int H, const TexSpec& a, const TexSpec* b = nullptr, GLuint depthTex = 0, bool ownDepth = false,
               const TexSpec* c = nullptr);
     void bind() const {
-        glBindFramebuffer(GL_FRAMEBUFFER, fb);
-        glViewport(0, 0, w, h);
+        drawInto(fb);
+        setView(0, 0, w, h);
     }
     void free();
 };

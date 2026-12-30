@@ -180,6 +180,11 @@ void World::layPavements(const std::vector<float>& seen, const std::vector<uint8
                 if (a.x < hi.x + REACH && b.x > lo.x - REACH && a.y < hi.y + REACH && b.y > lo.y - REACH)
                     near.push_back(l);
             }
+            std::vector<const Road*> ways;  // streets of the map that run past
+            for (auto& r : roads)
+                if (drivable(r.cls) && !r.bridge && r.lo.x < hi.x + REACH + 6 && r.hi.x > lo.x - REACH - 6 &&
+                    r.lo.y < hi.y + REACH + 6 && r.hi.y > lo.y - REACH - 6)
+                    ways.push_back(&r);
             ter.each(lo - rim, hi + rim, [&](vec2 p, float& h) {
                 const size_t q = size_t(&h - ter.h.data());
                 const bool in = inside(d.r, p);
@@ -196,6 +201,15 @@ void World::layPavements(const std::vector<float>& seen, const std::vector<uint8
                         if (away >= best || length(b - a) < .02f) continue;
                         const vec2 at = mix(a, b, t), n = perpL(normalize(b - a)) * (signedArea(l->r) > 0 ? .9f : -.9f);
                         if (inside(l->r, at + n)) best = away, foot = at, lane = at + n;
+                    }
+                for (const Road* r : ways)
+                    for (size_t i = 0; i + 1 < r->v.size(); i++) {
+                        float t;
+                        const vec2 a = rv[size_t(r->v[i])].p, b = rv[size_t(r->v[i + 1])].p;
+                        const float away = distToSegment(p, a, b, &t) - r->hw;
+                        if (away >= best || away < -.5f || length(b - a) < .02f) continue;
+                        const vec2 mid = mix(a, b, t), n = normalize(p - mid);
+                        best = std::max(away, 0.f), foot = mid + n * r->hw, lane = mid + n * std::max(0.f, r->hw - .9f);
                     }
                 float kerb = 0;  // its height, from the points of the carriageway
                 if (best < REACH) {

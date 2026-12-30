@@ -36,7 +36,7 @@ if(MSVC)
   target_compile_definitions(vila_verde PRIVATE NOMINMAX _CRT_SECURE_NO_WARNINGS)
 endif()
 # The downloads carry the large files of data/ squeezed; without Python they travel as they are.
-set(VV_SQUEEZED vila_verde.osm ground.bin relief_near.asc relief_mid.asc relief_far.asc buildings.geojson landuse.geojson traced.geojson people.bin driver.bin figures.bin)
+set(VV_SQUEEZED vila_verde.osm ground.bin gaps.bin relief_near.asc relief_mid.asc relief_far.asc buildings.geojson landuse.geojson traced.geojson people.bin driver.bin figures.bin)
 find_package(Python3 QUIET COMPONENTS Interpreter)
 if(NOT Python3_Interpreter_FOUND)
   set(VV_SQUEEZED "")

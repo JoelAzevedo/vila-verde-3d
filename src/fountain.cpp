@@ -134,20 +134,23 @@ void wovenFountain(const Site& s) {
               {4.52f, .92f},
               {4.5f, .5f}},
              n, M_GRANITE, STONE);
-    const uint32_t k = m.vert(s.P(0, 0, WATER), {0, 1, 0}, M_WATER, 0, 0, Color(70, 82, 74));
-    for (int j = 0; j <= n; j++) {
-        const float a = 2 * PI * float(j) / float(n), x = 4.51f * std::cos(a), y = 4.51f * std::sin(a);
-        m.vert(s.P(x, y, WATER), {0, 1, 0}, M_WATER, x, y, Color(70, 82, 74));
-    }
-    for (uint32_t j = 0; j < uint32_t(n); j++) m.tri(k, k + 1 + j, k + 2 + j);
     for (int j = 0; j < POSTS; j++) post(s, j);
     bands(s);
+    Poly basin{Site::round({}, 4.51f, n), {}};
+    const Color green(70, 82, 74);
     for (int j = 0; j < 18; j++) {  // the jets: thin pipes that stand in the water
         const float a = 2 * PI * (float(j) + .3f) / 18, r = j % 3 ? 3.85f : 2.9f;
         const vec2 p(r * std::cos(a), r * std::sin(a));
         if (std::fabs(p.x) < .6f) continue;
         s.bar(s.P(p.x, p.y, .5f), s.P(p.x, p.y, 1.34f), .014f, .014f, s.fine ? 7 : 4, M_STEEL, PIPE, true);
+        const vec2 to = p * (-1 / r);  // it leaps up and comes down a step nearer to the middle
+        s.falls({p.x, p.y, 1.345f}, {to.x * .55f, to.y * .55f, 2.9f}, WATER, .011f);
+        const vec2 in = p + to * (.55f * (2.9f + std::sqrt(2.9f * 2.9f + 19.62f * (1.345f - WATER))) / 9.81f);
+        Ring disc = Site::round(in, .58f, s.fine ? 18 : 8);
+        s.pond(Poly{disc, {}}, in, WATER, green, true);
+        basin.holes.emplace_back(disc.rbegin(), disc.rend());
     }
+    s.pond(basin, {40, 40}, WATER, green);
 }
 
 }  // namespace vv

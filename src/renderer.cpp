@@ -87,11 +87,10 @@ bool Renderer::init(std::string& err) {
         glGenerateMipmap(GL_TEXTURE_CUBE_MAP);
         dCube = tex2D(DEPTH, q.cube, q.cube);
         glGenFramebuffers(1, &fCube);
-        GLint old;
-        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old);
-        glBindFramebuffer(GL_FRAMEBUFFER, fCube);
+        const GLuint old = drawnInto().frame;
+        drawInto(fCube);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, dCube, 0);
-        glBindFramebuffer(GL_FRAMEBUFFER, GLuint(old));
+        drawInto(old);
     }
     glGenVertexArrays(1, &gUi.vao);
     glBindVertexArray(gUi.vao);
@@ -207,9 +206,7 @@ float Renderer::changeStep() {
     using Clock = std::chrono::steady_clock;
     const auto began = Clock::now();
     Renderer& r = *heir;
-    GLint fb, vp[4];
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fb);
-    glGetIntegerv(GL_VIEWPORT, vp);
+    const Easel old = drawnInto();
     std::string err;
     bool well = true, ready = false;
     if (!r.vEmpty) well = r.init(err);
@@ -220,8 +217,7 @@ float Renderer::changeStep() {
             r.textureStep();
     } else if (r.programsLeft()) well = r.finishPrograms(err) >= 0;
     else ready = !r.textureStep();  // pictures of the trees, then the clouds bit by bit
-    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(fb));
-    glViewport(vp[0], vp[1], vp[2], vp[3]);
+    goBack(old);
     glBindVertexArray(0);
     if (!well) logf("%s\n", err.c_str());
     else if (ready) take(r);
@@ -256,7 +252,7 @@ void Renderer::drop() {
     post.drop();
     for (GLuint* t : {&tAlb, &tNrm, &tLeaf, &tLeafN, &tNoise, &tMini[0], &tImpA, &tImpN, &tShadow, &tCube, &dCube,
                       &tFolk, &tFolkN, &tArms, &tArmsN, &text.atlas})
-        glDeleteTextures(1, t), *t = 0;
+        dropTex(*t);
     for (GLuint* f : {&fShadow, &fCube}) glDeleteFramebuffers(1, f), *f = 0;
     glDeleteSamplers(1, &plainRead);
     for (Prop& p : props) {
@@ -445,34 +441,34 @@ enum {
     T_FOLKN
 };
 void Renderer::bindTextures() const {
-    bindTex(T_ALB, GL_TEXTURE_2D_ARRAY, tAlb);
-    bindTex(T_NRM, GL_TEXTURE_2D_ARRAY, tNrm);
-    bindTex(T_LEAF, GL_TEXTURE_2D_ARRAY, tLeaf);
-    bindTex(T_LEAFN, GL_TEXTURE_2D_ARRAY, tLeafN);
-    bindTex(T_SHADOW, GL_TEXTURE_2D_ARRAY, tShadow);
-    bindTex(T_NOISE, GL_TEXTURE_2D, tNoise);
-    bindTex(T_LAMPS, GL_TEXTURE_2D, tLamps ? tLamps : tNoise);
-    bindTex(T_FAR, GL_TEXTURE_2D_ARRAY, tFar ? tFar : tAlb);
-    bindTex(T_AUX, GL_TEXTURE_2D_ARRAY, tAux ? tAux : tLeaf);
-    bindTex(T_GROUND, GL_TEXTURE_2D_ARRAY, tGround ? tGround : tLeaf);
-    bindTex(T_CLASS, GL_TEXTURE_2D_ARRAY, tClass ? tClass : tLeaf);
-    bindTex(T_IMPA, GL_TEXTURE_2D_ARRAY, tImpA ? tImpA : tLeaf);
-    bindTex(T_IMPN, GL_TEXTURE_2D_ARRAY, tImpN ? tImpN : tLeaf);
-    bindTex(T_FONT, GL_TEXTURE_2D, text.atlas);
-    bindTex(T_MINI, GL_TEXTURE_2D, tMini[tMini[1] ? ui.whole : 0]);
-    bindTex(T_HGT, GL_TEXTURE_2D, tHgt ? tHgt : tNoise);
-    bindTex(T_SHADOWZ, GL_TEXTURE_2D_ARRAY, tShadow);
+    holdTex(T_ALB, GL_TEXTURE_2D_ARRAY, tAlb);
+    holdTex(T_NRM, GL_TEXTURE_2D_ARRAY, tNrm);
+    holdTex(T_LEAF, GL_TEXTURE_2D_ARRAY, tLeaf);
+    holdTex(T_LEAFN, GL_TEXTURE_2D_ARRAY, tLeafN);
+    holdTex(T_SHADOW, GL_TEXTURE_2D_ARRAY, tShadow);
+    holdTex(T_NOISE, GL_TEXTURE_2D, tNoise);
+    holdTex(T_LAMPS, GL_TEXTURE_2D, tLamps ? tLamps : tNoise);
+    holdTex(T_FAR, GL_TEXTURE_2D_ARRAY, tFar ? tFar : tAlb);
+    holdTex(T_AUX, GL_TEXTURE_2D_ARRAY, tAux ? tAux : tLeaf);
+    holdTex(T_GROUND, GL_TEXTURE_2D_ARRAY, tGround ? tGround : tLeaf);
+    holdTex(T_CLASS, GL_TEXTURE_2D_ARRAY, tClass ? tClass : tLeaf);
+    holdTex(T_IMPA, GL_TEXTURE_2D_ARRAY, tImpA ? tImpA : tLeaf);
+    holdTex(T_IMPN, GL_TEXTURE_2D_ARRAY, tImpN ? tImpN : tLeaf);
+    holdTex(T_FONT, GL_TEXTURE_2D, text.atlas);
+    holdTex(T_MINI, GL_TEXTURE_2D, tMini[tMini[1] ? ui.whole : 0]);
+    holdTex(T_HGT, GL_TEXTURE_2D, tHgt ? tHgt : tNoise);
+    holdTex(T_SHADOWZ, GL_TEXTURE_2D_ARRAY, tShadow);
     glBindSampler(T_SHADOWZ, plainRead);
-    bindTex(T_ENV, GL_TEXTURE_2D, sky.env ? sky.env : tNoise);
-    bindTex(T_CUBE, GL_TEXTURE_CUBE_MAP, tCube);
-    bindTex(T_SEEN, GL_TEXTURE_3D, surround.seen);
-    bindTex(T_BOUNCE, GL_TEXTURE_2D_ARRAY, surround.bounce ? surround.bounce : tLeaf);
-    bindTex(T_CLOUD, GL_TEXTURE_2D, sky.shadow ? sky.shadow : tNoise);
-    bindTex(T_GNDH, GL_TEXTURE_2D_ARRAY, surround.ground ? surround.ground : tLeaf);
-    bindTex(T_TOWN, GL_TEXTURE_2D, surround.town ? surround.town : tNoise);
-    bindTex(T_MOVES, GL_TEXTURE_2D, tMoves ? tMoves : tNoise);
-    bindTex(T_FOLK, GL_TEXTURE_2D_ARRAY, tFolk);
-    bindTex(T_FOLKN, GL_TEXTURE_2D_ARRAY, tFolkN ? tFolkN : tLeafN);
+    holdTex(T_ENV, GL_TEXTURE_2D, sky.env ? sky.env : tNoise);
+    holdTex(T_CUBE, GL_TEXTURE_CUBE_MAP, tCube);
+    holdTex(T_SEEN, GL_TEXTURE_3D, surround.seen);
+    holdTex(T_BOUNCE, GL_TEXTURE_2D_ARRAY, surround.bounce ? surround.bounce : tLeaf);
+    holdTex(T_CLOUD, GL_TEXTURE_2D, sky.shadow ? sky.shadow : tNoise);
+    holdTex(T_GNDH, GL_TEXTURE_2D_ARRAY, surround.ground ? surround.ground : tLeaf);
+    holdTex(T_TOWN, GL_TEXTURE_2D, surround.town ? surround.town : tNoise);
+    holdTex(T_MOVES, GL_TEXTURE_2D, tMoves ? tMoves : tNoise);
+    holdTex(T_FOLK, GL_TEXTURE_2D_ARRAY, tFolk);
+    holdTex(T_FOLKN, GL_TEXTURE_2D_ARRAY, tFolkN ? tFolkN : tLeafN);
 }
 static void samplers(const Program& p) {  // a program remembers them
     if (std::exchange(p.wired, true)) return;
@@ -502,14 +498,13 @@ void Renderer::bakeImpostors() {
     glActiveTexture(GL_TEXTURE0);
     tImpA = texLayers(GL_TEXTURE_2D_ARRAY, s, n, n, I_TREES * F);
     tImpN = texLayers(GL_TEXTURE_2D_ARRAY, s, n, n, I_TREES * F);
-    GLint old;
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old);
+    const GLuint old = drawnInto().frame;
     GLuint fb, rb;
     glGenFramebuffers(1, &fb);
     glGenRenderbuffers(1, &rb);
     glBindRenderbuffer(GL_RENDERBUFFER, rb);
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, n, n);
-    glBindFramebuffer(GL_FRAMEBUFFER, fb);
+    drawInto(fb);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rb);
     const GLenum bufs[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
     glDisable(GL_CULL_FACE);
@@ -527,7 +522,7 @@ void Renderer::bakeImpostors() {
             for (int k = 0; k < 2; k++)
                 glFramebufferTextureLayer(GL_FRAMEBUFFER, bufs[k], k ? tImpN : tImpA, 0, t * F + f);
             glDrawBuffers(2, bufs);
-            glViewport(0, 0, n, n);
+            setView(0, 0, n, n);
             const float c0[4] = {.2f, .26f, .12f, 0}, c1[4] = {.5f, .8f, .8f, 0}, d = 1;
             glClearBufferfv(GL_COLOR, 0, c0);
             glClearBufferfv(GL_COLOR, 1, c1);
@@ -551,7 +546,7 @@ void Renderer::bakeImpostors() {
             glBindVertexArray(props[t].lod[1].vao);
             glDrawElements(GL_TRIANGLES, props[t].lod[1].count, GL_UNSIGNED_INT, nullptr);
         }
-    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(old));
+    drawInto(old);
     glDeleteFramebuffers(1, &fb);
     glDeleteRenderbuffers(1, &rb);
     for (GLuint t : {tImpA, tImpN}) {
@@ -877,7 +872,7 @@ void Renderer::layGround(World& w) {
     glBindTexture(GL_TEXTURE_2D_ARRAY, tGround);
     glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
     tHgt = tex2D({GL_RG8, GL_RG, GL_UNSIGNED_BYTE, false}, Terrain::N, Terrain::N, w.heights.data());
-    glDeleteTextures(1, &tMini[0]);
+    dropTex(tMini[0]);
     TexSpec small = RGBA8;
     small.mips = true;
     for (size_t k = 0; k < 2; k++) tMini[k] = tex2D(small, w.minis[k].n, w.minis[k].n, w.minis[k].rgba.data(), true);
@@ -989,17 +984,27 @@ void Renderer::common(const Program& p, const mat4& vp, vec3 eye, const Env& e, 
     glUniform3fv(p.loc("uTexAvg"), TEX_LAYERS, &texAvg[0].x);
 }
 static_assert(sizeof(Mover) == 48 && sizeof(Inst) == 32);
-static void instPointers(GLuint buf, uint32_t first, size_t each = sizeof(Inst)) {
+// Where to repeat the shape that is bound now: the things of a list from the `first` on. The shape remembers in `fed`
+// from what kind of list it has been fed, for only the places of the list change.
+enum Fed : uint8_t { FED_THINGS = 1, FED_MOVERS, FED_FOLK };
+static void instPointers(uint8_t& fed, GLuint buf, uint32_t first, size_t each = sizeof(Inst)) {
+    const Fed now = each > sizeof(Inst) ? FED_MOVERS : FED_THINGS;
+    const GLuint last = now == FED_MOVERS ? 7 : 6;
+    const bool fresh = std::exchange(fed, now) != now;
     glBindBuffer(GL_ARRAY_BUFFER, buf);
-    for (GLuint a = 5; a <= (each > sizeof(Inst) ? 7 : 6); a++) {
-        glEnableVertexAttribArray(a);
+    for (GLuint a = 5; a <= last; a++) {
         glVertexAttribPointer(a, 4, GL_FLOAT, GL_FALSE, GLsizei(each), (void*)(size_t(first) * each + (a - 5) * 16));
+        if (!fresh) continue;
+        glEnableVertexAttribArray(a);
         glVertexAttribDivisor(a, 1);
     }
-    if (each == sizeof(Inst)) {
-        glDisableVertexAttribArray(7);
-        glVertexAttrib4f(7, 0, 0, 0, 1e9f);  // it does not move
-    }
+    if (now == FED_MOVERS) return;
+    if (fresh) glDisableVertexAttribArray(7);
+#ifdef __EMSCRIPTEN__
+    static bool told = false;  // a browser keeps it; elsewhere it is lost when a list has been drawn from
+    if (std::exchange(told, true)) return;
+#endif
+    glVertexAttrib4f(7, 0, 0, 0, 1e9f);  // it does not move
 }
 
 // The axles, for the wheels, and what the dials show in the car of whoever drives; nobody can read them in the others.
@@ -1102,8 +1107,7 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
     picked.near = put(pictures);
     picked.far = far_.r;
     if (all.empty()) return;
-    glBindBuffer(GL_ARRAY_BUFFER, bPick);
-    glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(all.size() * sizeof(Inst)), all.data(), GL_STREAM_DRAW);
+    stream(bPick, all);
 }
 void Renderer::instances(const Program& p, bool shadow, int kinds) {
     p.set("uLod", vec2(0, 1e9f));
@@ -1117,7 +1121,7 @@ void Renderer::instances(const Program& p, bool shadow, int kinds) {
             p.set("uKind", car ? 1 : t == I_VINE || t == I_HEDGE ? 2 : tree ? 3 : 0);
             p.set("uSway", tree && l < 2 && !shadow ? 1.f : 0.f);
             glBindVertexArray(g.vao);
-            instPointers(bPick, x.first);
+            instPointers(g.fed, bPick, x.first);
             glDrawElementsInstanced(GL_TRIANGLES, g.count, GL_UNSIGNED_INT, nullptr, GLsizei(x.count));
             drawn++;
             trisDrawn += size_t(g.count) / 3 * x.count;
@@ -1131,7 +1135,7 @@ void Renderer::impostors(const Program& p) {
     glBindVertexArray(vEmpty);
     auto draw = [&](GLuint from, const Range& x) {
         if (!x.count) return;
-        instPointers(from, x.first);
+        instPointers(fedEmpty, from, x.first);
         glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, GLsizei(x.count));
         drawn++;
         trisDrawn += 2 * x.count;
@@ -1186,8 +1190,7 @@ void Renderer::lawn(const World& w, const Camera& c, const Planes& pl, const Vie
                 tiles.push_back({float((i0 + i) * 8), float((j0 + j) * 8)});
             }
         if (tiles.empty()) continue;
-        glBindBuffer(GL_ARRAY_BUFFER, bTile);
-        glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(tiles.size() * sizeof(vec2)), tiles.data(), GL_STREAM_DRAW);
+        stream(bTile, tiles);
         glEnableVertexAttribArray(5);
         glVertexAttribPointer(5, 2, GL_FLOAT, GL_FALSE, sizeof(vec2), nullptr);
         glVertexAttribDivisor(5, 1);
@@ -1314,9 +1317,7 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
     float r = 27;
     while (r < h * 1.5f) r *= 1.6f;
     const mat4 V = lookDir({0, 0, 0}, -L, up);
-    GLint old, vp[4];
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old);
-    glGetIntegerv(GL_VIEWPORT, vp);
+    const Easel old = drawnInto();
     int budget = all ? 4 : 2;
     bool begun = false;
     // A phone has only one square less: drawing the third again and again while somebody walks took it too long.
@@ -1349,8 +1350,8 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
         s.sun = L;
         if (!begun) {
             begun = true;
-            glBindFramebuffer(GL_FRAMEBUFFER, fShadow);
-            glViewport(0, 0, q.shadow, q.shadow);
+            drawInto(fShadow);
+            setView(0, 0, q.shadow, q.shadow);
             glEnable(GL_DEPTH_TEST);
             glDepthMask(GL_TRUE);
             glDisable(GL_BLEND);
@@ -1421,8 +1422,7 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
     }
     if (!begun) return;
     glDisable(GL_POLYGON_OFFSET_FILL);
-    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(old));
-    glViewport(vp[0], vp[1], vp[2], vp[3]);
+    goBack(old);
     bindTex(T_SHADOW, GL_TEXTURE_2D_ARRAY, tShadow);
     bindTex(T_SHADOWZ, GL_TEXTURE_2D_ARRAY, tShadow);
 }
@@ -1496,10 +1496,7 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
             near |= l == 4 && r.count > 0;
         }
     }
-    if (!v.empty()) {
-        glBindBuffer(GL_ARRAY_BUFFER, bMove);
-        glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(v.size() * sizeof(Mover)), v.data(), GL_STREAM_DRAW);
-    }
+    if (!v.empty()) stream(bMove, v);
     if (night > .02f && q.level > 0) {  // the nearest cars light up the road ahead
         std::vector<std::pair<float, const Mover*>> lit;
         for (auto& t : traffic.cars)
@@ -1566,11 +1563,9 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
     const mat4 V = lookDir({0, 0, 0}, -L, up);
     const vec4 m = V.mul(at);
     shM[4] = ortho(m.x - rad, m.x + rad, m.y - rad, m.y + rad, -m.z - 90, -m.z + 90) * V;
-    GLint old, vp[4];
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old);
-    glGetIntegerv(GL_VIEWPORT, vp);
-    glBindFramebuffer(GL_FRAMEBUFFER, fShadow);
-    glViewport(0, 0, q.shadow, q.shadow);
+    const Easel old = drawnInto();
+    drawInto(fShadow);
+    setView(0, 0, q.shadow, q.shadow);
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
@@ -1591,8 +1586,7 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
     samplers(pFolkDark);
     pFolkDark.set("uVP", shM[4]);
     person(pFolkDark, true);
-    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(old));
-    glViewport(vp[0], vp[1], vp[2], vp[3]);
+    goBack(old);
     bindTex(T_SHADOW, GL_TEXTURE_2D_ARRAY, tShadow);
     bindTex(T_SHADOWZ, GL_TEXTURE_2D_ARRAY, tShadow);
     moving = 1;
@@ -1659,8 +1653,7 @@ void Renderer::crowd(const Camera& c, vec3 shadowAt, float shadowReach) {
     own = {uint32_t(all.size()), uint32_t(self.size())};
     all.insert(all.end(), self.begin(), self.end());
     if (all.empty()) return;
-    glBindBuffer(GL_ARRAY_BUFFER, bFolk);
-    glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(all.size() * sizeof(FolkInst)), all.data(), GL_STREAM_DRAW);
+    stream(bFolk, all);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tMoves);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, BONES * 3, row, GL_RGBA, GL_FLOAT, bones.data());
@@ -1686,9 +1679,11 @@ void Renderer::person(const Program& p, bool shadow) {
         glBindBuffer(GL_ARRAY_BUFFER, bFolk);
         const GLsizei each = sizeof(FolkInst);
         const size_t first = size_t(r.first) * sizeof(FolkInst);
+        const bool fresh = std::exchange(g.fed, FED_FOLK) != FED_FOLK;
         auto point = [&](GLuint a, GLenum type, GLboolean norm, size_t at) {
-            glEnableVertexAttribArray(a);
             glVertexAttribPointer(a, 4, type, norm, each, (void*)(first + at));
+            if (!fresh) return;
+            glEnableVertexAttribArray(a);
             glVertexAttribDivisor(a, 1);
         };
         for (GLuint k = 0; k < 3; k++) point(5 + k, GL_FLOAT, GL_FALSE, k * 16);
@@ -1803,7 +1798,7 @@ void Renderer::movers(const Program& p, bool shadow) {
             const Range& r = shadow ? shade[t] : moved[t][l];
             if (!g.vao || !r.count) continue;
             glBindVertexArray(g.vao);
-            instPointers(bMove, r.first, sizeof(Mover));
+            instPointers(g.fed, bMove, r.first, sizeof(Mover));
             glDrawElementsInstanced(GL_TRIANGLES, g.count, GL_UNSIGNED_INT, nullptr, GLsizei(r.count));
             drawn++;
             trisDrawn += size_t(g.count) / 3 * r.count;
@@ -1840,7 +1835,7 @@ void Renderer::panes(const World& w, const Camera& c, const Env& e, const View& 
         if (!g.vao || (!parked.count && !driven.count)) continue;
         glBindVertexArray(g.vao);
         auto draw = [&](GLuint from, const Range& x) {
-            instPointers(from, x.first, from == bMove ? sizeof(Mover) : sizeof(Inst));
+            instPointers(g.fed, from, x.first, from == bMove ? sizeof(Mover) : sizeof(Inst));
             glDrawElementsInstanced(GL_TRIANGLES, g.count, GL_UNSIGNED_INT, nullptr, GLsizei(x.count));
             drawn++;
         };
@@ -1857,9 +1852,7 @@ void Renderer::mirror(const World& w, const Camera& c, const Env& e, float time,
     if (all) cubeDone = 0;
     static const vec3 F[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}},
                       U[6] = {{0, -1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}, {0, -1, 0}};
-    GLint old, vp[4];
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old);
-    glGetIntegerv(GL_VIEWPORT, vp);
+    const Easel old = drawnInto();
     for (int n = all ? 6 : 1; n > 0; n--) {
         const int k = cubeSide;
         cubeSide = (cubeSide + 1) % 6;
@@ -1868,11 +1861,11 @@ void Renderer::mirror(const World& w, const Camera& c, const Env& e, float time,
             cubeSun = light.dir;
         }
         const mat4 VP = perspective(PI / 2, 1, .4f, 6000) * lookDir(c.eye, F[k], U[k]);
-        glBindFramebuffer(GL_FRAMEBUFFER, fCube);
+        drawInto(fCube);
         bindTex(T_CUBE, GL_TEXTURE_CUBE_MAP, 0);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GLenum(GL_TEXTURE_CUBE_MAP_POSITIVE_X + k), tCube,
                                0);
-        glViewport(0, 0, q.cube, q.cube);
+        setView(0, 0, q.cube, q.cube);
         glEnable(GL_DEPTH_TEST);
         glDepthMask(GL_TRUE);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -1909,8 +1902,7 @@ void Renderer::mirror(const World& w, const Camera& c, const Env& e, float time,
         cubeDone++;
         bindTextures();
     }
-    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(old));
-    glViewport(vp[0], vp[1], vp[2], vp[3]);
+    goBack(old);
     bindTex(T_CUBE, GL_TEXTURE_CUBE_MAP, tCube);
     glGenerateMipmap(GL_TEXTURE_CUBE_MAP);
 }
@@ -2093,7 +2085,7 @@ void Renderer::veils(const World& w, const Camera& c, const Env& e, const View& 
             for (auto& k : w.chunks)
                 if (k.used && pl.sees(cLo(k), cHi(k))) r.add(k.inst[size_t(t)]);
             for (auto& x : r.r) {
-                instPointers(bInst, x.first);
+                instPointers(fedEmpty, bInst, x.first);
                 glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, GLsizei(x.count));
             }
         }
@@ -2109,7 +2101,7 @@ void Renderer::veils(const World& w, const Camera& c, const Env& e, const View& 
                 pGlow.set("uSize", k < 2 ? .85f : .42f);
                 pGlow.set("uBeam", k < 2 ? 1.f : -1.f);
                 pGlow.set("uGlow", k < 2 ? vec3(1.5f, 1.4f, 1.15f) : vec3(1.1f, .05f, .03f));
-                instPointers(bMove, all.first, sizeof(Mover));
+                instPointers(fedEmpty, bMove, all.first, sizeof(Mover));
                 glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, GLsizei(all.count));
             }
     }
@@ -2140,8 +2132,7 @@ void Renderer::draw(const World& w, const Camera& c, const Env& e, int outW, int
     const float share = offline ? 1.f : sharp;
     const int W = std::max(1, int(std::lround(float(outW) * share))),
               H = std::max(1, int(std::lround(float(outH) * share)));
-    GLint out;
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &out);
+    const GLuint out = drawnInto().frame;
     if (warm < 99) {
         static const char* const PART[] = {"sky", "shadows", "houses", "things", "ground", "air", "finish"};
         if (++warm > 8) warm = 99;
@@ -2166,7 +2157,7 @@ void Renderer::draw(const World& w, const Camera& c, const Env& e, int outW, int
     if (!offline || first) surround.light(light.dir, light.colour, sky.air.skyE);
     auto enough = [&](int k) {  // while the first pictures are put together
         if (warm > k) return false;
-        glBindFramebuffer(GL_FRAMEBUFFER, GLuint(out));
+        drawInto(out);
         settle();
         return true;
     };
@@ -2226,7 +2217,7 @@ void Renderer::draw(const World& w, const Camera& c, const Env& e, int outW, int
     if (enough(5)) return;
     if (post.plain) {
         veils(w, c, e, v, H, time, h);
-        if (!enough(6)) post.show(s, GLuint(out), outW, outH, night);
+        if (!enough(6)) post.show(s, out, outW, outH, night);
         was = v.plain;
         timeWas = time;
         return bindTextures();
@@ -2237,7 +2228,7 @@ void Renderer::draw(const World& w, const Camera& c, const Env& e, int outW, int
     veils(w, c, e, v, H, time, h);
     if (enough(6)) return;
     part(P_FINISH);
-    post.finish(v, s, GLuint(out), outW, outH, dt, offline, night, number);
+    post.finish(v, s, out, outW, outH, dt, offline, night, number);
     was = v.plain;
     timeWas = time;
     bindTextures();
@@ -2319,8 +2310,7 @@ void Renderer::flushUi(int W, int H) {
     pUi.set("uMini", int(T_MINI));
     pUi.set("uRes", vec2(float(W), float(H)));
     glBindVertexArray(gUi.vao);
-    glBindBuffer(GL_ARRAY_BUFFER, gUi.vbo);
-    glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(ui.v.size() * sizeof(UiVertex)), ui.v.data(), GL_STREAM_DRAW);
+    stream(gUi.vbo, ui.v);
     size_t from = 0;
     for (size_t i = 0; i <= ui.changes.size(); i++) {
         const size_t to = i < ui.changes.size() ? ui.changes[i].from : ui.v.size();

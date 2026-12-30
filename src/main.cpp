@@ -1636,8 +1636,8 @@ struct App {
     std::thread builder;
     bool lightingShown = false;
     void drawStart() {
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        glViewport(0, 0, fbW, fbH);
+        drawInto(0);
+        setView(0, 0, fbW, fbH);
         glClearColor(.075f, .1f, .105f, 1);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         const float W = float(fbW), H = float(fbH);
@@ -1761,7 +1761,7 @@ struct App {
         if (held) mouse = vec2(float(fbW), float(fbH)) / 2;
         move(dt);
         atTheEnd();
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        drawInto(0);
         const float jump = std::fabs(env.hours - drawnHours);
         if (std::min(jump, 24 - jump) > .9f) r.restart();  // nothing of the old light may linger in the new picture
         drawnHours = env.hours;
@@ -1985,11 +1985,11 @@ struct App {
             glGenFramebuffers(2, fb);
             glGenRenderbuffers(2, rb);
             glGenTextures(1, &tx);
-            glBindFramebuffer(GL_FRAMEBUFFER, fb[1]);
+            drawInto(fb[1]);
             glBindTexture(GL_TEXTURE_2D, tx);
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, W, H, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
             glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tx, 0);
-            glBindFramebuffer(GL_FRAMEBUFFER, fb[0]);
+            drawInto(fb[0]);
             glBindRenderbuffer(GL_RENDERBUFFER, rb[0]);
             glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, W, H);
             glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, rb[0]);
@@ -1998,17 +1998,17 @@ struct App {
             glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rb[1]);
         }
         ~Canvas() {
-            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            drawInto(0);
             glDeleteFramebuffers(2, fb);
             glDeleteRenderbuffers(2, rb);
             glDeleteTextures(1, &tx);
         }
-        void begin() const { glBindFramebuffer(GL_FRAMEBUFFER, fb[0]); }
+        void begin() const { drawInto(fb[0]); }
         const std::vector<uint8_t>& read() {  // the lowest row first
             glBindFramebuffer(GL_READ_FRAMEBUFFER, fb[0]);
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fb[1]);
             glBlitFramebuffer(0, 0, W, H, 0, 0, W, H, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-            glBindFramebuffer(GL_FRAMEBUFFER, fb[1]);
+            drawInto(fb[1]);
             glPixelStorei(GL_PACK_ALIGNMENT, 1);
             glReadPixels(0, 0, W, H, GL_RGB, GL_UNSIGNED_BYTE, px.data());
             return px;
@@ -2162,6 +2162,27 @@ static App app;
 
 // Compares model distances with geodesic distances on the WGS84 ellipsoid: the proof of the 1:1 scale.
 // The numbers that the README and the pages about the model tell. tools/uptodate.py asks for them.
+// Looks for the ground that is left over between a street and the wall beside it, for tools/gaps.py: a line for each piece
+// with its kind and its corners in millimetres.
+static int seekGaps(const std::string& to) {
+    World& w = app.world;
+    if (std::string e; !w.load(e)) {
+        logf("%s\n", e.c_str());
+        return 1;
+    }
+    for (auto& s : w.steps()) s.run();
+    std::string o;
+    for (const World::Gap& g : w.gaps) {
+        o += std::to_string(g.kind);
+        for (auto& q : g.p) o += " " + std::to_string(q.x) + " " + std::to_string(q.y);
+        o += "\n";
+    }
+    FILE* f = std::fopen(to.c_str(), "wb");
+    if (!f) return 1;
+    std::fwrite(o.data(), 1, o.size(), f);
+    return std::fclose(f) ? 1 : 0;
+}
+
 static int facts() {
     World& w = app.world;
     if (std::string e; !w.load(e)) {
@@ -2706,7 +2727,7 @@ static int run(int argc, char** argv) {
 #else
 int main(int argc, char** argv) {
 #endif
-    std::string shot, view, camArg;
+    std::string shot, view, camArg, gapsTo;
     int W = 1440, H = 860, fps = -1;
     bool doCheck = false, doFacts = false, dated = false, noUi = false, full = false, sized = false, picked = false,
          spoken = false, mouse = false;
@@ -2722,6 +2743,9 @@ int main(int argc, char** argv) {
         auto next = [&] { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
         if (a == "--check") doCheck = true;
         else if (a == "--facts") doFacts = true;
+#ifndef __EMSCRIPTEN__
+        else if (a == "--gaps") app.world.seeking = true, gapsTo = next();
+#endif
         else if (a == "--shot") shot = next();
         else if (a == "--view") view = next();
         else if (a == "--story") view = "s" + next();
@@ -2764,6 +2788,7 @@ int main(int argc, char** argv) {
         }
     }
     if (doCheck) return check();
+    if (!gapsTo.empty()) return seekGaps(gapsTo);
     if (doFacts) return facts();
     glfwSetErrorCallback([](int, const char* m) { std::fprintf(stderr, "window system: %s\n", m); });
     if (!glfwInit()) {

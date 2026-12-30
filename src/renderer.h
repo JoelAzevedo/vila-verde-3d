@@ -257,6 +257,7 @@ private:
     GpuMesh gTer, gSurf, gStat, gWater, gWire, gText, gSign, gUi;
     GLsizei boards = 0;  // corners of gSign that belong to names on boards, which come first
     GLuint bInst = 0, bPick = 0, bTile = 0;
+    mutable uint8_t fedEmpty = 0;  // see GpuMesh::fed; of vEmpty
     std::vector<std::vector<uint8_t>>
         turf[SHEET_COUNT];  // where grass grows on each sheet, in squares of 1, 2, 4 and 8 cells
     struct Prop {

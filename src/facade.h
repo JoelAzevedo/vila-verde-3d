@@ -133,7 +133,7 @@ void placeModel(Mesh& m, const std::string& model, vec2 p, float turn, float z, 
                 const GeoFeature* f = nullptr);
 // A loose round bush; tint picks the colour of its leaves (see the leaf shader).
 void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count, float size);  // square.cpp
-void twig(Mesh& m, Rng& g, vec3 p, vec3 out, float size, int tint, float open = 1);
+void twig(Mesh& m, Rng& g, vec3 p, vec3 out, float size, int tint, float open = 1, vec3 face = {});
 
 void meshChapel(const World& w, const Building& b, Mesh& m);    // chapel.cpp
 void meshAcademy(const World& w, const Building& b, Mesh& m);   // the music academy, once the jail: civic.cpp

@@ -9,6 +9,42 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.8.2
+
+2026-12-30 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.2/vila-verde-3.8.2-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.2/vila-verde-3.8.2-windows.exe)
+
+**Português**
+
+- As ruas estão livres. Na Praça 5 de Outubro havia árvores no meio da rua, e o mesmo se via noutros sítios: 49 árvores, candeeiros, sinais e
+  outros objetos saíram das faixas, e os carros estacionados estão nos lugares de estacionamento. Todas as ruas foram verificadas por programa, e as que estavam
+  tortas ou estreitas foram corrigidas pela fotografia aérea de 2025.
+- Entre o passeio e o muro já não cresce relva que não existe. O pavimento vai até ao muro ou à casa, em 12 000 m² espalhados por todo o modelo. A
+  fotografia aérea em infravermelho, onde as plantas brilham, disse onde há mesmo verde; aí ficou.
+- A Travessa do Chelo vai de muro a muro. O pátio ao fundo da Rua Fausto Feio é de asfalto, com o muro castanho e o jardim por cima.
+- A água corre nas quatro fontes: a de granito e a de ferro, a da rotunda do Autarca e a do Santuário do Alívio. A cruz que se via na água parada da
+  fonte da Praça da República era um erro e desapareceu.
+- As árvores de folha vermelha têm uma copa a sério, e nos arbustos redondos já não se vê a bola lisa por dentro.
+- Anda mais leve e deixou de prender. Nos telemóveis, cada imagem precisa de metade das ordens à placa gráfica. O chão que se pisa, as casas com
+  mais pormenor e os caminhos de quem passeia são preparados em bocados pequenos. Num teste a correr pelo centro, a 3.8.1 prendia 13 imagens em
+  555, uma delas durante 0,8 segundos; agora não prende nenhuma em 591.
+
+**English**
+
+- The streets are clear. On Praça 5 de Outubro trees stood in the middle of the street, and the same was to be seen elsewhere: 49 trees, lamps,
+  signs and other things are off the carriageways, and parked cars stand in their bays. A program checked every street, and those that were crooked or too
+  narrow were corrected with the aerial photo of 2025.
+- Between the pavement and the wall there is no more grass that does not exist. The paving goes up to the wall or the house, on 12,000 m² all over the
+  model. The aerial photo in infrared, where plants shine, told where something really grows; there it stayed green.
+- Travessa do Chelo reaches from wall to wall. The yard at the end of Rua Fausto Feio is of asphalt, with the brown wall and the garden above it.
+- Water runs in the four fountains: the granite one and the iron one, that of the Autarca roundabout and that of the sanctuary of Alívio. The cross on the
+  still water of the fountain on Praça da República was a mistake and is gone.
+- The trees with red leaves have a proper crown, and in the round bushes the smooth ball inside no longer shows.
+- It runs lighter and no longer gets stuck. On phones, each picture needs half as many orders to the graphics card. The ground that is walked on, the
+  houses with most detail and the ways of the people in the streets are prepared in small pieces. In a test run through the centre, 3.8.1 got stuck
+  for 13 pictures in 555, one of them for 0.8 seconds; now it does for none in 591.
+
 ## 3.8.1
 
 2026-12-30 ·

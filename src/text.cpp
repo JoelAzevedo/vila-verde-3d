@@ -1,5 +1,6 @@
 #include "text.h"
 
+#include "gpu.h"
 #include "terrain.h"
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "stb_truetype.h"
@@ -60,7 +61,7 @@ bool Text::init() {
         }
     }
     glGenTextures(1, &atlas);
-    glBindTexture(GL_TEXTURE_2D, atlas);
+    bindTex(0, GL_TEXTURE_2D, atlas);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, W, H, 0, GL_RED, GL_UNSIGNED_BYTE, px.data());
     glGenerateMipmap(GL_TEXTURE_2D);

@@ -81,8 +81,7 @@ bool Sky::prepare() {
     glTexImage3D(GL_TEXTURE_3D, 0, GL_RGBA8, VN, VN, VN, 0, GL_RGBA, GL_UNSIGNED_BYTE, voxels.data());
     texParams(GL_TEXTURE_3D, true, false, true);
     voxels = {};
-    GLint old;
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old);
+    const GLuint old = drawnInto().frame;
     TexSpec wide = HDR;
     wide.repeat = true;
     for (int k = 0; k < 3; k++) {
@@ -97,7 +96,7 @@ bool Sky::prepare() {
     shadow = tex2D(RGBA8, SHADE_N, SHADE_N);
     fShade = frameFor(shadow);
     glGenVertexArrays(1, &vEmpty);
-    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(old));
+    drawInto(old);
     return false;
 }
 
@@ -126,8 +125,8 @@ void Sky::uniforms(const Program& p) const {
 }
 
 void Sky::refresh(int from, int to) {
-    glBindFramebuffer(GL_FRAMEBUFFER, fPano[next]);
-    glViewport(0, 0, pw, ph);
+    drawInto(fPano[next]);
+    setView(0, 0, pw, ph);
     glEnable(GL_SCISSOR_TEST);
     glScissor(0, from, pw, to - from);
     glDrawArrays(GL_TRIANGLES, 0, 3);
@@ -143,9 +142,7 @@ void Sky::turn() {
 }
 
 void Sky::update(vec3 sd, float cloudiness, float nightness, float t, bool atOnce) {
-    GLint old, vp[4];
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &old);
-    glGetIntegerv(GL_VIEWPORT, vp);
+    const Easel old = drawnInto();
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_BLEND);
     glBindVertexArray(vEmpty);
@@ -169,7 +166,7 @@ void Sky::update(vec3 sd, float cloudiness, float nightness, float t, bool atOnc
         if (first) {
             const float through[4] = {0, 0, 0, 1}, sunny[4] = {1, 1, 1, 1};
             for (const GLuint f : {fPano[0], fPano[1], fPano[2], fShade}) {
-                glBindFramebuffer(GL_FRAMEBUFFER, f);
+                drawInto(f);
                 glClearBufferfv(GL_COLOR, 0, f == fShade ? sunny : through);
             }
         }
@@ -202,20 +199,19 @@ void Sky::update(vec3 sd, float cloudiness, float nightness, float t, bool atOnc
     if (!bare && (!LIGHT || atOnce || redraw || ++shadeAge > 11)) {
         shadeAge = 0;
         uniforms(pShade);
-        glBindFramebuffer(GL_FRAMEBUFFER, fShade);
-        glViewport(0, 0, SHADE_N, SHADE_N);
+        drawInto(fShade);
+        setView(0, 0, SHADE_N, SHADE_N);
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
     if (redraw) {
         uniforms(pEnv);
-        glBindFramebuffer(GL_FRAMEBUFFER, fEnv);
-        glViewport(0, 0, ENV_W, ENV_H);
+        drawInto(fEnv);
+        setView(0, 0, ENV_W, ENV_H);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         bindTex(0, GL_TEXTURE_2D, env);
         glGenerateMipmap(GL_TEXTURE_2D);
     }
-    glBindFramebuffer(GL_FRAMEBUFFER, GLuint(old));
-    glViewport(vp[0], vp[1], vp[2], vp[3]);
+    goBack(old);
     glEnable(GL_DEPTH_TEST);
     glBindVertexArray(0);
 }
@@ -229,7 +225,7 @@ void Sky::draw(const mat4& inv) const {
 
 void Sky::drop() {
     for (Program* p : programs()) p->drop();
-    for (GLuint* t : {&env, &shadow, &vol, &lut, pano, pano + 1, pano + 2}) glDeleteTextures(1, t), *t = 0;
+    for (GLuint* t : {&env, &shadow, &vol, &lut, pano, pano + 1, pano + 2}) dropTex(*t);
     for (GLuint* f : {fPano, fPano + 1, fPano + 2, &fEnv, &fShade}) glDeleteFramebuffers(1, f), *f = 0;
     glDeleteVertexArrays(1, &vEmpty);
     vEmpty = 0;

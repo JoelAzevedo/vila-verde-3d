@@ -62,6 +62,7 @@ class Mask {
 public:
     void add(const Polys& p);
     bool at(vec2 p) const;
+    bool empty() const { return bits.empty(); }
 
 private:
     static constexpr float CELL = .2f;

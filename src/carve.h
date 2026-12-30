@@ -106,6 +106,49 @@ struct Site {
             m.tri(q, q + 3, q + 2);
         }
     }
+    static Ring round(vec2 c, float r, int n) {
+        Ring o;
+        for (int j = 0; j < n; j++)
+            o.push_back(c + vec2(std::cos(2 * PI * float(j) / float(n)), std::sin(2 * PI * float(j) / float(n))) * r);
+        return o;
+    }
+    // Water on its way from a spout, which it leaves with the speed `v` in metres a second, down to the height `to`.
+    void falls(vec3 p, vec3 v, float to, float r) const {
+        const Color c(214, 226, 230, 74);  // of the things one can see through this one is water, see shaders.h
+        const float g = 9.81f, end = (v.z + std::sqrt(v.z * v.z + 2 * g * (p.z - to))) / g;
+        const int n = fine ? 12 : 5, sides = fine ? 8 : 5;
+        auto at = [&](float t) { return P(p.x + v.x * t, p.y + v.y * t, p.z + v.z * t - g * t * t / 2); };
+        const uint32_t first = uint32_t(m.v.size()), ring = uint32_t(sides) + 1;
+        float run = 0;
+        for (int k = 0; k <= n; k++) {
+            const float t = end * float(k) / float(n);
+            const vec3 q = at(t), d = normalize(at(t + .01f) - at(t - .01f)),
+                       side = normalize(cross(d, D(0, 1)) + cross(d, D(1, 0)) * .3f), over = cross(side, d);
+            if (k) run += length(q - at(end * float(k - 1) / float(n)));
+            for (int j = 0; j <= sides; j++) {
+                const float w = 2 * PI * float(j) / float(sides);
+                const vec3 o = side * std::cos(w) + over * std::sin(w);
+                m.vert(q + o * (r * (1 - .3f * float(k) / float(n))), o, M_RAIL, w * r, run, c);
+            }
+        }
+        for (uint32_t k = 0; k < uint32_t(n); k++)
+            for (uint32_t j = 0; j < uint32_t(sides); j++) {
+                const uint32_t q = first + k * ring + j;
+                m.tri(q, q + 1, q + ring + 1);
+                m.tri(q, q + ring + 1, q + ring);
+            }
+    }
+    // The water in a trough: it stands, and rings run over it from the place `in` where more of it falls in.
+    // `open`: a disc in a larger water; its rings die away before its edge.
+    void pond(const Poly& r, vec2 in, float up, Color c = Color(66, 80, 72), bool open = false) const {
+        Ring v;
+        std::vector<uint32_t> idx;
+        triangulate(r, v, idx);
+        const uint32_t k = uint32_t(m.v.size());
+        for (vec2 p : v) m.vert(P(p.x, p.y, up), {0, 1, 0}, M_WATER, p.x - in.x, p.y - in.y, c.withA(open ? 14 : 20));
+        for (size_t j = 0; j + 2 < idx.size(); j += 3) m.tri(k + idx[j], k + idx[j + 1], k + idx[j + 2]);
+    }
+    void pond(const Ring& r, vec2 in, float up, Color c = Color(66, 80, 72)) const { pond(Poly{r, {}}, in, up, c); }
     void bar(vec3 a, vec3 b, float ra, float rb, int n, Mat mt, Color col, bool cap = false) const {
         m.tube(a, b, ra, rb, n, mt, col, cap);
     }

@@ -2,6 +2,7 @@
 // whatever way the wall runs; pushed off the squares of a grid it would jump from one to the next. The lines are traced
 // round the cells of a fine grid and know how high things are: one can jump on a bench, and step off a terrace.
 #pragma once
+#include <memory>
 #include "poly.h"
 
 namespace vv {
@@ -17,7 +18,9 @@ public:
     void mark(vec2 a, vec2 b, float top, float up);
     void ring(const Ring& r);   // something high whose exact outline is known
     void cover(const Poly& p);  // marks do not count here from now on: such an outline takes care of it
-    void close();               // makes the lines and gives the grid back
+    // Makes the lines and gives the grid back, one part of the work after the other: `left` tells how much may be done
+    // now, and what is done comes off it. True when nothing is left to do.
+    bool close(int& left);
     // Shapes of things that are repeated: the outlines round marks on a small grid.
     static std::vector<Ring> round(const std::vector<vec2>& spots, float cell);
 
@@ -52,6 +55,8 @@ private:
     std::vector<uint32_t> from, which;  // the lines near every square of 2 m
     std::vector<Low> lows;              // the places one can stand on, by number
     std::vector<uint8_t> anyLow;        // for every block
+    struct Tracing;                     // how far close() has got
+    std::shared_ptr<Tracing> tracing;
 
     int cell(float v, float o) const { return int(std::floor((v - o) / CELL)); }
     int block(int bi, int bj) const {
@@ -65,17 +70,15 @@ private:
         const int b = i < 0 || j < 0 ? -1 : block(i / B, j / B);
         return b >= 0 && s[size_t(b)][size_t(j % B)] >> (i % B) & 1;
     }
-    template <class F>
-    void eachBlock(F f) const {
-        for (int bj = 0; bj < bh; bj++)
-            for (int bi = 0; bi < bw; bi++)
-                if (const int b = block(bi, bj); b >= 0) f(bi, bj, size_t(b));
-    }
     uint16_t value(float top, float up) const;
     void raise(int i, int j, uint16_t v);
-    void closeGaps(Bits& s) const;
+    void spread(const Bits& s, Bits& t, size_t b, int bi, int bj, uint32_t flip) const;
+    void spreadUp(const Bits& t, Bits& s, size_t b, int bi, int bj, uint32_t flip) const;
     void add(const std::vector<vec2>& p, bool closed, float tol, const std::function<float(vec2)>* top);
-    void sort();
+    void trace(Tracing& w, size_t b, int bi, int bj, uint16_t least);
+    float topNear(int i, int j, uint16_t least) const;  // of the highest thing within two cells that has a top
+    template <class F>
+    void squaresOf(const Line& l, F f) const;
 };
 
 }  // namespace vv

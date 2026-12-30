@@ -115,6 +115,21 @@ def ground(old, new):
         f.write(make_ground.pack(kept, shift))
 
 
+def gaps(old, new):
+    """Paving up to the walls, written by tools/gaps.py: pieces of so many points."""
+    with open(old, "rb") as f:
+        d = f.read()
+    at, kept = 4, [d[:4]]
+    while at < len(d):
+        n, x, y = struct.unpack_from("<2xHii", d, at)
+        end = at + 12 + 4 * (n - 1)
+        if math.hypot(x, y) / 100 < REACH + 60:
+            kept.append(d[at:end])
+        at = end
+    with open(new, "wb") as f:
+        f.write(b"".join(kept))
+
+
 def people(old, new):
     """Half of the people. The file is written by tools/make_people.py: how many of what there is, the movements, the figures."""
     with open(old, "rb") as f:
@@ -174,6 +189,8 @@ def main():
                 heights(old, new)
             elif name == "ground.bin":
                 ground(old, new)
+            elif name == "gaps.bin":
+                gaps(old, new)
             elif name == "people.bin":
                 people(old, new)
             elif name.endswith(".jpg"):

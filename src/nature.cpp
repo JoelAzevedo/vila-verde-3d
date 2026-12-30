@@ -220,6 +220,11 @@ void World::cover(Ground& gr) {
                               : r < .88f ? G_SOIL
                                          : G_DRY));
     }
+    for (auto& l : lots)  // nothing green between the street and the wall of a garden
+        cls.stroke(l.o - l.t * (l.w / 2) - l.n * .45f, l.o + l.t * (l.w / 2) - l.n * .45f, std::max(.75f, CELL * .5f),
+                   [&](uint8_t& v, float, float, int i, int j) {
+                       if (!(occ.get(cls.centre(i, j)) & OC_LOT)) v = G_PAVED, pid[size_t(j) * N + size_t(i)] = 0;
+                   });
     for (auto& y : yards) paint(y.r, y.paved ? G_PAVED : hash2(int(y.c.x), int(y.c.y)) < .6f ? G_LAWN : G_SOIL);
     uint32_t serial = OWN;
     auto tag = [](uint32_t p) { return int(p < OWN ? p : p - OWN + 40000); };
@@ -384,6 +389,7 @@ void World::cover(Ground& gr) {
 void World::add(IT t, vec2 p, float s, float yaw, float tint, float a, float b, float lift) {
     static const std::set<int> STREET = {I_LAMP,    I_LAMP2, I_LAMP3, I_POST,    I_POSTLAMP, I_BENCH, I_BINS,
                                          I_BUSSTOP, I_ZEBRA, I_YIELD, I_TERRACE, I_LITTER,   I_GLOBE};
+    if (!aside(t, s, p)) return;
     addAt(t, toWorld(p, (STREET.count(t) ? paveAt(p) : floorAt(p)) + lift), s, yaw, tint, a, b);
 }
 void World::addAt(IT t, vec3 p, float s, float yaw, float tint, float a, float b) {
@@ -395,7 +401,9 @@ void World::vegetation() {
     const vec2 from(-MODEL_RADIUS, -MODEL_RADIUS), to = -from;
     auto plant = [&](IT t, vec2 p, float s) {
         if (!in(p, 1)) return;
-        add(t, p, s, g.f() * 2 * PI, g.f(), g.f());
+        const float turn = g.f() * 2 * PI, tint = g.f(), a = g.f();
+        if (!aside(t, s, p)) return;
+        add(t, p, s, turn, tint, a);
         for (auto& o : occ.s)
             if (const int i = o.ix(p.x), j = o.iy(p.y); o.in(i, j)) o.at(i, j) |= OC_TREE;
         if (t < I_SHRUB) stats.trees++;
@@ -612,7 +620,7 @@ void World::vegetation() {
     // trees seen on the aerial photo, one by one and as closed canopies
     for (auto& d : drawn) {
         const bool planes = d.f->is("species", "plane");
-        if (d.kind == "tree" && !d.f->is("species", "maple") && !isClipped(d)) {
+        if (d.kind == "tree" && !isClipped(d)) {
             const float w = d.f->num("crown", 6);
             bool bank = false;  // on the lawns below the church, which lie higher than the ground
             for (auto& r : churchLawns()) bank |= inside(r, d.c);
@@ -620,7 +628,7 @@ void World::vegetation() {
             const float r = hash2(int(d.c.x * 10), int(d.c.y * 10), 8);
             IT t = I_OAK;
             if (d.f->is("species", "ginkgo")) t = I_GINKGO;
-            else if (d.f->is("species", "plum")) t = I_PLUM;
+            else if (d.f->is("species", "plum") || d.f->is("species", "maple")) t = I_PLUM;  // dark red leaves
             else if (d.f->is("species", "pollard")) t = I_POLLARD;
             else if (d.f->is("species", "birch")) t = I_BIRCH;
             else if (d.f->is("species", "avenue")) t = I_AVENUE;
@@ -789,8 +797,10 @@ void World::props() {
         return true;
     };
     auto park = [&](CarType type, vec2 p, float yaw, float tint) {
-        const Berth s = berthOf(type, p, yaw);
-        if (!fits(s)) return false;
+        Berth s = berthOf(type, p, yaw);
+        const vec2 back = setBack(s);
+        p = p + back, s.c = s.c + back;
+        if (!fits(s) || !leavesRoom(s)) return false;
         const CarFacts& f = carFacts(type);
         const vec2 v = perpL(s.u);
         const float half = s.w - .12f, fl = wheelAt(p + s.u * f.front + v * half),
@@ -875,6 +885,7 @@ void World::props() {
         }
     for (auto& r : roads) {
         if (!r.urban || r.cls < RC::Residential || r.cls > RC::Living || r.hw < 2.6f || r.bridge || r.roundabout ||
+            !r.bays.empty() ||
             isTraced(rv[size_t(r.v[r.v.size() / 2])].p))
             continue;
         int side = (mix64(uint64_t(r.id)) & 2) ? 1 : -1;
@@ -949,7 +960,13 @@ void World::props() {
             const vec2 f = roadPoint(roads[size_t(k)], s, &d, nullptr, &half);
             float side = cross(d, n.p - f) > 0 ? 1.f : -1.f;
             vec2 q = f + perpL(d) * (side * (half + 1.5f));
-            bool clear = true;
+            auto inStreet = [&] {  // a corner of its roof, or its sign
+                for (float a : {-2.6f, 0.f, 2.6f})
+                    if (lanes.at(q + d * a - perpL(d) * (side * .8f))) return true;
+                return false;
+            };
+            for (int k = 0; k < 8 && inStreet(); k++) q = q + perpL(d) * (side * .25f);
+            bool clear = !inStreet();
             for (float a : {-2.f, 0.f, 2.f}) clear &= !(occ.get(q + d * a + perpL(d) * (side * .9f)) & OC_BUILD);
             if (clear) add(I_BUSSTOP, q, 1, std::atan2(-perpL(d).y * side, -perpL(d).x * side));
         } else if (n.tags.is("highway", "crossing") || n.tags.is("highway", "give_way") ||
@@ -1048,7 +1065,7 @@ void World::power() {
         bool tower = k == "tower";
         if (k != "pole" && !tower) continue;
         top[id] = tower ? 17.5f : 9.6f;
-        if (in(n.p, 1) && !(occ.get(n.p) & OC_BUILD))
+        if (in(n.p, 1) && !(occ.get(n.p) & OC_BUILD) && aside(tower ? I_TOWER : I_POLE, 1, n.p))
             add(tower ? I_TOWER : I_POLE, n.p, 1, dir.count(id) ? dir[id] : 0);
     }
     for (auto& w : osm.ways) {
@@ -1096,7 +1113,7 @@ void World::power() {
         const float ends = d.f->num("ends", 5.5f);
         auto stands = [&](size_t i) { return i >= posts.size() || posts[i] != '0'; };
         for (size_t i = 0; i < d.r.size(); i++)
-            if (stands(i) && in(d.r[i], 1)) {
+            if (stands(i) && in(d.r[i], 1) && aside(I_POST, 1, d.r[i])) {
                 const bool l = i < lamps.size() && lamps[i] == '1';
                 add(l ? I_POSTLAMP : I_POST, d.r[i], 1, std::atan2(f.y, f.x));
             }

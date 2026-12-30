@@ -1,6 +1,7 @@
 #include "start.h"
 
 #include "geojson.h"
+#include "gpu.h"
 #include "words.h"
 
 namespace vv {
@@ -36,7 +37,7 @@ GLuint texture(const Picture& p, bool smaller) {  // its colours multiplied by t
     }
     GLuint t = 0;
     glGenTextures(1, &t);
-    glBindTexture(GL_TEXTURE_2D, t);
+    bindTex(0, GL_TEXTURE_2D, t);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, p.w, p.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
     if (smaller) glGenerateMipmap(GL_TEXTURE_2D);
@@ -75,7 +76,7 @@ void StartScreen::open(const Text& t, uint64_t seed) {
     if (parseJson(readFile(findData("stories.json"), &ok), all) && ok) stories = int(all.items.size());
 }
 void StartScreen::drop(Part part) {
-    if (things[part].tex) glDeleteTextures(1, &things[part].tex);
+    dropTex(things[part].tex);
     things[part].tex = 0;
     things[part].made = 0;
 }
@@ -319,7 +320,7 @@ void StartScreen::grow(int to) {
             for (int a = 0; a < 3; a++) o[a] = uint8_t(sum[a] / (255 * fine * fine));
             o[3] = uint8_t(sum[3] / (fine * fine));
         }
-    glBindTexture(GL_TEXTURE_2D, t.tex);
+    bindTex(0, GL_TEXTURE_2D, t.tex);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexSubImage2D(GL_TEXTURE_2D, 0, x0, y0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, part.data());
 }

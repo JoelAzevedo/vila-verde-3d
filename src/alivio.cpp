@@ -1522,7 +1522,7 @@ void ladyFountain(const Site& s) {
             const vec2 d(std::cos(a), std::sin(a)), e = perpL(d) * .008f;
             s.solid({d * 1.5f - e, d * 1.526f - e, d * 1.526f + e, d * 1.5f + e}, .06f, .52f, M_PLAIN, JOINT);
         }
-    s.level(0, 0, 0, 1.37f, .52f, n, M_WATER, Color(62, 74, 64));
+    s.pond(Site::round({}, 1.37f, n), {.91f, -.52f}, .52f, Color(62, 74, 64));
     Rng g(1813);
     auto rock = [&](float x, float y, float hx, float hy, float z0, float z1) {
         const float j = .03f;
@@ -1565,12 +1565,8 @@ void ladyFountain(const Site& s) {
         s.turned(x, y, round, s.fine ? 14 : 8, M_GRANITE, dark,
                  [&](float a, float z) { return 1 + .09f * std::sin(a * 3 + z * 9 + y * 7); });
         s.bar(s.P(x + .14f, y, 1.55f), s.P(x + .27f, y, 1.5f), .028f, .024f, 8, M_STEEL, Color(70, 66, 58), true);
-        if (s.fine)
-            for (int k = 0; k < 7; k++) {  // the jet
-                const float t0 = float(k) / 7, t1 = float(k + 1) / 7;
-                auto q = [&](float t) { return s.P(x + .27f + .34f * t, y, 1.5f - .98f * t * t); };
-                s.bar(q(t0), q(t1), .009f + .006f * t0, .009f + .006f * t1, 6, M_RAIL, Color(214, 226, 230, 74));
-            }
+        s.falls({x + .27f, y, 1.5f}, {.8f, 0, -.2f}, .52f, y < 0 ? .013f : .01f);
+        if (y > 0) s.pond(Site::round({x + .6f, y}, .5f, 20), {x + .6f, y}, .524f, Color(62, 74, 64));
     }
     ourLady(s.m, s.P(0, 0, 2.33f), s.f, 1.0f, s.fine, Color(188, 180, 164));
 }

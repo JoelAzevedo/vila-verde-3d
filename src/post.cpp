@@ -108,7 +108,7 @@ void Post::light(const View& v, const PostSettings& s, const Sunlight& sun, GLui
     pAir.set("uTouch", float(s.touch));
     pAir.set("uHalf", vec2(float(soft.w), float(soft.h)));
     // the depth is read here and is attached to this picture as well: only later passes test against it
-    glBindFramebuffer(GL_FRAMEBUFFER, lit.fb);
+    drawInto(lit.fb);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
     pass(pAir, lit);
     bindTex(0, GL_TEXTURE_2D, 0);
@@ -198,8 +198,8 @@ void Post::finish(const View& v, const PostSettings& s, GLuint out, int w, int h
     pFinal.set("uSizes", float(LEVELS));
     pFinal.set("uFrame", frame);
     pFinal.set("uNight", night);
-    glBindFramebuffer(GL_FRAMEBUFFER, out);
-    glViewport(0, 0, w, h);
+    drawInto(out);
+    setView(0, 0, w, h);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     glEnable(GL_DEPTH_TEST);
     glBindVertexArray(0);
@@ -219,8 +219,8 @@ void Post::show(const PostSettings& s, GLuint out, int w, int h, float night) co
     pFinal.set("uLook", vec4{s.exposure, 0, 0, 0});
     pFinal.set("uFrame", 0.f);
     pFinal.set("uNight", night);
-    glBindFramebuffer(GL_FRAMEBUFFER, out);
-    glViewport(0, 0, w, h);
+    drawInto(out);
+    setView(0, 0, w, h);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     bindTex(0, GL_TEXTURE_2D, 0);
     glEnable(GL_DEPTH_TEST);

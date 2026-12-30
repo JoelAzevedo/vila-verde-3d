@@ -62,6 +62,41 @@ float World::floorAt(vec2 p) const {
     if (const Terrain::Deck* d = ter.deckAt(p)) return d->at(p) + .03f;
     return ter.at(p);
 }
+std::vector<float> World::ceilings(vec2 lo, float side, int n) const {
+    constexpr float MORE = .25f;
+    std::vector<float> out(size_t(n) * size_t(n), -1e9f);
+    auto raise = [&](vec2 a, vec2 b, float z) {
+        const int i0 = std::max(0, int(std::floor((a.x - MORE - lo.x) / side))),
+                  i1 = std::min(n - 1, int(std::floor((b.x + MORE - lo.x) / side))),
+                  j0 = std::max(0, int(std::floor((a.y - MORE - lo.y) / side))),
+                  j1 = std::min(n - 1, int(std::floor((b.y + MORE - lo.y) / side)));
+        for (int j = j0; j <= j1; j++)
+            for (int i = i0; i <= i1; i++) {
+                float& o = out[size_t(j) * size_t(n) + size_t(i)];
+                o = std::max(o, z);
+            }
+    };
+    // the ground between the points of a grid lies no higher than they do
+    const vec2 cell(Terrain::CELL, Terrain::CELL), hi = lo + vec2(side, side) * float(n);
+    const Terrain::Box box = Terrain::box(lo - cell * 2, hi + cell * 2);
+    for (int j = box.j0; j <= box.j1; j++)
+        for (int i = box.i0; i <= box.i1; i++) raise(ter.pos(i, j) - cell, ter.pos(i, j) + cell, ter.H(i, j));
+    for (auto& d : ter.decks) {
+        const vec2 r(d.rad, d.rad);
+        if (d.c.x + r.x < lo.x - 1 || d.c.x - r.x > hi.x + 1 || d.c.y + r.y < lo.y - 1 || d.c.y - r.y > hi.y + 1)
+            continue;
+        raise(d.c - r, d.c + r, d.z + length(d.tilt) * d.rad + .03f);
+    }
+    const float reach = float(SLABS_N) * SLAB_CELL;
+    if (!slab.empty() && lo.x < SLAB.x + reach && hi.x > SLAB.x - reach && lo.y < SLAB.y + reach &&
+        hi.y > SLAB.y - reach)
+        for (int j = -SLABS_N; j <= SLABS_N; j++)
+            for (int i = -SLABS_N; i <= SLABS_N; i++) {
+                const vec2 p = SLAB + vec2(float(i), float(j)) * SLAB_CELL, r(SLAB_CELL, SLAB_CELL);
+                raise(p - r, p + r, platform(p) + LIFT);
+            }
+    return out;
+}
 // Pavements that are held by walls above the street, and stairwells let into the ground ("terrace" and "pit" in
 // data/traced.geojson). `level` is their height above the sea.
 // A slope let into the ground beside a street: the grid is too wide to follow its wall. The street keeps its height
@@ -258,9 +293,12 @@ static const Plant& plantOf(const std::string& n) {
     auto i = P.find(n);
     return i == P.end() ? P.at("green") : i->second;
 }
-void twig(Mesh& m, Rng& g, vec3 p, vec3 out, float size, int tint, float open) {
-    const vec3 a = normalize(out * .8f + onUnit(g) * .75f), x = normalize(cross(a, onUnit(g))) * (size * .5f);
-    const vec3 n = normalize(out + vec3(0, .5f, 0));
+// `face`: the side it shows, for one that lies on a bush like a scale; others stick out as they like
+void twig(Mesh& m, Rng& g, vec3 p, vec3 out, float size, int tint, float open, vec3 face) {
+    const bool lies = dot(face, face) > 0;
+    const vec3 a = normalize(out * .8f + onUnit(g) * (lies ? .3f : .75f)),
+               x = normalize(cross(a, lies ? face + onUnit(g) * .35f : onUnit(g))) * (size * .5f);
+    const vec3 n = normalize((lies ? face : out) + vec3(0, .5f, 0));
     const Color c(int(g.range(170, 255) * open), int(g.range(90, 165)), tint * 16, LF_SHRUB);
     const uint32_t k = m.vert(p - x, n, M_LEAF, 0, 0, c);
     m.vert(p + x, n, M_LEAF, 1, 0, c);
@@ -381,7 +419,8 @@ void clippedField(Mesh& m, Rng& g, const Ring& ring, float h, const std::string&
 }
 void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count,
           float size) {  // a clipped or loose round bush
-    if (LIGHT) count /= 5, size *= 1.7f;
+    if (LIGHT) count /= 3, size *= 1.9f;
+    constexpr float HEART = LIGHT ? .68f : .76f;
     static const Color CORE[16] = {{120, 62, 54},  {150, 150, 74}, {150, 104, 62}, {118, 130, 104},
                                    {120, 130, 72}, {90, 110, 66},  {74, 96, 60},   {90, 110, 66},
                                    {110, 52, 48},  {90, 110, 66},  {90, 110, 66},  {90, 110, 66},
@@ -390,7 +429,7 @@ void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count,
     for (int k = 0; k < K; k++) {
         const float a = PI * float(k) / float(K), b = PI * float(k + 1) / float(K);
         m.tube(foot + vec3(0, h * (.5f - .43f * std::cos(a)), 0), foot + vec3(0, h * (.5f - .43f * std::cos(b)), 0),
-               r * .84f * std::sin(a) + .003f, r * .84f * std::sin(b) + .003f, 14, M_HEDGE, CORE[clampv(tint, 0, 15)]);
+               r * HEART * std::sin(a) + .003f, r * HEART * std::sin(b) + .003f, 14, M_HEDGE, CORE[clampv(tint, 0, 15)]);
     }
     for (int k = 0; k < count; k++) {
         const float y = 1 - (float(k) + .5f) / float(count) * 1.8f, a = float(k) * 2.39996f,
@@ -398,7 +437,13 @@ void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count,
         const vec3 d(q * std::cos(a), y, q * std::sin(a));
         const float in = g.range(.78f, .97f);
         const vec3 p = foot + vec3(d.x * r, h * (.5f + .5f * y), d.z * r) * in;
-        twig(m, g, p, d, size * g.range(.8f, 1.2f), tint, clampv(.66f + .2f * y + (in - .87f) * 1.6f, .4f, 1.f));
+        const float big = size * g.range(.8f, 1.2f), open = clampv(.66f + .2f * y + (in - .87f) * 1.6f, .4f, 1.f);
+        if (k % 4 == 0) {
+            twig(m, g, p, d, big, tint, open);
+            continue;
+        }
+        const vec3 up = normalize(vec3(0, 1, 0) - d * d.y + cross(d, onUnit(g)) * .8f + d * .2f);
+        twig(m, g, p - up * (big * .5f), up, big * 1.15f, tint, open, d);
     }
 }
 
@@ -670,23 +715,6 @@ void meshSquares(const World& w, Mesh& m) {
                     hedge(m, g, c + SOUTH * (1.05f * float(s)) - EAST * .3f,
                           c + SOUTH * (1.05f * float(s)) + EAST * .3f, .32f, .53f, t, Z, 270);
                 }
-        } else if (d.kind == "tree" &&
-                   d.f->is("species", "maple")) {  // a slender one with dark red leaves, never clipped
-            const float r = d.f->num("crown", 1.5f) / 2, tall = r * 2.75f;
-            const vec3 at = toWorld(d.c, w.floorAt(d.c));
-            Rng l(uint64_t(900 + std::fabs(d.c.x) * 10));
-            for (int k = 0; k < 5; k++) {
-                const float a = float(k) * 2.4f, o = r * .22f;
-                m.tube(at, at + vec3(std::cos(a) * o, tall * (.45f + .08f * float(k)), std::sin(a) * o), .022f, .01f, 5,
-                       M_BARK, Color(92, 76, 66));
-            }
-            for (int k = 0; k < 13; k++) {
-                const float t = (float(k) + .5f) / 13, a = float(k) * 2.4f,
-                            wide = std::sin(PI * std::pow(t, .8f) * .93f + .2f),
-                            o = r * .62f * wide * l.range(.5f, 1.f), q = r * lerp(.5f, .3f, t) * l.range(.85f, 1.15f);
-                bush(m, l, at + vec3(std::cos(a) * o, tall * lerp(.16f, .84f, t), std::sin(a) * o), q,
-                     q * l.range(.9f, 1.5f), k % 3 ? 0 : 9, 90, .15f);
-            }
         }
     }
 

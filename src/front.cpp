@@ -1388,6 +1388,7 @@ void meshHome(const World& w, const Building& b, Mesh& m, bool detail) {
     const Look& all = k;
     const Ring foot = k.jetty > 0 ? footOf(b, k) : b.fp;
     for (int i = 0; i < n; i++) {
+        if (m.full()) return;
         const Wall wl(b.fp[size_t(i)], b.fp[size_t(i + 1) % b.fp.size()]);
         if (wl.L < .05f) continue;
         if (const Elevation* e = elevationOf(b, i)) {

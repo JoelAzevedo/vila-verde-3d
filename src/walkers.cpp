@@ -42,10 +42,13 @@ void Walkers::survey(const World& w, int square) {
     patches[size_t(square)] = std::make_unique<Patch>();
     Patch& here_ = *patches[size_t(square)];
     Rng r(uint64_t(2026 + square * 7919));
+    const Chunk& c = w.chunks[size_t(square)];
     auto open = [&](vec2 p) {  // a place for people on foot
         const uint8_t o = w.occ.get(p);
-        return w.in(p, 5) && (o & (OC_WALK | OC_PATH)) && !(o & (OC_BUILD | OC_ROAD | OC_WATER)) &&
-               w.solid.room(p, .3f);
+        if (!w.in(p, 5) || !(o & (OC_WALK | OC_PATH)) || o & (OC_BUILD | OC_ROAD | OC_WATER)) return false;
+        // over the border the ground may not have been worked out yet, and nobody waits for that here
+        const bool here = p.x > c.lo.x + .6f && p.x < c.hi.x - .6f && p.y > c.lo.y + .6f && p.y < c.hi.y - .6f;
+        return (here || w.solid.ready(p, .6f)) && w.solid.room(p, .3f);
     };
     auto goal = [&](vec2 p, vec2 face, float weight) {
         here_.goals.push_back({p, face, weight});
@@ -64,7 +67,6 @@ void Walkers::survey(const World& w, int square) {
         }
     }
     // pavements, squares, garden paths
-    const Chunk& c = w.chunks[size_t(square)];
     std::vector<vec2> wide;
     for (float y = c.lo.y; y < c.hi.y; y += 5)
         for (float x = c.lo.x; x < c.hi.x; x += 5) {
