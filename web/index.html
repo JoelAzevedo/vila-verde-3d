@@ -60,34 +60,46 @@ input[type=range]::-moz-range-track{height:2px;background:repeating-linear-gradi
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;border:0;--b:22px;background:var(--button);box-shadow:0 1px 3px rgba(40,20,10,.5)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:0;background:var(--button);box-shadow:0 1px 3px rgba(40,20,10,.5)}
 :root{--button:radial-gradient(circle at 38% 38%,#5c1212 7%,transparent 9%),radial-gradient(circle at 62% 38%,#5c1212 7%,transparent 9%),radial-gradient(circle at 38% 62%,#5c1212 7%,transparent 9%),radial-gradient(circle at 62% 62%,#5c1212 7%,transparent 9%),radial-gradient(circle at 50% 42%,#c2484a 0,#a63234 45%,#8c2325 62%,#b13b3d 66%,#8f2527 74%)}
-.stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(92px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:rgba(248,243,232,.3);border:2px solid rgba(248,243,232,.85);outline:1.4px dashed rgba(158,42,43,.6);outline-offset:-10px;box-shadow:0 2px 10px rgba(30,20,10,.28);display:none;touch-action:none}
+/* what the thumbs hold stands above the bar, however high that is; seat() tells it */
+:root{--over:max(92px + env(safe-area-inset-bottom),var(--bar,0px) + 16px)}
+.stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:var(--over);width:118px;height:118px;border-radius:50%;background:rgba(248,243,232,.3);border:2px solid rgba(248,243,232,.85);outline:1.4px dashed rgba(158,42,43,.6);outline-offset:-10px;box-shadow:0 2px 10px rgba(30,20,10,.28);display:none;touch-action:none}
 .night .stick{background:rgba(43,33,27,.4);border-color:rgba(250,246,240,.6);outline-color:rgba(250,246,240,.4)}
 .stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--button);box-shadow:0 2px 6px rgba(40,20,10,.5)}
-.lift{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:9px}
+.lift{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:var(--over);display:none;flex-direction:column;gap:9px}
 .lift button{width:62px;height:62px;padding:0;border-radius:50%;border:0;font-size:20px;font-weight:600;touch-action:none}
 .touch.on:not(.reading,.more) .stick{display:block}.touch.on:not(.reading,.more) .lift{display:flex}
 /* on a touch screen the bar has four buttons, and the rest of the tools behind the last of them */
 #more,#full{display:none}
 .touch #more,.wide #full{display:flex}
 html.touch:not(.held) .bar{flex-wrap:wrap;justify-content:center;overflow:visible;width:max-content;height:auto;padding:8px 9px}
+html.touch:not(.held,.more) .bar{flex-wrap:nowrap}   /* never a second row, which would lie over the stick and the arrows */
 .touch .bar>.rest{order:-1}
 .touch.more .bar::before{content:"";flex-basis:100%;height:0}   /* the four stay in a row of their own, where they were */
 .touch:not(.more) .bar>.rest{display:none!important}
 .time #now{display:none;height:36px;outline:1.2px dashed var(--seam);outline-offset:-3px}.touch.more .time #now:not([hidden]){display:flex}.touch.more .time{flex:1 0 100%;padding:0 14px}.touch.more .time input{flex:1}
 .touch .bar button,.touch .pick{touch-action:manipulation}
+#credit{display:none}.touch.more .bar #credit{display:block;flex:1 0 100%;width:0;min-width:100%;box-sizing:border-box;padding:3px 12px 7px;text-align:center;text-wrap:balance;white-space:normal;color:var(--faint);font:500 11.5px/1.45 Inter,system-ui,sans-serif}
 .touch :is(.ways,.time,#names){margin-left:0!important}.touch :is(.ways,.time,#names)::after{display:none}
-.tip{position:fixed;margin:0;padding:10px 16px 11px;max-width:min(44vw,250px);font-size:15px;font-weight:600;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;bottom:calc(224px + env(safe-area-inset-bottom))}
+.tip{position:fixed;margin:0;padding:10px 16px 11px;max-width:min(44vw,250px);font-size:15px;font-weight:600;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;bottom:calc(var(--over) + 132px)}
+#tipSee{bottom:calc(var(--over) + 145px)}.drone #tipSee{bottom:calc(var(--over) + 216px)}
 #tipGo{left:calc(18px + env(safe-area-inset-left))}
 #tipSee{right:calc(18px + env(safe-area-inset-right));text-align:right}
-@media(max-height:480.98px){.foot #tipSee{bottom:calc(164px + env(safe-area-inset-bottom))}}   /* the hour stands above it */
+@media(max-height:480.98px){#tipSee{bottom:calc(var(--over) + 72px)}.drone #tipSee{bottom:calc(var(--over) + 143px)}}   /* the hour stands above it */
 .touch.on.tips:not(.reading,.more) .tip{opacity:1;visibility:visible;transition:opacity .5s}
 .touch.on.went #tipGo,.touch.on.saw #tipSee{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+#tale{position:relative;opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .3s,transform .3s,visibility 0s .3s}
+#tale.near{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s}
+#tale svg{position:absolute;left:9px;top:10px;width:44px;height:44px}#tale path{fill:var(--red)}#tale path+path{fill:none;stroke:var(--pale);stroke-width:1.3;stroke-dasharray:3 2.2}
+#tale b{position:relative;top:-1px;color:var(--pale);font-size:16px;font-weight:600}
+@media(max-height:480.98px){#tale{position:absolute;right:71px;bottom:0}}   /* no room above it on a phone that lies on its side */
 .lift span{display:none;font-size:14.5px}.foot .lift .f,.car .lift .c{display:inline}:is(.foot,.car) :is(.lift i,#down){display:none}.lift i{font-style:normal}
 /* on foot, drone, car: words for a mouse, pictures for fingers */
 .ways{position:relative;display:flex;gap:2px}
 .ways svg{display:none;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .touch .ways span{display:none}.touch .ways svg{display:block}.touch .ways button{padding:0 8px}
-@media(max-width:400px){html.touch:not(.held) .bar{gap:1px;padding:7px 6px}.touch .bar button,.touch .pick{padding-left:8px;padding-right:8px;font-size:16px}.touch .pick{padding-right:0}.touch .ways button{padding:0 7px}.touch .bar select{padding-right:22px;background-position:right 7px center}.touch #place{width:74px}}
+@media(max-width:430px){html.touch:not(.held) .bar{gap:1px;padding:7px 6px}.touch .bar button,.touch .pick{padding-left:8px;padding-right:8px;font-size:16px}.touch .pick{padding-right:0}.touch .ways button{padding:0 7px}.touch .bar select{padding-right:22px;background-position:right 7px center}.touch #place{width:74px}}
+@media(max-width:374px){html.touch:not(.held) .bar{gap:0;padding:7px 4px}.touch .bar button,.touch .pick{padding-left:6px;padding-right:6px;font-size:15px}.touch .pick{padding-right:0}.touch .ways{gap:0}.touch .ways button{padding:0 5px}.touch .ways svg{width:23px;height:23px}.touch .bar select{padding-right:18px;background-position:right 5px center}.touch #place{width:66px}}
+@media(max-width:340px){.touch .bar button,.touch .pick{padding-left:4px;padding-right:4px;font-size:14px}.touch .ways button{padding:0 3px}.touch .bar select{padding-right:14px;background-position:right 2px center}.touch #place{width:56px}}
 #said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* ---- the start page: a table with a linen cloth, and on it a lovers' handkerchief with the map of the town. Beside it, or below it on
    a screen that stands, what the model is and the button that opens it. Sizes follow the height of the window, so that all of it is seen
@@ -176,14 +188,16 @@ html:not(.open,.load,.fail) #town:focus-visible{translate:0 -3px}#town:focus-vis
 @keyframes come{from{opacity:0}}
 @keyframes go{to{opacity:0}}
 @keyframes sew{50%{transform:translate(3%,-10%) rotate(-7deg)}}
-.fail :is(#needle,#word,#facts){display:none}
+.fail :is(#needle,#word,#facts,#lite){display:none}
+#anew{display:none;position:absolute;left:var(--in);bottom:17%;margin:0;padding:.7em 1.35em .76em;border:0;border-radius:9px;background:var(--red);color:#faf6f0;font:600 clamp(14px,var(--letter),17px)/1.25 Linen,Georgia,serif;outline:1px dashed rgba(250,246,240,.45);outline-offset:-5px;cursor:pointer;touch-action:manipulation}
+.fail #anew{display:block}
 /* a screen that stands, as those of phones do: one column. The button stays close under the handkerchief, where a thumb finds it */
 @media(orientation:portrait) and (max-width:1100px),(max-width:819.98px) and (min-height:481px){
 #start{--pad:clamp(46px,var(--h)*.076,80px);--n:clamp(.3px,min(100vw - 44px,var(--h)*.6)/870,.62px);--sub:clamp(15px,var(--h)*.0225,21px);--gap:clamp(12px,var(--h)*.024,30px);
 --told:0px;--side:clamp(200px,min(100vw - 36px,var(--h) - var(--head) - var(--gap) - var(--told) - 118px),600px)}
 :root[lang^=en] #start{--told:clamp(58px,127px - var(--h)*.1,80px)}   /* the translation of the verse */
 #start,:root[lang^=en] #start{--foot:0px}
-#sheets{align-content:start;padding-left:18px;padding-right:18px}
+#sheets{grid-template-columns:minmax(0,1fr);align-content:start;padding-left:18px;padding-right:18px}   /* the sheet is wider than the column, as much on the left as on the right */
 #start main{display:flex;flex-direction:column}
 #start figcaption{position:static;margin-top:20px}
 #enter{margin-top:clamp(16px,var(--h)*.028,32px)}
@@ -232,13 +246,13 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
         <a id="go" href="?lang=pt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M15.9 8.1l-2.4 5.4-5.4 2.4 2.4-5.4z"/></svg><span class="pt">Explorar o modelo 3D</span><span class="en" lang="en">Explore the 3D model</span><svg viewBox="0 0 22 24" aria-hidden="true"><path d="M2.5 12h16.500M13 6.200l6 5.800-6 5.800"/></svg></a>
         <!--read-->
       </div>
-      <div id="sheet" class="cloth"><canvas></canvas><canvas id="word" aria-hidden="true"></canvas><p id="note"></p><div id="facts" aria-live="polite"></div></div>
+      <div id="sheet" class="cloth"><canvas></canvas><canvas id="word" aria-hidden="true"></canvas><p id="note"></p><button id="anew" type="button"></button><div id="facts" aria-live="polite"></div></div>
     </main>
     <div id="notes"><!--version--><p id="lite" hidden></p><p id="last"></p></div>
   </div>
 </div>
 <div class="stick" id="stick" aria-hidden="true"><i></i></div>
-<div class="lift"><button id="up" aria-label="Go up, jump, or change the view" data-pt-label="Subir, saltar, ou mudar a vista"><i>↑</i><span class="f" data-pt="Saltar">Jump</span><span class="c" data-pt="Vista">View</span></button><button id="down" aria-label="Go down" data-pt-label="Descer"><i>↓</i></button></div>
+<div class="lift"><button id="tale" aria-label="Read the story of this place" data-pt-label="Ler a história deste local"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 39.500C12.500 32 3 24.700 3 14.900 3 8.800 7.500 4.500 13 4.500c3.900 0 7.200 2.200 9 5.600 1.800-3.400 5.100-5.600 9-5.600 5.500 0 10 4.300 10 10.400 0 9.800-9.500 17.100-19 24.600z"/><path d="M22 35.200C14 28.800 6.300 22.600 6.300 14.900 6.300 10.600 9.300 7.800 13 7.800c3.200 0 5.900 2.300 7.300 5.600.6 1.500 2.800 1.500 3.400 0 1.400-3.300 4.100-5.600 7.300-5.600 3.700 0 6.700 2.800 6.700 7.100 0 7.700-7.700 13.900-15.700 20.300z"/></svg><b></b></button><button id="up" aria-label="Go up, jump, or change the view" data-pt-label="Subir, saltar, ou mudar a vista"><i>↑</i><span class="f" data-pt="Saltar">Jump</span><span class="c" data-pt="Vista">View</span></button><button id="down" aria-label="Go down" data-pt-label="Descer"><i>↓</i></button></div>
 <p class="tip" id="tipGo" data-pt="Mova o círculo para andar">Move the circle to walk</p><p class="tip" id="tipSee" data-pt="Deslize o dedo para olhar em volta">Swipe to look around</p>
 <div class="bar" id="bar" role="toolbar" aria-label="Controls" data-pt-label="Controlos">
   <label class="pick"><kbd aria-hidden="true">1-9</kbd><select id="place" aria-label="Go to a place" data-pt-label="Ir para um local">
@@ -250,6 +264,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
   <button id="names" class="rest" aria-pressed="true"><kbd aria-hidden="true">L</kbd><span data-pt="Nomes">Names</span></button>
   <button id="real" class="rest" aria-pressed="false" title="Blue: front seen from the street. Orange: seen only from the air, walls left plain. Green dots: height measured by surveyors." data-pt-title="Azul: fachada vista da rua. Laranja: visto só do ar, paredes deixadas lisas. Pontos verdes: altura medida por topógrafos."><kbd aria-hidden="true">V</kbd><span data-pt="O que é real">What is real</span></button>
   <button id="tape" class="rest" aria-pressed="false"><kbd aria-hidden="true">R</kbd><span data-pt="Medir">Measure</span></button>
+  <small id="credit" class="rest" data-pt="Mapa © colaboradores do OpenStreetMap, Overture Maps, Microsoft; terreno e uso do solo © DGT, serras © UE Copernicus">Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU Copernicus</small>
   <button id="settings" aria-expanded="false" aria-controls="panel"><span data-pt="Definições">Settings</span></button>
   <button id="more" aria-expanded="false"><span data-pt="Mais">More</span></button>
   <span class="free"><kbd>Esc</kbd><span data-pt="Usar o rato aqui">Use the mouse here</span></span>
@@ -286,11 +301,15 @@ if(able)try{
     setTimeout(stay,3000);
   }
 }catch(e){}
-// How far the page has got is written down while it loads and runs. A phone that runs out of memory closes the page without a word
-// and opens it again: then the start screen can tell where that happened. Whoever leaves the page wipes it out.
+let leaving=false,later=null;                 // the page begins again by itself, see stop()
+// How far the page has got is written down while it loads and runs, and where in the town one is. A phone that runs out of memory closes
+// the page without a word and opens it again: then the start screen can tell where that happened, and the model goes back to that place.
+// Whoever leaves the page wipes it out.
 const V='@VERSION@',diary={
-  put(at,share){try{localStorage.diary=JSON.stringify({at,share:Math.round(share*100),mb:diary.mb(),v:V,light,spare,l:portuguese?'pt':'en'})}catch(e){}},
-  mb(){try{return Math.round(Module.HEAPU8.length/1048576)}catch(e){return 0}},
+  n:0,                                        // how often in a row the pictures have stopped, see stop()
+  put(at,share,why){if(leaving&&!why)return;try{localStorage.diary=JSON.stringify({at,share:Math.round(share*100),mb:diary.mb(),v:V,light,spare,l:portuguese?'pt':'en',where:diary.where(),why,n:diary.n,t:Date.now()})}catch(e){}},
+  where(){try{return root.classList.contains('on')?[0,1,2,3,4,5].map(k=>+Module._vv_where(k).toFixed(3)):null}catch(e){return null}},
+  mb(){try{return[0,1].map(k=>Math.round(Module._vv_memory(k)/1024)).join('/')}catch(e){return 0}},
   wipe(){try{delete localStorage.diary}catch(e){}},
   read(){try{return JSON.parse(localStorage.diary)}catch(e){return null}}
 },last=diary.read();
@@ -298,14 +317,15 @@ diary.wipe();
 // What a phone gets: 0 the town and the whole picture; 1 only the centre, and nothing that comes after the scene itself has been drawn;
 // 2 also no shadows, clouds, people and close-up trees. A phone that has closed the page goes on by itself with the next number, and
 // keeps to it. ?spare=0 asks for all.
-const closed=!!last&&last.light&&light&&last.v===V,again=closed&&last.spare<2;
+const same=!!last&&last.v===V&&last.light===light,stopped=same&&!!last.why&&Date.now()-last.t<12e4,closed=same&&light&&!last.why,again=stopped||closed&&last.spare<2;
 let spare=0;
 if(light){
   try{const s=JSON.parse(localStorage.spare||'{}');if(s.v===V)spare=s.n}catch(e){}
-  if(closed)spare=Math.min(2,last.spare+1);
+  if(closed||stopped&&(last.why==='memory'||last.why==='card'&&last.n>1))spare=Math.min(2,last.spare+1);
   try{localStorage.spare=JSON.stringify({v:V,n:spare})}catch(e){}
-  const q=/[?&]spare=([012])/.exec(location.search);if(q&&!closed)spare=+q[1];
+  const q=/[?&]spare=([012])/.exec(location.search);if(q&&!again)spare=+q[1];
 }
+if(again)try{delete localStorage.sound}catch(e){}   // it comes back silent: whoever wants sound turns it on again
 const WASM=light?spare?LIGHT:PHONE:many?THREADS:+'@WASM_BYTES@'||22e6;   // of the program that has to be fetched
 const from=light?spare?'light/':'phone/':many?'threads/':'',tag=LIGHT?'?v=@VERSION@':'';
 let up=false;                                 // true once the program can be called
@@ -321,14 +341,25 @@ const speak=(l,chosen)=>{                     // turns the page to a language; `
   const q=new URLSearchParams(location.search);q.set('lang',root.lang);
   for(const a of[$('town'),$('go')])if(a.href)a.href='?'+q;   // whoever opens it in a new tab gets the model in that language too
   if(!begun)$('town').setAttribute('aria-label',tr('Explore the 3D model','Explorar o modelo 3D'));
-  if(light){$('lite').hidden=false;$('lite').textContent=begun&&again?tr('The page closed while it was loading. Now a simpler picture is on its way.','A página fechou-se ao carregar. Agora vem uma imagem mais simples.'):
+  if(light||stopped){$('lite').hidden=false;$('lite').textContent=begun&&again?last.where||stopped?tr('The picture had stopped. The model is on its way back to the same place.','A imagem tinha parado. O modelo volta já ao mesmo sítio.'):
+    tr('The page closed while it was loading. Now a simpler picture is on its way.','A página fechou-se ao carregar. Agora vem uma imagem mais simples.'):
     tr('Light version. On a computer you see much more.','Versão leve. Num computador vê muito mais.')}
   if(!chosen)return;
   document.title=tr('Vila Verde 3D: virtual tour of Vila Verde, Braga','Vila Verde 3D: visita virtual a Vila Verde, Braga');
   try{localStorage.lang=root.lang}catch(e){}
   needlework.place();
 };
-const fail=(en,pt)=>{$('note').textContent=tr(en,pt);root.classList.remove('load','on');root.classList.add('fail');clearInterval(diary.on);diary.wipe();root.classList.add('still');needlework.place()};
+const fail=(en,pt)=>{$('note').textContent=tr(en,pt);$('anew').textContent=tr('Reload','Recarregar');$('anew').onclick=()=>location.reload();root.classList.remove('load','on');root.classList.add('fail');clearInterval(diary.on);diary.wipe();root.classList.add('still');needlework.place()};
+// The graphics card can be taken away from a page, and an error can end the program. Then the page begins again and goes back to where one
+// was; the third time in a row it says so instead.
+const stop=(why,en,pt)=>{
+  if(leaving||root.classList.contains('fail'))return;
+  if(document.hidden)return later=()=>stop(why,en,pt);   // once somebody looks again
+  diary.n=(stopped&&performance.now()<6e5?last.n:0)+1;diary.put(diary.now(),1,why);
+  if(diary.n>2||!(diary.read()||{}).why)return fail(en,pt);
+  const q=new URLSearchParams(location.search);q.delete('place');leaving=true;q.toString()===location.search.slice(1)?location.reload():location.replace('?'+q);
+};
+diary.now=()=>tr('in the town for ','na vila há ')+Math.round((performance.now()-begun)/1000)+' s'+($('sound').getAttribute('aria-pressed')==='true'?tr(', sound on',', som ligado'):'');
 
 // The start screen is needlework, for Vila Verde is known for its lovers' handkerchiefs. data/start.txt holds every stitch of it, made
 // by tools/make_start.py. The threads are laid here, one after the other, for a screen of any size; src/needle.cpp does the same for
@@ -511,7 +542,7 @@ const needlework=(()=>{
       clearInterval(timer);const n=pieces[1].n,began=performance.now();if(busy||calm)return sew(n*to|0,calm?0:Math.min(s,2.5));
       const step=()=>sew(n*(from+(to-from)*lim(((performance.now()-began)/1000+.25)/s))|0,.25);step();timer=setInterval(()=>{step();if(performance.now()-began>s*1000)clearInterval(timer)},250);
     },
-    free(){clearInterval(timer);left=null;for(const c of start.querySelectorAll('canvas'))c.width=c.height=1}   // the town needs the memory more
+    free(){clearInterval(timer);left=null;made='';for(const c of start.querySelectorAll('canvas'))c.width=c.height=1}   // the town needs the memory more
   };
 })();
 
@@ -540,11 +571,12 @@ const begin=async(l,quick)=>{
   fetchProgram();setInterval(turn,250);
 };
 const gl=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'});
-addEventListener('pagehide',()=>diary.wipe());
+addEventListener('pagehide',()=>leaving||diary.wipe());
 // a phone may close a page that nobody looks at any more: that says nothing about the page
-document.addEventListener('visibilitychange',()=>document.hidden?diary.wipe():begun&&!root.classList.contains('fail')&&diary.put(tr('back again','de volta'),1));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return leaving||diary.wipe();if(later)return later();if(begun&&!root.classList.contains('fail'))diary.put(tr('back again','de volta'),1)});
 if(light){let line='';                        // where a phone closed it; stays there until there is a new version
-  if(last)line=(portuguese?'Da última vez a página fechou-se em: «'+last.at+'», '+last.share+' %, '+last.mb+' MB':'Last time the page closed at: “'+last.at+'”, '+last.share+'%, '+last.mb+' MB')+(last.light?' · light ':' · ')+last.v+(last.light?' '+last.spare:'');
+  if(last)line=(portuguese?(last.why?'Da última vez a imagem parou ('+({card:'gráficos',memory:'memória'}[last.why]||last.why)+')':'Da última vez a página fechou-se')+' em: «'+last.at+'», '+last.share+' %, '+last.mb+' MB':
+    (last.why?'Last time the picture stopped ('+({card:'graphics'}[last.why]||last.why)+')':'Last time the page closed')+' at: “'+last.at+'”, '+last.share+'%, '+last.mb+' MB')+(last.light?' · light ':' · ')+last.v+(last.light?' '+last.spare:'');
   try{if(line)localStorage.closed=JSON.stringify({v:V,line});else{const c=JSON.parse(localStorage.closed||'{}');if(c.v===V)line=c.line}}catch(e){}
   $('last').textContent=line;
 }
@@ -561,7 +593,7 @@ const size=()=>{const d=Math.min(devicePixelRatio||1,light&&spare?1.5:2,light?Ma
 const dots=()=>.7e6*Math.min(1.35,Math.max(.8,Math.sqrt(innerWidth*innerHeight/351e3)));   // that a phone draws of the town: more on a larger screen
 const focus=()=>Module._vv_sharp(light?Math.min(1,Math.sqrt([dots(),.8e6,.55e6][spare]/(size()[0]*size()[1]))):low?Math.min(1,1.5/size()[2]):1);
 var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.warn(t),
-  onAbort:()=>fail('The model stopped. This device may not have enough free memory. Reload to try again.','O modelo parou. Este dispositivo pode não ter memória livre suficiente. Recarregue a página para tentar de novo.'),
+  onAbort:()=>stop('memory','The model stopped. This device may not have enough free memory. Reload to try again.','O modelo parou. Este dispositivo pode não ter memória livre suficiente. Recarregue a página para tentar de novo.'),
   // On foot the mouse belongs to the view: the browser hides it and tells only how far it moves, unchanged by the settings of
   // the system where it can. Escape always gives it back.
   hold(on){
@@ -579,6 +611,7 @@ var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.war
     const place=/[?&]place=([a-z0-9-]+)/.exec(location.search);   // of a story, where one then begins
     let mouse=1,fps=60;try{mouse=+localStorage.mouse||1;fps=+(localStorage.fps||60)}catch(e){}
     Module._vv_settings(mouse,matchMedia('(prefers-reduced-motion:reduce)').matches,fps>=0?fps:60);Module._vv_wanted(wanted);if(light)$('graphics').remove();try{if(+localStorage.sound)Module._vv_loud()}catch(e){}
+    if(again&&last.where)Module._vv_back(...last.where);
     painted().then(()=>{
       up=true;cv.tabIndex=0;
       try{focus();for(const c of place?place[1]:'')Module._vv_first(c.charCodeAt(0));Module._vv_start(spare?-spare:level,...size())}catch(e){if(e!=='unwind')fail('The 3D view could not start: '+e,'Não foi possível iniciar a vista 3D: '+e)}
@@ -623,7 +656,16 @@ else{
  if(!waits)start();
 }
 addEventListener('resize',()=>{if(!root.classList.contains('on'))needlework.place();if(up){Module._vv_resize(...size());focus()}});
-cv.addEventListener('webglcontextlost',()=>fail('The graphics card stopped drawing. Reload to start again.','A placa gráfica deixou de desenhar. Recarregue a página para começar de novo.'));
+cv.addEventListener('webglcontextlost',()=>stop('card','The graphics card stopped drawing. Reload to start again.','A placa gráfica deixou de desenhar. Recarregue a página para começar de novo.'));
+// The program counts its pictures. Where the browser would draw and none come any more, an error has ended it.
+let drew=-1,still=0,trouble='';
+addEventListener('error',e=>{if(up&&e.message)trouble=String(e.message).slice(0,80)});
+setInterval(()=>{
+  if(!root.classList.contains('on')||document.hidden||leaving)return still=0;
+  const n=Module._vv_drawn();
+  if(n!==drew)return drew=n,still=0;
+  if(++still>2)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(still>2&&!document.hidden&&Module._vv_drawn()===drew)stop(trouble||'?','The model stopped because of an error. Reload to start again.','O modelo parou devido a um erro. Recarregue a página para começar de novo.')}));
+},1000);
 addEventListener('keydown',e=>{if(e.key==='Tab'||(e.target.closest&&e.target.closest('.bar,.panel')))e.stopImmediatePropagation()},true);   // the toolbar keeps its own keys
 const press=(b,on)=>b.setAttribute('aria-pressed',on);
 const clock=h=>{const m=Math.round(h*60)%1440;$('clock').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -635,7 +677,8 @@ const rates=()=>{const e=$('fps'),all=[];for(let k=0,v;(v=Module._vv_choice(k))>
   const few=Module._vv_quality()<1;if(few!==low){low=few;focus()}};   // another level has been taken over
 if($('level'))$('level').onchange=e=>{if(up)Module._vv_level(+e.target.value);cv.focus()};
 $('fps').onchange=e=>{if(up)Module._vv_fps(+e.target.value);cv.focus()};
-const poll=setInterval(()=>{if(!up)return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();seat();root.classList.toggle('night',Module._vv_night()>.5);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on','tips');if(ask('speed'))key(292);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(tr('in the town for ','na vila há ')+Math.round((performance.now()-begun)/1000)+' s',1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);press($('sound'),!!(s&1024));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
+const poll=setInterval(()=>{if(!up||leaving||root.classList.contains('fail'))return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();seat();{const n=touch?Module._vv_near():0,k=n<256?n:0;if(k!==tale){tale=k;$('tale').classList.toggle('near',k>0);if(k)$('tale').lastChild.textContent=k}}root.classList.toggle('night',Module._vv_night()>.5);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on',again?'back':'tips');if(ask('speed'))key(292);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(diary.now(),1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);press($('sound'),!!(s&1024));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
+let tale=0;$('tale').onclick=()=>{if(up&&tale)Module._vv_read(tale)};   // the story beside which one stands, unread
 const key=k=>up&&Module._vv_key(k,0);
 $('stories').onclick=()=>key(K.I);['foot','drone','car'].forEach((w,k)=>$(w).onclick=()=>up&&Module._vv_way(k));$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);$('sound').onclick=()=>key(K.O);
 $('place').onchange=e=>{if(up&&e.target.value!=='')Module._vv_go(+e.target.value);e.target.value='';cv.focus()};
@@ -652,12 +695,13 @@ const seat=()=>{const b=$('bar'),k=touch?1:Math.min(3,Math.max(1,innerHeight/100
   if(now!==sat){sat=now;scale=k;root.style.setProperty('--k',k);root.classList.remove('tight');const over=()=>b.scrollWidth/b.clientWidth;
     if(!touch&&over()>1.002)root.classList.add('tight');if(!touch&&over()>1.002)root.style.setProperty('--k',scale=Math.max(1,k/over()))}
   const wide=b.offsetWidth*scale,map=touch||innerWidth<620?0:224*k;b.style.left=(innerWidth+wide)/2>innerWidth-map&&wide+map+12*k<innerWidth?innerWidth-map-wide/2+'px':'';
-  const r=b.getBoundingClientRect();Module._vv_bar((innerHeight-r.top)/k,r.right/innerWidth)};let sat='',scale=1;
+  const r=b.getBoundingClientRect(),top=Math.round(innerHeight-r.top);if(top!==stands)root.style.setProperty('--bar',(stands=top)+'px');
+  Module._vv_bar((innerHeight-r.top)/k,r.right/innerWidth)};let sat='',scale=1,stands=0;
 // The settings: how much detail, how many pictures a second, sound, the whole screen.
 const panel=$('panel'),settings=[...panel.children],open=on=>{
   if(on){const b=$('settings').getBoundingClientRect();panel.style.right=Math.max(12,innerWidth-b.right)+'px';panel.style.bottom=innerHeight-$('bar').getBoundingClientRect().top+8+'px'}
   root.classList.toggle('listed',on);$('settings').setAttribute('aria-expanded',on)};
-const list=()=>{open(false);if(touch)$('more').before(...settings);else panel.append(...settings)};list();
+const list=()=>{open(false);if(touch)$('more').before(...settings,$('credit'));else panel.append(...settings)};list();
 $('settings').onclick=()=>open(!root.classList.contains('listed'));
 addEventListener('pointerdown',e=>{if(root.classList.contains('listed')&&!e.target.closest('#panel,#settings'))open(false)},true);
 addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});addEventListener('resize',()=>open(false));

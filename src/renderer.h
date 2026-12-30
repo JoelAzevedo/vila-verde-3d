@@ -74,6 +74,7 @@ struct Quality {
     // How many bytes of close-up geometry are kept: what stands round the viewer and a little more.
     size_t room() const { return LIGHT ? 26u << 20 : level > 1 ? 640u << 20 : level ? 384u << 20 : 224u << 20; }
     int leafFace() const { return std::min(tex, LIGHT ? 256 : 512); }  // edge of the picture that says how leaves lie
+    int face() const { return LIGHT ? tex / 2 : tex; }                 // and of those that say how uneven a material is
     static int suits(const std::string& gpu);  // the level for a graphics card, by the name that OpenGL gives
     // The first model of a car that is needed: phones get the closest one, with its inside, only for the visitor's own.
     int carFrom(int type) const { return carClose > 0 || (type == Traffic::OWN && !spare) ? 0 : 1; }

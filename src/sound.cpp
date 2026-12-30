@@ -247,10 +247,13 @@ std::vector<float> Sound::call(Call k, int which) {
 EM_JS(int, soundOpen, (int rate), {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return 0;
-    const c = new C({latencyHint: 'playback'}), all = c.createGain();
+    let c;
+    try { c = new C({latencyHint: 'playback'}); } catch (e) { return 0; }
+    const all = c.createGain();
     all.gain.value = 0;
     all.connect(c.destination);
-    const s = Module.sound = {c, all, rate, loops: [], calls: {}, wake: () => c.state === 'running' || document.hidden || c.resume(), seen: () => document.hidden ? c.suspend() : c.resume()};
+    const s = Module.sound = {c, all, rate, loops: [], calls: {}, wake: () => { if (c.state !== 'running' && !document.hidden) c.resume().catch(() => {}); }, seen: () => { (document.hidden ? c.suspend() : c.resume()).catch(() => {}); }};
+    try { navigator.audioSession.type = 'playback'; } catch (e) {}  // whoever turns it on wants to hear it, also on an iPhone that is set to silent
     s.buffer = (at, n) => { const b = c.createBuffer(1, n, rate); b.getChannelData(0).set(HEAPF32.subarray(at >> 2, (at >> 2) + n)); return b; };
     for (const e of ['pointerup', 'keydown', 'touchend']) addEventListener(e, s.wake);  // some browsers wait for the next touch
     document.addEventListener('visibilitychange', s.seen);                              // nobody wants to hear a page in the background
@@ -271,8 +274,9 @@ EM_JS(void, soundLoop, (const float* at, int n), {
     s.loops.push(pair);
 });
 EM_JS(void, soundGain, (int k, float left, float right), {
-    const s = Module.sound, t = s.c.currentTime;
-    s.loops[k][0].setTargetAtTime(left, t, .25), s.loops[k][1].setTargetAtTime(right, t, .25);
+    const s = Module.sound, t = s.c.currentTime, pair = s.loops[k];
+    if (!pair) return;
+    [left, right].forEach((v, side) => { const g = pair[side]; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, .25); });
 });
 EM_JS(void, soundCall, (int id, const float* at, int n, float left, float right, float pitch), {
     const s = Module.sound, b = s.calls[id] = s.calls[id] || s.buffer(at, n);
@@ -291,20 +295,26 @@ EM_JS(void, soundClose, (), {
     for (const e of ['pointerup', 'keydown', 'touchend']) removeEventListener(e, s.wake);
     document.removeEventListener('visibilitychange', s.seen);
     s.all.gain.setTargetAtTime(0, s.c.currentTime, .08);
-    setTimeout(() => s.c.close(), 400);
+    try { navigator.audioSession.type = 'auto'; } catch (e) {}
+    setTimeout(() => s.c.close().catch(() => {}), 400);
 });
 // clang-format on
 struct Sound::Player {
     ~Player() { soundClose(); }
-    bool open() {
-        if (!soundOpen(Sound::RATE)) return false;
-        for (int k = 0; k < LOOPS; k++) {
-            const auto v = Sound::loop(Loop(k));
-            soundLoop(v.data(), int(v.size()));
-        }
-        return true;
+    int made = 0;           // of the loops
+    float sent[LOOPS][2] = {};
+    bool open() { return soundOpen(Sound::RATE); }
+    void more() {  // one with each picture, so that the town does not stand still
+        if (made == LOOPS) return;
+        const auto v = Sound::loop(Loop(made++));
+        soundLoop(v.data(), int(v.size()));
     }
-    void gain(int k, float left, float right) { soundGain(k, left, right); }
+    void gain(int k, float left, float right) {
+        float* s = sent[k];
+        if (k >= made || !(left >= 0 && right >= 0)) return;
+        if (std::fabs(left - s[0]) + std::fabs(right - s[1]) < .003f && (left + right > 0 || s[0] + s[1] == 0)) return;
+        soundGain(k, s[0] = left, s[1] = right);
+    }
     void call(Call k, int which, float left, float right, float pitch) {
         const int id = int(k) * 8 + which;
         std::vector<float> v;
@@ -413,6 +423,7 @@ struct Sound::Player {
         voices.push_back({&v, 0, double(pitch), left, right});
     }
     void hush(bool q) { quiet = q; }
+    void more() {}
 };
 #else
 struct Sound::Player {  // elsewhere one would need a library for it
@@ -420,6 +431,7 @@ struct Sound::Player {  // elsewhere one would need a library for it
     void gain(int, float, float) {}
     void call(Call, int, float, float, float) {}
     void hush(bool) {}
+    void more() {}
 };
 #endif
 
@@ -454,10 +466,14 @@ static constexpr int ACROSS = int(2 * (MODEL_RADIUS + 64) / SQUARE) + 1;
 void Sound::survey(const World& w) {
     green.assign(size_t(ACROSS) * ACROSS, 0);
     for (int t = 0; t < I_TREES; t++)
-        for (vec2 p : w.solid.where(t)) {
-            const int i = int((p.x + MODEL_RADIUS + 64) / SQUARE), j = int((p.y + MODEL_RADIUS + 64) / SQUARE);
-            if (i >= 0 && j >= 0 && i < ACROSS && j < ACROSS)
-                if (uint8_t& n = green[size_t(j) * ACROSS + size_t(i)]; n < 250) n += t == I_SHRUB ? 0 : 1;
+        for (auto& c : w.chunks) {
+            const Range& r = c.inst[size_t(t)];
+            for (uint32_t k = t == I_SHRUB ? r.count : 0; k < r.count; k++) {
+                const vec2 p = toMap(w.inst[r.first + k].p);
+                const int i = int((p.x + MODEL_RADIUS + 64) / SQUARE), j = int((p.y + MODEL_RADIUS + 64) / SQUARE);
+                if (i >= 0 && j >= 0 && i < ACROSS && j < ACROSS)
+                    if (uint8_t& n = green[size_t(j) * ACROSS + size_t(i)]; n < 250) n++;
+            }
         }
     for (auto& d : w.drawn)
         if (d.kind == "monument")
@@ -482,6 +498,7 @@ float Sound::trees(vec2 p) const {
 
 void Sound::listen(const World& w, const Traffic& cars, const Env& e, vec2 at, float high, float yaw, float dt) {
     if (!player) return;
+    player->more();
     if (green.empty()) survey(w);
     // a gust now and then; between them there is hardly any wind
     since += dt;

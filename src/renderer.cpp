@@ -42,7 +42,7 @@ bool Renderer::init(std::string& err) {
     TexSpec colour{GL_SRGB8_ALPHA8, GL_RGBA, GL_UNSIGNED_BYTE, true, true, true};
     tAlb = texLayers(GL_TEXTURE_2D_ARRAY, colour, q.tex, q.tex, TEX_LAYERS);
     texParams(GL_TEXTURE_2D_ARRAY, true, true, true, true);
-    tNrm = texLayers(GL_TEXTURE_2D_ARRAY, grainy, q.tex, q.tex, TEX_LAYERS);
+    tNrm = texLayers(GL_TEXTURE_2D_ARRAY, grainy, q.face(), q.face(), TEX_LAYERS);
     texParams(GL_TEXTURE_2D_ARRAY, true, true, true, true);
     tLeaf = texLayers(GL_TEXTURE_2D_ARRAY, colour, q.tex, q.tex, LEAF_LAYERS);
     texParams(GL_TEXTURE_2D_ARRAY, true, true, false, true);
@@ -284,6 +284,17 @@ Renderer::Mix Renderer::make(int k) const {
     Mix o;
     if (k < TEX_LAYERS) {
         makeTexture(k, q.tex, o.a, o.b, o.mean);
+        if (const int n = q.face(); n < q.tex) {
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                    for (int c = 0; c < 4; c++) {
+                        const size_t at = (size_t(y) * 2 * size_t(q.tex) + size_t(x) * 2) * 4 + size_t(c),
+                                     row = size_t(q.tex) * 4;
+                        o.b[(size_t(y) * size_t(n) + size_t(x)) * 4 + size_t(c)] =
+                            uint8_t((o.b[at] + o.b[at + 4] + o.b[at + row] + o.b[at + row + 4] + 2) / 4);
+                    }
+            o.b.resize(size_t(n) * size_t(n) * 4);
+        }
         return o;
     }
     if (k < LEAVES) {
@@ -339,7 +350,7 @@ bool Renderer::textureStep() {
     if (k < TEX_LAYERS) {
         texAvg[k] = o.mean;
         layer(tAlb, k, q.tex, o.a);
-        layer(tNrm, k, q.tex, o.b);
+        layer(tNrm, k, q.face(), o.b);
         return true;
     }
     if (k < LEAVES) {

@@ -726,7 +726,7 @@
     "id": "bombeiros",
     "name": {"en": "Fire station", "pt": "Bombeiros"},
     "line": {"en": "The volunteers of Vila Verde", "pt": "Os voluntários de Vila Verde"},
-    "at": [-208, 258], "up": 3.6,
+    "at": [-214.5, 271.5], "up": 3.6,
     "view": [-196, 252, 2.4, -215, 267, 5],
     "events": [
       {

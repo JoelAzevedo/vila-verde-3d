@@ -39,6 +39,7 @@ public:
         float dt;
         bool low;   // near the ground, where one passes by the places
         bool held;  // the mouse belongs to the view, so there is no pointer: a key opens what is beside one
+        bool fingers;  // on a phone or a tablet, where the page has a button for what one passes
     };
     std::vector<Story> all;
 

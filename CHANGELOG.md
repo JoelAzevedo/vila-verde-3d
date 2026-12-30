@@ -9,6 +9,42 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.8.1
+
+2026-12-30 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.1/vila-verde-3.8.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.1/vila-verde-3.8.1-windows.exe)
+
+**Português**
+
+- Se o telemóvel ou o computador tirar os gráficos à página, o modelo recomeça sozinho e volta ao mesmo sítio. Antes a imagem ficava preta, e a
+  mensagem que explicava porquê desaparecia logo. Se não voltar, há um botão para recarregar.
+- Nos telemóveis, os materiais ocupam menos 33 MB de memória gráfica.
+- A barra de baixo fica sempre numa só linha nos telemóveis. Em ecrãs como o do iPhone 17 passava para duas e tapava o botão de andar, o de
+  saltar e a seta para descer o drone.
+- Nos telemóveis, ao pé de um sítio com história aparece um pequeno coração à direita, por cima dos botões, em vez de uma faixa a toda a
+  largura.
+- A página de carregamento está centrada nos telemóveis. Estava um pouco para a direita.
+- O som também se ouve num iPhone que esteja no modo silencioso. Liga-se aos poucos, sem prender a imagem.
+- As folhas ouvem-se onde há árvores. Por engano, só se ouviam perto da biblioteca.
+- O coração dos Bombeiros está à frente do quartel, e já não por cima da estrada.
+- Nos telemóveis, a origem dos mapas vê-se nos primeiros segundos e depois em «Mais». Assim a imagem fica mais livre.
+
+**English**
+
+- If the phone or the computer takes the graphics away from the page, the model begins again by itself and goes back to the same place.
+  Before, the picture went black, and the message that told why disappeared at once. If it does not come back, there is a button to reload.
+- On phones, the materials take 33 MB less graphics memory.
+- The bar at the bottom always keeps to one row on phones. On screens like that of the iPhone 17 it broke into two and covered the button
+  for walking, the one for jumping and the arrow that takes the drone down.
+- On phones, beside a place with a story, a small heart appears on the right above the buttons, instead of a strip across the whole
+  picture.
+- The loading page is centred on phones. It stood a little to the right.
+- The sound is also heard on an iPhone that is set to silent. It starts bit by bit, without holding up the picture.
+- Leaves are heard where there are trees. By mistake, they were only heard near the library.
+- The heart of the fire station stands before the station, no longer over the street.
+- On phones, whose the maps are is shown for the first seconds and then under "More". That leaves the picture freer.
+
 ## 3.8.0
 
 2026-12-30 ·

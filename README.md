@@ -80,6 +80,21 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.8.1**, 30 de dezembro de 2026
+
+- Se o telemóvel ou o computador tirar os gráficos à página, o modelo recomeça sozinho e volta ao mesmo sítio. Antes a imagem ficava preta, e a mensagem que explicava porquê desaparecia logo. Se não voltar, há um botão para recarregar.
+- Nos telemóveis, os materiais ocupam menos 33 MB de memória gráfica.
+- A barra de baixo fica sempre numa só linha nos telemóveis. Em ecrãs como o do iPhone 17 passava para duas e tapava o botão de andar, o de saltar e a seta para descer o drone.
+- Nos telemóveis, ao pé de um sítio com história aparece um pequeno coração à direita, por cima dos botões, em vez de uma faixa a toda a largura.
+- A página de carregamento está centrada nos telemóveis. Estava um pouco para a direita.
+- O som também se ouve num iPhone que esteja no modo silencioso. Liga-se aos poucos, sem prender a imagem.
+- As folhas ouvem-se onde há árvores. Por engano, só se ouviam perto da biblioteca.
+- O coração dos Bombeiros está à frente do quartel, e já não por cima da estrada.
+- Nos telemóveis, a origem dos mapas vê-se nos primeiros segundos e depois em «Mais». Assim a imagem fica mais livre.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.8.0**, 30 de dezembro de 2026
 
 - Os painéis dentro do modelo têm agora o aspeto da página de entrada: linho com um pesponto, botões vermelhos e a mesma letra. À noite, o linho é mais escuro, para não encandear.
@@ -88,9 +103,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - O minimapa está num bastidor de bordar, com as ruas a linha verde e o rio a azul, como no lenço da página de entrada.
 - A hora muda-se puxando um botão de quatro furos ao longo de uma linha. No telemóvel, é com um botão igual que se anda.
 - De carro, a velocidade aparece por cima do minimapa.
-
-<details>
-<summary>As versões anteriores</summary>
 
 **3.7.0**, 30 de dezembro de 2026
 
@@ -101,13 +113,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - Na barra, «Definições» junta o que se escolhe uma vez: gráficos, limite de FPS, som e ecrã inteiro.
 - No computador, tudo o que está perto já tem o pormenor completo quando a vila aparece, e o que fica mais à frente ganha-o mais cedo. Por engano, desde a 3.4.0 o programa seguia aí o ritmo dos telemóveis.
 - A página de entrada mostra a versão, a data da última atualização e uma ligação para [o que mudou](https://vilaverde3d.com/novidades/).
-
-**3.6.1**, 30 de dezembro de 2026
-
-- Saiu o muro que atravessava a Avenida Dr. Bernardo Brito Ferreira junto à Sevilhana Grill e que não existe. Mais sete muros noutras ruas entravam na faixa de rodagem e já não entram, entre eles o da Casa do Brinquedo, na N101.
-- Ninguém fica debaixo de água no rio Homem: quem entra no rio anda com água até às coxas, o drone não mergulha e os carros não entram.
-- As histórias do rio Homem e de Santa Engrácia começam agora na margem do rio e em frente à capela.
-- O repositório chama-se agora [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). As ligações com o nome antigo continuam a funcionar.
 
 </details>
 <!-- end -->
@@ -364,7 +369,7 @@ rotações e da velocidade, e nos espelhos a rua que fica para trás.
 |---|---|
 | Mover o círculo à esquerda | Andar, voar ou conduzir; até à borda, mais depressa |
 | Deslizar o dedo na imagem | Olhar em volta: a vista vira para onde o dedo vai |
-| Tocar num coração | Ler a história do sítio |
+| Tocar num coração | Ler a história do sítio. Quando está ao pé de um que ainda não leu, há também um coração por cima dos botões da direita |
 | Botão à direita | A pé, saltar; no drone, subir e descer; no carro, mudar a vista |
 | Dois dedos | Ver mais de perto ou de mais longe |
 | Barra em baixo | Ir para um local, histórias, a pé, drone ou carro; em «Mais» estão a hora e as outras ferramentas |
@@ -592,6 +597,21 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.8.1**, 30 December 2026
+
+- If the phone or the computer takes the graphics away from the page, the model begins again by itself and goes back to the same place. Before, the picture went black, and the message that told why disappeared at once. If it does not come back, there is a button to reload.
+- On phones, the materials take 33 MB less graphics memory.
+- The bar at the bottom always keeps to one row on phones. On screens like that of the iPhone 17 it broke into two and covered the button for walking, the one for jumping and the arrow that takes the drone down.
+- On phones, beside a place with a story, a small heart appears on the right above the buttons, instead of a strip across the whole picture.
+- The loading page is centred on phones. It stood a little to the right.
+- The sound is also heard on an iPhone that is set to silent. It starts bit by bit, without holding up the picture.
+- Leaves are heard where there are trees. By mistake, they were only heard near the library.
+- The heart of the fire station stands before the station, no longer over the street.
+- On phones, whose the maps are is shown for the first seconds and then under "More". That leaves the picture freer.
+
+<details>
+<summary>The versions before</summary>
+
 **3.8.0**, 30 December 2026
 
 - The panels inside the model now look like the start page: linen with a seam, red buttons and the same letters. At night the linen is a darker one, so that it does not glare.
@@ -600,9 +620,6 @@ library. Beside them you read how much is done and facts from the history of the
 - The minimap is held by an embroidery frame, with the streets in green thread and the river in blue, as on the handkerchief of the start page.
 - The hour is changed by pulling a button with four holes along a thread. On a phone you walk with a button like it.
 - By car, the speed is shown above the minimap.
-
-<details>
-<summary>The versions before</summary>
 
 **3.7.0**, 30 December 2026
 
@@ -613,13 +630,6 @@ library. Beside them you read how much is done and facts from the history of the
 - In the bar, "Settings" brings together what is chosen once: graphics, FPS limit, sound and full screen.
 - On a computer, everything nearby has its full detail as soon as the town appears, and what lies ahead gets it earlier. By mistake, the program had kept to the pace of phones there since 3.4.0.
 - The start page shows the version, the date of the last update and a link to [what changed](https://vilaverde3d.com/whats-new/).
-
-**3.6.1**, 30 December 2026
-
-- The wall that crossed Avenida Dr. Bernardo Brito Ferreira beside Sevilhana Grill, and which does not exist, is gone. Seven more walls in other streets reached into the carriageway and no longer do, among them the one at the House of Toys on the N101.
-- Nobody ends up under water in the river Homem: whoever goes in wades thigh-deep, the drone does not dive, and cars stay out.
-- The stories of the river Homem and of Santa Engrácia now begin on the river bank and in front of the chapel.
-- The repository is now called [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). Links with the older name keep working.
 
 </details>
 <!-- end -->
@@ -875,7 +885,7 @@ mirrors the street behind you.
 |---|---|
 | Move the circle on the left | Walk, fly or drive; to its edge, faster |
 | Swipe over the picture | Look around: the view turns to where the finger goes |
-| Tap a heart | Read the story of the place |
+| Tap a heart | Read the story of the place. When you stand beside one that you have not read, there is a heart above the buttons on the right too |
 | Button on the right | On foot, jump; with the drone, up and down; in the car, change the view |
 | Two fingers | Closer or further away |
 | Bar at the bottom | Go to a place, stories, on foot, drone or car; "More" has the time of day and the other tools |

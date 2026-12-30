@@ -22,6 +22,8 @@
 #include <sstream>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+#include <malloc.h>
+#include <unistd.h>
 #include <emscripten/html5.h>
 #define GLFW_INCLUDE_ES3
 #include <GLFW/glfw3.h>
@@ -113,6 +115,12 @@ struct App {
     bool ready = false, stats = false;
     bool help = false, mini = true, uiOn = true, drag = false, touch = false;
     bool loud = false;  // somebody wanted sound the last time
+    struct {
+        bool on = false;
+        vec2 p;
+        float high = 0, yaw = 0, pitch = 0;
+        Way way = Way::Foot;
+    } back;  // where one was before the page had to begin again
     std::string first;  // the story at whose place one begins: --place, or ?place= in the address of the page
     int labelMode = 0, measure = 0;
     vec3 mA, mB;
@@ -851,6 +859,8 @@ struct App {
         return s;
     }
     static constexpr float WIDE = 1920;  // from here on the credit of the map fits beside the bar
+    bool nearTheGround() const { return !fly && cam.eye.y - world.land(toMap(cam.eye)) < 9; }  // where one passes by places
+    float credited = 0;  // seconds that a phone has shown whose the maps are; later that stands behind "More"
     void hud(float dt) {
         Ui& u = r.ui;
         const float S = ui, W = float(fbW), H = float(fbH);
@@ -880,8 +890,9 @@ struct App {
                                       S,
                               touch ? vec2(-1, -1) : mouse,
                               dt,
-                              !fly && cam.eye.y - world.land(toMap(cam.eye)) < 9,
-                              held};
+                              nearTheGround(),
+                              held,
+                              touch};
         std::vector<Stories::Box> used = {{0, 0, 330 * S, (under + 12) * S}, {W - 240 * S, 0, W, 80 * S}};
         if (mini && !touch) used.push_back({W - 228 * S, H - 300 * S, W, H});
         stories.panel(u, v, used);
@@ -1110,9 +1121,11 @@ struct App {
             const float size = 11.5f * S;
             const size_t cut = r.text.width(credit, size, 1) > W - 30 * S ? credit.find("; ") : credit.size();
             float y = !bar || W / S >= WIDE ? H - 18 * S : (under + (narrow && env.source ? 116 : touch ? 8 : 6)) * S;
-            onPicture(u, left, y, size, credit.substr(0, cut), 1, .86f);
-            if (cut < credit.size())
-                onPicture(u, left, y + (bar && W / S < WIDE ? 15 : -15) * S, size, credit.substr(cut + 2), 1, .86f);
+            credited += touch && page > 0 ? dt : 0;
+            const float seen = .86f * clampv((15 - credited) / 1.5f, 0.f, 1.f);
+            if (seen > 0) onPicture(u, left, y, size, credit.substr(0, cut), 1, seen);
+            if (seen > 0 && cut < credit.size())
+                onPicture(u, left, y + (bar && W / S < WIDE ? 15 : -15) * S, size, credit.substr(cut + 2), 1, seen);
         }
         if (held) {  // what a click or E is meant for
             u.ring(W / 2, H / 2, 3.4f * S, 3.4f * S, Color(12, 18, 20, 120));
@@ -1479,11 +1492,28 @@ struct App {
                      "Clique para olhar em volta com o rato e ande com W A S D. F é o drone, G é o carro."),
             10);
         if (loud) sound.turn(true);
+        if (back.on && world.in(back.p, 5)) return comeBack();
         if (first.empty()) return;
         if (const int k = stories.find(first); k >= 0) arrive(k);
         else if (LIGHT)
             say(tr("That place is only in the edition for computers", "Esse local só existe na edição para computador"),
                 10);
+    }
+    void comeBack() {
+        toast = 0;
+        cam.yaw = back.yaw;
+        if (back.way == Way::Drone) {
+            way = Way::Drone;
+            cam.eye = toWorld(back.p, world.land(back.p) + std::max(back.high, 2.f));
+            cam.pitch = back.pitch;
+            cam.fov = wide = 62;
+            return;
+        }
+        const vec2 p = world.solid.nearest(back.p, ROOM, 60);
+        foot.stand(world, p);
+        cam.eye = toWorld(p, world.footAt(p) + OnFoot::EYES);
+        cam.pitch = clampv(back.pitch, -.5f, .5f);
+        if (back.way == Way::Car) drive(p, back.yaw, 25);
     }
     void arrive(int k) {  // on foot at the place of a story, its card open
         stories.open(k);
@@ -1679,6 +1709,7 @@ struct App {
         shownAt += step;
         return float(step);
     }
+    int drawn = 0;  // pictures so far
     void frame() {
         const float dt = passed();
         int w, h;
@@ -1796,6 +1827,7 @@ struct App {
         r.flushUi(fbW, fbH);
         r.watch(false);
         workMs = lerp(workMs, (clockTime() - begun) * 1000, .05);
+        drawn++;
     }
     double workMs = 0;  // of this program in a frame, without the graphics card
     double fps = 0, countFrom = 0;
@@ -2564,6 +2596,30 @@ EMSCRIPTEN_KEEPALIVE void vv_first(int letter) {
     app.first += char(letter);
 }  // the place where one begins, letter by letter
 EMSCRIPTEN_KEEPALIVE void vv_way(int k) { app.take(Way(clampv(k, 0, 2))); }
+// The story beside which one stands, from 1, and 256 more when it has been read; 0 for none.
+EMSCRIPTEN_KEEPALIVE int vv_near() {
+    if (!app.ready || app.stories.reading() || !app.nearTheGround()) return 0;
+    const int k = app.stories.beside();
+    return k < 0 ? 0 : (k + 1) | (app.stories.all[size_t(k)].read ? 256 : 0);
+}
+EMSCRIPTEN_KEEPALIVE void vv_read(int k) {
+    if (app.ready && k > 0 && k <= int(app.stories.all.size())) app.stories.open(k - 1);
+}
+// Where one is: east, north, height above the ground, the way one looks along and up, how one goes about. And back
+// there, for a page that has to begin again; before the start.
+EMSCRIPTEN_KEEPALIVE float vv_where(int k) {
+    const vec2 p = app.rides() ? app.car.p : toMap(app.cam.eye);
+    return k == 0   ? p.x
+           : k == 1 ? p.y
+           : k == 2 ? app.cam.eye.y - app.world.land(p)
+           : k == 3 ? app.cam.yaw
+           : k == 4 ? app.cam.pitch
+                    : float(int(app.going()));
+}
+EMSCRIPTEN_KEEPALIVE void vv_back(float x, float y, float high, float yaw, float pitch, int way) {
+    app.back = {true, {x, y}, high, yaw, pitch, Way(clampv(way, 0, 2))};
+}
+EMSCRIPTEN_KEEPALIVE int vv_drawn() { return app.drawn; }  // pictures so far: the page sees whether they go on
 EMSCRIPTEN_KEEPALIVE void vv_settings(float mouse, int still, int fps) {
     app.mouseSpeed = clampv(mouse, .15f, 8.f);
     app.foot.sway = !still;
@@ -2598,6 +2654,11 @@ EMSCRIPTEN_KEEPALIVE void vv_bar(float high, float right) {
 EMSCRIPTEN_KEEPALIVE void vv_language(int portuguese) {  // the page asked for it, and keeps it
     lang = portuguese ? Lang::Portuguese : Lang::English;
     app.enter();
+}
+// How full the memory of the page is, in kilobytes: 0 what is in use, 1 as far as it was ever used. For the diary of
+// the page and for tests; a phone that has to enlarge it holds the old and the new for a moment.
+EMSCRIPTEN_KEEPALIVE int vv_memory(int k) {
+    return int((k ? size_t(sbrk(0)) : size_t(unsigned(mallinfo().uordblks))) >> 10);
 }
 EMSCRIPTEN_KEEPALIVE int vv_state() {
     return app.failed() ? -1

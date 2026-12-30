@@ -328,6 +328,7 @@ void Stories::panel(Ui& u, const View& v, std::vector<Box>& used) {
             passing = -1;
             return;
         }
+        if (v.fingers) return;
         const std::string n = all[size_t(passing)].name[l], t = v.held ? tr("E: read its story", "E: ler a história")
                                                                        : tr("Read its story", "Ler a história");
         const float a = v.font.width(n, 16 * S, Text::SERIF_BOLD), b = v.font.width(t, 15 * S, Text::SERIF),
