@@ -9,6 +9,29 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.6.1
+
+2026-12-30 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.6.1/vila-verde-3.6.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.6.1/vila-verde-3.6.1-windows.exe)
+
+**Português**
+
+- Saiu o muro que atravessava a Avenida Dr. Bernardo Brito Ferreira junto à Sevilhana Grill e que não existe. Mais sete muros noutras ruas
+  entravam na faixa de rodagem e já não entram, entre eles o da Casa do Brinquedo, na N101.
+- Ninguém fica debaixo de água no rio Homem: quem entra no rio anda com água até às coxas, o drone não mergulha e os carros não entram.
+- As histórias do rio Homem e de Santa Engrácia começam agora na margem do rio e em frente à capela.
+- O repositório chama-se agora [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). As ligações com o nome antigo continuam a
+  funcionar.
+
+**English**
+
+- The wall that crossed Avenida Dr. Bernardo Brito Ferreira beside Sevilhana Grill, and which does not exist, is gone. Seven more walls in
+  other streets reached into the carriageway and no longer do, among them the one at the House of Toys on the N101.
+- Nobody ends up under water in the river Homem: whoever goes in wades thigh-deep, the drone does not dive, and cars stay out.
+- The stories of the river Homem and of Santa Engrácia now begin on the river bank and in front of the chapel.
+- The repository is now called [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). Links with the older name keep working.
+
 ## 3.6.0
 
 2026-12-30 ·

@@ -19,7 +19,7 @@ bool Driving::fits(const World& w, vec2 at, vec2 dir, const Others& others) cons
         const vec2 q = at + dir * o.x + perpR(dir) * o.y;
         const float g = w.footAt(q);
         vec2 r = q;
-        if (!w.in(q, 3) || std::fabs(g - ground) > .9f || !w.solid.lines(q).clear(r, R, g + KERB) ||
+        if (!w.in(q, 3) || w.deep(q) || std::fabs(g - ground) > .9f || !w.solid.lines(q).clear(r, R, g + KERB) ||
             length(r - q) > .02f || (others && length(others(q, R) - q) > .02f))
             return false;
     }
@@ -194,9 +194,9 @@ void Driving::tick(const World& w, const Wish& k, float h, const Others& others)
             vec2 r = at;
             vec2 off =
                 w.solid.lines(at).clear(r, R, floor + KERB) ? r - at : normalize(old - at + vec2(1e-5f, 0)) * .04f;
-            // Steps, or the edge of a terrace. A car that hangs over one already may go on wherever that makes it no worse.
+            // Steps, the edge of a terrace, or a river. A car that hangs over one already may go on wherever that makes it no worse.
             const float step = foot - w.footAt(old), slope = .3f * length(at - old) + 1e-4f;
-            if ((foot > floor + KERB + .12f && step > slope) || (foot < floor - .7f && -step > slope))
+            if ((foot > floor + KERB + .12f && step > slope) || (foot < floor - .7f && -step > slope) || (w.deep(at) && !w.deep(old)))
                 off += normalize(old - at + (q - at) * .05f) * .03f;
             if (others) off += others(at, R) - at;
             const float deep = length(off);

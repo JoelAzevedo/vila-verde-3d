@@ -1895,7 +1895,18 @@ float World::paveAt(vec2 p) const {
 }
 float World::footAt(vec2 p) const {
     const float f = paveAt(p);
-    return std::max({f > ter.at(p) + .02f ? f : f + .012f, solid.stair(p), spans.empty() ? f : groundAt(p)});
+    return std::max({f > ter.at(p) + .02f ? f : f + .012f, solid.stair(p), spans.empty() ? f : groundAt(p), river(p) - WADE});
+}
+float World::river(vec2 p) const {
+    float near = 1e9f, h = -1e9f;
+    if (occ.get(p) & OC_WATER)
+        for (auto& s : streams)
+            for (size_t i = 0; s.river && !s.culvert && i + 1 < s.p.size(); i++) {
+                float t;
+                const float d = distToSegment(p, s.p[i], s.p[i + 1], &t);
+                if (d < near && d < s.width / 2 + 3) near = d, h = lerp(s.h[i], s.h[i + 1], t);
+            }
+    return h;
 }
 float World::groundAt(vec2 p) const {
     float g = floorAt(p);

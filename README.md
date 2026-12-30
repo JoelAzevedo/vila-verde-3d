@@ -80,6 +80,16 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.6.1**, 30 de dezembro de 2026
+
+- Saiu o muro que atravessava a Avenida Dr. Bernardo Brito Ferreira junto à Sevilhana Grill e que não existe. Mais sete muros noutras ruas entravam na faixa de rodagem e já não entram, entre eles o da Casa do Brinquedo, na N101.
+- Ninguém fica debaixo de água no rio Homem: quem entra no rio anda com água até às coxas, o drone não mergulha e os carros não entram.
+- As histórias do rio Homem e de Santa Engrácia começam agora na margem do rio e em frente à capela.
+- O repositório chama-se agora [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). As ligações com o nome antigo continuam a funcionar.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.6.0**, 30 de dezembro de 2026
 
 - Treze locais novos com história, 36 ao todo: a Aliança Artesanal, o Professor Machado Vilela, a Parla! ao lado do tribunal, a origem do nome Vila Verde, a Casa Gomes, o Paço de Alvim, a Rua de Fáfias, o Conde do Casal, Ao Autarca, o Castro de Barbudo, Santa Engrácia, o rio Homem e a Casa do Brinquedo.
@@ -91,9 +101,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - Conduzir é mais natural: as mãos seguram o volante, rodam-no uma de cada vez e metem as mudanças, e o carro já não fica preso em cantos apertados.
 - Edifícios novos feitos a partir da realidade: a Aliança Artesanal, com o portão aberto e o muro das letras, e seis casas à volta dela, no cimo da avenida; os dois prédios junto à escola secundária, com a academia de estudos; a Casa do Brinquedo e a capela de Santa Engrácia. Mais de trinta casas a sul do centro têm agora as janelas, portas e varandas que lá se veem.
 
-<details>
-<summary>As versões anteriores</summary>
-
 **3.5.4**, 29 de dezembro de 2026
 
 - O Vilaverdense FC está agora no seu campo, a Cruz do Reguengo, a cerca de 1,1 km da biblioteca. A marca tinha ficado junto à escola secundária desde o tempo em que o modelo só mostrava o centro.
@@ -102,13 +109,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - As marcas e os nomes já não se veem através das casas. Antes, em frente à biblioteca, lia-se na fachada «Câmara Municipal de Vila Verde».
 - Nomes corrigidos: Praça das Comunidades Geminadas, Rua Doutor Francisco Prieto, Rua de Lâmpada, Igreja de Gême. O campo do Vilaverdense tinha três nomes ao mesmo tempo e agora tem só o seu.
 - O ecrã de carregamento diz agora «A carregar», com a percentagem do que já está feito.
-
-**3.5.3**, 29 de dezembro de 2026
-
-- Página de entrada nova: um lenço de namorados com o mapa de Vila Verde. As ruas verdadeiras são os ramos, a biblioteca é o coração e as flores são sítios com história. O nome do projeto está bordado ao lado do brasão, e há um lenço mais pequeno para cada língua. Os desenhos e a quadra são originais.
-- Depois de se escolher a língua fica só o ecrã de carregamento: as ruas são bordadas uma a uma, a começar na biblioteca, ao lado dos factos da história da vila.
-- O programa para Windows abre com os mesmos bordados. Cada ponto é desenhado à medida do ecrã, por isso fica nítido em qualquer tamanho.
-- Quando se partilha o endereço da página, a mensagem mostra uma imagem nova, com a praça da biblioteca e o nome bordado, e um texto que diz o que é. No separador do navegador lê-se "Vila Verde 3D: visita virtual a Vila Verde, Braga".
 
 </details>
 <!-- end -->
@@ -582,6 +582,16 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.6.1**, 30 December 2026
+
+- The wall that crossed Avenida Dr. Bernardo Brito Ferreira beside Sevilhana Grill, and which does not exist, is gone. Seven more walls in other streets reached into the carriageway and no longer do, among them the one at the House of Toys on the N101.
+- Nobody ends up under water in the river Homem: whoever goes in wades thigh-deep, the drone does not dive, and cars stay out.
+- The stories of the river Homem and of Santa Engrácia now begin on the river bank and in front of the chapel.
+- The repository is now called [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). Links with the older name keep working.
+
+<details>
+<summary>The versions before</summary>
+
 **3.6.0**, 30 December 2026
 
 - Thirteen new places with a story, 36 in all: Aliança Artesanal, Professor Machado Vilela, Parla! beside the courthouse, the name Vila Verde, Casa Gomes, Paço de Alvim, Rua de Fáfias, Conde do Casal, Ao Autarca, Castro de Barbudo, Santa Engrácia, the river Homem and the House of Toys.
@@ -593,9 +603,6 @@ library. Beside them you read how much is done and facts from the history of the
 - Driving feels more natural: the hands hold the wheel, turn it one at a time and change gears, and the car no longer gets stuck in tight corners.
 - New buildings made after the real ones: Aliança Artesanal with its open gate and the wall with the letters, and six houses round it at the upper end of the avenue; the two blocks of flats near the secondary school, with the study academy; the House of Toys and the chapel of Santa Engrácia. More than thirty houses south of the centre now have the windows, doors and balconies that one sees there.
 
-<details>
-<summary>The versions before</summary>
-
 **3.5.4**, 29 December 2026
 
 - Vilaverdense FC is now at its own ground, Cruz do Reguengo, about 1.1 km from the library. Its marker had stayed beside the secondary school since the time when the model only showed the centre.
@@ -604,13 +611,6 @@ library. Beside them you read how much is done and facts from the history of the
 - Markers and names no longer show through houses. In front of the library, "Câmara Municipal de Vila Verde" used to be written across its facade.
 - Names put right: Praça das Comunidades Geminadas, Rua Doutor Francisco Prieto, Rua de Lâmpada, Igreja de Gême. The football ground had three names at once and now has only its own.
 - The loading screen now says "Loading", with the percentage of what is done.
-
-**3.5.3**, 29 December 2026
-
-- A new start page: a lovers' handkerchief with the map of Vila Verde. The real streets are its stems, the library is its heart, and the flowers are places with a story. The name of the project is embroidered beside the coat of arms, and there is a smaller handkerchief for each language. The drawings and the verse are original.
-- Once the language has been chosen, only the loading screen is left: the streets are sewn one after the other, beginning at the library, next to facts from the history of the town.
-- The program for Windows opens with the same embroidery. Every stitch is drawn for the size of the screen, so it is sharp at any size.
-- Where somebody shares the address of the page, the message shows a new picture, with the square of the library and the embroidered name, and words that say what it is. The tab of the browser reads "Vila Verde 3D: visita virtual a Vila Verde, Braga".
 
 </details>
 <!-- end -->

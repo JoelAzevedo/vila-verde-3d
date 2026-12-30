@@ -414,6 +414,10 @@ public:
     float floorAt(vec2 p) const;          // terrain, or the slabs of that square
     float paveAt(vec2 p) const;           // the same with the pavements and forecourts, a kerb higher than the street
     float footAt(vec2 p) const;           // what one stands on: pavement, step, bridge or ground
+    static constexpr float WADE = .55f;   // nobody goes deeper into a river
+    float river(vec2 p) const;            // its surface; where there is none, far below everything
+    bool deep(vec2 p) const { return river(p) > groundAt(p) + .3f; }           // too deep for a car
+    float dry(vec2 p) const { return std::max(land(p), river(p)); }            // the ground, or the water over it
     Mask raised;                          // the ground that is paved at the height of a kerb
 
     static bool in(vec2 p, float margin = 0) { return dot(p, p) < (MODEL_RADIUS - margin) * (MODEL_RADIUS - margin); }

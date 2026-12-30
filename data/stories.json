@@ -925,7 +925,7 @@
     "name": {"en": "River Homem", "pt": "Rio Homem"},
     "line": {"en": "The brook that became a man", "pt": "O riacho que se fez homem"},
     "at": [1782, -224], "up": 3.4,
-    "view": [1735, -268, 2.5, 1790, -203, 2],
+    "view": [1755.5, -234, 1.7, 1794, -225, 3],
     "events": [
       {
         "when": {"en": "The legend", "pt": "A lenda"},
@@ -967,7 +967,7 @@
     "name": {"en": "Santa Engrácia", "pt": "Santa Engrácia"},
     "line": {"en": "A chapel on a hill fort", "pt": "Uma capela sobre um castro"},
     "at": [85, 1955], "up": 4.6,
-    "view": [74, 1945, 9, 89, 1958.5, 3],
+    "view": [83.5, 1950.5, 1.7, 92, 1961, 3],
     "events": [
       {
         "when": {"en": "Long ago", "pt": "Há muito tempo"},

@@ -703,7 +703,7 @@ struct App {
             float d = length(b - a);
             p.y += std::sin(PI * s) * (std::min(220.f, d * .16f) + flyUp);
             vec2 m = toMap(p);
-            p.y = std::max(p.y, world.land(m) + 1.6f + std::sin(PI * s) * std::min(14.f, d * .25f));
+            p.y = std::max(p.y, world.dry(m) + 1.6f + std::sin(PI * s) * std::min(14.f, d * .25f));
             cam.eye = p;
             cam.yaw = lerp(from.yaw, to.yaw, s);
             cam.pitch = lerp(from.pitch, to.pitch, s);
@@ -774,7 +774,7 @@ struct App {
                 cam.eye.x = m.x;
                 cam.eye.z = -m.y;
             }
-            cam.eye.y = clampv(cam.eye.y, world.land(m) + 1.2f, FAR_OUT);
+            cam.eye.y = clampv(cam.eye.y, world.dry(m) + 1.2f, FAR_OUT);
         }
     }
 
@@ -1355,14 +1355,16 @@ struct App {
                      "Clique para olhar em volta com o rato e ande com W A S D. F muda para o drone e para o carro."),
             10);
         if (first.empty()) return;
-        if (const int k = stories.find(first); k >= 0) {
-            stories.open(k);
-            visit(k);
-            fly = false;
-            cam = to;
-            wide = to.fov;
-            walkOn();
-        } else if (LIGHT) say(tr("That place is only in the edition for computers", "Esse local só existe na edição para computador"), 10);
+        if (const int k = stories.find(first); k >= 0) arrive(k);
+        else if (LIGHT) say(tr("That place is only in the edition for computers", "Esse local só existe na edição para computador"), 10);
+    }
+    void arrive(int k) {  // on foot at the place of a story, its card open
+        stories.open(k);
+        visit(k);
+        fly = false;
+        cam = to;
+        wide = to.fov;
+        walkOn();
     }
     int handed = 0;
     bool hand() {  // the finished town to the graphics card, a part a call; false after the last one
@@ -2371,7 +2373,7 @@ static void onWheel(GLFWwindow*, double, double y) {
     float s = clampv((app.cam.eye.y - g) * .14f, 1.5f, 160.f) * float(clampv(y, -3., 3.));
     vec3 e = app.cam.eye + app.cam.dir() * s;
     vec2 q = toMap(e);
-    if (length(q) < FAR_OUT && e.y > app.world.land(q) + 1.5f && e.y < FAR_OUT) app.cam.eye = app.aloft(app.cam.eye, e);
+    if (length(q) < FAR_OUT && e.y > app.world.dry(q) + 1.5f && e.y < FAR_OUT) app.cam.eye = app.aloft(app.cam.eye, e);
 }
 
 static void onChar(GLFWwindow*, unsigned c) {
@@ -2628,6 +2630,13 @@ int main(int argc, char** argv) {
             } else if (v[0] == 'p') {  // the place of a story, without its card
                 if (const int k = app.stories.find(v.substr(1)); k >= 0) app.cam = app.storyCam(k);
                 else complain("There is no place " + v.substr(1));
+            } else if (v[0] == 'w') {  // the same as a visitor sees it who comes there on foot
+                app.fbW = W, app.fbH = H, app.ui = std::max(1.f, float(H) / 900.f);
+                if (const int k = app.stories.find(v.substr(1)); k >= 0) {
+                    app.arrive(k);
+                    if (app.fly) app.cam = app.to, app.fly = false;
+                    else app.cam.eye = toWorld(app.foot.p, app.foot.feet + OnFoot::EYES);
+                } else complain("There is no place " + v.substr(1));
             } else if (!v.empty()) app.cam = app.placeCam(clampv(std::atoi(v.c_str()), 0, NPLACES - 1));
             if (!c.empty() && !keys && !app.rides()) {
                 float q[6] = {0, 0, 50, 0, 0, 62};
