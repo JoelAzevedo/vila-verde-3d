@@ -16,10 +16,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 V=$(<VERSION)
-LINKS=https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads
+LINKS=https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads
 # Whoever enters a domain in the settings of the repository (Pages, Custom domain) gets a file CNAME in "gh-pages". It is
 # kept, and the page then calls itself by that name.
-ADDRESS=https://joelazevedo.github.io/vila-verde-3d-render/
+ADDRESS=https://joelazevedo.github.io/vila-verde-3d/
 DOMAIN=
 if git fetch -q origin gh-pages 2>/dev/null && DOMAIN=$(git rev-parse -q --verify FETCH_HEAD:CNAME); then
   ADDRESS=https://$(git cat-file blob "$DOMAIN" | tr -cd 'a-zA-Z0-9.-')/
@@ -99,12 +99,12 @@ put "$W" latest/vila-verde-windows.exe
 put "$(git hash-object -w --stdin <<END
 # Descarregar / Download
 
-Versões prontas a usar do [Vila Verde 3D](https://github.com/JoelAzevedo/vila-verde-3d-render), uma pasta por versão.
+Versões prontas a usar do [Vila Verde 3D](https://github.com/JoelAzevedo/vila-verde-3d), uma pasta por versão.
 A pasta \`latest\` tem a mais recente, que é a $V.<br>
-Ready-to-use versions of [Vila Verde 3D](https://github.com/JoelAzevedo/vila-verde-3d-render), one folder each.
+Ready-to-use versions of [Vila Verde 3D](https://github.com/JoelAzevedo/vila-verde-3d), one folder each.
 The folder \`latest\` holds the newest, which is $V.
 
-[O que mudou em cada versão / What changed in each version](https://github.com/JoelAzevedo/vila-verde-3d-render/blob/main/CHANGELOG.md)
+[O que mudou em cada versão / What changed in each version](https://github.com/JoelAzevedo/vila-verde-3d/blob/main/CHANGELOG.md)
 END
 )" README.md
 COMMIT=$(git commit-tree "$(git write-tree)" ${EARLIER:+-p "$EARLIER"} -m "Version $V")

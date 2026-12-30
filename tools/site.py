@@ -21,8 +21,8 @@ from PIL import Image
 import places  # the pages about the town
 import uptodate  # the news, the places and the numbers, the same as in the README
 
-ADDRESS = os.environ.get("ADDRESS", "https://joelazevedo.github.io/vila-verde-3d-render/")  # release.sh knows if there is a domain
-REPOSITORY = "https://github.com/JoelAzevedo/vila-verde-3d-render"
+ADDRESS = os.environ.get("ADDRESS", "https://joelazevedo.github.io/vila-verde-3d/")  # release.sh knows if there is a domain
+REPOSITORY = "https://github.com/JoelAzevedo/vila-verde-3d"
 NAME = "Vila Verde 3D"
 TITLE = NAME + ": visita virtual a Vila Verde, Braga"  # in the tab and in the lists of search engines
 # what a message or a post shows where someone shares the address: these words over a picture, docs/images/preview.jpg

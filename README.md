@@ -7,12 +7,12 @@ Vila Verde, in the district of Braga, Portugal, in 3D at real size.
 
 **<https://vilaverde3d.com/>**<br>
 No computador ou no telemóvel, sem instalar nada. / On a computer or a phone, with nothing to install.<br>
-Também em / Also at <https://joelazevedo.github.io/vila-verde-3d-render/>
+Também em / Also at <https://joelazevedo.github.io/vila-verde-3d/>
 
 **[Português](#português)** · **[English](#english)**
 
-**Descarregar / Download:** [Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe) ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
+**Descarregar / Download:** [Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe) ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [todas as versões / all versions](CHANGELOG.md)
 
 [![A biblioteca e a praça a norte dela / The library and the square to the north of it](docs/images/library.jpg)](https://vilaverde3d.com/)
@@ -119,9 +119,9 @@ O que mudou em cada uma das versões está em [CHANGELOG.md](CHANGELOG.md).
 
 | | Ficheiro | Como se abre |
 |---|---|---|
-| **Na internet** | **[vilaverde3d.com](https://vilaverde3d.com/)**<br>ou [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Abre logo no navegador, sem descarregar nem instalar nada. Num computador abre o círculo inteiro. Num telemóvel ou tablet abre uma edição mais leve, com a vila até 900 m da biblioteca e com comandos para os dedos. Funciona num iPhone 17. Se um aparelho não aguentar tanto, a página volta a abrir só com o centro, até 380 m. |
-| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 42 MB | Duplo clique. Não se instala nada. Precisa do Windows 10 ou 11 de 64 bits e de uma placa gráfica com OpenGL 3.3. |
-| **Navegador** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 36 MB | Abra o `.zip` e faça duplo clique na página que está lá dentro. Funciona no Chrome, no Edge e no Firefox, mesmo sem internet. O Safari ainda não foi experimentado. |
+| **Na internet** | **[vilaverde3d.com](https://vilaverde3d.com/)**<br>ou [joelazevedo.github.io/vila-verde-3d](https://joelazevedo.github.io/vila-verde-3d/) | Abre logo no navegador, sem descarregar nem instalar nada. Num computador abre o círculo inteiro. Num telemóvel ou tablet abre uma edição mais leve, com a vila até 900 m da biblioteca e com comandos para os dedos. Funciona num iPhone 17. Se um aparelho não aguentar tanto, a página volta a abrir só com o centro, até 380 m. |
+| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe), 42 MB | Duplo clique. Não se instala nada. Precisa do Windows 10 ou 11 de 64 bits e de uma placa gráfica com OpenGL 3.3. |
+| **Navegador** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip), 36 MB | Abra o `.zip` e faça duplo clique na página que está lá dentro. Funciona no Chrome, no Edge e no Firefox, mesmo sem internet. O Safari ainda não foi experimentado. |
 
 Estes dois links dão sempre a versão mais recente. As versões numeradas, com os links de cada uma e o que mudou, estão em
 [CHANGELOG.md](CHANGELOG.md). O número da versão aparece no programa ao carregar em `H`.
@@ -427,8 +427,8 @@ Depois abra http://localhost:8000. A página escolhe a qualidade sozinha; para a
 faz-se com `--lang pt` ou `--lang en`. Com `?place=santuario-do-alivio`, ou `--place santuario-do-alivio`, o modelo abre logo nesse sítio, com
 a história à vista. Serve o `id` de qualquer sítio de `data/stories.json`.
 
-A página que está em [vilaverde3d.com](https://vilaverde3d.com/) tem quatro programas e escolhe um. O endereço antigo,
-[joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/), leva à mesma página.
+A página que está em [vilaverde3d.com](https://vilaverde3d.com/) tem quatro programas e escolhe um. O endereço do GitHub,
+[joelazevedo.github.io/vila-verde-3d](https://joelazevedo.github.io/vila-verde-3d/), leva à mesma página.
 
 | Pasta | O que é | Opção do CMake |
 |---|---|---|
@@ -461,10 +461,10 @@ inteiro, com `?light` a edição para telemóveis e com `?one` o programa com um
    script para e diz o que falta.
 
 O script verifica a escala, cria os dois ficheiros e envia-os para o ramo
-[downloads](https://github.com/JoelAzevedo/vila-verde-3d-render/tree/downloads), que tem uma pasta por versão. Os links do
+[downloads](https://github.com/JoelAzevedo/vila-verde-3d/tree/downloads), que tem uma pasta por versão. Os links do
 início passam a dar a versão nova e as anteriores mantêm os seus. A página na internet também muda: está no ramo
-[gh-pages](https://github.com/JoelAzevedo/vila-verde-3d-render/tree/gh-pages), que só guarda a última. No fim, o script envia a etiqueta da versão, e com ela nasce a página da versão em
-[Releases](https://github.com/JoelAzevedo/vila-verde-3d-render/releases). `tools/release.sh --build` só cria os ficheiros, na
+[gh-pages](https://github.com/JoelAzevedo/vila-verde-3d/tree/gh-pages), que só guarda a última. No fim, o script envia a etiqueta da versão, e com ela nasce a página da versão em
+[Releases](https://github.com/JoelAzevedo/vila-verde-3d/releases). `tools/release.sh --build` só cria os ficheiros, na
 pasta `dist`. As ferramentas de que precisa estão no início do script.
 
 Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código, use `git clone --single-branch`.
@@ -621,9 +621,9 @@ What changed in every version is in [CHANGELOG.md](CHANGELOG.md).
 
 | | File | How to open it |
 |---|---|---|
-| **On the web** | **[vilaverde3d.com](https://vilaverde3d.com/)**<br>or [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/) | Opens straight in the browser, with nothing to download or install. On a computer it opens the whole circle. On a phone or tablet it opens a lighter edition, with the town up to 900 m from the library and controls for fingers. It works on an iPhone 17. If a device cannot take that much, the page opens again with the centre alone, up to 380 m. |
-| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe), 42 MB | Double click. Nothing is installed. Needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3. |
-| **Browser** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip), 36 MB | Open the `.zip` and double click the page inside it. Works in Chrome, Edge and Firefox, even without an internet connection. Safari has not been tried yet. |
+| **On the web** | **[vilaverde3d.com](https://vilaverde3d.com/)**<br>or [joelazevedo.github.io/vila-verde-3d](https://joelazevedo.github.io/vila-verde-3d/) | Opens straight in the browser, with nothing to download or install. On a computer it opens the whole circle. On a phone or tablet it opens a lighter edition, with the town up to 900 m from the library and controls for fingers. It works on an iPhone 17. If a device cannot take that much, the page opens again with the centre alone, up to 380 m. |
+| **Windows** | [vila-verde-windows.exe](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe), 42 MB | Double click. Nothing is installed. Needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3. |
+| **Browser** | [vila-verde-browser.zip](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip), 36 MB | Open the `.zip` and double click the page inside it. Works in Chrome, Edge and Firefox, even without an internet connection. Safari has not been tried yet. |
 
 These two links always give the newest version. The numbered versions, each with its own links and what changed, are in
 [CHANGELOG.md](CHANGELOG.md). Press `H` in the program to see its version number.
@@ -928,8 +928,8 @@ With `?lang=en` or `?lang=pt` the model opens at once in that language, without 
 the same. With `?place=santuario-do-alivio`, or `--place santuario-do-alivio`, the model opens at that place with its story on the screen. The
 `id` of any place in `data/stories.json` will do.
 
-The page at [vilaverde3d.com](https://vilaverde3d.com/) holds four programs and picks one. The older address,
-[joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/), leads to the same page.
+The page at [vilaverde3d.com](https://vilaverde3d.com/) holds four programs and picks one. The address at GitHub,
+[joelazevedo.github.io/vila-verde-3d](https://joelazevedo.github.io/vila-verde-3d/), leads to the same page.
 
 | Folder | What it is | CMake option |
 |---|---|---|
@@ -962,11 +962,11 @@ the edition for phones, and with `?one` the program with one processor.
    stops and says what is missing.
 
 The script checks the scale, makes the two files and pushes them to the branch
-[downloads](https://github.com/JoelAzevedo/vila-verde-3d-render/tree/downloads), which has one folder for each version. The
+[downloads](https://github.com/JoelAzevedo/vila-verde-3d/tree/downloads), which has one folder for each version. The
 links at the top then give the new version, and earlier versions keep theirs. The page on the web changes as well: it is in the
-branch [gh-pages](https://github.com/JoelAzevedo/vila-verde-3d-render/tree/gh-pages), which keeps only the last one.
+branch [gh-pages](https://github.com/JoelAzevedo/vila-verde-3d/tree/gh-pages), which keeps only the last one.
 At the end the script pushes the tag of the version, from which its page under
-[Releases](https://github.com/JoelAzevedo/vila-verde-3d-render/releases) is made. `tools/release.sh --build` only makes the
+[Releases](https://github.com/JoelAzevedo/vila-verde-3d/releases) is made. `tools/release.sh --build` only makes the
 files, in the folder `dist`. The tools it needs are listed at the top of the script.
 
 Each version takes about 78 MB in the branch `downloads`. To get the code alone, use `git clone --single-branch`.

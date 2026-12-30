@@ -6,14 +6,14 @@ Each version has two files: a program for Windows (`.exe`) and a page to open in
 to be installed, and nobody needs a GitHub account to download them.
 
 Sempre a mais recente / Always the newest:
-[browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
-[Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
+[browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
+[Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
 ## 3.6.0
 
 2026-12-30 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.6.0/vila-verde-3.6.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.6.0/vila-verde-3.6.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.6.0/vila-verde-3.6.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.6.0/vila-verde-3.6.0-windows.exe)
 
 **Português**
 
@@ -62,8 +62,8 @@ Sempre a mais recente / Always the newest:
 ## 3.5.4
 
 2026-12-29 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.4/vila-verde-3.5.4-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.4/vila-verde-3.5.4-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.4/vila-verde-3.5.4-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.4/vila-verde-3.5.4-windows.exe)
 
 **Português**
 
@@ -93,8 +93,8 @@ Sempre a mais recente / Always the newest:
 ## 3.5.3
 
 2026-12-29 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.3/vila-verde-3.5.3-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.3/vila-verde-3.5.3-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.3/vila-verde-3.5.3-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.3/vila-verde-3.5.3-windows.exe)
 
 **Português**
 
@@ -121,8 +121,8 @@ Sempre a mais recente / Always the newest:
 ## 3.5.2
 
 2026-12-29 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.2/vila-verde-3.5.2-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.2/vila-verde-3.5.2-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.2/vila-verde-3.5.2-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.2/vila-verde-3.5.2-windows.exe)
 
 **Português**
 
@@ -143,8 +143,8 @@ Sempre a mais recente / Always the newest:
 ## 3.5.1
 
 2026-12-29 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.1/vila-verde-3.5.1-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.1/vila-verde-3.5.1-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.1/vila-verde-3.5.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.1/vila-verde-3.5.1-windows.exe)
 
 **Português**
 
@@ -171,8 +171,8 @@ Sempre a mais recente / Always the newest:
 ## 3.5.0
 
 2026-12-29 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.0/vila-verde-3.5.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.5.0/vila-verde-3.5.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.0/vila-verde-3.5.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.5.0/vila-verde-3.5.0-windows.exe)
 
 **Português**
 
@@ -203,8 +203,8 @@ Sempre a mais recente / Always the newest:
 ## 3.4.0
 
 2026-12-29 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.4.0/vila-verde-3.4.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.4.0/vila-verde-3.4.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.4.0/vila-verde-3.4.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.4.0/vila-verde-3.4.0-windows.exe)
 
 **Português**
 
@@ -238,8 +238,8 @@ Sempre a mais recente / Always the newest:
 ## 3.3.0
 
 2026-12-29 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.3.0/vila-verde-3.3.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.3.0/vila-verde-3.3.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.3.0/vila-verde-3.3.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.3.0/vila-verde-3.3.0-windows.exe)
 
 **Português**
 
@@ -283,8 +283,8 @@ Sempre a mais recente / Always the newest:
 ## 3.2.0
 
 2026-12-28 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.2.0/vila-verde-3.2.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.2.0/vila-verde-3.2.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.2.0/vila-verde-3.2.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.2.0/vila-verde-3.2.0-windows.exe)
 
 **Português**
 
@@ -328,8 +328,8 @@ Sempre a mais recente / Always the newest:
 ## 3.1.0
 
 2026-12-28 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.1.0/vila-verde-3.1.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.1.0/vila-verde-3.1.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.1.0/vila-verde-3.1.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.1.0/vila-verde-3.1.0-windows.exe)
 
 **Português**
 
@@ -373,8 +373,8 @@ Sempre a mais recente / Always the newest:
 ## 3.0.0
 
 2026-12-26 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.0.0/vila-verde-3.0.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.0.0/vila-verde-3.0.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.0.0/vila-verde-3.0.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.0.0/vila-verde-3.0.0-windows.exe)
 
 **Português**
 
@@ -389,7 +389,7 @@ Sempre a mais recente / Always the newest:
 - O relevo à volta vem do modelo europeu do programa Copernicus. Até 36 km veem-se as serras e os vales com as cores do que lá existe, e as
   nuvens fazem sombra neles.
 - Há uma página na internet que abre o modelo sem descarregar nada:
-  [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/).
+  [joelazevedo.github.io/vila-verde-3d](https://joelazevedo.github.io/vila-verde-3d/).
 - Nos telemóveis e tablets essa página abre uma edição mais leve, só com o centro à volta da biblioteca. Começa-se a pé: um círculo para
   andar, arrastar para olhar em volta e uma barra só com quatro botões, com o resto em «Mais». Ainda está em teste e em alguns aparelhos
   pode fechar ao abrir.
@@ -412,7 +412,7 @@ Sempre a mais recente / Always the newest:
 - The relief around comes from the European model of the Copernicus programme. As far as 36 km one sees the hills and valleys in the colours
   of what is there, and clouds cast shadows on them.
 - A page on the web opens the model with nothing to download:
-  [joelazevedo.github.io/vila-verde-3d-render](https://joelazevedo.github.io/vila-verde-3d-render/).
+  [joelazevedo.github.io/vila-verde-3d](https://joelazevedo.github.io/vila-verde-3d/).
 - On phones and tablets that page opens a lighter edition with only the centre around the library. You begin on foot: a circle to walk,
   drag to look around, and a bar with only four buttons, the rest being behind "More". It is still being tested and may close while
   opening on some devices.
@@ -425,8 +425,8 @@ Sempre a mais recente / Always the newest:
 ## 2.15.0
 
 2026-12-25 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.15.0/vila-verde-2.15.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.15.0/vila-verde-2.15.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.15.0/vila-verde-2.15.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.15.0/vila-verde-2.15.0-windows.exe)
 
 **Português**
 
@@ -461,8 +461,8 @@ Sempre a mais recente / Always the newest:
 ## 2.14.0
 
 2026-12-25 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.14.0/vila-verde-2.14.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.14.0/vila-verde-2.14.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.14.0/vila-verde-2.14.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.14.0/vila-verde-2.14.0-windows.exe)
 
 **Português**
 
@@ -487,8 +487,8 @@ Sempre a mais recente / Always the newest:
 ## 2.13.0
 
 2026-12-25 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.13.0/vila-verde-2.13.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.13.0/vila-verde-2.13.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.13.0/vila-verde-2.13.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.13.0/vila-verde-2.13.0-windows.exe)
 
 **Português**
 
@@ -521,8 +521,8 @@ Sempre a mais recente / Always the newest:
 ## 2.12.0
 
 2026-12-25 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.12.0/vila-verde-2.12.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.12.0/vila-verde-2.12.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.12.0/vila-verde-2.12.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.12.0/vila-verde-2.12.0-windows.exe)
 
 **Português**
 
@@ -549,8 +549,8 @@ Sempre a mais recente / Always the newest:
 ## 2.11.1
 
 2026-12-25 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.11.1/vila-verde-2.11.1-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.11.1/vila-verde-2.11.1-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.11.1/vila-verde-2.11.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.11.1/vila-verde-2.11.1-windows.exe)
 
 **Português**
 
@@ -565,8 +565,8 @@ Sempre a mais recente / Always the newest:
 ## 2.11.0
 
 2026-12-25 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.11.0/vila-verde-2.11.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.11.0/vila-verde-2.11.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.11.0/vila-verde-2.11.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.11.0/vila-verde-2.11.0-windows.exe)
 
 **Português**
 
@@ -597,8 +597,8 @@ Sempre a mais recente / Always the newest:
 ## 2.10.1
 
 2026-12-25 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.10.1/vila-verde-2.10.1-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.10.1/vila-verde-2.10.1-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.10.1/vila-verde-2.10.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.10.1/vila-verde-2.10.1-windows.exe)
 
 **Português**
 
@@ -627,8 +627,8 @@ Sempre a mais recente / Always the newest:
 ## 2.10.0
 
 2026-12-25 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.10.0/vila-verde-2.10.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.10.0/vila-verde-2.10.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.10.0/vila-verde-2.10.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.10.0/vila-verde-2.10.0-windows.exe)
 
 **Português**
 
@@ -671,8 +671,8 @@ Several fronts are still simpler than the real ones, such as the pharmacy north 
 ## 2.9.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.9.0/vila-verde-2.9.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.9.0/vila-verde-2.9.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.9.0/vila-verde-2.9.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.9.0/vila-verde-2.9.0-windows.exe)
 
 **Português**
 
@@ -719,8 +719,8 @@ fronts.
 ## 2.8.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.8.0/vila-verde-2.8.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.8.0/vila-verde-2.8.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.8.0/vila-verde-2.8.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.8.0/vila-verde-2.8.0-windows.exe)
 
 **Português**
 
@@ -771,8 +771,8 @@ The other fronts and the new stories come next.
 ## 2.7.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.7.0/vila-verde-2.7.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.7.0/vila-verde-2.7.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.7.0/vila-verde-2.7.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.7.0/vila-verde-2.7.0-windows.exe)
 
 **Português**
 
@@ -811,8 +811,8 @@ The review of the other junctions, the other fronts and the new stories come nex
 ## 2.6.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.6.0/vila-verde-2.6.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.6.0/vila-verde-2.6.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.6.0/vila-verde-2.6.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.6.0/vila-verde-2.6.0-windows.exe)
 
 **Português**
 
@@ -858,8 +858,8 @@ The review of the other junctions, the other fronts, the remaining statues and t
 ## 2.5.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.5.0/vila-verde-2.5.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.5.0/vila-verde-2.5.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.5.0/vila-verde-2.5.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.5.0/vila-verde-2.5.0-windows.exe)
 
 **Português**
 
@@ -902,8 +902,8 @@ The review of the other junctions on the map goes on in the next version.
 ## 2.4.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.4.0/vila-verde-2.4.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.4.0/vila-verde-2.4.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.4.0/vila-verde-2.4.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.4.0/vila-verde-2.4.0-windows.exe)
 
 **Português**
 
@@ -936,8 +936,8 @@ The review of the other junctions on the map goes on in the next version.
 ## 2.3.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.3.0/vila-verde-2.3.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.3.0/vila-verde-2.3.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.3.0/vila-verde-2.3.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.3.0/vila-verde-2.3.0-windows.exe)
 
 **Português**
 
@@ -978,8 +978,8 @@ The review of the other junctions on the map goes on in the next version.
 ## 2.2.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.2.0/vila-verde-2.2.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.2.0/vila-verde-2.2.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.2.0/vila-verde-2.2.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.2.0/vila-verde-2.2.0-windows.exe)
 
 **Português**
 
@@ -1020,8 +1020,8 @@ The review of the other junctions on the map goes on in the next version.
 ## 2.1.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.1.0/vila-verde-2.1.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.1.0/vila-verde-2.1.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.1.0/vila-verde-2.1.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.1.0/vila-verde-2.1.0-windows.exe)
 
 **Português**
 
@@ -1046,8 +1046,8 @@ The review of the other junctions on the map goes on in the next version.
 ## 2.0.0
 
 2026-12-24 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.0.0/vila-verde-2.0.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/2.0.0/vila-verde-2.0.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.0.0/vila-verde-2.0.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/2.0.0/vila-verde-2.0.0-windows.exe)
 
 **Português**
 
@@ -1078,8 +1078,8 @@ The review of the other junctions on the map goes on in the next version.
 ## 1.2.0
 
 2026-12-23 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/1.2.0/vila-verde-1.2.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/1.2.0/vila-verde-1.2.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/1.2.0/vila-verde-1.2.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/1.2.0/vila-verde-1.2.0-windows.exe)
 
 **Português**
 
@@ -1104,8 +1104,8 @@ The review of the other junctions on the map goes on in the next version.
 ## 1.1.0
 
 2026-12-23 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/1.1.0/vila-verde-1.1.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/1.1.0/vila-verde-1.1.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/1.1.0/vila-verde-1.1.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/1.1.0/vila-verde-1.1.0-windows.exe)
 
 **Português**
 
@@ -1139,8 +1139,8 @@ The review of the other junctions on the map goes on in the next version.
 ## 1.0.1
 
 2026-12-23 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/1.0.1/vila-verde-1.0.1-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/1.0.1/vila-verde-1.0.1-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/1.0.1/vila-verde-1.0.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/1.0.1/vila-verde-1.0.1-windows.exe)
 
 **Português**
 
@@ -1157,8 +1157,8 @@ The review of the other junctions on the map goes on in the next version.
 ## 1.0.0
 
 2026-12-23 ·
-[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/1.0.0/vila-verde-1.0.0-browser.zip) ·
-[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/1.0.0/vila-verde-1.0.0-windows.exe)
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/1.0.0/vila-verde-1.0.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/1.0.0/vila-verde-1.0.0-windows.exe)
 
 **Português**
 

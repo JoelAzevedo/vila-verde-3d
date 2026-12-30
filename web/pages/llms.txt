@@ -7,7 +7,7 @@
 - Accuracy: the centre, the quarter east of it and the sanctuary were made building by building from street pictures and the official aerial photo of 2025. Elsewhere the outlines of the houses are real and their fronts are typical of the region.
 - What visitors can do: walk through the town, drive a car or fly a drone, read @STORIES@ stories of its places with their sources, see it in the light of any hour and date, measure distances. It opens on today's date and the present hour in Vila Verde.
 - Editions: web page for computers and phones, program for Windows, one page that works offline.
-- Name: Vila Verde 3D, before version 3.6.0 also "Vila Verde 3D render"; the repository is still called vila-verde-3d-render.
+- Name: Vila Verde 3D, before version 3.6.0 also "Vila Verde 3D render"; the repository was called vila-verde-3d-render until 30 December 2026.
 - Direct links: @ADDRESS@?lang=en opens the model in English at once, @ADDRESS@?lang=pt in Portuguese; each place below has a link that opens the model there. Without them a start page comes first, in the language of the device or in the one chosen there before.
 - Technology: C++17, OpenGL 3.3, WebGL 2 and WebAssembly.
 - Version @VERSION@, @DATE@. Program under the MIT licence; the data keep licences of their own.
