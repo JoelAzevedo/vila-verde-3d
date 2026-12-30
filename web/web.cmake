@@ -34,7 +34,8 @@ target_link_options(vila_verde PRIVATE -fno-exceptions
   "SHELL:-s USE_GLFW=3" "SHELL:-s USE_WEBGL2=1" "SHELL:-s FULL_ES3=0" "SHELL:-s MIN_WEBGL_VERSION=2" "SHELL:-s MAX_WEBGL_VERSION=2"
   "SHELL:-s ALLOW_MEMORY_GROWTH=1" "SHELL:-s INITIAL_MEMORY=${FIRST_MEMORY}" "SHELL:-s MAXIMUM_MEMORY=${MOST_MEMORY}" "SHELL:-s ${STACK_OPTION}=5242880"
   --no-entry "SHELL:-s ENVIRONMENT=${PLACES}" "SHELL:-s ASSERTIONS=0"
-  "SHELL:--embed-file ${DATA}/fonts@/data/fonts" "SHELL:--embed-file ${DATA}/textures@/data/textures")
+  "SHELL:--embed-file ${DATA}/fonts@/data/fonts" "SHELL:--embed-file ${DATA}/linen@/data/linen"
+  "SHELL:--embed-file ${DATA}/textures@/data/textures")
 foreach(NAME vila_verde.osm ground.bin relief_near.asc relief_mid.asc relief_far.asc buildings.geojson landuse.geojson traced.geojson parishes.geojson cover_near.png cover_far.png heights.csv fronts.txt names.txt stories.json people.bin driver.bin figures.bin)
   if(NAME IN_LIST VV_SQUEEZED)
     target_link_options(vila_verde PRIVATE "SHELL:--embed-file ${VV_PACKED}/${NAME}.z@/data/${NAME}.z")

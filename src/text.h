@@ -14,13 +14,7 @@ struct UiVertex {
 };
 class Text {
 public:
-    // The last three are for the first screens of the program only; the page of the browser version writes them itself.
-    enum Font { BOLD, MEDIUM, SERIF, SERIF_BOLD, ITALIC };
-#ifdef __EMSCRIPTEN__
-    static constexpr int FONTS = 2;
-#else
-    static constexpr int FONTS = 5;
-#endif
+    enum Font { BOLD, MEDIUM, SERIF, SERIF_BOLD, ITALIC, FONTS };
     bool init();  // builds the glyph atlas from data/fonts and data/linen
     float width(const std::string& s, float size, int font = 0) const;
     std::vector<std::string> lines(const std::string& s, float size, float room,
@@ -65,7 +59,13 @@ public:
               int f = 0);  // y = baseline
     void ring(float x, float y, float r, float thick, Color c);
     void line(vec2 a, vec2 b, float w, Color c);
-    void minimap(float cx, float cy, float r, vec2 centre, float metres, float heading, float screenH);
+    void minimap(float cx, float cy, float r, vec2 centre, float metres, float heading, float screenH, Color light);
+    // What the panels are made of: linen with a seam, a heart sewn on, the ring of an embroidery frame, a button. S is
+    // the size of the interface; `lifted`: with a shadow under it.
+    void cloth(float x, float y, float w, float h, Color c, float S, bool seam = true, bool lifted = true);
+    void heart(float x, float y, float r, Color c, bool seam = true);  // r: half as wide as it is
+    void hoop(float x, float y, float r, float wide, Color c);
+    void button(float x, float y, float r, Color c);
     bool whole = false;  // the small map shows more than the town: it needs the one of the whole circle
     // For the first screens, see start.cpp. A picture has its colours multiplied by their alpha.
     struct Change {
@@ -76,6 +76,7 @@ public:
     void picture(GLuint tex, vec2 middle, vec2 half, float turn, float alpha);
     void strand(vec2 a, vec2 b, float w, Color c);                        // a line with round ends
     void shade(vec2 middle, vec2 half, float turn, float soft, Color c);  // the soft shadow of a box
+    void shade(vec2 middle, float r, float soft, Color c);                // and of something round
 
 private:
     void quad(const vec2 p[4], const vec2 t[4], Color c, float a, float b, float d, float e);

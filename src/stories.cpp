@@ -1,15 +1,14 @@
 #include "stories.h"
 #include "geojson.h"
+#include "look.h"
 #include "words.h"
 
 namespace vv {
 
 namespace {
-const Color INK(255, 255, 255), SOFT(255, 255, 255, 232),
-    DIM(255, 255, 255, 170), GREEN = Color::hex(0x5CC46C), NIGHT(19, 26, 27), PANEL(16, 24, 26, 230),
-                             KNOB(255, 255, 255, 26), LIT(255, 255, 255, 56);
-const float NEAR = 130;                       // metres up to which a marker tells its name
-const float WHEN = 14, BODY = 15, STEP = 21;  // letters of the card, and from line to line
+const float NEAR = 130;                               // metres up to which a marker tells its name
+const float WHEN = 16, BODY = 16, STEP = 23;          // letters of the card, and from line to line
+const Color SEWN(176, 47, 51), LINEN(251, 247, 238);  // hearts: of a story that waits, and of one that has been read
 int tongue() { return lang == Lang::Portuguese; }
 void both(const Json& j, std::string out[2]) {
     out[0] = j.type == Json::String ? j.text : j["en"].text;
@@ -156,12 +155,13 @@ bool Stories::named(vec3 p) const {
     return false;
 }
 
-void Stories::disc(Ui& u, const Text& f, float x, float y, float r, int k, float alpha) const {
+void Stories::heart(Ui& u, const Text& f, float x, float y, float r, int k, float alpha) const {
     const bool read = all[size_t(k)].read;
     const std::string n = std::to_string(k + 1);
-    const float size = r * 1.18f;
-    u.ring(x, y, r, r, read ? INK.withA(int(60 * alpha)) : GREEN.withA(int(255 * alpha)));
-    u.text(x - f.width(n, size) / 2, y + size * .36f, size, n, (read ? INK : NIGHT).withA(int(255 * alpha)));
+    const float size = r * (n.size() > 1 ? .8f : .92f);
+    u.heart(x, y, r, (read ? LINEN : SEWN).withA(int(255 * alpha)));
+    u.text(x - f.width(n, size, Text::SERIF_BOLD) / 2, y + size * .3f, size, n,
+           (read ? RED : PALE).withA(int(255 * alpha)), 0, Text::SERIF_BOLD);
 }
 
 void Stories::markers(Ui& u, const View& v, std::vector<Box>& used) {
@@ -197,9 +197,9 @@ void Stories::markers(Ui& u, const View& v, std::vector<Box>& used) {
     const int l = tongue();
     for (auto& m : list) {
         const Story& s = all[size_t(m.k)];
-        const float w = v.font.width(s.name[l], 14 * S);
-        Box small{m.x - 13 * S, m.y - 13 * S, m.x + 13 * S, m.y + 13 * S},
-            full{m.x - (w + 46 * S) / 2, m.y - 15 * S, m.x + (w + 46 * S) / 2, m.y + 15 * S};
+        const float w = v.font.width(s.name[l], 15.5f * S, Text::SERIF_BOLD), half = (w + 56 * S) / 2;
+        Box small{m.x - 14 * S, m.y - 13 * S, m.x + 14 * S, m.y + 13 * S},
+            full{m.x - half, m.y - 18 * S, m.x + half, m.y + 18 * S};
         auto free = [&](const Box& b) {
             for (auto& q : used)
                 if (b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0) return false;
@@ -216,15 +216,14 @@ void Stories::markers(Ui& u, const View& v, std::vector<Box>& used) {
         const bool full = b.x1 - b.x0 > 30 * S, hot = b.has(v.mouse);
         const float alpha = m.k == card ? 1.f : all[size_t(m.k)].clear;
         if (m.foot > b.y1 + 3 * S)
-            u.line({m.x, b.y1}, {m.x, std::min(m.foot, b.y1 + 54 * S)}, 1.6f * S, INK.withA(int(200 * alpha)));
+            u.line({m.x, b.y1 - 3 * S}, {m.x, std::min(m.foot, b.y1 + 54 * S)}, 1.6f * S, PALE.withA(int(200 * alpha)));
         if (full) {
-            u.box(b.x0, b.y0, b.x1 - b.x0, 30 * S, 15 * S, hot ? Color(44, 62, 64, 244) : Color(16, 24, 26, 214));
-            disc(u, v.font, b.x0 + 15 * S, m.y, 11 * S, m.k, 1);
-            u.text(b.x0 + 32 * S, m.y + 5 * S, 14 * S, all[size_t(m.k)].name[l], INK);
-        } else {
-            u.ring(m.x, m.y, 13 * S, 13 * S, Color(16, 24, 26, int(214 * alpha)));
-            disc(u, v.font, m.x, m.y, 11 * S, m.k, alpha);
-        }
+            u.cloth(b.x0 + 18 * S, m.y - 15.5f * S, b.x1 - b.x0 - 18 * S, 31 * S,
+                    v.look.cloth.withA(int(v.look.cloth.a * alpha)), S, hot);
+            u.text(b.x0 + 41 * S, m.y + 5.2f * S, 15.5f * S, all[size_t(m.k)].name[l],
+                   v.look.ink.withA(int(255 * alpha)), 0, Text::SERIF_BOLD);
+            heart(u, v.font, b.x0 + 19 * S, m.y, (hot ? 21 : 19) * S, m.k, alpha);
+        } else heart(u, v.font, m.x, m.y, (hot ? 16 : 14) * S, m.k, alpha);
         spots.push_back({b, MARKER, m.k, m.d > 70 || m.hidden});
     }
 }
@@ -234,61 +233,71 @@ void Stories::onMap(Ui& u, vec2 centre, float metres, float heading, float cx, f
     for (auto& t : all) {
         const vec2 o = t.at - centre, q((o.x * c - o.y * s) / metres * r, -(o.x * s + o.y * c) / metres * r);
         if (length(q) > r - 7 * S) continue;
-        u.ring(cx + q.x, cy + q.y, 4.5f * S, 4.5f * S, Color(16, 24, 26, 230));
-        u.ring(cx + q.x, cy + q.y, 3.2f * S, 3.2f * S, t.read ? Color(196, 204, 204) : GREEN);
+        u.heart(cx + q.x, cy + q.y, 6.6f * S, t.read ? SEWN : LINEN, false);
+        u.heart(cx + q.x, cy + q.y + .2f * S, 5.1f * S, t.read ? LINEN : SEWN, false);
     }
 }
 
 bool Stories::button(Ui& u, const View& v, Box b, What what, int which, bool go) {
     const bool hot = b.has(v.mouse);
-    u.box(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, 9 * v.S, hot ? LIT : KNOB);
+    if (hot) u.box(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, 6 * v.S, v.look.mark.withA(30));
     spots.push_back({b, what, which, go});
     return hot;
 }
 // The upper line of a card: what it is, the way back to the list, and the cross that closes it.
 void Stories::head(Ui& u, const View& v, float x, float y, float w, const std::string& small, bool back) {
     const float S = v.S;
-    u.text(x + 18 * S, y + 28 * S, 13 * S, small, DIM, 0, 1);
-    const Box shut{x + w - 42 * S, y + 8 * S, x + w - 10 * S, y + 40 * S};
-    button(u, v, shut, CLOSE, 0);
+    u.text(x + 22 * S, y + 32 * S, 14 * S, small, v.look.soft, 0, Text::SERIF);
+    const Box shut{x + w - 44 * S, y + 12 * S, x + w - 14 * S, y + 42 * S};
+    const Color ink = button(u, v, shut, CLOSE, 0) ? v.look.mark : v.look.soft;
     const vec2 c((shut.x0 + shut.x1) / 2, (shut.y0 + shut.y1) / 2);
-    const float a = 5.2f * S;
-    u.line(c + vec2(-a, -a), c + vec2(a, a), 2 * S, INK);
-    u.line(c + vec2(-a, a), c + vec2(a, -a), 2 * S, INK);
+    const float a = 4.6f * S;
+    u.line(c + vec2(-a, -a), c + vec2(a, a), 1.8f * S, ink);
+    u.line(c + vec2(-a, a), c + vec2(a, -a), 1.8f * S, ink);
     if (!back) return;
     const std::string t = tr("All stories", "Todas as histórias");
-    const float tw = v.font.width(t, 13 * S);
-    const Box b{shut.x0 - tw - 34 * S, y + 8 * S, shut.x0 - 8 * S, y + 40 * S};
-    button(u, v, b, ALL, 0);
-    u.text(b.x0 + 13 * S, y + 28.6f * S, 13 * S, t, INK);
+    const float tw = v.font.width(t, 14 * S, Text::SERIF);
+    const Box b{shut.x0 - tw - 18 * S, y + 12 * S, shut.x0 - 2 * S, y + 42 * S};
+    const bool hot = button(u, v, b, ALL, 0);
+    u.text(b.x0 + 8 * S, y + 32 * S, 14 * S, t, hot ? v.look.mark : v.look.soft, 0, Text::SERIF);
 }
-// A place to go to, as a button over the whole width.
+// A place to go to, over the whole width.
 void Stories::place(Ui& u, const View& v, float x, float y, float w, const char* what, int k) {
     const float S = v.S;
-    button(u, v, {x, y, x + w, y + 42 * S}, OPEN, k, true);
-    disc(u, v.font, x + 22 * S, y + 21 * S, 11 * S, k, 1);
+    const bool hot = button(u, v, {x, y, x + w, y + 42 * S}, OPEN, k, true);
+    heart(u, v.font, x + 23 * S, y + 21 * S, 13.5f * S, k, 1);
     const std::string d = metres(length(all[size_t(k)].at - here));
-    const float dw = v.font.width(d, 13 * S, 1);
-    u.text(x + w - 14 * S - dw, y + 26 * S, 13 * S, d, DIM, 0, 1);
-    float a = x + 41 * S;
+    const float dw = v.font.width(d, 13.5f * S, Text::SERIF);
+    u.text(x + w - 14 * S - dw, y + 26 * S, 13.5f * S, d, v.look.soft, 0, Text::SERIF);
+    float a = x + 46 * S;
     if (what) {
-        u.text(a, y + 26 * S, 13 * S, what, DIM, 0, 1);
-        a += v.font.width(what, 13 * S, 1) + 7 * S;
+        u.text(a, y + 26 * S, 14 * S, what, v.look.soft, 0, Text::ITALIC);
+        a += v.font.width(what, 14 * S, Text::ITALIC) + 7 * S;
     }
-    u.text(a, y + 26.2f * S, 14.5f * S, all[size_t(k)].name[tongue()], INK);
+    u.text(a, y + 26.2f * S, 15.5f * S, all[size_t(k)].name[tongue()], hot ? v.look.mark : v.look.ink, 0,
+           Text::SERIF_BOLD);
 }
+// From page to page of a card: where one is, back, and on.
 void Stories::turner(Ui& u, const View& v, float x, float y, float w) {
-    const float S = v.S, one = (w - 8 * S) / 2;
-    const std::string n = std::to_string(page + 1) + " / " + std::to_string(pages);
-    for (int k = 0; k < 2; k++) {
-        if (k ? page + 1 >= pages : page == 0) continue;
-        const Box b{x + float(k) * (one + 8 * S), y, x + float(k) * (one + 8 * S) + one, y + 34 * S};
-        button(u, v, b, TURN, k ? 1 : -1);
-        const std::string t = k ? tr("More", "Mais") : tr("Back", "Voltar"), all_ = t + "  " + (k ? n : "");
-        u.text(b.x0 + (one - v.font.width(all_, 14 * S)) / 2, y + 22 * S, 14 * S, t, INK);
-        if (k)
-            u.text(b.x0 + (one - v.font.width(all_, 14 * S)) / 2 + v.font.width(t + "  ", 14 * S), y + 22 * S, 14 * S,
-                   n, DIM, 0, 1);
+    const float S = v.S;
+    const std::string n = std::to_string(page + 1) + tr(" of ", " de ") + std::to_string(pages);
+    u.text(x + 12 * S, y + 24 * S, 14 * S, n, v.look.soft, 0, Text::SERIF);
+    float left = x + w - 4 * S;
+    if (page + 1 < pages) {
+        const std::string t = card == LIST ? tr("More", "Mais") : tr("Read on", "Continuar a ler");
+        const float tw = v.font.width(t, 15.5f * S, Text::SERIF_BOLD);
+        const Box b{left - tw - 34 * S, y, left, y + 38 * S};
+        redCloth(u, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, S, b.has(v.mouse));
+        u.text(b.x0 + 17 * S, y + 24.2f * S, 15.5f * S, t, PALE, 0, Text::SERIF_BOLD);
+        spots.push_back({b, TURN, 1, false});
+        left = b.x0 - 6 * S;
+    }
+    if (page > 0) {
+        const std::string t = tr("Back", "Voltar");
+        const float tw = v.font.width(t, 15 * S, Text::SERIF);
+        const Box b{left - tw - 24 * S, y, left, y + 38 * S};
+        const bool hot = button(u, v, b, TURN, -1);
+        u.text(b.x0 + 12 * S, y + 24 * S, 15 * S, t, hot ? v.look.mark : v.look.ink, 0, Text::SERIF);
     }
 }
 
@@ -321,30 +330,30 @@ void Stories::panel(Ui& u, const View& v, std::vector<Box>& used) {
         }
         const std::string n = all[size_t(passing)].name[l], t = v.held ? tr("E: read its story", "E: ler a história")
                                                                        : tr("Read its story", "Ler a história");
-        const float a = v.font.width(n, 15 * S), b = v.font.width(t, 14 * S, 1), w = a + b + 66 * S, x = (W - w) / 2,
-                    y = v.word;
-        const Box box{x, y, x + w, y + 40 * S};
-        u.box(x, y, w, 40 * S, 20 * S, box.has(v.mouse) ? Color(44, 62, 64, 246) : PANEL);
-        disc(u, v.font, x + 21 * S, y + 20 * S, 12 * S, passing, 1);
-        u.text(x + 40 * S, y + 25.4f * S, 15 * S, n, INK);
-        u.text(x + 50 * S + a, y + 25 * S, 14 * S, t, GREEN, 0, 1);
+        const float a = v.font.width(n, 16 * S, Text::SERIF_BOLD), b = v.font.width(t, 15 * S, Text::SERIF),
+                    w = a + b + 78 * S, x = (W - w) / 2, y = v.word;
+        const Box box{x, y, x + w, y + 42 * S};
+        u.cloth(x, y, w, 42 * S, v.look.cloth, S);
+        heart(u, v.font, x + 24 * S, y + 21 * S, (box.has(v.mouse) ? 14.5f : 13) * S, passing, 1);
+        u.text(x + 45 * S, y + 26.4f * S, 16 * S, n, v.look.ink, 0, Text::SERIF_BOLD);
+        u.text(x + 56 * S + a, y + 26.2f * S, 15 * S, t, v.look.mark, 0, Text::SERIF);
         spots.push_back({box, OPEN, passing, false});
         used.push_back(box);
         return;
     }
 
     // on a phone the card leaves the upper part of the picture to the town
-    const float w = std::min(narrow ? W - 28 * S : 404 * S, W - 28 * S), x = 14 * S, in = x + 18 * S, iw = w - 36 * S,
+    const float w = std::min(narrow ? W - 28 * S : 404 * S, W - 28 * S), x = 14 * S, in = x + 22 * S, iw = w - 44 * S,
                 room = std::min(v.bottom - v.top, narrow && card >= 0 ? v.H * .56f : 1e9f);
     auto frame = [&](float h) {
         const float y = narrow ? v.bottom - h : v.top;
-        u.box(x, y, w, h, 12 * S, PANEL);
+        u.cloth(x, y, w, h, v.look.cloth, S);
         spots.push_back({{x, y, x + w, y + h}, CARD, 0, false});
         used.push_back({x, y, x + w, y + h});
         return y;
     };
     if (card == LIST) {
-        const float row = 42, gap = 6, top = 88;
+        const float row = 42, gap = 4, top = 92;
         const int n = int(all.size()), fit = std::max(1, int((room / S - top - 12) / (row + gap))),
                   each = n <= fit ? n : std::max(1, int((room / S - top - 54) / (row + gap)));
         pages = (n + each - 1) / each;
@@ -352,11 +361,13 @@ void Stories::panel(Ui& u, const View& v, std::vector<Box>& used) {
         const int from = page * each, to = std::min(n, from + each);
         const float y = frame((top + float(to - from) * (row + gap) + (pages > 1 ? 48 : 6)) * S);
         head(u, v, x, y, w, "", false);
-        u.text(in, y + 40 * S, 21 * S, tr("Stories of Vila Verde", "Histórias de Vila Verde"), INK);
+        u.text(in, y + 42 * S, 24 * S, tr("Stories of Vila Verde", "Histórias de Vila Verde"), v.look.ink, 0,
+               Text::SERIF_BOLD);
         const std::string count =
             std::to_string(seen) + tr(" of ", " de ") + std::to_string(n) +
             tr(" read. The most important places come first.", " lidas. Os locais mais importantes vêm primeiro.");
-        u.text(in, y + 64 * S, 13 * S, count, DIM, 0, 1);
+        u.text(in, y + 68 * S, std::min(14 * S, iw / v.font.width(count, 1, Text::ITALIC)), count, v.look.soft, 0,
+               Text::ITALIC);
         for (int k = from; k < to; k++)
             place(u, v, x + 10 * S, y + (top + float(k - from) * (row + gap)) * S, w - 20 * S, nullptr, k);
         if (pages > 1) turner(u, v, x + 10 * S, y + (top + float(to - from) * (row + gap) + 2) * S, w - 20 * S);
@@ -367,20 +378,20 @@ void Stories::panel(Ui& u, const View& v, std::vector<Box>& used) {
     std::vector<std::vector<std::string>> text;
     std::vector<float> tall;
     for (auto& e : s.events) {
-        text.push_back(v.font.lines(e.text[l], BODY * S, iw, 1));
-        tall.push_back(24 + STEP * float(text.back().size()) + 12);
+        text.push_back(v.font.lines(e.text[l], BODY * S, iw, Text::SERIF));
+        tall.push_back(24 + STEP * float(text.back().size()) + 10);
     }
     const std::vector<std::string> from =
-        v.font.lines(std::string(tr("Sources: ", "Fontes: ")) + s.source[l], 11.5f * S, iw, 1);
+        v.font.lines(std::string(tr("Sources: ", "Fontes: ")) + s.source[l], 12.5f * S, iw, Text::SERIF);
     const int go[2] = {next(), closest()}, ways = (go[0] >= 0) + (go[1] >= 0 && go[1] != go[0]);
-    const float top = 98, sources = 16 * float(from.size()) + 10,
-                rest = sources + (ways ? 4 + 48 * float(ways) : 34);  // what comes after the last piece
+    const float top = 104, sources = 17 * float(from.size()) + 10,
+                rest = sources + (ways ? 10 + 44 * float(ways) : 34);  // what comes after the last piece
     tall.push_back(rest);
     float sum = 0;
     for (float t : tall) sum += t;
     std::vector<size_t> starts = {0};
     if (top + sum > room / S) {  // as much as fits on one page, the rest behind "More"
-        const float free = room / S - top - 44;
+        const float free = room / S - top - 54;
         float used = 0;
         for (size_t k = 0; k < tall.size(); k++) {
             if (used > 0 && used + tall[k] > free) {
@@ -393,31 +404,39 @@ void Stories::panel(Ui& u, const View& v, std::vector<Box>& used) {
     pages = int(starts.size());
     page = std::min(page, pages - 1);
     const size_t a = starts[size_t(page)], b = page + 1 < pages ? starts[size_t(page) + 1] : tall.size();
-    float h = top + (pages > 1 ? 44 : 0);
+    float h = top + (pages > 1 ? 56 : 8);
     for (size_t k = a; k < b; k++) h += tall[k];
     float y = frame(h * S);
     head(u, v, x, y, w,
          tr("Story ", "História ") + std::to_string(card + 1) + tr(" of ", " de ") + std::to_string(all.size()), true);
-    u.text(in, y + 60 * S, 21 * S, s.name[l], INK);
-    u.text(in, y + 80 * S, 14 * S, s.line[l], DIM, 0, 1);
+    const float title = std::min(26.f, iw / v.font.width(s.name[l], 1, Text::SERIF_BOLD) / S);
+    u.text(in, y + 66 * S, title * S, s.name[l], v.look.ink, 0, Text::SERIF_BOLD);
+    u.text(in, y + 88 * S, std::min(15.5f * S, iw / v.font.width(s.line[l], 1, Text::ITALIC)), s.line[l], v.look.soft,
+           0, Text::ITALIC);
     y += top * S;
     for (size_t k = a; k < std::min(b, text.size()); k++) {
-        u.text(in, y + 13 * S, WHEN * S, s.events[k].when[l], GREEN);
+        u.text(in, y + 13 * S, WHEN * S, s.events[k].when[l], v.look.mark, 0, Text::SERIF_BOLD);
         for (size_t i = 0; i < text[k].size(); i++)
-            u.text(in, y + (34 + STEP * float(i)) * S, BODY * S, text[k][i], SOFT, 0, 1);
+            u.text(in, y + (36 + STEP * float(i)) * S, BODY * S, text[k][i], v.look.ink, 0, Text::SERIF);
         y += tall[k] * S;
     }
     if (b == tall.size()) {
         for (size_t i = 0; i < from.size(); i++)
-            u.text(in, y + (9 + 16 * float(i)) * S, 11.5f * S, from[i], Color(255, 255, 255, 140), 0, 1);
+            u.text(in, y + (9 + 17 * float(i)) * S, 12.5f * S, from[i], v.look.soft, 0, Text::SERIF);
         y += sources * S;
-        if (!ways) u.text(in, y + 14 * S, 14 * S, tr("You have read them all.", "Já leu todas as histórias."), GREEN);
-        for (int k = 0; k < ways; k++)
-            place(u, v, x + 10 * S, y + 48 * float(k) * S, w - 20 * S,
-                  k ? tr("Closest", "Mais perto") : tr("Next", "A seguir"), go[k]);
+        if (!ways)
+            u.text(in, y + 14 * S, 15 * S, tr("You have read them all.", "Já leu todas as histórias."), v.look.mark, 0,
+                   Text::SERIF_BOLD);
+        else {
+            for (float at = in; at + 4 * S < in + iw; at += 7.7f * S)
+                u.line({at, y + 2 * S}, {at + 4.7f * S, y + 2 * S}, 1.3f * S, v.look.mark.withA(120));
+            for (int k = 0; k < ways; k++)
+                place(u, v, x + 10 * S, y + (8 + 44 * float(k)) * S, w - 20 * S,
+                      k ? tr("Closest", "Mais perto") : tr("Next", "A seguir"), go[k]);
+        }
         y += (rest - sources) * S;
     }
-    if (pages > 1) turner(u, v, x + 10 * S, y, w - 20 * S);
+    if (pages > 1) turner(u, v, x + 10 * S, y + 4 * S, w - 20 * S);
 }
 
 }  // namespace vv

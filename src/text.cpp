@@ -5,7 +5,7 @@
 #include "stb_truetype.h"
 namespace vv {
 bool Text::init() {
-    const int W = 1024, H = FONTS > 2 ? 2048 : 1024;
+    const int W = 1024, H = 2048;
     std::vector<uint8_t> px(W * H, 0);
     int x = 1, y = 1, row = 0;
     const float S = 40;
@@ -21,6 +21,8 @@ bool Text::init() {
                             stbtt_GetFontOffsetForIndex((const unsigned char*)d.data(), 0)))
             return false;
         float sc = stbtt_ScaleForPixelHeight(&fi, S);
+        const float one =
+            f < SERIF ? S : S / 1.28f;  // sizes are the height of a line, those of the serif the size of a page's CSS
         std::vector<int> cps;
         for (int c = 32; c < 127; c++) cps.push_back(c);
         for (int c = 160; c < 256; c++) cps.push_back(c);
@@ -31,7 +33,7 @@ bool Text::init() {
             Glyph k;
             int adv, lsb;
             stbtt_GetCodepointHMetrics(&fi, c, &adv, &lsb);
-            k.adv = adv * sc / S;
+            k.adv = adv * sc / one;
             int w = 0, h = 0, ox = 0, oy = 0;
             unsigned char* b = stbtt_GetCodepointSDF(&fi, sc, c, 6, 128, 128 / 6.f, &w, &h, &ox, &oy);
             if (b) {
@@ -46,10 +48,10 @@ bool Text::init() {
                 k.v0 = float(y) / H;
                 k.u1 = float(x + w) / W;
                 k.v1 = float(y + h) / H;
-                k.x = ox / S;
-                k.y = oy / S;
-                k.w = w / S;
-                k.h = h / S;
+                k.x = ox / one;
+                k.y = oy / one;
+                k.w = w / one;
+                k.h = h / one;
                 x += w + 1;
                 row = std::max(row, h);
                 stbtt_FreeSDF(b, nullptr);
@@ -105,6 +107,37 @@ void Ui::text(float x, float y, float size, const std::string& s, Color c, float
         quad(p, t, c, 1, outline, 0, 0);
     });
 }
+void Ui::cloth(float x, float y, float w, float h, Color c, float S, bool seam, bool lifted) {
+    if (lifted) {
+        shade(vec2(x + w / 2, y + h / 2 + 3 * S), vec2(w / 2 - 2 * S, h / 2 - 2 * S), 0, 9 * S,
+              Color(24, 16, 10, 74).withA(int(74 * c.a / 255)));
+        shade(vec2(x + w / 2, y + h / 2 + S), vec2(w / 2, h / 2), 0, 2 * S,
+              Color(24, 16, 10, 92).withA(int(92 * c.a / 255)));
+    }
+    vec2 p[4] = {{x, y}, {x + w, y}, {x + w, y + h}, {x, y + h}}, t[4] = {{0, 0}, {w, 0}, {w, h}, {0, h}};
+    quad(p, t, c, 6, w, h, seam ? S : -S);
+}
+static void square(float x, float y, float q, float to, vec2 p[4],
+                   vec2 t[4]) {  // with the numbers of the picture upside up
+    const vec2 at[4] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+    for (int i = 0; i < 4; i++) p[i] = vec2(x, y) + at[i] * q, t[i] = at[i] * to;
+}
+void Ui::heart(float x, float y, float r, Color c, bool seam) {
+    vec2 p[4], t[4];
+    square(x, y, r + 2, 1 + 2 / r, p, t);
+    for (vec2& q : t) q.y = -q.y;
+    quad(p, t, c, 7, r, seam, 0);
+}
+void Ui::hoop(float x, float y, float r, float wide, Color c) {
+    vec2 p[4], t[4];
+    square(x, y, r + 2, r + 2, p, t);
+    quad(p, t, c, 8, r, r - wide, 0);
+}
+void Ui::button(float x, float y, float r, Color c) {
+    vec2 p[4], t[4];
+    square(x, y, r + 2, r + 2, p, t);
+    quad(p, t, c, 9, r, 0, 0);
+}
 void Ui::ring(float x, float y, float r, float th, Color c) {
     float q = r + 2;
     vec2 p[4] = {{x - q, y - q}, {x + q, y - q}, {x + q, y + q}, {x - q, y + q}},
@@ -141,7 +174,12 @@ void Ui::shade(vec2 m, vec2 half, float turn, float soft, Color c) {
     corners(m, all, turn, p);
     quad(p, t, c, 5, half.x, half.y, soft);
 }
-void Ui::minimap(float cx, float cy, float r, vec2 c, float m, float head, float H) {
+void Ui::shade(vec2 m, float r, float soft, Color c) {
+    vec2 p[4], t[4];
+    square(m.x, m.y, r + soft, r + soft, p, t);
+    quad(p, t, c, 5, -r, 0, soft);
+}
+void Ui::minimap(float cx, float cy, float r, vec2 c, float m, float head, float H, Color light) {
     vec2 p[4] = {{cx - r, cy - r}, {cx + r, cy - r}, {cx + r, cy + r}, {cx - r, cy + r}}, t[4];
     float s = std::sin(head), k = std::cos(head);
     whole = std::max(std::fabs(c.x), std::fabs(c.y)) + m > TOWN_HALF - 2;
@@ -151,7 +189,7 @@ void Ui::minimap(float cx, float cy, float r, vec2 c, float m, float head, float
         vec2 q = c + vec2(x * k + y * s, -x * s + y * k);
         t[i] = {(q.x / half + 1) / 2, (q.y / half + 1) / 2};
     }
-    quad(p, t, Color(255, 255, 255), 2, cx, H - cy, r);
+    quad(p, t, light, 2, cx, H - cy, r);
 }
 
 std::vector<Letter> letterShapes(const std::string& s, const std::string& font) {

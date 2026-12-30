@@ -1639,48 +1639,50 @@ void World::finishGround(Ground& gr) {
     groundClass = {};
 }
 
+// The small map, in the colours of the handkerchief on the start page: linen, streets sewn in green, the river in blue.
 void World::minimap(Mini& mini) {
     const int N = mini.n;
     const float CELL = 2 * mini.half / float(N);
-    Raster<Color> m(N, CELL, Color(228, 231, 220));
+    Raster<Color> m(N, CELL, Color(248, 243, 232));
     parallel(N, [&](int j) {
         for (int i = 0; i < N; i++) {
             vec2 p = m.centre(i, j);
             const Ground& gr = grounds[mini.half > TOWN_HALF ? SHEET_WIDE : SHEET_TOWN];
             uint8_t c = gr.cls[gr.use.near(p) * 2] & 127;
             vec3 n = ter.normal(p);
-            float sh = clampv(.94f + .5f * (-n.x + n.z) * .7f, .7f, 1.12f);
-            Color k = c == G_FOREST ? Color(190, 210, 172)
-                      : c == G_LAWN ? Color(206, 226, 184)
-                      : c == G_BANK ? Color(196, 216, 196)
-                                    : Color(230, 232, 220);
+            float sh = clampv(.985f + .3f * (-n.x + n.z) * .7f, .86f, 1.03f);
+            Color k = c == G_FOREST ? Color(217, 226, 196)
+                      : c == G_LAWN ? Color(231, 237, 212)
+                      : c == G_BANK ? Color(223, 231, 214)
+                                    : Color(246, 241, 229);
             m.at(i, j) = k.scale(sh);
         }
     });
-    if (!town.outer.empty()) m.fill(town, [](Color& c, int, int) { c = mix(c, Color(236, 230, 220), .75f); });
+    if (!town.outer.empty()) m.fill(town, [](Color& c, int, int) { c = mix(c, Color(248, 243, 232), .75f); });
     for (auto& s : streams)
         for (size_t i = 0; i + 1 < s.p.size(); i++)
             m.stroke(s.p[i], s.p[i + 1], s.river ? 16 : 4,
-                     [](Color& c, float, float, int, int) { c = Color(142, 186, 212); });
+                     [](Color& c, float, float, int, int) { c = Color(108, 156, 204); });
     for (auto& b : buildings) {
         Poly p;
         p.outer = b.fp;
         m.fill(p, [&](Color& c, int, int) {
-            c = b.landmark ? Color(196, 84, 60) : b.real ? Color(172, 150, 136) : Color(200, 186, 174);
+            c = b.landmark ? Color(208, 128, 98) : b.real ? Color(214, 199, 168) : Color(227, 215, 190);
         });
     }
     for (int pass = 0; pass < 2; pass++)
         for (auto& r : roads) {
             if (r.cls > RC::Track) continue;
             float w = r.cls == RC::Track ? 2.4f : r.cls <= RC::Secondary ? 8.f : r.cls <= RC::Tertiary ? 6.5f : 4.6f;
-            Color c = r.cls == RC::Track       ? Color(206, 190, 160)
-                      : r.cls == RC::Primary   ? Color(240, 176, 110)
-                      : r.cls == RC::Secondary ? Color(248, 214, 134)
-                                               : Color(255, 255, 255);
+            Color c = r.cls == RC::Track       ? Color(205, 190, 150)
+                      : r.cls == RC::Primary   ? Color(52, 110, 66)
+                      : r.cls <= RC::Secondary ? Color(66, 130, 78)
+                      : r.cls <= RC::Tertiary  ? Color(98, 156, 92)
+                                               : Color(140, 184, 118);
             if (!pass) {
                 if (r.cls == RC::Track) continue;
                 w += 2.2f;
-                c = Color(176, 168, 156);
+                c = Color(248, 243, 232);
             }
             for (size_t i = 0; i + 1 < r.v.size(); i++)
                 m.stroke(rv[size_t(r.v[i])].p, rv[size_t(r.v[i + 1])].p, w,

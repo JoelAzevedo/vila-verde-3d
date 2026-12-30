@@ -2151,8 +2151,66 @@ inline const char* const UI_FS = R"GLSL(
     in vec4 vC;
     flat in vec4 vK;
     uniform sampler2D uFont, uMini;
-    layout(location = 0) out vec4 oC;  // vK.x: 0 box, 1 text, 2 minimap, 3 ring, 4 picture, 5 shadow
+    layout(location = 0) out vec4 oC;  // vK.x: 0 box, 1 text, 2 minimap, 3 ring, 4 picture, 5 shadow, 6 linen, 7 heart, 8 hoop, 9 button
+    float corner(vec2 p, vec2 h, float r) {  // how far outside a box with round corners
+        vec2 q = abs(p) - h + r;
+        return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
+    }
+    float heart(vec2 p) {  // how far outside a heart from -1 to 1 across, its point at -.95 and its top at .88
+        p = vec2(abs(p.x), p.y + .95) / 1.6568;
+        if (p.y + p.x > 1.) return (length(p - vec2(.25, .75)) - .35355) * 1.6568;
+        vec2 a = p - vec2(0, 1), b = p - .5 * max(p.x + p.y, 0.);
+        return sqrt(min(dot(a, a), dot(b, b))) * sign(p.x - p.y) * 1.6568;
+    }
+    // A seam: stitches `long_` apart along `t`, on a line that runs where d is 0.
+    float seam(float d, float t, float long_, float w) {
+        float along = abs(fract(t / long_) - .5) * long_ - long_ * .31;
+        return clamp(.5 - max(abs(d) - w * .5, along), 0., 1.);
+    }
     void main() {
+        if (vK.x > 5.5 && vK.x < 6.5) {  // linen with a seam along its edge; vK: width, height and size of the interface
+            float s = abs(vK.w), d = corner(vT - vK.yz * .5, vK.yz * .5, 7. * s), e = d + 4.4 * s;
+            vec2 q = vT / s, h = vK.yz * .5 / s, o = abs(q - h) - h;
+            vec3 c = vC.rgb;
+            float dark = 1. - ss(.25, .6, vC.g);
+            vec2 f = fract(q / 3.);
+            c *= 1. - (dark > .5 ? .035 : .05) * (step(f.x, .34) + step(f.y, .34));  // the threads
+            if (vK.w > 0.) {
+                float run = o.x > o.y ? q.y : q.x;
+                c = mix(c, mix(vec3(.62, .165, .169), vec3(.98, .965, .94), dark), seam(e, (run - (o.x > o.y ? h.y : h.x)) * s, 6.6 * s, 1.25 * s) * mix(.52, .4, dark));
+            }
+            oC = vec4(c, vC.a * clamp(.5 - d, 0., 1.));
+            return;
+        }
+        if (vK.x > 6.5 && vK.x < 7.5) {  // a heart of cloth, sewn on; vK: half its width in dots, stitches or not
+            float px = 1. / vK.y, d = heart(vT), a = clamp(.5 - d / px, 0., 1.);
+            float pale = ss(.45, .7, vC.g), turn = atan(vT.x, vT.y + .1) / 3.14159, one = .256 / px;
+            vec3 thread = mix(vec3(.99, .96, .92), vec3(.62, .165, .169), pale), c = mix(vC.rgb * .78, vC.rgb, clamp(-d / .1, 0., 1.));
+            c = mix(c, vC.rgb * 1.06, .5 * ss(-.2, .8, vT.y));
+            if (vK.z > 0.) c = mix(c, thread, seam((d + .2) / px, turn * 9. * one, one, .085 / px));
+            oC = vec4(c, vC.a * a);
+            return;
+        }
+        if (vK.x > 7.5 && vK.x < 8.5) {  // the wooden ring of an embroidery frame; vK: outer and inner radius
+            float r = length(vT), t = (r - vK.z) / (vK.y - vK.z), l = dot(normalize(vT), vec2(-.6, -.8));
+            float a = clamp(vK.y - r + .5, 0., 1.) * clamp(r - vK.z + .5, 0., 1.);
+            vec3 c = mix(vec3(.66, .478, .27), vec3(.914, .804, .624), .5 + .42 * l);
+            c *= 1. - .3 * exp(-pow((t - .48) / .07, 2.));                  // where the two rings meet
+            c *= .72 + .28 * ss(0., .22, t) * ss(1., .8, t);                // round edges
+            c *= 1. + .05 * sin(atan(vT.y, vT.x) * 37. + sin(t * 9.) * 2.);  // the grain
+            oC = vec4(c * vC.rgb, vC.a * a);
+            return;
+        }
+        if (vK.x > 8.5) {  // a button with four holes; vK: its radius
+            float r = length(vT) / vK.y, px = 1. / vK.y, a = clamp((1. - r) / px + .5, 0., 1.);
+            float l = dot(vT / vK.y, vec2(-.45, -.75));
+            vec3 c = vC.rgb * (1.02 + .22 * l * ss(.62, 1., r) - .16 * l * ss(.4, .66, r) * ss(.72, .66, r));
+            c *= 1. - .2 * exp(-pow((r - .68) / .05, 2.));
+            vec2 h = abs(vT / vK.y) - .235;
+            c = mix(c, vec3(.3, .06, .06) * max(vC.r * 1.4, .4), clamp((.125 - length(h)) / px + .5, 0., 1.));
+            oC = vec4(c, vC.a * a);
+            return;
+        }
         if (vK.x < .5) {
             vec2 h = vK.yz * .5;
             vec2 q = abs(vT - h) - h + vK.w;
@@ -2172,12 +2230,15 @@ inline const char* const UI_FS = R"GLSL(
             if (vK.y > 0.) {
                 float o = ss(.5 - vK.y - w, .5 - vK.y + w, d);
                 oC = vec4(mix(vec3(.04, .06, .07), vC.rgb, a), vC.a * max(a, o * .8));
+            } else if (vK.y < 0.) {  // a soft shadow round the letters, for those that stand on the picture itself
+                float o = pow(ss(0., .55, d), 1.5) * -vK.y;
+                oC = vec4(mix(vec3(.07, .05, .03), vC.rgb, a), vC.a * max(a, o));
             } else oC = vec4(vC.rgb, vC.a * a);
         } else if (vK.x < 2.5) {
             vec4 m = texture(uMini, vT);
             vec2 q = gl_FragCoord.xy - vK.yz;
             float r = length(q);
-            m.rgb = mix(vec3(.13, .16, .17), m.rgb, m.a);
+            m.rgb = mix(vec3(.93, .89, .8), m.rgb, m.a) * vC.rgb;  // beyond the edge there is only linen
             oC = vec4(m.rgb, vC.a * clamp(vK.w - r + .5, 0., 1.));
         } else if (vK.x < 3.5) {
             vec2 q = vT;
@@ -2188,6 +2249,7 @@ inline const char* const UI_FS = R"GLSL(
             oC = vec4(c.rgb / max(c.a, 1e-3), c.a * vC.a);
         } else {
             vec2 q = 1. - vec2(ss(-vK.w, vK.w, abs(vT.x) - vK.y), ss(-vK.w, vK.w, abs(vT.y) - vK.z));
+            if (vK.y < 0.) q = vec2(1. - ss(-vK.w, vK.w, length(vT) + vK.y), 1.);  // of something round
             oC = vec4(vC.rgb, vC.a * q.x * q.y);
         }
     })GLSL";

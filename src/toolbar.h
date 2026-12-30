@@ -38,7 +38,8 @@ public:
         vec2 mouse;
     };
 
-    void draw(Ui& u, const Text& f, const State& s, float W, float H, float S);
+    // `free`: how much of the right-hand end the small map needs; the bar makes room for it if it can.
+    void draw(Ui& u, const Text& f, const State& s, const struct Look& look, float W, float H, float S, float free);
     void hide() { spots.clear(), open = NONE, left = right = 0; }
 
     bool covers(vec2 p) const { return at(p) || inPanel(p); }

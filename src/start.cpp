@@ -6,14 +6,15 @@
 namespace vv {
 
 namespace {
-const Color INK(46, 36, 30), SOFT(74, 63, 56), DIM(92, 80, 72), RED(158, 42, 43), DEEP(130, 32, 33), CREAM(250, 246, 240),
-    SHADE(44, 36, 32);
+const Color INK(46, 36, 30), SOFT(74, 63, 56), DIM(92, 80, 72), RED(158, 42, 43), DEEP(130, 32, 33),
+    CREAM(250, 246, 240), SHADE(44, 36, 32);
 const Linen TABLECLOTH{{238, 225, 197}, .15f, 40, false}, HANDKERCHIEF{{250, 248, 243}, .12f, 26, true};
 const float RIM = 24;                            // round a piece, for its edge and the shadow of its threads, in units
 const float OUT = .22f, IN = .4f, SLIDE = .55f;  // seconds in which a fact goes, one comes, the map makes room
 // The serif of these screens, see Text. The size of a text is the height from its highest to its lowest letter, which
-// is 1.28 times what a page calls the size of a letter; a line of `lead` letters has its base line a little below its middle.
-const float FULL = 1.28f, BELOW = .366f;
+// is 1.28 times what a page calls the size of a letter; a line of `lead` letters has its base line a little below its
+// middle.
+const float BELOW = .366f;
 
 double readingTime(const std::string& s) { return 1.6 + double(s.size()) / 20; }
 float ease(float t) {
@@ -89,18 +90,18 @@ StartScreen::Words StartScreen::words(const std::string& s, float x, float top, 
                                       int face, Color c) const {
     Words t;
     t.x = x, t.top = top, t.letter = letter, t.lead = lead, t.face = face, t.c = c;
-    t.lines = font->lines(s, letter * FULL, room, face);
+    t.lines = font->lines(s, letter, room, face);
     float low = room / 2, high = room;
     for (int k = 0; k < 9 && t.lines.size() > 1; k++) {
         const float half = (low + high) / 2;
-        const auto tighter = font->lines(s, letter * FULL, half, face);
+        const auto tighter = font->lines(s, letter, half, face);
         if (tighter.size() > t.lines.size()) low = half;
         else t.lines = tighter, high = half;
     }
     return t;
 }
 void StartScreen::write(Ui& u, const Words& t, float alpha, vec2 aside) const {
-    const float size = t.letter * FULL;
+    const float size = t.letter;
     for (size_t i = 0; i < t.lines.size(); i++)
         u.text(t.x + aside.x - font->width(t.lines[i], size, t.face) / 2,
                t.top + aside.y + (t.lead * (float(i) + .5f) + BELOW) * t.letter, size, t.lines[i],
@@ -132,10 +133,10 @@ void StartScreen::place(float w, float h, float scale, double now) {
                                     "A vila à escala 1:1 — mapa interativo e guia histórico");
         const std::string number = std::to_string(stories);
         const std::string text =
-            language ? "Percorre as ruas de Vila Verde em 3D e descobre as histórias, os marcos e a memória de " + number +
-                           "\u00a0locais emblemáticos."
-                     : "Walk the streets of Vila Verde in 3D and uncover the stories, landmarks, and memory of " + number +
-                           "\u00a0iconic places.";
+            language ? "Percorre as ruas de Vila Verde em 3D e descobre as histórias, os marcos e a memória de " +
+                           number + "\u00a0locais emblemáticos."
+                     : "Walk the streets of Vila Verde in 3D and uncover the stories, landmarks, and memory of " +
+                           number + "\u00a0iconic places.";
         const std::string verse =
             "“In streets of thread and color, I stitched the whole town; wear it close to your heart, my love, for it is "
             "as much yours as mine.”";
@@ -143,7 +144,7 @@ void StartScreen::place(float w, float h, float scale, double now) {
         // all of it in pixels of a page
         const float mid = wide / 2;
         float pad, n, sub, gap, side, top = 0, name, x, y, column, room, d, letter;
-        const auto size = [&](float px, const std::string& s, int face) { return font->width(s, px * FULL, face); };
+        const auto size = [&](float px, const std::string& s, int face) { return font->width(s, px, face); };
         subtitle = about = translation = {};
         if (tall) {
             pad = clampv(high * .076f, 46.f, 80.f), n = clampv(std::min(wide - 44, high * .6f) / 870, .3f, .62f);
@@ -166,7 +167,8 @@ void StartScreen::place(float w, float h, float scale, double now) {
             if (all) {
                 at += clampv(high * .036f, 20.f, 40.f) + 326 * d;
                 letter = clampv(side * .044f, 16.f, 20.f);
-                about = words(text, mid, at + .6f * letter, letter, 1.56f, std::min(wide - 36, 18 * letter), Text::SERIF, SOFT);
+                about = words(text, mid, at + .6f * letter, letter, 1.56f, std::min(wide - 36, 18 * letter),
+                              Text::SERIF, SOFT);
             }
             column = mid;
             const float ws = std::min(wide - 20, 620.f), z = ws / 1160, above = pad + 136 * n + gap;
@@ -372,7 +374,8 @@ void StartScreen::seam(Ui& u, Box b, float in, float round, float stitch, float 
             const float l = k % 2 ? y : x;
             const vec2 out = way[(k + 3) % 4];  // to the outside of this side
             if (d < l) return mid[k] - way[k] * (l - d) + out * round;
-            if ((d -= l) < turn) return mid[k] + out * (round * std::cos(d / round)) + way[k] * (round * std::sin(d / round));
+            if ((d -= l) < turn)
+                return mid[k] + out * (round * std::cos(d / round)) + way[k] * (round * std::sin(d / round));
             d -= turn;
         }
     };
@@ -394,8 +397,9 @@ void StartScreen::languages(Ui& u, float alpha) const {
         const char* s = l ? "EN" : "PT";
         const bool near = over == (l ? TO_ENGLISH : TO_PORTUGUESE);
         const Color c = (here || near ? RED : Color(90, 78, 70)).withA(int(255 * alpha));
-        const float w = font->width(s, letter * FULL, face), x = tongue[l].mid().x - w / 2, y = tongue[l].mid().y + BELOW * letter;
-        u.text(x, y, letter * FULL, s, c, 0, face);
+        const float w = font->width(s, letter, face), x = tongue[l].mid().x - w / 2,
+                    y = tongue[l].mid().y + BELOW * letter;
+        u.text(x, y, letter, s, c, 0, face);
         if (here) u.box(x, y + 4.2f * S, w, 1.6f * S, 0, c);
     }
     u.box(tongue[1].at.x - S, tongue[1].mid().y - 7.5f * S, S, 15 * S, 0, Color(141, 124, 105, int(255 * alpha)));
@@ -409,17 +413,19 @@ void StartScreen::button(Ui& u, float alpha) const {
     u.shade(go.mid() + vec2(0, 5 * S), go.size * .5f, 0, 14 * S, fade(SHADE, .18f));
     u.box(go.at.x, go.at.y, go.size.x, go.size.y, r, fade(mix(RED, DEEP, lift[1]), 1));
     seam(u, go, 4.5f * S, 6.5f * S, 3 * S, 3 * S, S, fade(CREAM, .45f));
-    const float y = go.at.y + 1.59f * big, sign = 1.3f * big / 24;  // the middle of the line; dots to a unit of the signs
+    const float y = go.at.y + 1.59f * big,
+                sign = 1.3f * big / 24;  // the middle of the line; dots to a unit of the signs
     const Color c = fade(CREAM, 1);
     const vec2 m(go.at.x + 1.35f * big + 12 * sign, y);
     const float thin = 1.75f * sign;
     u.ring(m.x, m.y, 9.2f * sign + thin / 2, thin, c);
-    for (vec2 d : {vec2(0, 1), vec2(0, -1), vec2(1, 0), vec2(-1, 0)}) u.strand(m + d * (7.4f * sign), m + d * (9.2f * sign), thin, c);
+    for (vec2 d : {vec2(0, 1), vec2(0, -1), vec2(1, 0), vec2(-1, 0)})
+        u.strand(m + d * (7.4f * sign), m + d * (9.2f * sign), thin, c);
     const vec2 dial[4] = {vec2(3.9f, -3.9f), vec2(1.5f, 1.5f), vec2(-3.9f, 3.9f), vec2(-1.5f, -1.5f)};
     for (int i = 0; i < 4; i++) u.strand(m + dial[i] * sign, m + dial[(i + 1) % 4] * sign, thin, c);
     const float x = go.at.x + 3.37f * big;
     const char* s = tr("Explore the 3D model", "Explorar o modelo 3D");
-    u.text(x, y + BELOW * big, big * FULL, s, c, 0, Text::SERIF_BOLD);
+    u.text(x, y + BELOW * big, big, s, c, 0, Text::SERIF_BOLD);
     const float step = 1.15f * big / 22;
     const vec2 tip(go.at.x + go.size.x - 1.5f * big - 3 * step + 3 * S * lift[1], y);
     u.strand(tip - vec2(16.5f * step, 0), tip, 1.75f * step, c);
@@ -430,22 +436,24 @@ void StartScreen::button(Ui& u, float alpha) const {
 void StartScreen::badge(Ui& u, float alpha) const {
     if (alpha <= .01f) return;
     const char* s = tr("Click the map to explore", "Clica no mapa para explorar");
-    const float letter = 14 * S, w = font->width(s, letter * FULL, Text::SERIF);
+    const float letter = 14 * S, w = font->width(s, letter, Text::SERIF);
     const Thing& t = things[MAP];
-    const vec2 size(w + 2 * letter, 2.13f * letter), mid(t.at.x, t.at.y + 580 * t.s + 15 * S - size.y / 2 + (2 - 5 * lift[0]) * S);
+    const vec2 size(w + 2 * letter, 2.13f * letter),
+        mid(t.at.x, t.at.y + 580 * t.s + 15 * S - size.y / 2 + (2 - 5 * lift[0]) * S);
     const Box b{mid - size * .5f, size};
     const auto fade = [&](Color c, float a) { return c.withA(int(255 * a * alpha)); };
     u.shade(mid + vec2(0, S), size * .5f, 0, 3 * S, fade(SHADE, .3f));
     u.box(b.at.x, b.at.y, size.x, size.y, 3 * S, fade(Color(251, 247, 238), 1));
     seam(u, b, 3.5f * S, 2 * S, 3 * S, 2.5f * S, S, fade(RED, .45f));
-    u.text(mid.x - w / 2, mid.y + (BELOW - .03f) * letter, letter * FULL, s, fade(RED, 1), 0, Text::SERIF);
+    u.text(mid.x - w / 2, mid.y + (BELOW - .03f) * letter, letter, s, fade(RED, 1), 0, Text::SERIF);
 }
 
 void StartScreen::choice(Ui& u, float w, float h, float scale, double now) {
     place(w, h, scale, now);
     const float dt = seen < 0 ? 0 : float(std::min(.1, now - seen));
     seen = now;
-    for (int k = 0; k < 2; k++) lift[k] = lerp(lift[k], over == (k ? BUTTON : CLOTH) ? 1.f : 0.f, 1 - std::exp(-12 * dt));
+    for (int k = 0; k < 2; k++)
+        lift[k] = lerp(lift[k], over == (k ? BUTTON : CLOTH) ? 1.f : 0.f, 1 - std::exp(-12 * dt));
     head(u, 1);
     const vec2 up(0, -3 * S * lift[0]);
     const Thing map = sized(MAP, 1, up);
@@ -494,7 +502,8 @@ void StartScreen::loading(Ui& u, float w, float h, float scale, const char* stag
     before = now;
     // The words go and the thread of the map as well; what stays is the drawing under it, and its streets are sewn
     // anew. In a window that stands, the map makes room for the sheet with the facts.
-    const float t = float(std::min(now - leftAt, 100.)), gone = clampv(t / .4f, 0.f, 1.f), quiet = 1 - clampv(t / .2f, 0.f, 1.f);
+    const float t = float(std::min(now - leftAt, 100.)), gone = clampv(t / .4f, 0.f, 1.f),
+                quiet = 1 - clampv(t / .2f, 0.f, 1.f);
     const float way = ease(t / SLIDE), larger = lerp(1.f, later, way);
     const vec2 aside = moved * way;
     const int l = lang == Lang::Portuguese;
@@ -548,7 +557,7 @@ void StartScreen::loading(Ui& u, float w, float h, float scale, const char* stag
                std::round(sheet.at.y - sheet.h / 2 + (RIM + (tall ? 118 : 108)) * sheet.s - word.h / 2) + word.h / 2};
     show(u, word, come);
     const std::string step = std::to_string(int(bar * 100 + .5f)) + (l ? " %" : "%") + " · " + stage;
-    u.text(x, top + (.65f + BELOW) * small, small * FULL, step, fade(Color(96, 78, 60), 1), 0, Text::SERIF);
+    u.text(x, top + (.65f + BELOW) * small, small, step, fade(Color(96, 78, 60), 1), 0, Text::SERIF);
 
     if (facts.empty()) return;
     if (!leaving && now - since > readingTime(facts[fact].text[l]) && left > 4) {
@@ -560,13 +569,12 @@ void StartScreen::loading(Ui& u, float w, float h, float scale, const char* stag
         fact = (fact + 1) % facts.size();
         lines.clear();
     }
-    if (lines.empty()) lines = font->lines(facts[fact].text[l], letter * FULL, room, Text::SERIF);
+    if (lines.empty()) lines = font->lines(facts[fact].text[l], letter, room, Text::SERIF);
     const float s = float(now - since), a = clampv(leaving ? 1 - s / OUT : s / IN, 0.f, 1.f);
     const float first = top + 1.3f * small + (tall ? .4f : .55f) * letter;
     const auto base = [&](size_t i) { return first + (1.4f * (float(i) + .5f) + BELOW) * letter; };
-    u.text(x, base(0), letter * FULL, facts[fact].when[l], fade(RED, a), 0, Text::SERIF_BOLD);
-    for (size_t i = 0; i < lines.size(); i++)
-        u.text(x, base(i + 1), letter * FULL, lines[i], fade(INK, a), 0, Text::SERIF);
+    u.text(x, base(0), letter, facts[fact].when[l], fade(RED, a), 0, Text::SERIF_BOLD);
+    for (size_t i = 0; i < lines.size(); i++) u.text(x, base(i + 1), letter, lines[i], fade(INK, a), 0, Text::SERIF);
 }
 
 }  // namespace vv

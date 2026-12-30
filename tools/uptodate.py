@@ -37,7 +37,7 @@ NUMBERS = [
     ("trees_drawn", "whole", r"um a um: {} árvores", r"one by one: {} trees"),
     ("trees_placed", "thousands", r"As {} árvores são postas", r"The {} trees are placed"),
     ("map_points", "spaced", r"para os {} pontos do mapa", r"for all {} map points"),
-    ("stories", "whole", r"As marcas verdes, {} ao todo,", r"The green markers, {} in all,"),
+    ("stories", "whole", r"Os corações, {} ao todo,", r"The hearts, {} in all,"),
 ]
 
 
@@ -95,7 +95,7 @@ def places(language):
     pages = town.Places(ROOT, PAGES, "")
     lines = [f"{k}. [**{s['name'][language]}**]({PAGES}{pages.path(s['id'], language)}) – {s['line'][language]}"
              for k, s in enumerate(pages.stories, 1)]
-    head = "Os sítios, pela ordem das marcas" if language == "pt" else "The places, in the order of the markers"
+    head = "Os sítios, pela ordem dos corações" if language == "pt" else "The places, in the order of the hearts"
     return f"<details>\n<summary>{head}</summary>\n\n" + "\n".join(lines) + "\n\n</details>"
 
 
@@ -131,15 +131,15 @@ def behind(page, program):
     out += [f"README.md: only one language shows {n}.jpg" for n in sorted(plain[0] ^ plain[1])]
     import pictures  # needs Pillow
     order = lambda number: [int(x) for x in re.findall(r"\d+", number)]
-    since = re.search(r"^# since (\d+\.\d+\.\d+):", text("docs/pictures.txt"), re.M)[1]
+    town, panels = re.search(r"in version (\S+), the panels in version (\S+)\. ", text("docs/pictures.txt")).groups()
     for name in sorted({*re.findall(r"docs/images/([\w-]+)\.jpg", page)} - {*pictures.pictures()}):
         out.append(f"docs/pictures.txt does not say how {name}.jpg is made")
     for s in json.loads(text("data/stories.json")):
         if f"{pictures.PLACES}{s['id']}" not in pictures.pictures():
             out.append(f"docs/pictures.txt has no picture of the place {s['id']}")
-    for name in pictures.pictures():
+    for name, (_, _, _, more) in pictures.pictures().items():
         made = pictures.made(name)
-        if order(made) < order(since):
+        if order(made) < order(panels if {"pt", "en"} & {*more} else town):
             out.append(f"docs/images/{name}.jpg was made with version {made or 'unknown'}: run tools/pictures.py")
     for path in sorted([*ROOT.glob("src/*.cpp"), *ROOT.glob("src/*.h"), *ROOT.glob("tools/*")]):
         stem = re.escape(f"{path.parent.name}/{path.stem}")

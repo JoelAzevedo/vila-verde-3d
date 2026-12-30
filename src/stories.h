@@ -15,8 +15,8 @@ public:
     };
     struct Story {
         std::string id, name[2], line[2], source[2];  // id: in the address of the page, ?place=
-        vec2 at, eye, target;         // the place; where the camera stands and what it looks at
-        float up = 3, h = 2, th = 3;  // of the three, above the ground there
+        vec2 at, eye, target;                         // the place; where the camera stands and what it looks at
+        float up = 3, h = 2, th = 3;                  // of the three, above the ground there
         std::vector<Event> events;
         bool read = false, asked = false;
         float clear = 0;   // 1 while nothing stands before its marker, 0 behind a house, in between while it changes
@@ -29,6 +29,7 @@ public:
     struct View {
         const World& world;
         const Text& font;
+        const struct Look& look;
         mat4 seen;  // from the town to the picture
         vec3 eye;
         float W, H, S;      // the picture and the size of the interface, in pixels
@@ -82,7 +83,7 @@ private:
     int over(vec2 p) const;
     int closest() const;  // unread
     bool button(Ui& u, const View& v, Box b, What what, int which, bool go = false);
-    void disc(Ui& u, const Text& f, float x, float y, float r, int k, float alpha) const;
+    void heart(Ui& u, const Text& f, float x, float y, float r, int k, float alpha) const;
     void head(Ui& u, const View& v, float x, float y, float w, const std::string& small, bool back);
     void place(Ui& u, const View& v, float x, float y, float w, const char* what, int k);
     void turner(Ui& u, const View& v, float x, float y, float w);

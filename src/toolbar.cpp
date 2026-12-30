@@ -3,26 +3,18 @@
 #include <algorithm>
 #include <cmath>
 
+#include "look.h"
 #include "words.h"
 
 namespace vv {
 
-static const Color INK(255, 255, 255), DIM(255, 255, 255, 174), PANEL(16, 24, 26, 199), DARK(20, 32, 34);
-
-// One key, drawn as the cap of a key with its letter.
-static float cap(Ui& u, const Text& f, float x, float y, float S, const std::string& k, bool dark) {
-    const float size = 11.5f * S, w = std::max(20 * S, f.width(k, size) + 11 * S), h = 20 * S;
-    u.box(x, y - h / 2, w, h, 5 * S, dark ? Color(20, 32, 34, 40) : Color(255, 255, 255, 46));
-    u.text(x + (w - f.width(k, size)) / 2, y + size * .36f, size, k, dark ? DARK : INK);
-    return w;
-}
-
-void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float S) {
+void Toolbar::draw(Ui& u, const Text& f, const State& s, const Look& look, float W, float H, float S, float free) {
     struct Item {
         Tool what;
         const char* key;
         std::string word;
         float w = 0;
+        bool on = false;
     };
     std::vector<Item> items = {
         {PLACES, "1-9", tr("Go to", "Ir para")}, {STORIES, "I", tr("Stories", "Histórias")},
@@ -32,17 +24,21 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
         {MEASURE, "R", tr("Measure", "Medir")},  {SETTINGS, "", tr("Settings", "Definições")}};
     if (s.held) items.push_back({MOUSE, "Esc", tr("Use the mouse here", "Usar o rato aqui")});
     if (s.held) open = NONE;
+    for (auto& i : items) i.on = s.on[i.what];
     auto lists = [](Tool t) { return t == PLACES || t == SETTINGS; };
+    auto parted = [](Tool t) { return t == FOOT || t == HOUR || t == NAMES; };  // a line stands before these
 
     // As large as the bar of the page; where the window is narrow first the scale goes, then everything gets smaller.
     float Z = S, total = 0;
     bool scale = !s.held;
     auto measure = [&] {
-        total = 12 * Z + 4 * Z * float(items.size() - 1);
+        total = 20 * Z + 3 * Z * float(items.size() - 1);
         for (auto& i : items) {
             const float key = *i.key ? std::max(20 * Z, f.width(i.key, 11.5f * Z) + 11 * Z) + 7 * Z : 0;
-            const float word = i.what == HOUR ? 42 * Z : f.width(i.word, 14.5f * Z);
-            i.w = 22 * Z + key + word + (i.what == HOUR && scale ? 141 * Z : 0) + (lists(i.what) ? 15 * Z : 0);
+            const float word = i.what == HOUR ? f.width("00:00", 15.8f * Z, Text::SERIF)
+                                              : f.width(i.word, 15.8f * Z, i.on ? Text::SERIF_BOLD : Text::SERIF);
+            i.w = 24 * Z + key + word + (i.what == HOUR && scale ? 151 * Z : 0) + (lists(i.what) ? 16 * Z : 0) +
+                  (parted(i.what) ? 11 * Z : 0);
             total += i.w;
         }
     };
@@ -53,53 +49,49 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
 
     spots.clear();
     panels.clear();
-    const float h = 44 * Z, y0 = H - 16 * S - h - 12 * Z, yc = y0 + 6 * Z + h / 2;
+    const float h = 42 * Z, y0 = H - 16 * S - h - 16 * Z, yc = y0 + 8 * Z + h / 2;
     float x = (W - total) / 2;
+    if (x + total > W - free && total + free + 12 * S < W) x = W - free - total;
     left = x;
     right = x + total;
     top = y0;
-    u.box(x, y0, total, h + 12 * Z, 14 * Z, PANEL);
+    u.cloth(x, y0, total, h + 16 * Z, look.cloth, Z);
     panels.push_back({x, y0, x + total, H, NONE, -1});
-    x += 6 * Z;
+    x += 10 * Z;
     float listX = x, listEnd = x;
     for (auto& i : items) {
+        if (parted(i.what)) {
+            u.line({x + 4 * Z, yc - 13 * Z}, {x + 4 * Z, yc + 13 * Z}, std::max(1.f, Z), look.line);
+            x += 11 * Z;
+            i.w -= 11 * Z;
+        }
         const Spot b{x, yc - h / 2, x + i.w, yc + h / 2, i.what, -1};
-        const bool on = s.on[i.what] || i.what == open, over = !s.held && b.has(s.mouse);
-        if (i.what == open) listX = x, listEnd = x + i.w;
-        if (on) u.box(x, yc - h / 2, i.w, h, 9 * Z, INK);
-        else if (over) u.box(x, yc - h / 2, i.w, h, 9 * Z, Color(255, 255, 255, 40));
-        else if (i.what == MOUSE) u.box(x, yc - h / 2, i.w, h, 9 * Z, Color(255, 255, 255, 26));
-        float px = x + 11 * Z;
-        if (*i.key) px += cap(u, f, px, yc, Z, i.key, on) + 7 * Z;
-        if (i.what == HOUR && scale) {  // from night to night, as the light changes
-            const float w = 128 * Z, n = 32;
-            static const Color sky[] = {Color(38, 52, 92),    Color(38, 52, 92),    Color(224, 154, 90),
-                                        Color(156, 199, 238), Color(156, 199, 238), Color(224, 121, 74),
-                                        Color(38, 52, 92),    Color(38, 52, 92)};
-            static const float hour[] = {0, 5.2f, 6.6f, 8.6f, 18, 20.4f, 22, 24};
-            for (int k = 0; k < int(n); k++) {
-                const float t = (float(k) + .5f) / n * 24;
-                size_t q = 0;
-                while (hour[q + 1] < t) q++;
-                const float a = (t - hour[q]) / (hour[q + 1] - hour[q]);
-                auto m = [&](uint8_t c, uint8_t d) { return int(std::lround(float(c) + (float(d) - float(c)) * a)); };
-                u.box(px + w * float(k) / n - .4f * Z, yc - 2 * Z, w / n + .8f * Z, 4 * Z, k && k + 1 < n ? 0 : 2 * Z,
-                      Color(m(sky[q].r, sky[q + 1].r), m(sky[q].g, sky[q + 1].g), m(sky[q].b, sky[q + 1].b)));
-            }
+        const bool listed = i.what == open, over = !s.held && b.has(s.mouse);
+        if (listed) listX = x, listEnd = x + i.w;
+        const Color on = i.on ? RED : look.cloth.withA(255), ink = i.on ? PALE : i.what == MOUSE ? look.soft : look.ink;
+        if (i.on) redCloth(u, x, yc - h / 2, i.w, h, Z, over);
+        else if (over || listed || i.what == MOUSE)
+            u.box(x + 2 * Z, yc - h / 2 + 2 * Z, i.w - 4 * Z, h - 4 * Z, 6 * Z,
+                  look.mark.withA(over || listed ? 34 : 16));
+        float px = x + 12 * Z;
+        if (*i.key) px += keyCap(u, f, px, yc, Z, i.key, on, ink) + 7 * Z;
+        if (i.what == HOUR && scale) {  // a thread, and a button on it that can be moved
+            const float w = 138 * Z, step = 7.7f * Z;
+            for (float at = 0; at + step * .6f < w; at += step)
+                u.line({px + at, yc}, {px + at + step * .62f, yc}, 1.8f * Z, look.soft.withA(210));
             scale0 = px;
             scale1 = px + w;
-            u.ring(px + w * s.hours / 24, yc, 9 * Z, 9 * Z, INK);
+            u.button(px + w * s.hours / 24, yc, 11 * Z, Color(170, 52, 54));
             px += w + 13 * Z;
         }
-        u.text(px, yc + 5.2f * Z, 14.5f * Z, i.word, on ? DARK : i.what == MOUSE ? DIM : INK);
+        u.text(px, yc + 5.3f * Z, 15.8f * Z, i.word, ink, 0, i.on ? Text::SERIF_BOLD : Text::SERIF);
         if (lists(i.what)) {  // an arrow: there is a list
-            const bool up = i.what == open;
-            const float ax = x + i.w - 15 * Z, ay = yc + (up ? 1.5f : -1.5f) * Z, d = (up ? -4.f : 4.f) * Z;
-            u.line({ax - 4 * Z, ay}, {ax, ay + d}, 1.6f * Z, on ? DARK : DIM);
-            u.line({ax, ay + d}, {ax + 4 * Z, ay}, 1.6f * Z, on ? DARK : DIM);
+            const float ax = x + i.w - 16 * Z, ay = yc + (listed ? 2 : -2) * Z, d = (listed ? -4.f : 4.f) * Z;
+            u.line({ax - 4 * Z, ay}, {ax, ay + d}, 1.7f * Z, look.soft);
+            u.line({ax, ay + d}, {ax + 4 * Z, ay}, 1.7f * Z, look.soft);
         }
         if (!s.held) spots.push_back(b);
-        x += i.w + 4 * Z;
+        x += i.w + 3 * Z;
     }
     if (open == NONE) return;
     struct Row {
@@ -117,18 +109,18 @@ void Toolbar::draw(Ui& u, const Text& f, const State& s, float W, float H, float
         for (auto& [what, word] : s.settings)
             rows.push_back({what == LEVEL ? "J" : what == SOUND ? "O" : what == LIMIT ? "X" : "+", word, what, 0});
     float w = 0;
-    for (auto& r : rows) w = std::max(w, f.width(r.word, 14.5f * Z));
-    const float row = 34 * Z, lh = row * float(rows.size()) + 12 * Z, lw = w + 62 * Z, ly = y0 - 8 * Z - lh,
+    for (auto& r : rows) w = std::max(w, f.width(r.word, 16 * Z, Text::SERIF));
+    const float row = 36 * Z, lh = row * float(rows.size()) + 20 * Z, lw = w + 72 * Z, ly = y0 - 8 * Z - lh,
                 lx = open == PLACES ? listX : std::min(listX, listEnd - lw);
-    u.box(lx, ly, lw, lh, 12 * Z, Color(16, 24, 26, 232));
+    u.cloth(lx, ly, lw, lh, look.cloth, Z);
     panels.push_back({lx, ly, lx + lw, y0, NONE, -1});
     for (size_t k = 0; k < rows.size(); k++) {
-        const Spot b{lx + 6 * Z,      ly + 6 * Z + row * float(k),
-                     lx + lw - 6 * Z, ly + 6 * Z + row * float(k + 1),
-                     rows[k].what,    rows[k].place};
-        if (b.has(s.mouse)) u.box(b.x0, b.y0, b.x1 - b.x0, row, 8 * Z, Color(255, 255, 255, 40));
-        const float c = cap(u, f, b.x0 + 9 * Z, (b.y0 + b.y1) / 2, Z, rows[k].key, false);
-        u.text(b.x0 + 19 * Z + c, (b.y0 + b.y1) / 2 + 5.2f * Z, 14.5f * Z, rows[k].word, INK);
+        const Spot b{lx + 10 * Z,      ly + 10 * Z + row * float(k),
+                     lx + lw - 10 * Z, ly + 10 * Z + row * float(k + 1),
+                     rows[k].what,     rows[k].place};
+        if (b.has(s.mouse)) u.box(b.x0, b.y0, b.x1 - b.x0, row, 6 * Z, look.mark.withA(34));
+        const float c = keyCap(u, f, b.x0 + 9 * Z, (b.y0 + b.y1) / 2, Z, rows[k].key, look.cloth.withA(255), look.ink);
+        u.text(b.x0 + 19 * Z + c, (b.y0 + b.y1) / 2 + 5.4f * Z, 16 * Z, rows[k].word, look.ink, 0, Text::SERIF);
         spots.push_back(b);
     }
 }

@@ -9,6 +9,34 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.8.0
+
+2026-12-30 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.0/vila-verde-3.8.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.0/vila-verde-3.8.0-windows.exe)
+
+**Português**
+
+- Os painéis dentro do modelo têm agora o aspeto da página de entrada: linho com um pesponto, botões vermelhos e a mesma letra. À noite, o
+  linho é mais escuro, para não encandear.
+- Os sítios com história estão marcados com corações: vermelhos enquanto não os abrir, de linho depois de lidos.
+- O nome da rua, a altitude, a hora e a data estão escritos sobre a própria imagem, sem caixas, e deixam ver mais da vila.
+- O minimapa está num bastidor de bordar, com as ruas a linha verde e o rio a azul, como no lenço da página de entrada.
+- A hora muda-se puxando um botão de quatro furos ao longo de uma linha. No telemóvel, é com um botão igual que se anda.
+- De carro, a velocidade aparece por cima do minimapa.
+
+**English**
+
+- The panels inside the model now look like the start page: linen with a seam, red buttons and the same letters. At night the linen is a
+  darker one, so that it does not glare.
+- The places with a story are marked with hearts: red until you open them, of linen once you have read them.
+- The name of the street, the height above the sea, the hour and the date stand on the picture itself, without boxes, and leave more of the
+  town in view.
+- The minimap is held by an embroidery frame, with the streets in green thread and the river in blue, as on the handkerchief of the start
+  page.
+- The hour is changed by pulling a button with four holes along a thread. On a phone you walk with a button like it.
+- By car, the speed is shown above the minimap.
+
 ## 3.7.0
 
 2026-12-30 ·

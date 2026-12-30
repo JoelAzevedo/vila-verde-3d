@@ -80,6 +80,18 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.8.0**, 30 de dezembro de 2026
+
+- Os painéis dentro do modelo têm agora o aspeto da página de entrada: linho com um pesponto, botões vermelhos e a mesma letra. À noite, o linho é mais escuro, para não encandear.
+- Os sítios com história estão marcados com corações: vermelhos enquanto não os abrir, de linho depois de lidos.
+- O nome da rua, a altitude, a hora e a data estão escritos sobre a própria imagem, sem caixas, e deixam ver mais da vila.
+- O minimapa está num bastidor de bordar, com as ruas a linha verde e o rio a azul, como no lenço da página de entrada.
+- A hora muda-se puxando um botão de quatro furos ao longo de uma linha. No telemóvel, é com um botão igual que se anda.
+- De carro, a velocidade aparece por cima do minimapa.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.7.0**, 30 de dezembro de 2026
 
 - A tecla `F` levanta o drone e a `G` entra no carro. A mesma tecla traz de volta ao chão. Antes, a `F` passava pelos três e era fácil ir parar ao carro sem querer.
@@ -90,26 +102,12 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - No computador, tudo o que está perto já tem o pormenor completo quando a vila aparece, e o que fica mais à frente ganha-o mais cedo. Por engano, desde a 3.4.0 o programa seguia aí o ritmo dos telemóveis.
 - A página de entrada mostra a versão, a data da última atualização e uma ligação para [o que mudou](https://vilaverde3d.com/novidades/).
 
-<details>
-<summary>As versões anteriores</summary>
-
 **3.6.1**, 30 de dezembro de 2026
 
 - Saiu o muro que atravessava a Avenida Dr. Bernardo Brito Ferreira junto à Sevilhana Grill e que não existe. Mais sete muros noutras ruas entravam na faixa de rodagem e já não entram, entre eles o da Casa do Brinquedo, na N101.
 - Ninguém fica debaixo de água no rio Homem: quem entra no rio anda com água até às coxas, o drone não mergulha e os carros não entram.
 - As histórias do rio Homem e de Santa Engrácia começam agora na margem do rio e em frente à capela.
 - O repositório chama-se agora [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). As ligações com o nome antigo continuam a funcionar.
-
-**3.6.0**, 30 de dezembro de 2026
-
-- Treze locais novos com história, 36 ao todo: a Aliança Artesanal, o Professor Machado Vilela, a Parla! ao lado do tribunal, a origem do nome Vila Verde, a Casa Gomes, o Paço de Alvim, a Rua de Fáfias, o Conde do Casal, Ao Autarca, o Castro de Barbudo, Santa Engrácia, o rio Homem e a Casa do Brinquedo.
-- O modelo abre na data e na hora de Vila Verde. Depois do pôr do sol abre com a última luz do dia de hoje, e o botão «Agora» mostra a noite verdadeira. A barra das horas continua a deixar escolher outra hora.
-- Os nomes das ruas foram comparados um a um com a lista dos CTT e com as placas. Cerca de 55 ruas não tinham nome, como a Avenida António Sérgio e a Avenida Dr. Bernardo Brito Ferreira, e outras tinham-no errado ou antigo.
-- Em [vilaverde3d.com](https://vilaverde3d.com/locais/), cada local tem agora uma página, com imagem, datas, fontes e um atalho que abre o modelo nesse sítio. Há também a [história da vila em datas](https://vilaverde3d.com/historia/). Tudo em português e em inglês.
-- Página de entrada nova e mais simples: um lenço de namorados com o mapa e uma quadra, duas pombas e um só botão, «Explorar o modelo 3D». Carregar no lenço faz o mesmo. A língua muda-se em cima, à direita, em PT ou EN, e fica guardada. Por baixo do botão estão a história em datas, os 36 locais e a página sobre o modelo.
-- O projeto chama-se agora simplesmente Vila Verde 3D e deixou de mostrar o brasão do município, porque não é uma página oficial. O ícone é o coração do lenço, que no mapa bordado marca a biblioteca.
-- Conduzir é mais natural: as mãos seguram o volante, rodam-no uma de cada vez e metem as mudanças, e o carro já não fica preso em cantos apertados.
-- Edifícios novos feitos a partir da realidade: a Aliança Artesanal, com o portão aberto e o muro das letras, e seis casas à volta dela, no cimo da avenida; os dois prédios junto à escola secundária, com a academia de estudos; a Casa do Brinquedo e a capela de Santa Engrácia. Mais de trinta casas a sul do centro têm agora as janelas, portas e varandas que lá se veem.
 
 </details>
 <!-- end -->
@@ -133,14 +131,15 @@ Estes dois links dão sempre a versão mais recente. As versões numeradas, com 
 
 ### Histórias dos sítios
 
-As marcas verdes, 36 ao todo, mostram os sítios com história. Estão numeradas do mais importante para o menos. Clique numa e um cartão
-conta o que ali aconteceu, com as datas e as fontes. No fim, propõe o sítio seguinte e o que está mais perto: um clique leva-o
-até lá. A tecla `I` ou o botão «Histórias» mostra a lista completa. A pé, o programa avisa quando passa ao lado de um deles. Uma marca só
-aparece quando nenhuma casa a tapa; o minimapa mostra todas. Num telemóvel aparecem as que ficam a menos de 900 m da biblioteca.
+Os corações, 36 ao todo, mostram os sítios com história. Estão numerados do mais importante para o menos: são vermelhos enquanto não os
+abrir e de linho depois de lidos. Clique num e um cartão conta o que ali aconteceu, com as datas e as fontes. No fim, propõe o sítio seguinte
+e o que está mais perto: um clique leva-o até lá. A tecla `I` ou o botão «Histórias» mostra a lista completa. A pé, o programa avisa quando
+passa ao lado de um deles. Um coração só aparece quando nenhuma casa o tapa; o minimapa mostra todos. Num telemóvel aparecem os que ficam a
+menos de 900 m da biblioteca.
 
 <!-- places pt -->
 <details>
-<summary>Os sítios, pela ordem das marcas</summary>
+<summary>Os sítios, pela ordem dos corações</summary>
 
 1. [**Biblioteca**](https://vilaverde3d.com/locais/biblioteca/) – Os antigos Paços do Concelho
 2. [**Praça do Município**](https://vilaverde3d.com/locais/praca-do-municipio/) – A sede do concelho
@@ -318,7 +317,7 @@ ferramentas e a tecla de cada uma.
 | `O` | Ligar e desligar o som |
 | `X`, `Shift` `X` | Limite de FPS: 60, 90, 120, 144, 240 ou nenhum; também com `--fps 120` ao iniciar o programa |
 | `F3` | Velocidade do desenho e tempo de cada parte do trabalho |
-| Clique numa marca verde | Ler a história do sítio |
+| Clique num coração | Ler a história do sítio |
 | `I`, `Enter` | Lista das histórias; ir para a seguinte |
 | `B` | A cabeça, a pé, e o drone balançam ao andar, ou ficam parados |
 | `+`, `-` | Velocidade do rato; também com `--mouse 1.5` ao iniciar o programa |
@@ -365,7 +364,7 @@ rotações e da velocidade, e nos espelhos a rua que fica para trás.
 |---|---|
 | Mover o círculo à esquerda | Andar, voar ou conduzir; até à borda, mais depressa |
 | Deslizar o dedo na imagem | Olhar em volta: a vista vira para onde o dedo vai |
-| Tocar numa marca verde | Ler a história do sítio |
+| Tocar num coração | Ler a história do sítio |
 | Botão à direita | A pé, saltar; no drone, subir e descer; no carro, mudar a vista |
 | Dois dedos | Ver mais de perto ou de mais longe |
 | Barra em baixo | Ir para um local, histórias, a pé, drone ou carro; em «Mais» estão a hora e as outras ferramentas |
@@ -511,7 +510,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/textures.cpp`, `data/textures/` | Materiais e folhas |
 | `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/linen/` | Página de entrada, ecrã de carregamento e factos da história da vila, em português e em inglês; os bordados, ponto por ponto; as letras destas páginas |
 | `src/stories.cpp`, `data/stories.json` | Marcas, cartões e textos das histórias dos sítios, em português e em inglês |
-| `src/main.cpp`, `src/toolbar.cpp`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Janela, câmara, controlos e painéis; a barra com as ferramentas; as letras; dados e ícone dentro do `.exe` de Windows |
+| `src/main.cpp`, `src/toolbar.cpp`, `src/look.h`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Janela, câmara, controlos e painéis; a barra com as ferramentas; o linho, as cores e os botões dos painéis; as letras; dados e ícone dentro do `.exe` de Windows |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | O trabalho feito à parte enquanto se anda: pormenores, paredes e caminhos do que está à frente; os materiais feitos de antemão; a memória repartida pelos processadores no navegador |
 | `src/sound.cpp` | O som ambiente: de que é feito, o que se ouve em cada sítio e quem o toca |
 | `src/film.cpp` | Os passeios para filmar |
@@ -593,6 +592,18 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.8.0**, 30 December 2026
+
+- The panels inside the model now look like the start page: linen with a seam, red buttons and the same letters. At night the linen is a darker one, so that it does not glare.
+- The places with a story are marked with hearts: red until you open them, of linen once you have read them.
+- The name of the street, the height above the sea, the hour and the date stand on the picture itself, without boxes, and leave more of the town in view.
+- The minimap is held by an embroidery frame, with the streets in green thread and the river in blue, as on the handkerchief of the start page.
+- The hour is changed by pulling a button with four holes along a thread. On a phone you walk with a button like it.
+- By car, the speed is shown above the minimap.
+
+<details>
+<summary>The versions before</summary>
+
 **3.7.0**, 30 December 2026
 
 - The `F` key takes off with the drone and `G` gets into the car. The same key brings you back to the ground. Before, `F` went through all three, and it was easy to end up in the car without wanting to.
@@ -603,26 +614,12 @@ library. Beside them you read how much is done and facts from the history of the
 - On a computer, everything nearby has its full detail as soon as the town appears, and what lies ahead gets it earlier. By mistake, the program had kept to the pace of phones there since 3.4.0.
 - The start page shows the version, the date of the last update and a link to [what changed](https://vilaverde3d.com/whats-new/).
 
-<details>
-<summary>The versions before</summary>
-
 **3.6.1**, 30 December 2026
 
 - The wall that crossed Avenida Dr. Bernardo Brito Ferreira beside Sevilhana Grill, and which does not exist, is gone. Seven more walls in other streets reached into the carriageway and no longer do, among them the one at the House of Toys on the N101.
 - Nobody ends up under water in the river Homem: whoever goes in wades thigh-deep, the drone does not dive, and cars stay out.
 - The stories of the river Homem and of Santa Engrácia now begin on the river bank and in front of the chapel.
 - The repository is now called [vila-verde-3d](https://github.com/JoelAzevedo/vila-verde-3d). Links with the older name keep working.
-
-**3.6.0**, 30 December 2026
-
-- Thirteen new places with a story, 36 in all: Aliança Artesanal, Professor Machado Vilela, Parla! beside the courthouse, the name Vila Verde, Casa Gomes, Paço de Alvim, Rua de Fáfias, Conde do Casal, Ao Autarca, Castro de Barbudo, Santa Engrácia, the river Homem and the House of Toys.
-- The model opens on the date and at the hour of Vila Verde. After sunset it opens in the last light of today, and the button "Now" shows the real night. The slider still lets you choose any other hour.
-- The names of the streets were compared one by one with the list of the postal service and with the name plates. About 55 streets had no name, such as Avenida António Sérgio and Avenida Dr. Bernardo Brito Ferreira, and others had a wrong or an old one.
-- On [vilaverde3d.com](https://vilaverde3d.com/places/) each place now has a page, with a picture, dates, sources and a link that opens the model at that spot. There is also the [history of the town in dates](https://vilaverde3d.com/history/). All of it in Portuguese and in English.
-- A new and simpler start page: a lovers' handkerchief with the map and a verse, two doves and a single button, "Explore the 3D model". A click on the handkerchief does the same. The language is changed at the upper right, PT or EN, and is remembered. Below the button are the history in dates, the 36 places and the page about the model.
-- The project is now simply called Vila Verde 3D, and it no longer shows the coat of arms of the municipality, because it is not an official page. The icon is the heart of the handkerchief, which marks the library on the embroidered map.
-- Driving feels more natural: the hands hold the wheel, turn it one at a time and change gears, and the car no longer gets stuck in tight corners.
-- New buildings made after the real ones: Aliança Artesanal with its open gate and the wall with the letters, and six houses round it at the upper end of the avenue; the two blocks of flats near the secondary school, with the study academy; the House of Toys and the chapel of Santa Engrácia. More than thirty houses south of the centre now have the windows, doors and balconies that one sees there.
 
 </details>
 <!-- end -->
@@ -646,14 +643,15 @@ These two links always give the newest version. The numbered versions, each with
 
 ### Stories of the places
 
-The green markers, 36 in all, show the places that have a story. They are numbered from the most important to the least. Click one and a
-card tells what happened there, with dates and sources. At the end it suggests the next place and the closest one: a click takes
-you there. The `I` key or the button "Stories" shows the whole list. On foot, the program tells you when you pass by one of them. A
-marker only shows while no house stands before it; the minimap shows them all. A phone shows those within 900 m of the library.
+The hearts, 36 in all, show the places that have a story. They are numbered from the most important to the least: red until you open them,
+of linen once you have read them. Click one and a card tells what happened there, with dates and sources. At the end it suggests the next
+place and the closest one: a click takes you there. The `I` key or the button "Stories" shows the whole list. On foot, the program tells you
+when you pass by one of them. A heart only shows while no house stands before it; the minimap shows them all. A phone shows those within
+900 m of the library.
 
 <!-- places en -->
 <details>
-<summary>The places, in the order of the markers</summary>
+<summary>The places, in the order of the hearts</summary>
 
 1. [**Library**](https://vilaverde3d.com/places/library/) – The old town hall
 2. [**Town square**](https://vilaverde3d.com/places/town-square/) – The seat of the municipality
@@ -830,7 +828,7 @@ there is a bar with the tools and the key of each.
 | `O` | Sound on and off |
 | `X`, `Shift` `X` | FPS limit: 60, 90, 120, 144, 240 or none; also with `--fps 120` when starting the program |
 | `F3` | Drawing speed, and the time that each part of the work takes |
-| Click a green marker | Read the story of the place |
+| Click a heart | Read the story of the place |
 | `I`, `Enter` | List of the stories; go to the next one |
 | `B` | Your head, on foot, and the drone sway as they move, or keep still |
 | `+`, `-` | Speed of the mouse; also with `--mouse 1.5` when starting the program |
@@ -877,7 +875,7 @@ mirrors the street behind you.
 |---|---|
 | Move the circle on the left | Walk, fly or drive; to its edge, faster |
 | Swipe over the picture | Look around: the view turns to where the finger goes |
-| Tap a green marker | Read the story of the place |
+| Tap a heart | Read the story of the place |
 | Button on the right | On foot, jump; with the drone, up and down; in the car, change the view |
 | Two fingers | Closer or further away |
 | Bar at the bottom | Go to a place, stories, on foot, drone or car; "More" has the time of day and the other tools |
@@ -1024,7 +1022,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/textures.cpp`, `data/textures/` | Materials and leaves |
 | `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/linen/` | Start page, loading screen and facts from the history of the town, in English and Portuguese; the embroidery, stitch by stitch; the letters of these pages |
 | `src/stories.cpp`, `data/stories.json` | Markers, cards and texts of the stories of the places, in English and in Portuguese |
-| `src/main.cpp`, `src/toolbar.cpp`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Window, camera, controls and panels; the bar with the tools; the letters; data and icon inside the Windows `.exe` |
+| `src/main.cpp`, `src/toolbar.cpp`, `src/look.h`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Window, camera, controls and panels; the bar with the tools; the linen, colours and buttons of the panels; the letters; data and icon inside the Windows `.exe` |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | The work that is done on the side while one moves: details, walls and ways of what lies ahead; the materials made ahead; memory shared out among the processors in a browser |
 | `src/sound.cpp` | The sound of the town: what it is made of, what is heard at each place and who plays it |
 | `src/film.cpp` | The walks to be filmed |

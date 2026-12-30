@@ -204,6 +204,7 @@ public:
     vec2 around(vec2 p, float r, bool driving = false) const;
     void guest(const Traffic::Guest& g) { traffic.guest = g; }
     const Traffic& cars() const { return traffic; }
+    float dark() const { return night; }                  // 0 by day, 1 at night
     float crowns(const World& w, vec2 p, float r) const;  // the top of the highest tree that reaches so close
     float covered(vec2 p) const;                          // how high a van or a coach rises there, 0 where none is
     mat4 viewProj;

@@ -1,6 +1,7 @@
 // Vila Verde 3D - window, input, camera, on-screen information and offscreen screenshots.
 #include "driving.h"
 #include "film.h"
+#include "look.h"
 #include "onfoot.h"
 #include "pace.h"
 #include "renderer.h"
@@ -456,8 +457,8 @@ struct App {
         if (stories.links(mouse)) return click(mouse);
         if (const int k = stories.beside(); k >= 0) stories.open(k);
         else
-            say(tr("No story here. The numbers show where there are some.",
-                   "Aqui não há história. Os números mostram onde há."));
+            say(tr("No story here. The hearts show where there are some.",
+                   "Aqui não há história. Os corações mostram onde há."));
     }
 
     bool pick(vec2 px, vec3& hit) const {
@@ -853,22 +854,24 @@ struct App {
     void hud(float dt) {
         Ui& u = r.ui;
         const float S = ui, W = float(fbW), H = float(fbH);
-        const Color ink(255, 255, 255), dim(255, 255, 255, 178), panel(16, 24, 26, 176), red(226, 74, 58);
+        const Color ink(255, 255, 255), red(226, 74, 58);
+        const Look look = Look::at(r.dark());
         bool narrow = W / S < 620;
         const bool bar = page > 0 || !posing,         // the tools at the bottom
             low = H / S < 520 && !narrow,             // a phone held sideways: the card takes the whole height
             above_ = bar && W / S < WIDE && !narrow;  // the credit of the map stands under the first panel
-        const float under = touch ? 54 : 88;          // the lower edge of that panel: with fingers it has only the name
+        const float under = touch ? 50 : 78;          // the lower edge of what stands there: with fingers only the name
         const Stories::View v{world,
                               r.text,
+                              look,
                               r.viewProj,
                               cam.eye,
                               W,
                               H,
                               S,
-                              (low      ? 14
-                               : above_ ? under + 30
-                                        : under + 12) *
+                              (low                ? 14
+                               : above_ || narrow ? under + 30
+                                                  : under + 12) *
                                   S,
                               H - (bar ? barHigh + 12 : 52) * S,
                               H - (touch ? 262
@@ -879,8 +882,8 @@ struct App {
                               dt,
                               !fly && cam.eye.y - world.land(toMap(cam.eye)) < 9,
                               held};
-        std::vector<Stories::Box> used = {{0, 0, 330 * S, (under + 12) * S}, {W - 220 * S, 0, W, 80 * S}};
-        if (mini && !touch) used.push_back({W - 210 * S, H - 282 * S, W, H});
+        std::vector<Stories::Box> used = {{0, 0, 330 * S, (under + 12) * S}, {W - 240 * S, 0, W, 80 * S}};
+        if (mini && !touch) used.push_back({W - 228 * S, H - 300 * S, W, H});
         stories.panel(u, v, used);
         if (labelMode < 2) stories.markers(u, v, used);
         labels(used);
@@ -907,10 +910,12 @@ struct App {
                             s2 = fmt(tr("level %.1f m, rise %+.1f m", "na horizontal %.1f m, desnível %+.1f m"),
                                      length(m), e.y - mA.y);
                 vec2 c = mix(a, b, .5f);
-                float w = std::max(r.text.width(s, 19 * S), r.text.width(s2, 12 * S, 1)) + 22 * S;
-                u.box(c.x - w / 2, c.y - 58 * S, w, 48 * S, 9 * S, Color(16, 24, 26, 220));
-                u.text(c.x - w / 2 + 11 * S, c.y - 36 * S, 19 * S, s, ink);
-                u.text(c.x - w / 2 + 11 * S, c.y - 19 * S, 12 * S, s2, dim, 0, 1);
+                float w =
+                    std::max(r.text.width(s, 20 * S, Text::SERIF_BOLD), r.text.width(s2, 13.5f * S, Text::SERIF)) +
+                    32 * S;
+                u.cloth(c.x - w / 2, c.y - 70 * S, w, 58 * S, look.cloth, S);
+                u.text(c.x - w / 2 + 16 * S, c.y - 44 * S, 20 * S, s, look.ink, 0, Text::SERIF_BOLD);
+                u.text(c.x - w / 2 + 16 * S, c.y - 24 * S, 13.5f * S, s2, look.soft, 0, Text::SERIF);
             }
         }
         // place panel
@@ -945,33 +950,19 @@ struct App {
                                       "%.0f m acima do solo, %.0f m de altitude"),
                                    cam.eye.y - g, cam.eye.y) +
                                    (length(drift) > .4f ? fmt("  ·  %.0f km/h", double(length(drift)) * 3.6) : "");
-        // the panel does not get wider and narrower with every number
-        const auto wide_ = [&](std::string l) {
-            for (char& c : l)
-                if (std::isdigit((unsigned char)c)) c = '0';
-            return touch ? 0 : r.text.width(l, 12.5f * S, 1);
-        };
-        float pw = std::max({r.text.width(t, 19 * S), wide_(s), wide_(s3)}) + 28 * S;
+        // The name of the place, the hour and the date stand on the picture itself, without a panel.
+        const float left = 20 * S, big = std::min((touch ? 22 : 27) * S, (narrow ? W - 40 * S : W * .42f) /
+                                                                             r.text.width(t, 1, Text::SERIF_BOLD));
         if (!low || !stories.reading()) {
-            u.box(14 * S, 14 * S, pw, (under - 14) * S, 10 * S, panel);
-            u.text(28 * S, 40 * S, 19 * S, t, ink);
-            if (!touch) {
-                u.text(28 * S, 59 * S, 12.5f * S, s, dim, 0, 1);
-                u.text(28 * S, 76 * S, 12.5f * S, s3, dim, 0, 1);
-            }
+            onPicture(u, left, 40 * S, big, t, Text::SERIF_BOLD);
+            if (!touch) onPicture(u, left, 62 * S, 14.5f * S, env.source || measure ? s + "  ·  " + s3 : s3);
         }
-        if (rides()) {  // how fast it goes
+        if (rides() && touch) {  // how fast it goes; without fingers it stands over the small map
             const std::string n = fmt("%.0f", double(std::fabs(car.v)) * 3.6);
-            const float size = (touch ? 21 : 34) * S, high = (under - 14) * S, w = (touch ? 84 : 86) * S,
-                        x = narrow ? W - 14 * S - w : 22 * S + pw, base = 14 * S + (touch ? 28 : 42) * S;
-            u.box(x, 14 * S, w, high, 10 * S, panel);
-            if (touch) {
-                u.text(x + 40 * S - r.text.width(n, size), base, size, n, ink);
-                u.text(x + 45 * S, base, 12 * S, "km/h", dim, 0, 1);
-            } else {
-                u.text(x + (w - r.text.width(n, size)) / 2, base, size, n, ink);
-                u.text(x + (w - r.text.width("km/h", 12.5f * S, 1)) / 2, 76 * S, 12.5f * S, "km/h", dim, 0, 1);
-            }
+            const float unit = r.text.width(" km/h", 14 * S, Text::SERIF), x = W - 20 * S - unit,
+                        base = (narrow ? 98 : 40) * S;
+            onPicture(u, x - r.text.width(n, 26 * S, Text::SERIF_BOLD), base, 26 * S, n, Text::SERIF_BOLD);
+            onPicture(u, x, base, 14 * S, " km/h");
         }
         // clock
         static const char* mon[2][12] = {{"January", "February", "March", "April", "May", "June", "July", "August",
@@ -987,25 +978,25 @@ struct App {
         std::string a = clk(env.hours),
                     b = fmt(tr("%d %s", "%d de %s"), env.day, mon[lang == Lang::Portuguese][env.month - 1]),
                     c = fmt(tr("Sun %s to %s", "Sol das %s às %s"), clk(rise).c_str(), clk(set).c_str());
+        const float right = W - 20 * S;
         if (!narrow) {
-            float cw = std::max(r.text.width(c, 12.5f * S, 1),
-                                r.text.width(a, 19 * S) + 10 * S + r.text.width(b, 13 * S, 1)) +
-                       28 * S,
-                  x = W - cw - 14 * S;
-            u.box(x, 14 * S, cw, 56 * S, 10 * S, panel);
-            u.text(x + 14 * S, 40 * S, 19 * S, a, ink);
-            u.text(x + 24 * S + r.text.width(a, 19 * S), 40 * S, 13 * S, b, dim, 0, 1);
-            u.text(x + 14 * S, 59 * S, 12.5f * S, c, dim, 0, 1);
+            const float one = r.text.width("00:00", 27 * S, Text::SERIF_BOLD),
+                        two = r.text.width(b, 15 * S, Text::SERIF);
+            onPicture(u, right - two, 40 * S, 15 * S, b);
+            onPicture(u, right - two - 10 * S - one, 40 * S, 27 * S, a, Text::SERIF_BOLD);
+            onPicture(u, right - r.text.width(c, 14.5f * S, Text::SERIF), 62 * S, 14.5f * S, c);
         }
         nowAt[0] = nowAt[1] = {};
         if (!narrow && !today.live && !held) {  // back to the hour that it is
             const std::string n = tr("Now ", "Agora ") + clk(moment().hours);
-            const float size = (touch ? 15 : 13) * S, high = (touch ? 38 : 30) * S,
-                        wide = r.text.width(n, size) + 28 * S;
-            nowAt[0] = {W - 14 * S - wide, 78 * S}, nowAt[1] = nowAt[0] + vec2(wide, high);
-            u.box(nowAt[0].x, nowAt[0].y, wide, high, 10 * S, panel);
-            if (!touch && onNow(mouse)) u.box(nowAt[0].x, nowAt[0].y, wide, high, 10 * S, Color(255, 255, 255, 40));
-            u.text(nowAt[0].x + 14 * S, nowAt[0].y + high / 2 + size * .36f, size, n, ink);
+            const float size = (touch ? 16.5f : 15) * S, high = (touch ? 40 : 32) * S,
+                        wide = r.text.width(n, size, Text::SERIF_BOLD), x = right - wide, y = 72 * S + high / 2;
+            nowAt[0] = {x - 10 * S, 72 * S}, nowAt[1] = {right + 10 * S, 72 * S + high};
+            onPicture(u, x, y + size * .33f, size, n, Text::SERIF_BOLD);
+            const Color thread = !touch && onNow(mouse) ? Color(255, 255, 255) : Color(255, 255, 255, 190);
+            for (float at = 0; at < wide; at += 6 * S)
+                u.line({x + at, y + size * .72f}, {x + std::min(at + 3.8f * S, wide), y + size * .72f}, 1.5f * S,
+                       thread);
         }
         // what the colours mean while the mapped / estimated view is on
         if (env.source) {
@@ -1017,18 +1008,23 @@ struct App {
             const bool list = W / S < 1180;
             float w = 0, x, y = (narrow ? under + 10 : 14) * S;
             for (auto k : K)
-                w = list ? std::max(w, r.text.width(k, 14 * S) + 54 * S) : w + r.text.width(k, 14 * S) + 34 * S;
+                w = list ? std::max(w, r.text.width(k, 15 * S, Text::SERIF) + 58 * S)
+                         : w + r.text.width(k, 15 * S, Text::SERIF) + 34 * S;
             if (!list) w += 22 * S;
-            x = narrow ? 14 * S : (W - w) / 2;
-            if (!narrow && x < pw + 22 * S) x = 14 * S, y = (under + (above_ ? 30 : 12)) * S;
-            u.box(x, y, w, (list ? 82 : 34) * S, 10 * S, panel);
+            // in the middle, or as far to the right as the words at the left need, or else below them
+            const float words = std::max(r.text.width(t, big, Text::SERIF_BOLD),
+                                         touch ? 0.f : r.text.width(s + "  ·  " + s3, 14.5f * S, Text::SERIF));
+            x = narrow ? 14 * S : std::max((W - w) / 2, left + words + 18 * S);
+            if (!narrow && x + w > W - 240 * S) x = 14 * S, y = (under + (above_ ? 30 : 12)) * S;
+            u.cloth(x, y, w, (list ? 88 : 42) * S, look.cloth, S);
+            y += (list ? 3 : 4) * S;
             x += 18 * S;
             for (int i = 0; i < 3; i++) {
                 if (i < 2) u.box(x, y + 11 * S, 12 * S, 12 * S, 3 * S, sw[i]);
                 else u.ring(x + 6 * S, y + 17 * S, 5 * S, 5 * S, sw[i]);
-                u.text(x + 19 * S, y + 22 * S, 14 * S, K[i], ink);
+                u.text(x + 19 * S, y + 22 * S, 15 * S, K[i], look.ink, 0, Text::SERIF);
                 if (list) y += 24 * S;
-                else x += r.text.width(K[i], 14 * S) + 34 * S;
+                else x += r.text.width(K[i], 15 * S, Text::SERIF) + 34 * S;
             }
         }
         // the tools; a page has its own
@@ -1053,35 +1049,58 @@ struct App {
                 t.places.push_back(tr(PLACES[k % NPLACES].en, PLACES[k % NPLACES].pt));  // the overview comes last
             t.held = held;
             t.mouse = held || drag ? vec2(-1, -1) : mouse;
-            tools.draw(u, r.text, t, W, H, S);
+            tools.draw(u, r.text, t, look, W, H, S, mini ? 232 * S : 0);
             barHigh = (H - tools.top) / S;
         } else tools.hide();
         // minimap
         float edge = H - (barHigh + 20) * S;  // where the right side is still free
         if (mini && !narrow && !touch) {
-            const bool above = (page > 0 ? barRight * W : tools.right) > W - 214 * S;  // the bar would touch it
-            float R = 84 * S, x = W - R - 20 * S, y = H - R - (above ? barHigh + 20 : 20) * S,
-                  span = cam.eye.y - g < 40 ? 260.f : clampv((cam.eye.y - g) * 2.2f, 330.f, EDGE * 1.03f);
-            edge = y - R - 4 * S;
-            u.ring(x, y, R + 4 * S, R + 4 * S, Color(16, 24, 26, 210));
+            const bool above = (page > 0 ? barRight * W : tools.right) > W - 224 * S;  // the bar would touch it
+            const float R = 88 * S, x = W - 118 * S, y = H - 114 * S - (above ? barHigh : 0) * S,
+                        span = cam.eye.y - g < 40 ? 260.f : clampv((cam.eye.y - g) * 2.2f, 330.f, EDGE * 1.03f);
+            edge = y - R - 18 * S;
             vec2 centre = span > EDGE * .7f || length(m) > EDGE ? mid : m;
-            if (length(m) > EDGE) span = EDGE * 1.03f;
-            u.minimap(x, y, R, centre, span, cam.yaw, H);
-            stories.onMap(u, centre, span, cam.yaw, x, y, R, S);
+            const float wide = length(m) > EDGE ? EDGE * 1.03f : span;
+            // the small map is held by an embroidery frame, with the screw that tightens it on top
+            u.shade(vec2(x, y + 4 * S), R + 10 * S, 11 * S, Color(24, 16, 10, 120));
+            u.ring(x, y, R + 2 * S, R + 2 * S, look.cloth.withA(255));
+            u.minimap(x, y, R, centre, wide, cam.yaw, H, mix(Color(255, 255, 255), Color(168, 152, 140), look.night));
+            stories.onMap(u, centre, wide, cam.yaw, x, y, R - 3 * S, S);
+            const Color wood = mix(Color(255, 255, 255), Color(150, 128, 112), look.night), brass(186, 142, 66),
+                        bright(222, 182, 104);
+            u.hoop(x, y, R + 11 * S, 12.5f * S, wood);
+            u.box(x - 8 * S, y - R - 13 * S, 16 * S, 8 * S, 2 * S, mix(brass, Color(90, 64, 40), look.night * .6f));
+            u.box(x - 2.4f * S, y - R - 17 * S, 4.8f * S, 14 * S, 1.6f * S,
+                  mix(bright, Color(120, 92, 58), look.night * .6f));
             vec2 off = m - centre;
             float ss = std::sin(cam.yaw), cc = std::cos(cam.yaw);
-            vec2 q((off.x * cc - off.y * ss) / span * R, -(off.x * ss + off.y * cc) / span * R);
-            if (length(q) > R - 6 * S) q = q * ((R - 6 * S) / length(q));
-            {
-                u.ring(x + q.x, y + q.y, 7 * S, 7 * S, ink);
-                u.ring(x + q.x, y + q.y, 5 * S, 5 * S, red);
-                u.line({x + q.x, y + q.y - 7 * S}, {x + q.x, y + q.y - 17 * S}, 3 * S, red);
+            vec2 q((off.x * cc - off.y * ss) / wide * R, -(off.x * ss + off.y * cc) / wide * R);
+            if (length(q) > R - 10 * S) q = q * ((R - 10 * S) / length(q));
+            const vec2 tip = vec2(x, y) + q + vec2(0, -8 * S), l = tip + vec2(-6.4f * S, 14 * S),
+                       k = tip + vec2(6.4f * S, 14 * S), in = tip + vec2(0, 10.5f * S);
+            for (int i = 0; i < 2; i++) {  // where one is, and which way one looks: up
+                const Color c = i ? Color(46, 36, 30) : Color(255, 255, 255);
+                const float t_ = (i ? 3.2f : 6.4f) * S;
+                u.strand(tip, l, t_, c), u.strand(tip, k, t_, c), u.strand(l, in, t_, c), u.strand(k, in, t_, c),
+                    u.strand(tip, in, t_ + S, c);
             }
-            vec2 n(-ss * (R - 11 * S), -cc * (R - 11 * S));
-            u.ring(x + n.x, y + n.y, 9 * S, 9 * S, Color(16, 24, 26, 235));
-            u.text(x + n.x - r.text.width("N", 11 * S) / 2, y + n.y + 4 * S, 11 * S, "N", ink);
+            const vec2 n = vec2(x, y) + vec2(-ss, -cc) * (R - 14 * S);
+            u.ring(n.x, n.y, 9 * S, 9 * S, mix(Color(248, 243, 232, 225), Color(166, 148, 132, 225), look.night));
+            u.text(n.x - r.text.width("N", 12.5f * S, Text::SERIF_BOLD) / 2, n.y + 4.3f * S, 12.5f * S, "N",
+                   Color(46, 36, 30), 0, Text::SERIF_BOLD);
         }
-        climber(u, S, W, edge - 12 * S, cam.eye.y - g, under * S + 90 * S);
+        if (rides() && !touch && !help) {  // how fast the car goes
+            const std::string n = fmt("%.0f", double(std::fabs(car.v)) * 3.6);
+            const float w = 96 * S, h = 70 * S, x = W - w - 20 * S, y = edge - 12 * S - h;
+            if (y > under * S + 90 * S) {
+                u.cloth(x, y, w, h, look.cloth, S);
+                u.text(x + (w - r.text.width(n, 32 * S, Text::SERIF_BOLD)) / 2, y + 38 * S, 32 * S, n, look.ink, 0,
+                       Text::SERIF_BOLD);
+                u.text(x + (w - r.text.width("km/h", 13.5f * S, Text::SERIF)) / 2, y + 56 * S, 13.5f * S, "km/h",
+                       look.soft, 0, Text::SERIF);
+            }
+        }
+        climber(u, look, S, W, edge - 12 * S, cam.eye.y - g, under * S + 90 * S);
         if (!low || !stories.reading()) {  // the credit the map's licence asks for, wherever there is room
             const std::string credit = tr(
                 "Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU "
@@ -1090,18 +1109,17 @@ struct App {
                 "© UE Copernicus");
             const float size = 11.5f * S;
             const size_t cut = r.text.width(credit, size, 1) > W - 30 * S ? credit.find("; ") : credit.size();
-            float y = !bar || W / S >= WIDE ? H - 18 * S : (under + (narrow && env.source ? 110 : 18)) * S;
-            u.text(18 * S, y, size, credit.substr(0, cut), Color(255, 255, 255, 200), .3f, 1);
+            float y = !bar || W / S >= WIDE ? H - 18 * S : (under + (narrow && env.source ? 116 : touch ? 8 : 6)) * S;
+            onPicture(u, left, y, size, credit.substr(0, cut), 1, .86f);
             if (cut < credit.size())
-                u.text(18 * S, y + (bar && W / S < WIDE ? 15 : -15) * S, size, credit.substr(cut + 2),
-                       Color(255, 255, 255, 200), .3f, 1);
+                onPicture(u, left, y + (bar && W / S < WIDE ? 15 : -15) * S, size, credit.substr(cut + 2), 1, .86f);
         }
         if (held) {  // what a click or E is meant for
             u.ring(W / 2, H / 2, 3.4f * S, 3.4f * S, Color(12, 18, 20, 120));
             u.ring(W / 2, H / 2, 2.1f * S, 2.1f * S, stories.links(mouse) ? Color(120, 226, 120) : ink.withA(225));
         }
         if (bar && !touch && !help) {  // how to move, over the bar that has the keys of the tools
-            const std::string k =
+            std::string k =
                 going() == Way::Foot
                     ? tr("WASD walk, Shift run, Space jump, C crouch, right button closer, E story, F drone, G car, "
                          "H all the keys",
@@ -1116,11 +1134,10 @@ struct App {
                          "the keys",
                          "WASD voar, Espaço subir, C descer, Shift mais depressa, botão direito ou roda aproximar, F a pé, "
                          "G carro, H todas as teclas");
-            const float w = r.text.width(k, 12.5f * S, 1);
-            if (w < W - 44 * S) {
-                u.box((W - w) / 2 - 10 * S, H - (barHigh + 26) * S, w + 20 * S, 21 * S, 7 * S, Color(16, 24, 26, 140));
-                u.text((W - w) / 2, H - (barHigh + 11) * S, 12.5f * S, k, Color(255, 255, 255, 225), 0, 1);
-            }
+            for (size_t i = 0; (i = k.find(", ", i)) != std::string::npos; i += 6) k.replace(i, 2, "  ·  ");
+            const float size = std::min(14.5f * S, (W - 44 * S) / r.text.width(k, 1, Text::SERIF)),
+                        w = size * r.text.width(k, 1, Text::SERIF);
+            if (size > 11 * S) onPicture(u, (W - w) / 2, H - (barHigh + 11) * S, size, k);
         }
         if (help) {
             const char* L[][2] = {
@@ -1160,16 +1177,20 @@ struct App {
                 {"F11", tr("Full screen", "Ecrã inteiro")},
                 {"Esc", tr("Free the mouse, quit", "Libertar o rato, sair")}};
             int n = int(sizeof L / sizeof *L) - (page > 0 ? 3 : 0);
-            const float room = H / S - (bar ? barHigh : 0), row = std::min(23.f, (room - 74) / float(n)), w = 420 * S,
-                        h = (float(n) * row + 58) * S, x = (W - w) / 2, y = (room * S - h) / 2;
-            u.box(x, y, w, h, 14 * S, Color(16, 24, 26, 236));
+            const float room = H / S - (bar ? barHigh : 0), row = std::min(24.f, (room - 84) / float(n)),
+                        size = std::min(14.5f, row * .64f) * S;
+            float wide = 0;
+            for (int i = 0; i < n; i++) wide = std::max(wide, r.text.width(L[i][1], size, Text::SERIF));
+            const float w = wide + 180 * S, h = (float(n) * row + 68) * S, x = (W - w) / 2, y = (room * S - h) / 2;
+            u.cloth(x, y, w, h, look.cloth, S);
             const std::string v = std::string(tr("Version ", "Versão ")) + VV_VERSION;
-            u.text(x + 22 * S, y + 34 * S, 18 * S, tr("Controls", "Controlos"), ink);
-            u.text(x + w - 22 * S - r.text.width(v, 12 * S, 1), y + 34 * S, 12 * S, v, dim, 0, 1);
+            u.text(x + 24 * S, y + 38 * S, 22 * S, tr("Controls", "Controlos"), look.ink, 0, Text::SERIF_BOLD);
+            u.text(x + w - 24 * S - r.text.width(v, 13.5f * S, Text::SERIF), y + 38 * S, 13.5f * S, v, look.soft, 0,
+                   Text::SERIF);
             for (int i = 0; i < n; i++) {
-                const float at = y + (62 + float(i) * row) * S, size = std::min(13.f, row * .62f) * S;
-                u.text(x + 22 * S, at, size, L[i][0], ink);
-                u.text(x + 142 * S, at, size, L[i][1], dim, 0, 1);
+                const float at = y + (68 + float(i) * row) * S;
+                u.text(x + 24 * S, at, size, L[i][0], look.mark, 0, Text::SERIF_BOLD);
+                u.text(x + 152 * S, at, size, L[i][1], look.ink, 0, Text::SERIF);
             }
         }
         if (stories.reading() || help) toast = std::min(toast, .4f);
@@ -1179,39 +1200,43 @@ struct App {
         if (toast <= 0) return;
         toast -= dt;
         const float S = ui, W = float(fbW),
-                    up = touch ? (float(fbH) < 520 * S ? 196 : 326)  // over the hints of the page, or between them
+                    up = touch ? (float(fbH) < 520 * S ? barHigh + 52
+                                                       : 326)  // over the hints of the page, or between them
                          : bar ? barHigh + 64
                                : 92;
-        float al = std::min(1.f, toast * 2), w = r.text.width(toastText, 15 * S) + 30 * S, y = float(fbH) - up * S;
-        r.ui.box((W - w) / 2, y, w, 34 * S, 17 * S, Color(16, 24, 26, int(210 * al)));
-        r.ui.text((W - w) / 2 + 15 * S, y + 22 * S, 15 * S, toastText, Color(255, 255, 255, int(255 * al)));
+        const Look look = Look::at(r.dark());
+        const float al = std::min(1.f, toast * 2),
+                    size = std::min(16 * S, (W - 64 * S) / r.text.width(toastText, 1, Text::SERIF_BOLD)),
+                    w = size * r.text.width(toastText, 1, Text::SERIF_BOLD) + 40 * S, y = float(fbH) - (up + 6) * S;
+        r.ui.cloth((W - w) / 2, y, w, 40 * S, look.cloth.withA(int(look.cloth.a * al)), S);
+        r.ui.text((W - w) / 2 + 20 * S, y + 20 * S + size * .33f, size, toastText, look.ink.withA(int(255 * al)), 0,
+                  Text::SERIF_BOLD);
     }
     // How high the drone is, with the keys that take it up and down. Phones have two buttons of the page for that.
-    void climber(Ui& u, float S, float W, float bottom, float high, float top) {
+    void climber(Ui& u, const Look& look, float S, float W, float bottom, float high, float top) {
         liftAt[0] = liftAt[1] = {};
-        const float w = 96 * S, h = 118 * S, x = W - w - 20 * S, y = bottom - h;
+        const float w = 96 * S, h = 126 * S, x = W - w - 20 * S, y = bottom - h;
         if (going() != Way::Drone || touch || help || y < top) return;
         liftAt[0] = {x, y}, liftAt[1] = {x + w, bottom};
-        const Color ink(255, 255, 255), dark(20, 32, 34);
-        u.box(x, y, w, h, 14 * S, Color(16, 24, 26, 210));
+        u.cloth(x, y, w, h, look.cloth, S);
         const int over = held ? 0 : onLift(mouse);
         for (int way_ : {1, -1}) {
             const bool on = way_ > 0 ? lift > 0 : lift < 0;
-            const float yc = way_ > 0 ? y + 23 * S : bottom - 23 * S, size = 12 * S;
-            if (on || over == way_)
-                u.box(x + 5 * S, yc - 18 * S, w - 10 * S, 36 * S, 10 * S, on ? ink : Color(255, 255, 255, 40));
+            const float yc = way_ > 0 ? y + 26 * S : bottom - 26 * S;
+            if (on) redCloth(u, x + 8 * S, yc - 18 * S, w - 16 * S, 36 * S, S);
+            else if (over == way_) u.box(x + 9 * S, yc - 17 * S, w - 18 * S, 34 * S, 6 * S, look.mark.withA(34));
+            const Color ink = on ? PALE : look.ink;
             const std::string k = way_ > 0 ? tr("Space", "Espaço") : "C";
-            const float kw = std::max(20 * S, r.text.width(k, size) + 12 * S), all = kw + 8 * S + 12 * S,
-                        kx = x + (w - all) / 2, ax = kx + kw + 14 * S, d = 6 * S * float(way_);
-            u.box(kx, yc - 10 * S, kw, 20 * S, 5 * S, on ? Color(20, 32, 34, 40) : Color(255, 255, 255, 46));
-            u.text(kx + (kw - r.text.width(k, size)) / 2, yc + size * .36f, size, k, on ? dark : ink);
-            const Color c = on ? dark : ink;
-            u.line({ax, yc + d}, {ax, yc - d}, 2 * S, c);
-            u.line({ax - 4.4f * S, yc - d * .22f}, {ax, yc - d}, 2 * S, c);
-            u.line({ax + 4.4f * S, yc - d * .22f}, {ax, yc - d}, 2 * S, c);
+            const float kw = std::max(20 * S, r.text.width(k, 11.5f * S) + 11 * S), kx = x + (w - kw - 20 * S) / 2,
+                        ax = kx + kw + 14 * S, d = 6 * S * float(way_);
+            keyCap(u, r.text, kx, yc, S, k, on ? RED : look.cloth.withA(255), ink);
+            u.strand({ax, yc + d}, {ax, yc - d}, 2 * S, ink);
+            u.strand({ax - 4.4f * S, yc - d * .22f}, {ax, yc - d}, 2 * S, ink);
+            u.strand({ax + 4.4f * S, yc - d * .22f}, {ax, yc - d}, 2 * S, ink);
         }
         const std::string v = fmt("%.0f m", double(std::max(0.f, high)));
-        u.text(x + (w - r.text.width(v, 17 * S)) / 2, y + h / 2 + 6 * S, 17 * S, v, ink);
+        u.text(x + (w - r.text.width(v, 19 * S, Text::SERIF_BOLD)) / 2, y + h / 2 + 6 * S, 19 * S, v, look.ink, 0,
+               Text::SERIF_BOLD);
     }
     void heights() {  // the surveyed points around the camera, each with its height
         const float S = ui;
@@ -1449,7 +1474,7 @@ struct App {
         lens = LENS;
         foot.stand(world, toMap(cam.eye));
         say(touch
-                ? tr("Tap a number to read the story of that place", "Toque num número para ler a história desse local")
+                ? tr("Tap a heart to read the story of that place", "Toque num coração para ler a história desse local")
                 : tr("Click to look around with the mouse, and walk with W A S D. F is the drone, G the car.",
                      "Clique para olhar em volta com o rato e ande com W A S D. F é o drone, G é o carro."),
             10);
@@ -2555,6 +2580,7 @@ EMSCRIPTEN_KEEPALIVE void vv_level(int level) {
 EMSCRIPTEN_KEEPALIVE int vv_graphics() { return app.wanted; }
 EMSCRIPTEN_KEEPALIVE void vv_loud() { app.loud = true; }         // before the start
 EMSCRIPTEN_KEEPALIVE int vv_quality() { return app.r.q.level; }  // the one that is drawn
+EMSCRIPTEN_KEEPALIVE float vv_night() { return app.r.dark(); }
 EMSCRIPTEN_KEEPALIVE int vv_choice(int k) {  // the limits one can choose from, 0 for none; -1 after the last one
     const std::vector<int> all = app.pace.choices();
     return k >= 0 && k < int(all.size()) ? all[size_t(k)] : -1;
@@ -2606,7 +2632,7 @@ EMSCRIPTEN_KEEPALIVE void vv_start(int level, int w, int h, float scale) {
     pageW = w;
     pageH = h;
     app.page = scale;
-    run(0, nullptr);
+    if (run(0, nullptr)) app.cardFailed = true;  // so that the page says so instead of waiting
 }
 EMSCRIPTEN_KEEPALIVE void vv_resize(int w, int h, float scale) {
     app.page = scale;
