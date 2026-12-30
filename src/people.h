@@ -96,6 +96,7 @@ struct Pose {
     float seat = 0;              // height of the seat above the ground, 0 on foot
     float speech = 0, lids = 0;  // how far the mouth is open and the eyes are closed
     bool drives = false;         // hands at a steering wheel
+    bool own = false;            // the visitor, whose arms come from hands.h
     vec3 wheel;                  // its middle, seen from the hips
     float rim = .185f;           // its radius
     float steers = 0;            // how far it is turned to the left, radians
@@ -127,7 +128,7 @@ struct Shown {                // somebody in the streets
     float yaw = 0, seed = 0;  // 0 looks south, turning to the east
     Was was;
     Pose pose;
-    bool own = false;  // the visitor looks out of these eyes: the head is left out
+    bool eyes = false;  // the visitor looks out of these: the head is left out
 };
 
 }  // namespace vv

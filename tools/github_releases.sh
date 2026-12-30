@@ -22,6 +22,6 @@ grep -oP '^## \K[0-9.]+$' CHANGELOG.md | tac | while read -r v; do  # the oldest
     awk '/^20[0-9][0-9]-/ {print substr($0, 1, 10)} /^\*\*Portugu/ {on = 1; print ""} on' |
     awk '/^  [^ ]/ {printf " %s", substr($0, 3); next} {if (NR > 1) print ""; printf "%s", $0} END {print ""}' >"$files/notes.md"  # one line a point
   gh release create "v$v" "$files/vila-verde-$v-windows.exe" "$files/vila-verde-$v-browser.zip" --target "$at" \
-    --title "Vila Verde 3D render $v" --notes-file "$files/notes.md" --latest="$([ "$v" = "$newest" ] && echo true || echo false)"
+    --title "Vila Verde 3D, version $v" --notes-file "$files/notes.md" --latest="$([ "$v" = "$newest" ] && echo true || echo false)"
   rm -f "$files"/*
 done

@@ -76,7 +76,8 @@ void World::parseRoads() {
         Road r;
         r.id = w.id;
         r.cls = it->second;
-        r.name = w.tags.get("name");
+        const std::string& names = w.tags.get("name");  // "one | E,N | the other" changes at that place, see data/names.txt
+        r.name = names.substr(0, names.find(" | "));
         r.ref = w.tags.get("ref");
         const Tags& t = w.tags;
         std::vector<vec2> p;
@@ -158,6 +159,19 @@ void World::parseRoads() {
             if (r.v.empty() || r.v.back() != id) r.v.push_back(id);
         }
         if (r.v.size() < 2) continue;
+        for (size_t at = names.find(" | "), next, end; at != std::string::npos; at = end) {
+            next = names.find(" | ", at + 3), end = next < names.size() ? names.find(" | ", next + 3) : next;
+            vec2 q;
+            if (next == std::string::npos || std::sscanf(names.c_str() + at + 3, "%f,%f", &q.x, &q.y) != 2) break;
+            float s = 0, from = 0, near = 1e9f;
+            for (size_t i = 0; i + 1 < p.size(); i++) {
+                float t, d = distToSegment(q, p[i], p[i + 1], &t), L = length(p[i + 1] - p[i]);
+                if (d < near) near = d, from = s + t * L;
+                s += L;
+            }
+            const std::string then = names.substr(next + 3, end - next - 3);
+            r.later.push_back({from, then == "-" ? "" : then});
+        }
         bool gone = false;     // drawn by hand instead
         for (auto& d : drawn)  // measured on the aerial photo
             if (d.kind == "street" && std::atoll(d.f->get("way").c_str()) == w.id) {
@@ -1843,7 +1857,7 @@ int World::nearestRoad(vec2 p, float maxDist, float* s, bool named) const {
     float bd = maxDist;
     for (size_t k = 0; k < roads.size(); k++) {
         auto& r = roads[k];
-        if (!drivable(r.cls) || (named && r.name.empty()) || p.x < r.lo.x - bd || p.x > r.hi.x + bd ||
+        if (r.cls > (named ? RC::Track : RC::Service) || (named && r.name.empty() && r.later.empty()) || p.x < r.lo.x - bd || p.x > r.hi.x + bd ||
             p.y < r.lo.y - bd || p.y > r.hi.y + bd)
             continue;
         float a = 0;
@@ -1861,8 +1875,9 @@ int World::nearestRoad(vec2 p, float maxDist, float* s, bool named) const {
     return best;
 }
 std::string World::streetAt(vec2 p) const {
-    int k = nearestRoad(p, 45, nullptr, true);
-    return k < 0 ? std::string() : roads[size_t(k)].name;
+    float s = 0;
+    int k = nearestRoad(p, 45, &s, true);
+    return k < 0 ? std::string() : roads[size_t(k)].nameAt(s);
 }
 std::string World::parishAt(vec2 p) const {
     for (auto& f : parishes) {

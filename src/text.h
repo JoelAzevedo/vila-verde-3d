@@ -14,7 +14,14 @@ struct UiVertex {
 };
 class Text {
 public:
-    bool init();  // builds the glyph atlas from data/fonts
+    // The last three are for the first screens of the program only; the page of the browser version writes them itself.
+    enum Font { BOLD, MEDIUM, SERIF, SERIF_BOLD, ITALIC };
+#ifdef __EMSCRIPTEN__
+    static constexpr int FONTS = 2;
+#else
+    static constexpr int FONTS = 5;
+#endif
+    bool init();  // builds the glyph atlas from data/fonts and data/linen
     float width(const std::string& s, float size, int font = 0) const;
     std::vector<std::string> lines(const std::string& s, float size, float room,
                                    int font = 0) const;  // broken at spaces
@@ -23,7 +30,7 @@ public:
     GLuint atlas = 0;
 
 private:
-    std::map<uint32_t, Glyph> g[2];
+    std::map<uint32_t, Glyph> g[FONTS];
 };
 // The outlines of a line of text, one letter after the other, for signs made of steel or stone. Capitals are 1 high;
 // `from` and `to` tell where each letter begins and ends.

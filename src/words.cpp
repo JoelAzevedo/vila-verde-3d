@@ -21,15 +21,15 @@ bool readLang(const std::string& code, Lang& out) {
     else return false;
     return true;
 }
-Lang systemLang() {
+Lang systemLang() {  // Portuguese, unless the computer speaks English
 #ifdef _WIN32
-    return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_PORTUGUESE ? Lang::Portuguese : Lang::English;
+    return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_ENGLISH ? Lang::English : Lang::Portuguese;
 #else
     for (const char* name : {"LC_ALL", "LC_MESSAGES", "LANG"})
         if (const char* set = std::getenv(name); set && *set) {
-            Lang l = Lang::English;
+            Lang l = Lang::Portuguese;
             readLang(set, l);
-            return l;
+            return std::string(set).substr(0, 1) == "C" || std::string(set) == "POSIX" ? Lang::English : l;
         }
     return Lang::English;
 #endif

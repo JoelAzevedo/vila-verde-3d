@@ -14,7 +14,7 @@ public:
         std::string when[2], text[2];  // in English and in Portuguese
     };
     struct Story {
-        std::string name[2], line[2], source[2];
+        std::string id, name[2], line[2], source[2];  // id: in the address of the page, ?place=
         vec2 at, eye, target;         // the place; where the camera stands and what it looks at
         float up = 3, h = 2, th = 3;  // of the three, above the ground there
         std::vector<Event> events;
@@ -56,6 +56,7 @@ public:
     // True when the click was for the stories. `go` receives the place to fly to, or -1.
     bool click(vec2 p, int& go);
     void open(int k);
+    int find(const std::string& id) const;  // -1 when there is none, or the light edition does not reach it
     void list() { show(card == LIST ? NONE : LIST); }
     void close() { show(NONE); }
     int next() const;                                    // the most important one that is still unread, or -1

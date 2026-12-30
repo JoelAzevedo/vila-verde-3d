@@ -392,10 +392,10 @@ void cabin(Builder& b, const Design& d) {
         chart(s, .12f, .068f);
     }
     {  // what stands between the seats
-        const float x1 = front + .03f, x0 = d.seats[0] - .3f, y = d.hip + .05f, w = .105f;
+        const float x1 = d.console(), x0 = d.seats[0] - .3f, y = d.hip + .05f, w = .105f;
         const std::vector<vec2> p = {
             {x1 - .012f, top - .118f}, {x1 - .03f, top - .2f}, {x1 - .06f, std::max(y + .06f, top - .27f)},
-            {x1 - .13f, y + .012f},    {x1 - .24f, y},         {x0 + .2f, y}};
+            {x1 - .1f, y + .012f},     {x1 - .15f, y},         {x0 + .2f, y}};
         sweep(m, p, -w, w, HARD);
         for (float s : {-1.f, 1.f})  // its walls
             for (size_t i = 0; i + 1 < p.size(); i++) {
@@ -413,15 +413,23 @@ void cabin(Builder& b, const Design& d) {
             knobs.line({z, .006f}, {z, .016f}, .002f, .0165f, lit(226, 230, 236));
         }
         blob(m, {x0 + .12f, y + .085f, 0}, {.17f, .035f, .085f}, .35f, SOFT, 6);  // the box to rest an arm on
-        blob(m, {x1 - .2f, y + .012f, 0}, {.05f, .03f, .045f}, .8f, SOFT, 7);     // the gear lever in its bag
-        const vec3 g0(x1 - .2f, y + .03f, 0), g1(x1 - .215f, y + .135f, 0);
-        pipe(m, {g0, g1}, .007f, 7, SILVER);
-        blob(m, g1 + vec3(0, .012f, 0), {.023f, .028f, .021f}, .8f, SOFT, 7);
-        lathe(m, g1 + vec3(-.004f, .012f, .0205f), {{.012f, 0}, {.001f, .001f}}, 10, SILVER);
-        const vec3 h0(x1 - .46f, y + .01f, .05f), h1(x1 - .29f, y + .05f, .05f);  // the hand brake
+        {                                                                         // the gear lever in its bag
+            const vec3 g = d.knob();
+            const Look bag = moving(M_LEVER, SOFT), rod = moving(M_LEVER, SILVER), ball = moving(M_LEVER, PIANO);
+            blob(m, {g.x + .015f, y + .012f, 0}, {.048f, .034f, .043f}, .8f, bag, 8);
+            pipe(m, {{g.x + .015f, y + .03f, 0}, g - vec3(0, .012f, 0)}, .007f, 8, rod);
+            blob(m, g - vec3(0, .031f, 0), {.012f, .006f, .012f}, .8f, rod, 6);
+            blob(m, g, {.0235f, .029f, .022f}, .82f, ball, 10);
+            const vec3 u(0, 0, 1), v(1, 0, 0), t = g + vec3(0, .0292f, 0);  // which way the gears lie
+            const Look line = moving(M_LEVER, lit(206, 212, 220));
+            const Board on{m, t, u, v, {0, 1, 0}};
+            for (float z : {-.008f, 0.f, .008f}) on.line({z, -.008f}, {z, .008f}, .0014f, .0002f, line);
+            on.line({-.008f, 0}, {.008f, 0}, .0014f, .0003f, line);
+        }
+        const vec3 h0(x1 - .62f, y + .01f, .05f), h1(x1 - .45f, y + .05f, .05f);  // the hand brake
         pipe(m, {h0, h1}, .011f, 7, HARD);
         pipe(m, {mix(h0, h1, .4f), h1 + vec3(.02f, .005f, 0)}, .0155f, 8, SOFT);
-        for (float x : {x1 - .3f, x1 - .385f})  // for a cup of coffee
+        for (float x : {x1 - .195f, x1 - .272f})  // for a cup of coffee
             for (int i = 0; i < 20; i++) {
                 const float a = 2 * PI * float(i) / 20, c = 2 * PI * float(i + 1) / 20;
                 const vec3 o(x, y + .0015f, -.042f), p0(std::cos(a) * .036f, 0, std::sin(a) * .036f),

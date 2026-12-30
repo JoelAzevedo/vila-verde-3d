@@ -4,6 +4,7 @@
 #include <array>
 #include <map>
 
+#include "hands.h"
 #include "world.h"
 
 namespace vv {
@@ -13,6 +14,7 @@ struct CarPose {
     float wheel = 0;                                    // how far the front ones steer to the right
     float nod = 0, sway = 0;                            // on its springs: the nose goes down, the right side goes up
     bool driven = false, brakes = false, back = false;  // somebody is in it; the lamps for the other two
+    bool exact = false;  // the shader gets the angles as they are, not in steps: whoever sits in it sees every one of them
 };
 // For the shader, which takes it apart again; `slope` is how the ground climbs to the east and to the north.
 Inst carInst(vec3 p, float yaw, float tint, vec2 slope, const CarPose& o);
@@ -43,6 +45,11 @@ public:
         vec2 p, d;
         float v = 0, who = 0, wheel = 0;
         Inst look;
+        CarPose pose;
+        vec2 lean;          // how the ground climbs ahead of it, and to its right
+        Grasp hold[2];      // the hands of whoever drives
+        vec2 lever;         // how far the end of the gear lever is from the middle, ahead and to the right, metres
+        float revs = 850;   // of the engine, a minute
     } guest;
     // `still`: places the cars for a picture without moving time on.
     void alone();  // nobody else drives

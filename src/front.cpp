@@ -617,9 +617,7 @@ static void around(Mesh& m, const Wall& w, float z0, float z1, const std::vector
         }
 }
 static Color paneCode(const Look& k, float W, float H, float shut, uint32_t rnd, int pane) {
-    const bool dark = k.blind.r + k.blind.g + k.blind.b < 420;
-    return Color(int(W / 4 * 255), int(H / 4 * 255), k.frame << 5 | pane << 3 | int(rnd & 7),
-                 int(clampv(shut, 0.f, 1.f) * 127) | (dark ? 128 : 0));
+    return Color(int(W / 4 * 255), int(H / 4 * 255), k.frame << 5 | pane << 3 | int(rnd & 7), blindCode(k.blind, shut));
 }
 static Color shopCode(float W, float H, uint32_t rnd) {
     return Color(int(W / 4 * 255), int(H / 4 * 255), int(rnd & 255), 255);

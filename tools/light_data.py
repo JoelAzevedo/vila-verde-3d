@@ -142,6 +142,8 @@ def texture(old, new):
     im = Image.open(old)
     name = os.path.basename(old)  # sizes as in Quality::of and Renderer::init
     edge = min(TEXTURE, 384 if name.startswith("folk_") else 256 if name.startswith("leaf_") and name.endswith("_n.jpg") else 512)
+    if name.startswith("driver_"):  # one's own hands, right before one's eyes
+        edge = 640 if TEXTURE < 512 else 1280
     if max(im.size) > edge:
         im = im.resize((im.width * edge // max(im.size), im.height * edge // max(im.size)), Image.LANCZOS)
         im.save(new, quality=84, subsampling=0 if old.endswith(("_n.jpg", "_h.jpg")) else 2)

@@ -32,6 +32,8 @@ struct Trim {  // how openings are dressed
 void pierce(Mesh& m, const Wall& w, float z0, float z1, const std::vector<Open>& o, Mat mat, Color c);
 // Fills a hole: reveals, glass or door leaf, stone frame and sill.
 void dress(Mesh& m, const Wall& w, const Open& o, const Trim& t);
+// The fourth byte of a window: the nearest of the blind colours that the shader knows, and how far the blind is down.
+uint8_t blindCode(Color blind, float shut);
 float h01(uint64_t seed, int a, int b = 0, int c = 0);              // the same number for the same building, always
 bool partyWall(const World& w, const Building& b, const Wall& wl);  // another building stands against this wall
 struct RoofSpec {
@@ -146,6 +148,8 @@ void meshAvenue(const World& w, const Building& b, Mesh& m, int part);       // 
 Ring avenueOutline(int part);
 void meshBank(const World& w, const Building& b, Mesh& m);  // bank.cpp
 Ring bankOutline();
+void meshArtisans(const World& w, const Building& b, Mesh& m);  // artisans.cpp
+Ring artisansOutline();
 Paths::value_type path(Ring q);
 void level(Mesh& m, const Paths& what, float z, bool up, Mat mt, Color c);  // a level face, seen from above or below
 Ring fireOutline(int part);

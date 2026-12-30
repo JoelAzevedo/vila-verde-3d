@@ -55,6 +55,9 @@ struct Design {
     bool cover = false;  // plastic wheel cover
     vec3 mirror{0, 0, 0};
     std::function<void(Builder&, Mesh&)> more;
+
+    float console() const { return s.screen.foot.x - dash + .03f; }  // where that between the seats begins, under the dashboard
+    vec3 knob() const { return {console() - .375f, hip + .197f, 0}; }
 };
 
 // ---- small solids

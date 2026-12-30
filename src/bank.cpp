@@ -200,8 +200,7 @@ void Corner::groundFloor() const {
     for (size_t i = 0; i + 1 < band.size(); i++) {
         const Wall f = wall(band[i], band[i + 1]);
         f.slab(m, 0, f.L, up(3.23f), up(3.9f), -.26f, 0, M_PLAIN, TEAL);
-        const float h = .36f, wide = 9.9f * h * .72f;
-        letters(f, "NOVO BANCO", i ? (f.L - wide) / 2 : 2.9f, 3.39f, .012f, h, Color(228, 236, 238));
+        centred(f, "novobanco", i ? f.L / 2 : 4.2f, 3.42f, .012f, 2.5f, Color(228, 236, 238));
     }
     // the plain wall behind it, and the back
     const Wall south = wall({18.8f, -8.05f}, {18.8f, END}), east = wall({18.8f, END}, {-9.6f, END}),

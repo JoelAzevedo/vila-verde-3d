@@ -47,6 +47,16 @@ void pierce(Mesh& m, const Wall& w, float z0, float z1, const std::vector<Open>&
         }
 }
 
+uint8_t blindCode(Color blind, float shut) {
+    static const Color K[8] = {{238, 238, 235}, {230, 224, 210}, {184, 178, 166}, {140, 142, 143},
+                               {68, 71, 74},    {114, 78, 52},   {146, 108, 82},  {47, 84, 66}};
+    int best = 0, at = 1 << 30;
+    for (int i = 0; i < 8; i++) {
+        const int r = blind.r - K[i].r, g = blind.g - K[i].g, b = blind.b - K[i].b, d = r * r + g * g + b * b;
+        if (d < at) at = d, best = i;
+    }
+    return uint8_t(best << 5 | int(clampv(shut, 0.f, 1.f) * 31 + .5f));
+}
 void dress(Mesh& m, const Wall& w, const Open& o, const Trim& t) {
     float d = -t.depth, W = o.u1 - o.u0, H = o.z1 - o.z0;
     if (W < .05f || H < .05f) return;
@@ -71,8 +81,7 @@ void dress(Mesh& m, const Wall& w, const Open& o, const Trim& t) {
     auto leaf = [&](Mat mt, Color c) {
         m.quad(w.P(o.u0, o.z0, d), w.P(o.u1, o.z0, d), w.P(o.u1, o.z1, d), w.P(o.u0, o.z1, d), N, mt, c, a, b);
     };
-    Color size(int(W / 4 * 255), int(H / 4 * 255), rnd,
-               int(clampv(o.shut, 0.f, 1.f) * 127) | (t.shutter.r + t.shutter.g + t.shutter.b < 420 ? 128 : 0));
+    Color size(int(W / 4 * 255), int(H / 4 * 255), rnd, blindCode(t.shutter, o.shut));
     switch (o.kind) {
         case OK::Window:
         case OK::French:

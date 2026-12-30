@@ -1,5 +1,6 @@
 [
   {
+    "id": "biblioteca",
     "name": {"en": "Library", "pt": "Biblioteca"},
     "line": {"en": "The old town hall", "pt": "Os antigos Paços do Concelho"},
     "at": [5.4, 16.4], "up": 3.4,
@@ -18,6 +19,12 @@
         "source": "Azevedo 1958"
       },
       {
+        "when": "1886",
+        "en": "The town already had a newspaper, A Folha de Villa Verde. Old issues can be read in the digital library of the Cávado.",
+        "pt": "A vila já tinha um jornal, A Folha de Villa Verde. Há números antigos na biblioteca digital do Cávado.",
+        "source": "AquaLibri"
+      },
+      {
         "when": "1985–1986",
         "en": "The council moved out. In April 1986 the municipal library opened here.",
         "pt": "A Câmara saiu do edifício. Em abril de 1986 abriu aqui a biblioteca municipal.",
@@ -32,6 +39,7 @@
     ]
   },
   {
+    "id": "praca-do-municipio",
     "name": {"en": "Town square", "pt": "Praça do Município"},
     "line": {"en": "The seat of the municipality", "pt": "A sede do concelho"},
     "at": [-17, -72], "up": 3.2,
@@ -64,6 +72,7 @@
     ]
   },
   {
+    "id": "igreja-nova",
     "name": {"en": "New parish church", "pt": "Igreja nova"},
     "line": {"en": "The parish church of São Paio", "pt": "A igreja matriz de São Paio"},
     "at": [-7.5, -141], "up": 3.4,
@@ -90,6 +99,7 @@
     ]
   },
   {
+    "id": "igreja-velha",
     "name": {"en": "Old church", "pt": "Igreja velha"},
     "line": {"en": "São Paio, the former parish church", "pt": "São Paio, a antiga matriz"},
     "at": [394.6, -686.4], "up": 3.2,
@@ -122,6 +132,7 @@
     ]
   },
   {
+    "id": "santuario-do-alivio",
     "name": {"en": "Alívio sanctuary", "pt": "Santuário do Alívio"},
     "line": {"en": "Vows, pilgrims and snake skins", "pt": "Promessas, romeiros e peles de jiboia"},
     "at": [184.2, -2541.6], "up": 3.4,
@@ -131,19 +142,25 @@
         "when": {"en": "18 August 1794", "pt": "18 de agosto de 1794"},
         "en": "Francisco Xavier Leite Fragoas, priest of Soutelo, had fallen gravely ill in 1790 and promised Our Lady a chapel. On this day the archbishop of Braga allowed him to build it.",
         "pt": "Francisco Xavier Leite Fragoas, pároco de Soutelo, adoecera gravemente em 1790 e prometera uma capela a Nossa Senhora. Neste dia, o arcebispo de Braga autorizou a obra.",
-        "source": "Wikipedia; All About Braga 2022"
+        "source": "Wikipedia|Wikipédia; All About Braga 2022"
       },
       {
         "when": {"en": "7 September 1798", "pt": "7 de setembro de 1798"},
         "en": "The chapel was consecrated, and a procession brought the image from the parish church. It still stands behind the large church.",
         "pt": "A capela foi consagrada e uma procissão trouxe a imagem da igreja paroquial. Ainda hoje está atrás da igreja grande.",
-        "source": "Wikipedia; Portugal Num Mapa"
+        "source": "Wikipedia|Wikipédia; Portugal Num Mapa"
       },
       {
         "when": "1818",
         "en": "A man who had emigrated to Brazil sent the skin of a boa. Legend has it that he had sat down on the snake, taking it for a tree trunk. More skins followed, and the sanctuary keeps them.",
         "pt": "Um emigrante no Brasil enviou a pele de uma jiboia. Diz a lenda que se sentara na cobra, julgando que era um tronco. Vieram outras peles, que o santuário guarda.",
         "source": "SIPA; Press Minho 2022"
+      },
+      {
+        "when": {"en": "24 April 1846", "pt": "24 de abril de 1846"},
+        "en": "About 3,000 people gathered here during the revolt of Maria da Fonte.",
+        "pt": "Durante a revolta da Maria da Fonte, juntaram-se aqui cerca de 3000 pessoas.",
+        "source": "Wikipedia|Wikipédia"
       },
       {
         "when": {"en": "25 July 1872", "pt": "25 de julho de 1872"},
@@ -160,6 +177,7 @@
     ]
   },
   {
+    "id": "capela-de-santo-antonio",
     "name": {"en": "Chapel of Santo António", "pt": "Capela de Santo António"},
     "line": {"en": "The saint of the municipal holiday", "pt": "O santo do feriado municipal"},
     "at": [33.2, -14.4], "up": 3.2,
@@ -169,7 +187,7 @@
         "when": {"en": "13 June", "pt": "13 de junho"},
         "en": "Santo António’s day is the municipal holiday, with a festival in his honour.",
         "pt": "O dia de Santo António é feriado municipal, com festas em sua honra.",
-        "source": "Wikipedia; Chapel|Capela"
+        "source": "Wikipedia|Wikipédia; Chapel|Capela"
       },
       {
         "when": {"en": "17th or 18th century", "pt": "Século XVII ou XVIII"},
@@ -186,6 +204,7 @@
     ]
   },
   {
+    "id": "monumento-aos-mortos",
     "name": {"en": "War memorial", "pt": "Monumento aos mortos"},
     "line": {"en": "To the dead of the Great War", "pt": "Aos mortos da Grande Guerra"},
     "at": [56.9, 180.9], "up": 5.2,
@@ -201,11 +220,12 @@
         "when": {"en": "Look closer", "pt": "Veja de perto"},
         "en": "Bronze crosses of the Order of Christ stand over the engraved lines. A ribbed dome of granite closes the top.",
         "pt": "Cruzes de Cristo em bronze encimam as linhas gravadas. Uma cúpula de granito com nervuras fecha o topo.",
-        "source": "Street pictures 2026|Imagens de rua 2026"
+        "source": "Street pictures 2026|Imagens de rua de 2026"
       }
     ]
   },
   {
+    "id": "lencos-de-namorados",
     "name": {"en": "Sweetheart handkerchiefs", "pt": "Lenços de Namorados"},
     "line": {"en": "The memorial in the town square", "pt": "O monumento na Praça do Município"},
     "at": [-20.5, -59.7], "up": 2.9,
@@ -232,6 +252,79 @@
     ]
   },
   {
+    "id": "alianca-artesanal",
+    "name": {"en": "Aliança Artesanal", "pt": "Aliança Artesanal"},
+    "line": {"en": "Where the handkerchiefs are still embroidered", "pt": "Onde ainda se bordam os lenços"},
+    "at": [316, 594.4], "up": 5.2,
+    "view": [307.5, 602.2, 1.75, 318.5, 590.5, 3.6],
+    "events": [
+      {
+        "when": "1988",
+        "en": "The craft cooperative was founded. One of the founders was Conceição Pinheiro. A sampler that she sewed in 1944, at the primary school of Valongo, has been kept.",
+        "pt": "Foi fundada a cooperativa de artesanato. Uma das fundadoras foi Conceição Pinheiro. Ainda se conserva o pano onde treinou os pontos em 1944, na escola primária de Valongo.",
+        "source": "AquaLibri"
+      },
+      {
+        "when": {"en": "This house", "pt": "Esta casa"},
+        "en": "The council calls it Centro de Dinamização Artesanal. Embroiderers show how the handkerchiefs are made, and visitors can make one of their own.",
+        "pt": "O município chama-lhe Centro de Dinamização Artesanal. As bordadeiras mostram como se fazem os lenços, e quem visita pode fazer o seu.",
+        "source": "Municipality 2026|Município 2026"
+      },
+      {
+        "when": "2015",
+        "en": "Espaço Namorar Portugal opened in the house.",
+        "pt": "Abriu nesta casa o Espaço Namorar Portugal.",
+        "source": "Vila Verde marketplace|Marketplace de Vila Verde"
+      },
+      {
+        "when": {"en": "Look closer", "pt": "Veja de perto"},
+        "en": "Urns of granite stand on the wavy gable. On the side wall, letters of rusted steel spell the name of the centre.",
+        "pt": "Há urnas de granito sobre o frontão ondulado. No muro do lado, letras de aço enferrujado escrevem o nome do centro.",
+        "source": "Street pictures 2026|Imagens de rua de 2026"
+      }
+    ]
+  },
+  {
+    "id": "machado-vilela",
+    "name": {"en": "Professor Machado Vilela", "pt": "Professor Machado Vilela"},
+    "line": {"en": "From a farm in Barbudo to the courts of Egypt", "pt": "De uma casa de lavradores aos tribunais do Egito"},
+    "at": [-37.1, 76], "up": 5.4,
+    "view": [-31.5, 82.5, 1.75, -37.1, 76, 3.2],
+    "events": [
+      {
+        "when": "1871",
+        "en": "Álvaro da Costa Machado Vilela was born in Barbudo on 20 August, the youngest of eleven children of a farming family.",
+        "pt": "Álvaro da Costa Machado Vilela nasceu em Barbudo a 20 de agosto, o mais novo de onze filhos de uma família de lavradores.",
+        "source": "Library|Biblioteca; Vila Verde marketplace|Marketplace de Vila Verde"
+      },
+      {
+        "when": {"en": "In Coimbra", "pt": "Em Coimbra"},
+        "en": "At 31 he was a full professor of law. He was the first to teach International Law in the chair that the reform of 1901 had created.",
+        "pt": "Aos 31 anos era professor catedrático de Direito. Foi o primeiro a reger a cadeira de Direito Internacional, criada pela reforma de 1901.",
+        "source": "Library|Biblioteca"
+      },
+      {
+        "when": "1922–1938",
+        "en": "He was a judge at the Mixed Courts of Egypt, in Mansoura.",
+        "pt": "Foi juiz dos Tribunais Mistos do Egito, em Mansura.",
+        "source": "Library|Biblioteca"
+      },
+      {
+        "when": {"en": "Back home", "pt": "De volta à terra"},
+        "en": "He led the group that founded the Misericórdia and its hospital. It is said that he embroidered handkerchiefs himself.",
+        "pt": "Dirigiu o grupo que fundou a Misericórdia e o seu hospital. Conta-se que também ele bordava lenços.",
+        "source": "Library|Biblioteca; Vila Verde marketplace|Marketplace de Vila Verde"
+      },
+      {
+        "when": "1995",
+        "en": "The library took his name. In 1987 his heirs had given it his own books.",
+        "pt": "A biblioteca recebeu o seu nome. Em 1987, os herdeiros tinham-lhe oferecido os livros dele.",
+        "source": "Library|Biblioteca"
+      }
+    ]
+  },
+  {
+    "id": "praca-da-republica",
     "name": {"en": "Praça da República", "pt": "Praça da República"},
     "line": {"en": "Where the town grew", "pt": "Onde a vila cresceu"},
     "at": [66, 236], "up": 3.6,
@@ -258,6 +351,7 @@
     ]
   },
   {
+    "id": "praca-5-de-outubro",
     "name": {"en": "Praça 5 de Outubro", "pt": "Praça 5 de Outubro"},
     "line": {"en": "The tall cross", "pt": "O cruzeiro"},
     "at": [97.15, 310.1], "up": 4.2,
@@ -265,9 +359,9 @@
     "events": [
       {
         "when": "1941",
-        "en": "The town inaugurated a Cross of Independence, together with a new market and a house for the priest. The tall cross here is most likely that one.",
-        "pt": "A vila inaugurou um Cruzeiro da Independência, com um mercado novo e a residência do pároco. O cruzeiro desta praça é, muito provavelmente, esse.",
-        "source": "Azevedo 1958"
+        "en": "The town inaugurated its Cross of Independence, the tall cross of this square, together with a new market and a house for the priest.",
+        "pt": "A vila inaugurou o seu Cruzeiro da Independência, que é o desta praça, com um mercado novo e a residência do pároco.",
+        "source": "Azevedo 1958; Municipality|Município"
       },
       {
         "when": {"en": "Why 1941", "pt": "Porquê 1941"},
@@ -284,6 +378,7 @@
     ]
   },
   {
+    "id": "chafariz",
     "name": {"en": "Granite fountain", "pt": "Chafariz"},
     "line": {"en": "Water for the new town", "pt": "Água para a nova vila"},
     "at": [35.1, 111.9], "up": 5.4,
@@ -310,6 +405,34 @@
     ]
   },
   {
+    "id": "nome-vila-verde",
+    "name": {"en": "The name Vila Verde", "pt": "O nome Vila Verde"},
+    "line": {"en": "More than nine hundred years old", "pt": "Tem mais de novecentos anos"},
+    "at": [-20.2, -81.3], "up": 2.9,
+    "view": [-13.4, -90.5, 1.75, -20.2, -81.3, 1.2],
+    "events": [
+      {
+        "when": "1089",
+        "en": "A deed of this year already has the name.",
+        "pt": "Uma escritura deste ano já tem o nome.",
+        "source": "Azevedo 1958"
+      },
+      {
+        "when": "1258",
+        "en": "The king’s inquiries write “Sancti Pelagii de Vila Verde”: São Paio of Vila Verde.",
+        "pt": "As Inquirições do rei escrevem “Sancti Pelagii de Vila Verde”: São Paio de Vila Verde.",
+        "source": "Azevedo 1958"
+      },
+      {
+        "when": "1886",
+        "en": "The travel book “O Minho Pittoresco” joked that Vila Verde lay in the middle, and that this is where virtue is.",
+        "pt": "O livro de viagens “O Minho Pittoresco” brincou: “Villa Verde ficava ao meio; ahi está a virtude!”",
+        "source": "A Folha de Villa Verde 1886"
+      }
+    ]
+  },
+  {
+    "id": "solar-de-granito",
     "name": {"en": "Granite manor", "pt": "Solar de granito"},
     "line": {"en": "The stone house beside the chapel", "pt": "A casa de pedra ao lado da capela"},
     "at": [26.2, -22.4], "up": 3.4,
@@ -336,6 +459,7 @@
     ]
   },
   {
+    "id": "casa-do-conhecimento",
     "name": {"en": "House of Knowledge", "pt": "Casa do Conhecimento"},
     "line": {"en": "Glass and vines by Eduardo Souto de Moura", "pt": "Vidro e videiras, de Eduardo Souto de Moura"},
     "at": [98.2, 353.4], "up": 3.6,
@@ -362,6 +486,7 @@
     ]
   },
   {
+    "id": "campo-da-feira",
     "name": {"en": "Fairground", "pt": "Campo da Feira"},
     "line": {"en": "Fairs since before 1706", "pt": "Feiras desde antes de 1706"},
     "at": [-152, 497], "up": 4,
@@ -375,9 +500,9 @@
       },
       {
         "when": {"en": "Today", "pt": "Hoje"},
-        "en": "Vila Verde has a fair every other Saturday.",
-        "pt": "Vila Verde tem feira de quinze em quinze dias, ao sábado.",
-        "source": "Infopédia"
+        "en": "Vila Verde has a fair every other Saturday, in turn with Pico de Regalados. The square is now called Praça das Comunidades Geminadas, after the twin towns.",
+        "pt": "Vila Verde tem feira de quinze em quinze dias, ao sábado, alternando com Pico de Regalados. O largo chama-se hoje Praça das Comunidades Geminadas.",
+        "source": "Municipality|Município; Infopédia; OpenStreetMap"
       },
       {
         "when": {"en": "October 2024", "pt": "Outubro de 2024"},
@@ -388,6 +513,7 @@
     ]
   },
   {
+    "id": "tribunal",
     "name": {"en": "Court", "pt": "Tribunal"},
     "line": {"en": "The Palácio da Justiça", "pt": "O Palácio da Justiça"},
     "at": [-23.5, 44], "up": 3.4,
@@ -402,6 +528,7 @@
     ]
   },
   {
+    "id": "academia-de-musica",
     "name": {"en": "Music academy", "pt": "Academia de Música"},
     "line": {"en": "The old jail", "pt": "A antiga cadeia"},
     "at": [-167.5, 174.5], "up": 3.4,
@@ -418,10 +545,17 @@
         "en": "The town’s music school was founded. It now teaches in the old jail, which has become the Centre for Arts and Culture.",
         "pt": "Foi fundada a Escola de Música de Vila Verde. Hoje ensina na antiga cadeia, que passou a Centro de Artes e Cultura.",
         "source": "Music academy|Academia de Música"
+      },
+      {
+        "when": {"en": "Look closer", "pt": "Veja de perto"},
+        "en": "The arms of the municipality on the front show two poplars, two vines, a millstone and waves.",
+        "pt": "O brasão do concelho, na fachada, mostra dois choupos, duas videiras, uma mó e ondas.",
+        "source": "Municipality|Município; Street pictures 2024|Imagens de rua de 2024"
       }
     ]
   },
   {
+    "id": "hospital",
     "name": {"en": "Hospital", "pt": "Hospital"},
     "line": {"en": "The Misericórdia of Vila Verde", "pt": "A Misericórdia de Vila Verde"},
     "at": [119, 425], "up": 4,
@@ -448,16 +582,83 @@
     ]
   },
   {
+    "id": "paco-de-alvim",
+    "name": {"en": "Paço de Alvim", "pt": "Paço de Alvim"},
+    "line": {"en": "The lady who married Nuno Álvares", "pt": "A senhora que casou com Nuno Álvares"},
+    "at": [325, -638], "up": 4.4,
+    "view": [331, -648, 2.2, 325, -634, 3.6],
+    "events": [
+      {
+        "when": {"en": "15 August 1376", "pt": "15 de agosto de 1376"},
+        "en": "Leonor de Alvim, heiress of the house and tower of Alvim, married Nuno Álvares Pereira. He became Constable of Portugal and, in 2009, a saint.",
+        "pt": "Leonor de Alvim, herdeira da casa e da torre de Alvim, casou com Nuno Álvares Pereira. Ele foi Condestável de Portugal e, em 2009, foi canonizado.",
+        "source": "Wikipedia|Wikipédia"
+      },
+      {
+        "when": {"en": "Their daughter", "pt": "A filha"},
+        "en": "Beatriz married the first Duke of Braganza. The kings of that house, from 1640 on, descend from her.",
+        "pt": "Beatriz casou com o primeiro duque de Bragança. Dela descendem os reis dessa casa, a partir de 1640.",
+        "source": "Wikipedia|Wikipédia"
+      },
+      {
+        "when": "1886",
+        "en": "Pinho Leal wrote that he did not know whether the house and the tower still stood. The names of streets remain: Paço de Alvim, Torre de Alvim, Condestável D. Nuno Álvares Pereira.",
+        "pt": "Pinho Leal escreveu que não sabia se a casa e a torre ainda existiam. Ficaram os nomes de ruas: Paço de Alvim, Torre de Alvim, Condestável D. Nuno Álvares Pereira.",
+        "source": "Pinho Leal 1886; OpenStreetMap"
+      },
+      {
+        "when": {"en": "This place", "pt": "Este lugar"},
+        "en": "The marker stands beside the street of that name. Where exactly the house was, no source we found says.",
+        "pt": "A marca está junto à rua com esse nome. Onde ficava ao certo a casa, nenhuma fonte que encontrámos o diz.",
+        "source": "This model|Este modelo"
+      }
+    ]
+  },
+  {
+    "id": "parla",
+    "name": {"en": "Parla!", "pt": "Parla!"},
+    "line": {"en": "A stone with an ear", "pt": "Uma pedra com orelha"},
+    "at": [-49.2, 45.2], "up": 2.4,
+    "view": [-44.5, 48.4, 1.6, -49.2, 45, 0.9],
+    "events": [
+      {
+        "when": "2005",
+        "en": "Isaque Pinheiro carved a parcel of marble with an ear, for this place beside the court. Justice is blind, but it can hear.",
+        "pt": "Isaque Pinheiro esculpiu em mármore um embrulho com uma orelha, para este lugar ao lado do tribunal. A justiça é cega, mas ouve.",
+        "source": "RTP/Lusa 2005; Vila Verde marketplace|Marketplace de Vila Verde"
+      },
+      {
+        "when": {"en": "150 years", "pt": "150 anos"},
+        "en": "Seven sculptors made works for the anniversary of the municipality. Another one stands at the roundabout by the secondary school.",
+        "pt": "Sete escultores fizeram obras para o aniversário do concelho. Outra está na rotunda da escola secundária.",
+        "source": "RTP/Lusa 2005"
+      },
+      {
+        "when": "Praça de Lohmar",
+        "en": "The square is named after a twin town in Germany. The others are Saint-Mandé and Petit-Couronne in France, Torre Pacheco in Spain and Bom Despacho in Brazil.",
+        "pt": "A praça tem o nome de uma cidade geminada, na Alemanha. As outras são Saint-Mandé e Petit-Couronne, em França, Torre Pacheco, em Espanha, e Bom Despacho, no Brasil.",
+        "source": "Vila Verde marketplace|Marketplace de Vila Verde"
+      },
+      {
+        "when": {"en": "In this model", "pt": "Neste modelo"},
+        "en": "The two stones are a design of our own, not a copy of the sculpture.",
+        "pt": "As duas pedras são desenho nosso, não uma cópia da escultura.",
+        "source": "This model|Este modelo"
+      }
+    ]
+  },
+  {
+    "id": "capela-do-senhor-do-ribeiro",
     "name": {"en": "Chapel of Senhor do Ribeiro", "pt": "Capela do Senhor do Ribeiro"},
-    "line": {"en": "The Lord of the Brook", "pt": "A capela que dá nome à rua"},
+    "line": {"en": "The Lord of the Brook", "pt": "A capela que dá nome ao largo"},
     "at": [-80.2, 281], "up": 3.9,
     "view": [-88.2, 277.6, 1.75, -78.6, 283.6, 3],
     "events": [
       {
         "when": {"en": "The name", "pt": "O nome"},
-        "en": "“Ribeiro” means brook. The street beside the chapel is called Rua Senhor do Ribeiro.",
-        "pt": "A rua ao lado chama-se Rua Senhor do Ribeiro. Nas redondezas, a poente da vila, corre o ribeiro de Pedome.",
-        "source": "OpenStreetMap"
+        "en": "“Ribeiro” means brook. The square beside the chapel is called Largo do Senhor do Ribeiro.",
+        "pt": "O largo em frente chama-se Largo do Senhor do Ribeiro. Nas redondezas, a poente da vila, corre o ribeiro de Pedome.",
+        "source": "Postal service|CTT; OpenStreetMap"
       },
       {
         "when": {"en": "Look closer", "pt": "Veja de perto"},
@@ -474,6 +675,7 @@
     ]
   },
   {
+    "id": "tradicao-em-movimento",
     "name": {"en": "Tradição em Movimento", "pt": "Tradição em Movimento"},
     "line": {"en": "The sculpture by the secondary school", "pt": "A escultura junto à escola secundária"},
     "at": [276.4, -431.7], "up": 5.5,
@@ -494,6 +696,7 @@
     ]
   },
   {
+    "id": "adega-cultural",
     "name": {"en": "Adega Cultural", "pt": "Adega Cultural"},
     "line": {"en": "The old wine cellar", "pt": "A antiga Adega Cooperativa"},
     "at": [-259, 136], "up": 4,
@@ -520,6 +723,7 @@
     ]
   },
   {
+    "id": "bombeiros",
     "name": {"en": "Fire station", "pt": "Bombeiros"},
     "line": {"en": "The volunteers of Vila Verde", "pt": "Os voluntários de Vila Verde"},
     "at": [-208, 258], "up": 3.6,
@@ -530,10 +734,107 @@
         "en": "The volunteer fire brigade was founded.",
         "pt": "Foi criada a corporação dos Bombeiros Voluntários.",
         "source": "Azevedo 1958"
+      },
+      {
+        "when": {"en": "Look closer", "pt": "Veja de perto"},
+        "en": "A bronze fireman stands a short way to the south, with the words “Ao bombeiro voluntário”: to the volunteer fireman.",
+        "pt": "Um pouco a sul há um bombeiro em bronze, com as palavras “Ao bombeiro voluntário”.",
+        "source": "Municipality|Município; Street pictures 2024|Imagens de rua de 2024"
       }
     ]
   },
   {
+    "id": "casa-gomes",
+    "name": {"en": "Casa Gomes", "pt": "Casa Gomes"},
+    "line": {"en": "Cloth behind an old granite front", "pt": "Tecidos atrás de uma fachada antiga de granito"},
+    "at": [82.4, 102.6], "up": 3.4,
+    "view": [70, 86, 1.75, 85, 99, 5.5],
+    "events": [
+      {
+        "when": {"en": "The shop", "pt": "A loja"},
+        "en": "Casa Gomes sells clothes and fabrics at numbers 36 and 38. In 2026 the town’s paper called its owner the longest-serving merchant of the municipality. He also led the parish council for three terms.",
+        "pt": "A Casa Gomes vende roupa e tecidos nos números 36 e 38. Em 2026, o jornal da vila chamou ao dono o comerciante há mais tempo em atividade no concelho. Também presidiu à junta de freguesia durante três mandatos.",
+        "source": "O Vilaverdense 2026"
+      },
+      {
+        "when": {"en": "The house", "pt": "A casa"},
+        "en": "The old front of granite was kept. The new storeys above it are clad in brown metal.",
+        "pt": "A fachada antiga de granito foi mantida. Os andares novos, por cima, são revestidos a chapa castanha.",
+        "source": "Construções Vilaverdense"
+      }
+    ]
+  },
+  {
+    "id": "rua-de-fafias",
+    "name": {"en": "Rua de Fáfias", "pt": "Rua de Fáfias"},
+    "line": {"en": "The name of a knight", "pt": "O nome de um cavaleiro"},
+    "at": [521, 73], "up": 3.4,
+    "view": [533, 60, 1.75, 505, 87, 2.2],
+    "events": [
+      {
+        "when": {"en": "12th century", "pt": "Século XII"},
+        "en": "Egas Fafes de Lanhoso, called Egas Fáfias here, confirmed royal charters between 1146 and 1160.",
+        "pt": "Egas Fafes de Lanhoso, aqui chamado Egas Fáfias, confirmou documentos régios entre 1146 e 1160.",
+        "source": "Wikipedia|Wikipédia"
+      },
+      {
+        "when": {"en": "His family", "pt": "A família"},
+        "en": "His son Gonçalo Viegas was the first master of the Order of Avis. His grandson Estêvão Soares da Silva became archbishop of Braga.",
+        "pt": "O filho, Gonçalo Viegas, foi o primeiro mestre da Ordem de Avis. O neto, Estêvão Soares da Silva, foi arcebispo de Braga.",
+        "source": "Wikipedia|Wikipédia"
+      }
+    ]
+  },
+  {
+    "id": "conde-do-casal",
+    "name": {"en": "Conde do Casal", "pt": "Conde do Casal"},
+    "line": {"en": "A general of the civil war of 1846", "pt": "Um general da Patuleia"},
+    "at": [-82, -440], "up": 3.4,
+    "view": [-78, -468, 1.75, -84, -425, 3],
+    "events": [
+      {
+        "when": {"en": "7 November 1791", "pt": "7 de novembro de 1791"},
+        "en": "José de Barros Abreu Sousa e Alvim was born at Quinta do Casal, in this parish.",
+        "pt": "José de Barros Abreu Sousa e Alvim nasceu na Quinta do Casal, nesta freguesia.",
+        "source": "Wikipedia|Wikipédia"
+      },
+      {
+        "when": {"en": "20 December 1846", "pt": "20 de dezembro de 1846"},
+        "en": "In the civil war called Patuleia, he defeated General Reginald MacDonell in Braga.",
+        "pt": "Na guerra civil da Patuleia, venceu em Braga o general Reginald MacDonell.",
+        "source": "Wikipedia|Wikipédia"
+      },
+      {
+        "when": "1847",
+        "en": "In January he was made Count of Casal. He died in Lisbon ten years later.",
+        "pt": "Em janeiro recebeu o título de conde do Casal. Morreu em Lisboa dez anos depois.",
+        "source": "Wikipedia|Wikipédia"
+      }
+    ]
+  },
+  {
+    "id": "ao-autarca",
+    "name": {"en": "Ao Autarca", "pt": "Ao Autarca"},
+    "line": {"en": "Woven steel on a roundabout", "pt": "Aço entrançado numa rotunda"},
+    "at": [-50.6, 485.5], "up": 5.4,
+    "view": [-40.5, 472, 1.75, -50.6, 485.5, 3],
+    "events": [
+      {
+        "when": {"en": "The name", "pt": "O nome"},
+        "en": "The council lists this sculpture as “Ao Autarca”: to those who hold local office.",
+        "pt": "O município chama a esta escultura “Ao Autarca”.",
+        "source": "Municipality|Município"
+      },
+      {
+        "when": {"en": "More in town", "pt": "Outras na vila"},
+        "en": "“Pensamentos”, by Paulo Neves, is a pyramid of marble cubes on the roundabout by the Centro Escolar. “Angústia”, by Ramón Conde, is a bent figure of schist in Rua Cidade de Lugo.",
+        "pt": "“Pensamentos”, de Paulo Neves, é uma pirâmide de cubos de mármore na rotunda do Centro Escolar. “Angústia”, de Ramón Conde, é uma figura curvada, de xisto, na Rua Cidade de Lugo.",
+        "source": "Municipality|Município"
+      }
+    ]
+  },
+  {
+    "id": "abade-de-priscos",
     "name": {"en": "Abbot of Priscos", "pt": "Abade de Priscos"},
     "line": {"en": "The priest who cooked for a king", "pt": "O padre que cozinhou para um rei"},
     "at": [-1719, -1436], "up": 3.2,
@@ -559,13 +860,14 @@
       },
       {
         "when": "1930",
-        "en": "He died on 24 September, aged 96, at Casa do Reguengo in the parish of São Paio de Vila Verde, and was buried in Turiz. An avenue of the parish is named after him.",
-        "pt": "Morreu a 24 de setembro, com 96 anos, na Casa do Reguengo, em São Paio de Vila Verde, e foi sepultado em Turiz. Uma avenida da freguesia tem o nome dele.",
-        "source": "Abbot of Priscos|Abade de Priscos; OpenStreetMap"
+        "en": "He died on 24 September, aged 96, at Casa do Reguengo in the parish of São Paio de Vila Verde, and was buried in Turiz. An avenue there is named after him, and another in Vila Verde, beside the parish church.",
+        "pt": "Morreu a 24 de setembro, com 96 anos, na Casa do Reguengo, em São Paio de Vila Verde, e foi sepultado em Turiz. Têm o nome dele uma avenida da freguesia e outra em Vila Verde, junto à igreja matriz.",
+        "source": "Abbot of Priscos|Abade de Priscos; OpenStreetMap; Postal service|CTT"
       }
     ]
   },
   {
+    "id": "vilaverdense",
     "name": {"en": "Vilaverdense FC", "pt": "Vilaverdense FC"},
     "line": {"en": "The football club", "pt": "O clube de futebol"},
     "at": [1106, -37], "up": 3.4,
@@ -594,6 +896,90 @@
         "en": "On this ground it knocked Farense, of the first league, out of the Portuguese Cup, 3–2.",
         "pt": "Neste campo, afastou da Taça de Portugal o Farense, da I Liga, por 3–2.",
         "source": "RTP 2023"
+      }
+    ]
+  },
+  {
+    "id": "casa-do-brinquedo",
+    "name": {"en": "House of Toys", "pt": "Casa do Brinquedo"},
+    "line": {"en": "Casa do Brinquedo e da Brincadeira", "pt": "Brinquedos de outras gerações"},
+    "at": [-14.6, 1007.6], "up": 4,
+    "view": [-24.3, 1003.5, 1.75, -12, 1009.5, 2.8],
+    "events": [
+      {
+        "when": {"en": "Inside", "pt": "Lá dentro"},
+        "en": "It keeps toys, memories and ways of playing of several generations, with exhibitions and workshops.",
+        "pt": "Chama-se Casa do Brinquedo e da Brincadeira. Guarda brinquedos, memórias e formas de brincar de várias gerações, com exposições e oficinas.",
+        "source": "Municipality 2026|Município 2026"
+      },
+      {
+        "when": {"en": "Who runs it", "pt": "Quem a gere"},
+        "en": "The association ADOL, Associação Domingos de Oliveira Lopes.",
+        "pt": "A ADOL, Associação Domingos de Oliveira Lopes.",
+        "source": "Municipality 2026|Município 2026"
+      }
+    ]
+  },
+  {
+    "id": "rio-homem",
+    "name": {"en": "River Homem", "pt": "Rio Homem"},
+    "line": {"en": "The brook that became a man", "pt": "O riacho que se fez homem"},
+    "at": [1782, -224], "up": 3.4,
+    "view": [1735, -268, 2.5, 1790, -203, 2],
+    "events": [
+      {
+        "when": {"en": "The legend", "pt": "A lenda"},
+        "en": "Joana drank from a brook, and it spoke to her. For love it became a river, and then a man. When her father took her away, a voice by the water went on asking whether the lady had passed. So the place was called Passô, and the river Homem, which means man.",
+        "pt": "Joana bebeu de um riacho, e ele falou-lhe. Por amor fez-se rio, e depois homem. O pai levou-a, e uma voz junto à água ficou a perguntar se a senhora ali passara. Por isso a terra se chama Passô e o rio se chama Homem.",
+        "source": "Municipality|Município"
+      },
+      {
+        "when": {"en": "Today", "pt": "Hoje"},
+        "en": "The river beach of Malheira is here.",
+        "pt": "Aqui fica a Praia Fluvial da Malheira.",
+        "source": "OpenStreetMap"
+      }
+    ]
+  },
+  {
+    "id": "castro-de-barbudo",
+    "name": {"en": "Castro de Barbudo", "pt": "Castro de Barbudo"},
+    "line": {"en": "The hill of the Moorish woman", "pt": "O monte da moura"},
+    "at": [-2467, 559], "up": 6,
+    "view": [-2466, 150, 120, -2467, 559, 8],
+    "events": [
+      {
+        "when": {"en": "The hill", "pt": "O monte"},
+        "en": "The council lists a hill fort here, on Monte do Castelo. Pottery of the Middle Ages was found too.",
+        "pt": "O município regista aqui um castro, no Monte do Castelo. Também se encontrou cerâmica medieval.",
+        "source": "Municipality|Município"
+      },
+      {
+        "when": {"en": "The legend", "pt": "A lenda"},
+        "en": "By night a Moorish woman came down from the castle to drink at a spring. A friar of Santo António followed her, and they fell asleep together. As a punishment he was turned into a lizard, and she into a rose bush that still gives shade to the Fonte do Sardão, the spring of the lizard.",
+        "pt": "De noite, uma moura descia do castelo para beber numa fonte. Um frade de Santo António seguiu-a, e adormeceram juntos. Por castigo, ele foi transformado em sardão e ela numa roseira, que ainda hoje dá sombra à Fonte do Sardão.",
+        "source": "Municipality|Município"
+      }
+    ]
+  },
+  {
+    "id": "santa-engracia",
+    "name": {"en": "Santa Engrácia", "pt": "Santa Engrácia"},
+    "line": {"en": "A chapel on a hill fort", "pt": "Uma capela sobre um castro"},
+    "at": [85, 1955], "up": 4.6,
+    "view": [74, 1945, 9, 89, 1958.5, 3],
+    "events": [
+      {
+        "when": {"en": "Long ago", "pt": "Há muito tempo"},
+        "en": "The council lists a hill fort here, the Castro de Santa Engrácia.",
+        "pt": "O município regista aqui um castro, o Castro de Santa Engrácia.",
+        "source": "Municipality|Município"
+      },
+      {
+        "when": {"en": "Look closer", "pt": "Veja de perto"},
+        "en": "A small chapel of granite, with a porch, stands at the top.",
+        "pt": "No alto está uma pequena capela de granito, com alpendre.",
+        "source": "Street pictures 2024|Imagens de rua de 2024"
       }
     ]
   }

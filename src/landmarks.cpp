@@ -395,6 +395,7 @@ void meshLandmark(const World& w, const Building& b, Mesh& m) {
         case LM_AVENUE_WHITE:
         case LM_AVENUE_ARCADE: meshAvenue(w, b, m, b.landmark - LM_AVENUE_WHITE); break;
         case LM_BANK: meshBank(w, b, m); break;
+        case LM_ARTISANS: meshArtisans(w, b, m); break;
         case LM_ALIVIO:
         case LM_ALIVIO_OLD: meshAlivio(w, b, m); break;
         case LM_BARBUDO: {

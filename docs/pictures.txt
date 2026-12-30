@@ -53,6 +53,10 @@ bend              342,94,1.7,262,10,74                           11
 farm              383,-74,1.8,162,8,66                           17
 terrace           538.5,-65.8,1.7,316,6,70                       10
 villas            541,-31,1.7,316,7,66                           10
+artisans          307.5,602.2,1.75,137,6,62                      15.5
+avenue3           342,645,1.8,212,4,66                           10
+toys              -24.3,1003.5,1.75,64,4,66                      16.5
+smart             252,-326,1.8,33,7,52                            12
 memorial          50.6,186.9,1.7,136,4,50                        17.2
 night             66,232,1.8,25,6,62                             21.7
 overview          -450,-900,260,28,-13,58                        17.5
@@ -68,3 +72,41 @@ choice-pt         page pt                                        0
 choice-en         page en                                        0
 start-pt          page pt                                        52
 start-en          page en                                        52
+
+# One for each place with a story, 1280 x 720, for the pages that tools/places.py writes. "place" is the view of its story.
+places/biblioteca                   place biblioteca                      11.3
+places/praca-do-municipio           -13,-112,20,9,-22,60                  9.7
+places/igreja-nova                  place igreja-nova                     18.3
+places/igreja-velha                 place igreja-velha                    16.6
+places/santuario-do-alivio          place santuario-do-alivio             15.5
+places/capela-de-santo-antonio      place capela-de-santo-antonio         16.8
+places/monumento-aos-mortos         place monumento-aos-mortos            9.4
+places/lencos-de-namorados          place lencos-de-namorados             9.5
+places/alianca-artesanal            place alianca-artesanal               17
+places/machado-vilela               place machado-vilela                  9.2
+places/praca-da-republica           place praca-da-republica              14.5
+places/praca-5-de-outubro           place praca-5-de-outubro              15.7
+places/chafariz                     place chafariz                        10.2
+places/nome-vila-verde              place nome-vila-verde                 12.1
+places/solar-de-granito             place solar-de-granito                18.5
+places/casa-do-conhecimento         101,338,1.7,20,6,66                   17.2
+places/campo-da-feira               place campo-da-feira                  11.6
+places/tribunal                     place tribunal                        10.7
+places/academia-de-musica           place academia-de-musica              15.8
+places/hospital                     place hospital                        10.9
+places/paco-de-alvim                318,-600,12,175,-14,62                10
+places/parla                        -47,49.5,1.5,200,-6,52                12.5
+places/capela-do-senhor-do-ribeiro  place capela-do-senhor-do-ribeiro     16.1
+places/tradicao-em-movimento        place tradicao-em-movimento           18.4
+places/adega-cultural               place adega-cultural                  12
+places/bombeiros                    place bombeiros                       12.4
+places/casa-gomes                   place casa-gomes                      15.6
+places/rua-de-fafias                place rua-de-fafias                   11.8
+places/conde-do-casal               place conde-do-casal                  13
+places/ao-autarca                   place ao-autarca                      12.1
+places/abade-de-priscos             place abade-de-priscos                16.7
+places/vilaverdense                 place vilaverdense                    12.2
+places/casa-do-brinquedo            place casa-do-brinquedo               16.4
+places/rio-homem                    place rio-homem                       15.1
+places/castro-de-barbudo            place castro-de-barbudo               13.2
+places/santa-engracia               place santa-engracia                  15.6

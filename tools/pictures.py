@@ -21,16 +21,18 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 LIST, FOLDER = ROOT / "docs/pictures.txt", ROOT / "docs/images"
 WIDE, HIGH, SAMPLES, TOGETHER = 1600, 900, "14", 6  # frames that go into one picture; pictures that one run of the program makes
+PLACES = "places/"  # the smaller ones, one for each story
+KIND = {"story": "s", "place": "p"}  # how the program tells a place with its card, or without, from a numbered view
 
 
 def pictures():
-    """name: (kind, place, hour or share, options); the kinds are view, story, page and cam"""
+    """name: (kind, place, hour or share, options); the kinds are view, story, place, page and cam"""
     out = {}
     for line in LIST.read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         name, *rest = line.split()
-        kind = rest.pop(0) if rest[0] in ("view", "story", "page") else "cam"
+        kind = rest.pop(0) if rest[0] in ("view", "story", "place", "page") else "cam"
         assert name not in out, f"{LIST.name} has {name} twice"
         out[name] = kind, rest[0], rest[1], tuple(rest[2:])
     return out
@@ -47,32 +49,38 @@ def made(name):
 
 def keep(picture, name):
     version = (ROOT / "VERSION").read_text().strip()
-    picture.convert("RGB").save(FOLDER / f"{name}.jpg", quality=88, optimize=True, progressive=True, comment=version.encode())
+    (FOLDER / f"{name}.jpg").parent.mkdir(exist_ok=True)
+    picture.convert("RGB").save(FOLDER / f"{name}.jpg", quality=82 if name.startswith(PLACES) else 88, optimize=True, progressive=True, comment=version.encode())
     print(name, flush=True)
 
 
 def from_program(program, names, known):
     kinds = {}
     for name in names:
-        kinds.setdefault(known[name][3], []).append(name)
+        kinds.setdefault((known[name][3], name.startswith(PLACES)), []).append(name)
     with tempfile.TemporaryDirectory() as folder:
-        for more, group in kinds.items():
+        for (more, small), group in kinds.items():
             options = [w for m in more for w in {"pt": ("--lang", "pt"), "en": ("--lang", "en"), "source": ("--source",)}.get(m, ())]
             if not more:
                 options.append("--no-ui")
             for k in range(0, len(group), TOGETHER):
                 part = group[k:k + TOGETHER]
-                command = [str(program), "--size", f"{WIDE}x{HIGH}", "--samples", SAMPLES, "--quality", "2", *options]
+                size = f"{WIDE * 4 // 5}x{HIGH * 4 // 5}" if small else f"{WIDE}x{HIGH}"
+                command = [str(program), "--size", size, "--samples", SAMPLES, "--quality", "2", *options]
                 for name in part:
                     kind, place, hour, _ = known[name]
-                    command += ["--batch", f"{folder}/{name}.png;{'s' if kind == 'story' else ''}{place};{hour}"]
+                    command += ["--batch", f"{folder}/{Path(name).name}.png;{KIND.get(kind, '')}{place};{hour}"]
                 subprocess.run(command, check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
                 for name in part:
-                    keep(Image.open(f"{folder}/{name}.png"), name)
+                    keep(Image.open(f"{folder}/{Path(name).name}.png"), name)
+
+
+# one fact is on the sheet, and it has come up in full
+FACT = "(f => f.length == 1 && getComputedStyle(f[0]).opacity == 1)(document.querySelectorAll('#facts article'))"
 
 
 def from_page(site, names, known):
-    """The opening screens: before a language is chosen, or when a share of the streets is sewn"""
+    """The opening screens in the language of the picture: the start page, or the moment when a share of the streets is sewn"""
     from playwright.sync_api import sync_playwright
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -90,9 +98,10 @@ def from_page(site, names, known):
             page.wait_for_function("document.documentElement.classList.contains('laid')")
             page.wait_for_timeout(1500)
             if share != "0":
-                page.click("#" + language)
+                page.click("#go")
                 page.wait_for_function(f"+document.getElementById('town').getAttribute('aria-valuenow') >= {int(share)}", polling=30)
                 page.wait_for_timeout(900)
+                page.wait_for_function(FACT, polling=30)
             keep(Image.open(io.BytesIO(page.screenshot())), name)
             page.close()
         browser.close()

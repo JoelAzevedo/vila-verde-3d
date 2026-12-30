@@ -1,10 +1,10 @@
 {
-  "buildings": 7547,
-  "outlines": 1456,
-  "fronts": 556,
+  "buildings": 7550,
+  "outlines": 1469,
+  "fronts": 599,
   "streets_km": 188.6,
-  "trees": 244396,
-  "trees_drawn": 2297,
+  "trees": 244535,
+  "trees_drawn": 2322,
   "map_points": 13661,
   "heights": 787
 }

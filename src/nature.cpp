@@ -984,6 +984,9 @@ void World::props() {
             Sign g0;
             const Building* b = nullptr;
             float best = 14;
+            bool none = false;  // street pictures show that it has no tables outside
+            for (auto& q : drawn) none |= q.kind == "nosign" && length(q.r[0] - n.p) < 4;
+            if (none) continue;
             for (auto& o : buildings)
                 if (length(o.c - n.p) < o.rad + 14 && !o.landmark) {
                     const float l = inside(o.fp, n.p) ? 0 : distToRing(o.fp, n.p);
@@ -1474,29 +1477,30 @@ void World::labelsPass() {
     auto lab = [&](const std::string& t, vec2 p, float lift, int kind, float prio) {
         if (!t.empty() && in(p)) labels.push_back({t, toWorld(p, ter.at(p) + lift), kind, prio});
     };
-    std::map<std::string, int> seen;
+    auto fresh = [&](const std::string& t, vec2 p) {  // two chapels may have the same name, but not one twice
+        return std::none_of(labels.begin(), labels.end(),
+                            [&](const Label& l) { return l.text == t && length(toMap(l.p) - p) < 400; });
+    };
+    for (auto& q : osm.places) lab(q.name, q.p, 13, 0, 7);
     for (auto& b : buildings)
         if (!b.name.empty() && (b.real || b.kind == BK::School || b.kind == BK::Public)) {
             std::string n = b.name;
             if (n == "Assorted goods shop") n = "Loja de variedades";
-            if (seen[n]++) continue;
             float h = b.landmark == LM_NEWCHURCH || b.landmark == LM_ALIVIO ? 39.f
                       : b.landmark                                          ? 15.f
                                                                             : b.levels * b.levelH + 5;
-            if (b.landmark == LM_LIBRARY) n = "Biblioteca Municipal Prof. Machado Vilela";
+            if (b.landmark == LM_LIBRARY) n = "Biblioteca Municipal Professor Machado Vilela";
             if (b.landmark == LM_NEWCHURCH) n = "Igreja Matriz de Vila Verde (São Paio)";
             if (b.landmark == LM_OLDCHURCH) n = "Igreja Velha de São Paio";
-            lab(n, b.c, h, 0, b.landmark == LM_LIBRARY ? 10.f : b.landmark ? 8.f : 5.f);
+            if (fresh(n, b.c)) lab(n, b.c, h, 0, b.landmark == LM_LIBRARY ? 10.f : b.landmark ? 8.f : 5.f);
         }
     for (auto& b : buildings)
         if (b.landmark == LM_OLDCHURCH && b.name.empty()) lab("Igreja Velha de São Paio", b.c, 15, 0, 8);
     for (auto& a : areas)
-        if (!a.name.empty() && !seen[a.name] &&
+        if (!a.name.empty() && fresh(a.name, a.c) &&
             (a.kind == AK::School || a.kind == AK::Civic || a.kind == AK::Pitch || a.kind == AK::Beach ||
-             a.kind == AK::Cemetery || a.kind == AK::Square || a.kind == AK::Stadium)) {
-            seen[a.name]++;
+             a.kind == AK::Cemetery || a.kind == AK::Square || a.kind == AK::Stadium))
             lab(a.name, a.c, 9, 0, 5.5f);
-        }
     for (auto& [id, n] : osm.nodes) {
         const std::string& s = n.tags.get("name");
         if (s.empty()) continue;
@@ -1504,11 +1508,10 @@ void World::labelsPass() {
         if (pl == "hamlet" || pl == "village" || pl == "locality" || pl == "neighbourhood") lab(s, n.p, 32, 1, 7);
         else if ((n.tags.has("shop") || n.tags.has("amenity") || n.tags.has("tourism") || n.tags.has("office")) &&
                  !n.tags.is("amenity", "charging_station") && !n.tags.is("amenity", "recycling") &&
-                 !n.tags.is("amenity", "place_of_worship") && !seen[s]) {
-            seen[s]++;
+                 !n.tags.is("amenity", "place_of_worship") && fresh(s, n.p))
             lab(s, n.p, 6, 2, 2);
-        }
     }
+    std::map<std::string, int> seen;
     for (auto& s : streams)
         if (!s.name.empty() && s.p.size() > 20 && seen[s.name]++ < 3) {
             vec2 p = s.p[s.p.size() / 2];
@@ -1520,16 +1523,17 @@ void World::labelsPass() {
     std::sort(o.begin(), o.end(), [&](size_t a, size_t b) { return roads[a].len > roads[b].len; });
     for (size_t k : o) {
         auto& r = roads[k];
-        if (r.name.empty() || !drivable(r.cls) || r.len < 26) continue;
+        if ((r.name.empty() && r.later.empty()) || r.cls > RC::Track || r.len < 26) continue;
         for (float s = std::min(r.len / 2, 90.f); s < r.len; s += 230) {
             vec2 d, p = roadPoint(r, s, &d);
-            if (!in(p, 6)) continue;
+            const std::string& name = r.nameAt(s);
+            if (name.empty() || !in(p, 6)) continue;
             bool far = true;
-            for (vec2 q : placed[r.name]) far &= length(q - p) > 170;
+            for (vec2 q : placed[name]) far &= length(q - p) > 170;
             if (!far) continue;
-            placed[r.name].push_back(p);
+            placed[name].push_back(p);
             if (d.x < 0) d = -d;
-            streetLabels.push_back({r.name, p, d, ter.at(p), r.cls <= RC::Secondary ? 4.2f : 3.1f});
+            streetLabels.push_back({name, p, d, ter.at(p), r.cls <= RC::Secondary ? 4.2f : 3.1f});
         }
     }
     std::sort(labels.begin(), labels.end(), [](const Label& a, const Label& b) { return a.prio > b.prio; });

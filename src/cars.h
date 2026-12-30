@@ -34,8 +34,9 @@ struct CarFacts {
     vec3 seat;        // the hips of whoever drives
     vec3 wheel;       // and the middle of the steering wheel
     float rim;        // its radius
+    vec3 knob;        // the end of the gear lever
 };
-constexpr float STEERING = 9;  // so much farther than the front wheels does it turn
+constexpr float STEERING = 7;  // so much farther than the front wheels does it turn
 const CarFacts& carFacts(CarType type);
 
 struct CarChoice {

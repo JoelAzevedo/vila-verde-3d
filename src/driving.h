@@ -1,5 +1,6 @@
 // A car of one's own. Gas, brake and wheel do what they do in a small car: it takes time to gather speed, turns in
-// wider bends the faster it goes, leans on its springs, rolls back on a hill and stops at walls, cars and people.
+// wider bends the faster it goes, leans on its springs, rolls back on a hill and stops at walls, cars and people. Whoever
+// drives turns the wheel by hand and changes gear, see hands.h.
 #pragma once
 #include "renderer.h"
 
@@ -30,12 +31,21 @@ public:
     CarPose pose;
     CarType type = Traffic::OWN;
     float tint = 8.5f / 16, who = .4f;  // colour; who sits at the wheel
+    Hands hands;
+    int gear = 1;       // -1: reverse
+    float revs = 850;   // of the engine, a minute
 
 private:
     static constexpr float MOST = 27, HURRY = 38, BACK = 6,
                            FIELD = 8;              // metres a second: usual, at most, back, on grass
     static constexpr float R = .34f, KERB = .24f;  // of the discs along its outline; the highest step it takes
-    float nodding = 0, swaying = 0;
+    float nodding = 0, swaying = 0, turning = 0;  // how fast these change, and the front wheels
+    float way = 0;                                // metres driven, for the small corrections at the wheel
+    int next = 1;                                 // the gear that comes now
+    bool clutch = false;                          // the engine does not pull
+    float column() const;                         // how far the steering wheel is turned to the right, radians
+    vec2 lever() const;                           // where the end of the gear lever is, ahead and to the right, metres
+    void change(const Wish& k, float dt);         // of gear
     void tick(const World& w, const Wish& k, float h, const Others& others);
     void stand(const World& w, float share);
     bool fits(const World& w, vec2 at, vec2 dir, const Others& others) const;
@@ -46,6 +56,7 @@ private:
 class Chase {
 public:
     bool inside = false;
+    bool sway = true;                  // the head gives way to the pulls of the car
     float reach = 1;                   // how far behind it, times the usual distance
     void begin(const Driving& c);      // at rest behind it
     void change();                     // from outside to inside and back
@@ -57,6 +68,8 @@ private:
     float yaw = 0, high = 0, back = 6, hill = 0;  // smoothed: heading, height, distance, slope
     float lift = 0;                               // it looks down from higher up where something stands behind the car
     float aside = 0, above = 0, idle = 9;         // what the mouse has added, and for how long it has been at rest
+    float was = 0, pull = 0, into = 0, roll = 0;  // speed before, how it gathers speed, looking into a bend, leaning
+    vec2 head;                                    // of whoever drives: ahead and to the right of its place, metres
 };
 
 }  // namespace vv

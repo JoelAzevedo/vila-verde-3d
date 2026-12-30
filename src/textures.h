@@ -28,5 +28,7 @@ void makeLeaf(int layer, int size, std::vector<uint8_t>& rgba);
 void makeLeafFaces(int layer, int size, std::vector<uint8_t>& rgba);
 // Somebody in the streets: colour, and what each spot is made of; below, which way it faces.
 void makePerson(int layer, int size, std::vector<uint8_t>& rgba, int size2, std::vector<uint8_t>& xy);
+// The same for the arms of whoever drives, `width` x twice that.
+void makeDriver(int width, std::vector<uint8_t>& rgba, bool relief, std::vector<uint8_t>& xy);
 void makeNoise(int size, std::vector<uint8_t>& rgba);  // tiling: smooth fbm, second fbm, white noise, cells
 }  // namespace vv

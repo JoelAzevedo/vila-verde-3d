@@ -227,6 +227,7 @@ struct Part {
     float from = 0;
     Look wall;                         // of the step at its border
     bool walls = false, open = false;  // open: nothing but the step
+    Paths64 whole;                     // its area before it was cut to what the view owns
     bool hubbed = false;               // sinks towards this point instead of straight in
     vec3 hub;
     vec3 sunk(const Spot& s, float by) const { return hubbed ? s.p + normalize(hub - s.p) * by : s.p - s.n * by; }
@@ -462,6 +463,7 @@ public:
         if (wall) {
             p.wall = *wall;
             p.walls = true;
+            p.whole = a;
         }
         p.hubbed = hub != nullptr;
         if (hub) p.hub = *hub;
@@ -470,6 +472,7 @@ public:
         p.area = minus(a, c.core);
         p.in += under();
         p.walls = false;
+        p.whole.clear();
         c.parts.push_back(p);
     }
     float under() const { return lod == 0 ? .0018f : lod == 1 ? .006f : .012f; }
@@ -897,10 +900,10 @@ private:
     void walls(const Chart& c, const Part& p, float sz, F& spot) {
         const bool odd = c.view == TOP || c.view == FRONT;
         Mesh& m = p.wall.clear ? out.glass : out.body;
-        auto within = [&](double x, double y) {
+        auto within = [](const Paths64& area, double x, double y) {
             int in = 0;
             const Point64 q(std::llround(x), std::llround(y));
-            for (const Path64& d : c.domain)
+            for (const Path64& d : area)
                 if (Clipper2Lib::PointInPolygon(q, d) == Clipper2Lib::PointInPolygonResult::IsInside)
                     in += Clipper2Lib::IsPositive(d) ? 1 : -1;
             return in > 0;
@@ -911,10 +914,11 @@ private:
                 const Point64 a = q[i], b = q[(i + 1) % q.size()];
                 const double dx = double(b.x - a.x), dy = double(b.y - a.y), l = std::hypot(dx, dy);
                 if (l < 1) continue;
-                // the outside of an outline lies to its right; where that is no longer part of this view, no step is
-                // due
-                const double ox = dy / l, oy = -dx / l, r = .0012 * UNIT;
-                if (!within(double(a.x + b.x) / 2 + ox * r, double(a.y + b.y) / 2 + oy * r)) continue;
+                // the outside of an outline lies to its right; where that is no longer part of this view, or where the
+                // same part goes on in the next view, no step is due
+                const double r = .0012 * UNIT, ox = double(a.x + b.x) / 2 + dy / l * r,
+                             oy = double(a.y + b.y) / 2 - dx / l * r;
+                if (!within(c.domain, ox, oy) || (within(p.whole, ox, oy) && !within(c.core, ox, oy))) continue;
                 const int n = std::max(1, int(std::ceil(l / most)));
                 uint32_t before[2] = {0, 0};
                 for (int k = 0; k <= n; k++) {

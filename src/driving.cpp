@@ -6,8 +6,8 @@ std::vector<vec2> Driving::discs() const {
     const CarFacts& f = carFacts(type);
     const float a = f.length / 2 - R, s = f.width / 2 - R;
     std::vector<vec2> o;
-    for (float x : {1.f, .5f, 0.f, -.5f, -1.f})
-        for (float y : {-1.f, 1.f}) o.push_back({a * x, s * y});
+    for (int k = -3; k <= 3; k++)  // close enough that no post slips in between
+        for (float y : {-1.f, 1.f}) o.push_back({a * float(k) / 3, s * y});
     o.push_back({a, 0});
     o.push_back({-a, 0});
     return o;
@@ -57,7 +57,11 @@ bool Driving::start(const World& w, vec2 near, float yaw, const Others& others) 
         if (!fits(w, s.p, s.d, others)) continue;
         p = s.p, d = s.d;
         pose = {};
-        v = nodding = swaying = 0;
+        v = nodding = swaying = turning = way = 0;
+        gear = next = 1;
+        revs = 850;
+        clutch = false;
+        hands.begin();
         stand(w, 1);
         return on = true;
     }
@@ -73,9 +77,54 @@ vec3 Driving::place(vec3 q) const {
 Traffic::Guest Driving::guest(bool left, bool own) const {
     CarPose o = pose;
     o.driven = !left;
+    o.exact = true;
+    o.wheel = column() / STEERING;
     if (left) o.brakes = o.back = false;
-    return {on, left, own, type,       p,
-            d,  v,    who, pose.wheel, carInst(toWorld(p, z + .012f), std::atan2(d.y, d.x), tint, lean, o)};
+    Traffic::Guest g;
+    g.on = on, g.empty = left, g.own = own;
+    g.type = type;
+    g.p = p, g.d = d;
+    g.v = v, g.who = who, g.wheel = o.wheel;
+    g.look = carInst(toWorld(p, z + .012f), std::atan2(d.y, d.x), tint, lean, o);
+    g.pose = o;
+    g.hold[0] = hands.hold[0], g.hold[1] = hands.hold[1];
+    g.lever = lever();
+    g.revs = revs;
+    return g;
+}
+
+// Nobody holds a wheel quite still: on a straight street it goes a little to and fro.
+float Driving::column() const {
+    const float s = std::sin(way * .31f) + .7f * std::sin(way * .173f + 1.7f) + .4f * std::sin(way * .53f + .6f);
+    return pose.wheel * STEERING + .009f * s * std::min(1.f, std::fabs(v) / 8);
+}
+static vec2 placeOf(int gear) {  // on the pattern on the lever: 1 3 5 ahead, 2 4 R behind
+    const int row = gear < 0 ? 2 : (gear - 1) / 2;
+    return {gear > 0 && gear % 2 ? .033f : -.033f, .026f * float(row - 1)};
+}
+vec2 Driving::lever() const {
+    const vec2 a = placeOf(gear), b = placeOf(next);
+    const float t = hands.lever();
+    return {a.x * (1 - smoothst(0, .4f, t)) + b.x * smoothst(.6f, 1, t), lerp(a.y, b.y, smoothst(.3f, .7f, t))};
+}
+void Driving::change(const Wish& k, float dt) {
+    static constexpr float PER[6] = {150, 122, 66, 44, 33, 26};  // turns a minute for every km/h; the first: in reverse
+    const float kmh = std::fabs(v) * 3.6f;
+    auto turns = [&](int g) { return kmh * PER[std::max(g, 0)]; };
+    if (!hands.busy()) {
+        gear = next;
+        int want = gear;
+        if (k.gas < -.02f ? v < .2f : k.gas < .02f && v < -.1f) want = -1;
+        else if (gear < 0) want = k.gas > .02f ? 1 : gear;  // also while it still rolls back down a hill
+        else {
+            if (gear < 5 && turns(gear) > (k.hurry ? 4300.f : 3150.f)) want = gear + 1;
+            while (want > 1 && turns(want) < 1150) want--;  // several at once when it has slowed down
+        }
+        if (want != gear && hands.change()) next = want;
+    }
+    clutch = hands.busy() && hands.lever() > 0 && hands.lever() < 1;
+    const float to = std::max(std::fabs(k.gas) > .02f && kmh < 6 ? 1250.f : 850.f, turns(hands.lever() > .5f ? next : gear));
+    revs += (std::min(to, 5600.f) - revs) * (1 - std::exp(-dt * 9));
 }
 
 // The ground under the four wheels, of which tyres and springs take in `share` at a time.
@@ -94,6 +143,9 @@ void Driving::stand(const World& w, float share) {
 void Driving::step(const World& w, const Wish& k, float dt, const Others& others) {
     const int n = std::max(1, int(std::ceil(dt * 90)));
     for (int i = 0; i < n; i++) tick(w, k, dt / float(n), others);
+    way = std::fmod(way + std::fabs(v) * dt, 6283.f);
+    hands.step(column(), dt);
+    change(k, dt);
 }
 
 void Driving::tick(const World& w, const Wish& k, float h, const Others& others) {
@@ -105,7 +157,8 @@ void Driving::tick(const World& w, const Wish& k, float h, const Others& others)
     float pull = 0;
     if (gas > 0 && v > -.3f)
         pull = gas * (k.hurry ? 6.4f : 4.8f) * std::max(0.f, 1 - v / most) * (v < 6 ? 1.f : .42f + 3.48f / v);
-    else if (gas < 0 && v < .3f) pull = gas * 3.f * std::max(0.f, 1 + v / BACK);
+    else if (gas < 0 && v < .3f) pull = gas * 4.4f * std::max(0.f, 1 + v / BACK);
+    if (clutch && std::fabs(v) > 1.5f) pull *= .35f;  // from rest it goes at once
     v += (pull - 9.81f * climb() * .55f) * h;
     // brakes, air and tyres hold it back, and whoever takes the foot off the gas does so gently
     float hold = .25f + .0006f * v * v + (street ? 0.f : .9f) + (k.hand ? 6.5f : 0.f);
@@ -117,11 +170,14 @@ void Driving::tick(const World& w, const Wish& k, float h, const Others& others)
     pose.brakes = k.hand || (gas < -.02f && v > .3f) || (gas > .02f && v < -.3f);
     pose.back = v < -.05f;
 
-    // The wheel is quick in a car park and calm on the open road, where a sharp bend would turn the car over.
-    const float now = std::fabs(v), limit = std::min(.6f, std::atan(L * 6.4f / std::max(now * now, 1.f))),
+    // In a car park the wheel turns as fast as hands can turn it. The faster the car goes the less it takes, or the car
+    // would turn over, and the pull to the side builds up gently. The wheel itself has some weight, too.
+    const float fast = std::max(v * v, 1.f), limit = std::min(.6f, std::atan(L * (k.hurry ? 6.4f : 5.6f) / fast)),
                 want = clampv(k.wheel, -1.f, 1.f) * limit,
-                quick = lerp(2.4f, .62f, smoothst(1, 20, now)) * (std::fabs(want) < std::fabs(pose.wheel) ? 1.6f : 1.f);
-    pose.wheel += clampv(want - pose.wheel, -quick * h, quick * h);
+                quick = std::min(8.f / STEERING, 21 * L / fast) * (std::fabs(want) < std::fabs(pose.wheel) ? 1.3f : 1.f),
+                to = clampv((want - pose.wheel) * 12, -quick, quick);
+    turning += clampv(to - turning, -quick * h * 11, quick * h * 11);
+    pose.wheel = clampv(pose.wheel + turning * h, -.6f, .6f);
     const float a = v / L * std::tan(pose.wheel) * h;  // the rear axle follows the front one
     vec2 u(d.x * std::cos(a) + d.y * std::sin(a), d.y * std::cos(a) - d.x * std::sin(a));
     vec2 q = p + d * (f.rear + v * h) - u * f.rear;
@@ -138,7 +194,9 @@ void Driving::tick(const World& w, const Wish& k, float h, const Others& others)
             vec2 r = at;
             vec2 off =
                 w.solid.lines(at).clear(r, R, floor + KERB) ? r - at : normalize(old - at + vec2(1e-5f, 0)) * .04f;
-            if (foot > floor + KERB + .12f || foot < floor - .7f)  // steps, or the edge of a terrace
+            // Steps, or the edge of a terrace. A car that hangs over one already may go on wherever that makes it no worse.
+            const float step = foot - w.footAt(old), slope = .3f * length(at - old) + 1e-4f;
+            if ((foot > floor + KERB + .12f && step > slope) || (foot < floor - .7f && -step > slope))
                 off += normalize(old - at + (q - at) * .05f) * .03f;
             if (others) off += others(at, R) - at;
             const float deep = length(off);
@@ -170,6 +228,10 @@ void Driving::tick(const World& w, const Wish& k, float h, const Others& others)
 static float wrapped(float a) { return a - 2 * PI * std::round(a / (2 * PI)); }
 
 void Chase::begin(const Driving& c) {
+    was = c.v;
+    pull = into = 0;
+    roll = 0;
+    head = {};
     yaw = c.yaw();
     hill = c.climb();
     high = c.z;
@@ -194,17 +256,28 @@ Camera Chase::step(const World& w, const Driving& c, float dt, const std::functi
     auto near = [&](float rate) { return 1 - std::exp(-dt * rate); };
     // after a while the view goes back to where the car goes
     if ((idle += dt) > 1.4f && speed > 1.5f) aside -= aside * near(1.7f), above -= above * near(1.7f);
-    yaw = wrapped(yaw + wrapped(c.yaw() - yaw) * near(inside ? 14 : 2.6f + .16f * speed));
-    hill += (c.climb() - hill) * near(inside ? 12 : 4);
+    yaw = wrapped(yaw + wrapped(c.yaw() - yaw) * near(inside ? 15 : 2.6f + .16f * speed));
+    hill += (c.climb() - hill) * near(inside ? 10 : 4);
     high += (c.z - high) * near(inside ? 24 : 9);
     if (std::fabs(high - c.z) > 1.2f) high = c.z;
     Camera o;
     if (inside) {
-        const vec3 s = carFacts(c.type).seat;
-        o.eye = c.place({s.x + .1f, s.y + .62f, s.z});
+        // The eyes sit still in the car, but whoever drives looks a little into a bend, and the head gives way when the
+        // car brakes, gathers speed or pulls to the side.
+        const CarFacts& f = carFacts(c.type);
+        const vec3 s = f.seat;
+        const float bend = c.v * std::tan(c.pose.wheel) / (f.front - f.rear), side = sway ? c.v * bend : 0;  // radians a second; m/s2
+        if (dt > 0) pull += (clampv((c.v - was) / dt, -9.f, 6.f) - pull) * near(9);
+        was = c.v;
+        head += (vec2(clampv(sway ? -pull * .0045f : 0.f, -.025f, .035f), clampv(-side * .005f, -.03f, .03f)) - head) * near(7);
+        into += (clampv(bend * .28f, -.17f, .17f) - into) * near(4.5f);
+        const float tilt = std::atan(dot(c.lean, perpR(c.d))) * .8f - side * .0035f;
+        roll += (-tilt - roll) * near(9);
+        o.eye = c.place({s.x + .1f + head.x, s.y + .645f - std::fabs(head.x) * .3f, s.z + head.y});
         o.eye.y += high - c.z;
-        o.yaw = yaw + aside;
-        o.pitch = clampv(std::atan(hill) - c.pose.nod - .035f + above, -1.2f, 1.2f);
+        o.yaw = yaw + aside + into;
+        o.pitch = clampv(std::atan(hill) - c.pose.nod * .6f - .1f + above, -1.2f, 1.2f);
+        o.roll = roll;
         o.fov = 72;
         return o;
     }

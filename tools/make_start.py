@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Designs the needlework of the start screen and writes data/start.txt: every stitch of the handkerchiefs, in the order of sewing.
+"""Designs the needlework of the start screen and writes data/start.txt: every stitch of it, in the order of sewing.
 
     pip install numpy scipy opencv-python-headless scikit-image shapely pillow fonttools brotli
     npm pack @fontsource/playwrite-pt && tar xzf fontsource-playwrite-pt-*.tgz
     python3 tools/make_start.py package/files/playwrite-pt-latin-200-normal.woff2
 
-The large handkerchief is a map: the streets within about 900 m of the library, from data/vila_verde.osm, sewn as stems with leaves.
-A heart marks the library, a flower most of the places of data/stories.json. On the two small ones a bird carries a letter for each
-language. They follow the lovers' handkerchiefs of Vila Verde, but the drawings and the verse were made for this model. The words are
-in the handwriting that Portuguese schools teach, Playwrite Portugal by TypeTogether: each stroke is followed along its middle.
+The handkerchief has a map: the streets round the library, 2 km wide and 1.1 km high, from data/vila_verde.osm, sewn as stems with
+leaves. A heart marks the library, a flower most of the places of data/stories.json, and below the map stands a verse. Two doves carry
+letters; they are sewn on the table cloth itself, like the name of the town, beside which "3D" stands on a small label. All of it
+follows the lovers' handkerchiefs of Vila Verde, but the drawings and the verse were made for this model. The words are in the
+handwriting that Portuguese schools teach, Playwrite Portugal by TypeTogether: each stroke is followed along its middle.
 
 The page (web/index.html) and the program (src/needle.cpp) lay the same threads themselves, for screens of any size.
 
@@ -43,6 +44,7 @@ LON, LAT, KX, KY = -8.43605065, 41.6492528, 83300.4, 111070.6  # the library, an
 RED, DARKRED, ORANGE, GOLD, YELLOW, PINK, ROSE = (214, 30, 44), (158, 18, 38), (240, 98, 32), (246, 160, 28), (250, 200, 44), (232, 78, 140), (246, 156, 186)
 SKY, BLUE, LIME, GREEN, OLIVE, DARKGREEN, TEAL = (46, 176, 226), (30, 106, 196), (146, 196, 60), (66, 160, 58), (112, 170, 52), (22, 108, 66), (20, 140, 140)
 PURPLE, PLUM, VIOLET, WHITE, BLACK = (146, 44, 132), (116, 40, 130), (168, 62, 150), (252, 250, 244), (30, 28, 34)
+INDIGO, MIST, LAGOON, BLUSH = (62, 92, 132), (112, 156, 172), (66, 128, 122), (206, 96, 126)  # threads that have seen the sun: for the doves
 FLOSS, TWIST, YARN = 0, 1, 2
 UP = -math.pi / 2
 
@@ -143,6 +145,13 @@ class Piece:
                 self.stitch(a, b, w, colour, TWIST)
             i += int(long + 0.5 + w * 0.2)
 
+    def run(self, line, colour, w=2.6, long=10.0, gap=7.0):
+        """Running stitch: up and down through the cloth."""
+        p, i = resample(line, 1.0), gap / 2
+        while i + long * 0.7 < len(p):
+            self.stitch(p[int(i)], p[min(len(p) - 1, int(i + long))], w, colour, TWIST)
+            i += long + gap
+
     # ---- areas
     def satin(self, area, turn, colour, w=2.4):
         """Satin stitch: long threads side by side, from edge to edge."""
@@ -226,14 +235,6 @@ class Piece:
             a = UP + 2 * math.pi * i / 5
             self.satin(Point(x + math.cos(a) * r * 0.56, y + math.sin(a) * r * 0.56).buffer(r * 0.4), a, colour, w)
         self.knot(x, y, r * 0.27, middle, w)
-
-    def curl(self, x, y, turn, r, colour, w=2.4, side=1):
-        line = []
-        for t in np.linspace(0, 1, 60):
-            a, q = t * 1.35 * 2 * math.pi, r * (1 - t) ** 0.75
-            u, v = q * math.sin(a), (r - q * math.cos(a)) * side
-            line.append((x + u * math.cos(turn) - v * math.sin(turn), y + u * math.sin(turn) + v * math.cos(turn)))
-        self.stem(line, colour, w)
 
     def small_heart(self, x, y, h, colour, rim, tilt=0.0):
         line = heart_line(x, y, h, tilt)
@@ -349,7 +350,7 @@ class Piece:
         self.satin(line([letter(u, v) for u, v in heart_line(0, 3, 27)]), way(0, 1), RED, 2.1 * fine)
         self.stem(line([(170, -13), letter(-39, -23)]), rim, 2.4 * k)
 
-    # ---- edge, hem, words
+    # ---- edge, words
     def edge(self, colour, step=25.0, r=13.5):
         """An edge of crochet, held by blanket stitches."""
         w, h, any_ = self.wide / 2, self.high / 2, self.random.uniform
@@ -370,21 +371,6 @@ class Piece:
                 for a, b in zip(tips, tips[1:]):
                     self.stitch(a, b, 4.2, colour, YARN)
             self.stem([(ax, ay), (bx, by)], colour, 4.6, thread=YARN)
-
-    def hem(self, colour, inset, high=5.5, step=17.0, w=2.7):
-        """Lines of zigzag that cross at the corners."""
-        a, b, g = self.wide / 2, self.high / 2, 6
-
-        def zigzag(p, q):
-            long = math.dist(p, q)
-            n, ux, uy = max(2, round(long / step * 2)), (q[0] - p[0]) / long, (q[1] - p[1]) / long
-            line = [(p[0] + ux * long * i / n - uy * high * (i % 2 * 2 - 1), p[1] + uy * long * i / n + ux * high * (i % 2 * 2 - 1)) for i in range(n + 1)]
-            for u, v in zip(line, line[1:]):
-                self.stitch(u, v, w, colour, TWIST)
-
-        for s in (-1, 1):
-            zigzag((g - a, s * (b - inset)), (a - g, s * (b - inset)))
-            zigzag((s * (a - inset), g - b), (s * (a - inset), b - g))
 
     def words(self, words, x, y, size, w):
         """words: (word, colour); x, y: the middle of the line they stand on"""
@@ -540,8 +526,8 @@ def streets(reach=1000):
 def town(piece):
     """The map in the middle of the large handkerchief."""
     lines, ends, water = streets()
-    k, cy, any_ = 0.545, -14, random.Random(5)  # dots to a metre, and where the library lies
-    region = box(-496, -494, 496, 384).buffer(-26).buffer(26)
+    k, cy, any_ = 0.5, -212, random.Random(5)  # dots to a metre, and where the library lies
+    region = box(-496, -494, 496, 62).buffer(-26).buffer(26)
     heart = heart_line(0, cy, 104)
     free = region.difference(Polygon(heart).buffer(5))
     busy = np.zeros((piece.high + 8, piece.wide + 8), "u1")
@@ -639,7 +625,7 @@ def town(piece):
     for p, a, d in tips:
         if any(math.dist(p, q) < 30 for q in flowers):
             continue
-        pair, kind = pairs[n % len(pairs)], n % 7
+        pair, kind = pairs[n % len(pairs)], n % 12
         n += 1
         piece.time = d + 20
 
@@ -666,18 +652,15 @@ def town(piece):
             piece.leaf(*p, a - 0.55, 26, 11, GREEN, LIME, 2.0)
             take(ahead(15), 15)
 
-    # in the open fields: grapes, a key, hearts, a bird
-    for p, r, sew in (((-186, -398), 96, lambda: piece.grapes(-186, -398, 1.24)), ((-282, 92), 44, lambda: piece.key(-282, 92, 0.95, BLUE, -0.35)),
-                      ((-196, -250), 26, lambda: piece.small_heart(-196, -250, 34, RED, DARKRED, -0.3)),
-                      ((-166, -272), 20, lambda: piece.small_heart(-166, -272, 24, PINK, RED, 0.35)),
-                      ((-418, -186), 86, lambda: piece.bird(-418, -186, 0.36, 1, SEA, -0.12)),
-                      ((-263, 326), 26, lambda: piece.small_heart(-263, 326, 30, ORANGE, RED, 0.2)),
-                      ((140, 56), 26, lambda: piece.small_heart(140, 56, 28, RED, DARKRED, -0.2))):
+    # in the open fields: grapes, a key, hearts
+    for p, r, sew in (((-245, -106), 58, lambda: piece.grapes(-245, -106, 0.74)), ((76, -14), 40, lambda: piece.key(76, -14, 0.82, BLUE, -0.35)),
+                      ((-168, -428), 26, lambda: piece.small_heart(-168, -428, 34, RED, DARKRED, -0.3)),
+                      ((-138, -450), 20, lambda: piece.small_heart(-138, -450, 24, PINK, RED, 0.35))):
         piece.time = away(p) * 1.2
         sew()
         take(p, r)
 
-    # leaves, berries and curls along the streets, where there is room
+    # leaves along the streets, where there is room
     for kind, dots, when in sorted((s for s in sewn if s[0] < 2), key=lambda s: s[0]):
         p = resample(dots, 1)
         i, side = any_.randint(8, 18), 1
@@ -689,22 +672,12 @@ def town(piece):
                 if not room((p[i][0] + math.cos(t) * (long * 0.62 + 3), p[i][1] + math.sin(t) * (long * 0.62 + 3)), long * 0.42):
                     continue
                 piece.time = when[int(np.argmin([math.dist(p[i], q) for q in dots]))] + 24
-                what, beside = any_.random(), a + s * math.pi / 2
-                if what < 0.09 and room((p[i][0] + math.cos(beside) * 16, p[i][1] + math.sin(beside) * 16), 13):
-                    piece.curl(*p[i], a, 11, any_.choice((PINK, SKY, ORANGE, GOLD, BLUE)), 2.2, s)
-                    take((p[i][0] + math.cos(beside) * 12, p[i][1] + math.sin(beside) * 12), 14)
-                elif what < 0.17:
-                    berry = p[i][0] + math.cos(t) * 15, p[i][1] + math.sin(t) * 15
-                    piece.stem([p[i], berry], LIME, 2.0)
-                    piece.knot(*berry, 4.6, any_.choice((RED, PINK, BLUE, GOLD, ORANGE, PURPLE)))
-                    take(berry, 8)
-                else:
-                    pair = (LIME, GREEN) if any_.random() < 0.55 else (GREEN, DARKGREEN)
-                    piece.leaf(p[i][0] + math.cos(t) * 2.5, p[i][1] + math.sin(t) * 2.5, t, long, long * 0.44, *pair, 1.9)
-                    cv2.line(busy, dot(p[i]), dot((p[i][0] + math.cos(t) * long, p[i][1] + math.sin(t) * long)), 255, int(long * 0.42))
+                pair = (LIME, GREEN) if any_.random() < 0.55 else (GREEN, DARKGREEN)
+                piece.leaf(p[i][0] + math.cos(t) * 2.5, p[i][1] + math.sin(t) * 2.5, t, long, long * 0.44, *pair, 1.9)
+                cv2.line(busy, dot(p[i]), dot((p[i][0] + math.cos(t) * long, p[i][1] + math.sin(t) * long)), 255, int(long * 0.42))
                 side, hit = -s, True
                 break
-            i += (30 if kind == 0 else 25) + any_.randint(-4, 8) if hit else 7
+            i += (46 if kind == 0 else 40) + any_.randint(-6, 12) if hit else 9
 
     # the heart: the library, where all streets begin
     piece.time = -1
@@ -732,41 +705,46 @@ def needle(piece):
 
 
 # -------------------------------------------------------------------------------------------------------------- all pieces
-FIRE = (SKY, ORANGE, GOLD, RED, SKY, ORANGE, YELLOW, GOLD)
-SEA = (BLUE, TEAL, SKY, PINK, YELLOW, BLUE, SKY, ORANGE)
+# In many colours, as on the old handkerchiefs: words that belong together have the same one
+VERSE = ((("Em ruas", RED), ("de linha", GREEN), ("e cor", BLUE)), (("bordei", ORANGE), ("a vila inteirinha", PURPLE)),
+         (("leva-a", GREEN), ("no peito", BLUE), ("meu bem", RED)), (("que é tão tua", PURPLE), ("como é minha", GREEN)))
+FIRE = (MIST, ORANGE, GOLD, RED, MIST, ORANGE, YELLOW, GOLD)
+SEA = (INDIGO, LAGOON, MIST, BLUSH, YELLOW, INDIGO, MIST, ORANGE)
 
 
-def rainbow(text, start):
-    colours = (RED, ORANGE, GOLD, GREEN, SKY, BLUE, PURPLE, PINK)
-    return [(word, colours[(i * 3 + start) % 8]) for i, word in enumerate(text.split())]
-
-
-def card(portuguese):
-    p, s = Piece(560, 600, 22 + portuguese), 1 if portuguese else -1
-    p.edge(RED if portuguese else BLUE, 24, 12.5)
-    p.hem(ORANGE if portuguese else SKY, 38, 4.6, 15, 2.4)
-    p.bird(-20 * s, -6, 1.02, s, FIRE if portuguese else SEA, -0.05)
-    p.words([("Português", RED)] if portuguese else [("English", BLUE)], 0, 222 if portuguese else 214, 74, 6.4)
-    first, second = ((PINK, YELLOW, RED), (GOLD, RED, BLUE)) if portuguese else ((YELLOW, RED, PINK), (ORANGE, YELLOW, SKY))
-    p.sprig(-214 * s, -172, -0.25 if portuguese else math.pi + 0.25, 1.0, *first, s)
-    p.sprig(212 * s, -120, math.pi + 0.75 if portuguese else -0.75, 0.92, *second, -s)
-    p.small_heart(150 * s, 82, 26, RED if portuguese else PINK, DARKRED if portuguese else RED, 0.25 * s)
+def dove(left):
+    """One on each side, sewn on the table cloth itself; the piece is as large as the bird with its letter."""
+    p, s = Piece(0, 0, 22 + left), 1 if left else -1
+    p.bird(0, 0, 1.0, s, FIRE if left else SEA, -0.05)
+    xs, ys = [v for q in p.stitches for v in (q[0], q[2])], [v for q in p.stitches for v in (q[1], q[3])]
+    x, y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    p.stitches = [(q[0] - x, q[1] - y, q[2] - x, q[3] - y, *q[4:]) for q in p.stitches]
+    p.wide, p.high = (round((max(v) - min(v)) / 2 + 9) * 2 for v in (xs, ys))
     return p
 
 
 def sheet(wide, high):
     """for the facts while the model loads"""
     p = Piece(wide, high, 31)
-    p.edge(RED, 24, 12.5)
-    p.hem(ORANGE, 38, 4.6, 15, 2.4)
+    p.edge(RED, 24, 11)
     p.sprig(wide / 2 - 75, high / 2 - 64, math.pi + 0.12, 0.95, SKY, RED, GOLD, -1)  # the last line of a fact is short
     p.sprig(wide / 2 - 70, 76 - high / 2, math.pi - 0.12, 1.0 if wide > 800 else 0.84, GOLD, RED, PINK)
     return p
 
 
 def name(words):
-    p = Piece(700, 200, 41)
-    p.words([(w, DARKRED) for w in words], 0, 40, 104, 8.6)
+    p = Piece(round((sum(strokes(word, 104)[1] for word in words) + 104 * 0.42 * (len(words) - 1)) / 2 + 10) * 2, 136, 41)
+    p.words([(w, DARKRED) for w in words], 0, 57, 104, 8.6)
+    return p
+
+
+def label(word):
+    """a piece of linen with a seam round it, beside the name"""
+    size = 66
+    p = Piece(round(strokes(word, size)[1] / 2 + 29) * 2, 128, 61)
+    x, y = p.wide / 2 - 10, p.high / 2 - 10
+    p.run([(-x, -y), (x, -y), (x, y), (-x, y), (-x, -y)], DARKRED)
+    p.words([(word, DARKRED)], 0, 37, size, 6.4)
     return p
 
 
@@ -780,14 +758,12 @@ def loading(words):
 
 def main():
     large = Piece(1130, 1130, 21)
-    large.edge(RED)
-    large.hem(GOLD, 50)
-    large.words(rainbow("Em ruas de linha e cor bordei a vila inteirinha;", 0), 0, 440, 29, 2.7)
-    large.words(rainbow("guarda-a contigo, meu bem, que é tão tua como é minha.", 2), 0, 486, 29, 2.7)
+    large.edge(RED, 25, 11)
+    for i, line in enumerate(VERSE):
+        large.words([(word, colour) for part, colour in line for word in part.split()], 0, 172 + 95 * i, 63, 5.1)
     map_ = Piece(1130, 1130, 11)
     pencil = town(map_)
-    pieces = [large, map_, card(1), card(0), sheet(640, 660), sheet(1130, 830), name(["Vila", "Verde"]), name(["3D", "render"]),
-              loading(["A", "carregar"]), loading(["Loading"])]
+    pieces = [large, map_, dove(1), dove(0), sheet(640, 660), sheet(1130, 830), name(["Vila", "Verde"]), loading(["A", "carregar"]), loading(["Loading"]), label("3D")]
 
     out = bytearray()
 

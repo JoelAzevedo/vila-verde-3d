@@ -1,6 +1,6 @@
 #include "people.h"
 
-#include "osm.h"
+#include "reader.h"
 
 namespace vv {
 
@@ -32,43 +32,6 @@ quat turnTo(vec3 x, vec3 y) {
     q[k] = (m[i][k] + m[k][i]) / s;
     return {q[0], q[1], q[2], (m[k][j] - m[j][k]) / s};
 }
-
-namespace {
-struct Reader {
-    const std::string& s;
-    size_t at = 0;
-    bool ok = true;
-    template <class T>
-    T one() {
-        T v{};
-        some(&v, sizeof v);
-        return v;
-    }
-    void some(void* to, size_t n) {
-        if (at + n > s.size()) ok = false;
-        if (!ok) return;
-        std::memcpy(to, s.data() + at, n);
-        at += n;
-    }
-    // Columns of whole numbers, kept as the steps from row to row: all low bytes, then all high ones.
-    template <class T>
-    void columns(size_t rows, size_t n, size_t bytes, T put) {
-        const size_t all = rows * n;
-        if (at + all * bytes > s.size()) ok = false;
-        if (!ok) return;
-        const uint8_t* q = reinterpret_cast<const uint8_t*>(s.data()) + at;
-        for (size_t c = 0; c < n; c++) {
-            uint32_t v = 0;
-            for (size_t r = 0; r < rows; r++) {
-                const size_t k = c * rows + r;
-                v += q[k] + (bytes > 1 ? uint32_t(q[all + k]) << 8 : 0);
-                put(r, c, v);
-            }
-        }
-        at += all * bytes;
-    }
-};
-}  // namespace
 
 bool People::load(std::string& err) {
     bool there = false;
@@ -238,7 +201,8 @@ void People::pose(const Figure& f, const Pose& w, float* to) const {
     // feet on the ground, which may be steep
     if (w.drives) {
         // the hands at a quarter to three: the palm against the outside of the rim, the thumb up along it
-        const vec3 hip = o.p[B_PELVIS], up(0, .906f, .423f), ahead(0, -.423f, .906f);
+        const vec3 up(0, .906f, .423f), ahead(0, -.423f, .906f);
+        vec3 hip = o.p[B_PELVIS];
         auto grip = [&](float sg, float turned, vec3& along, vec3& palm) {
             const float a = turned + sg * 1.32f;
             const vec3 out = X * std::sin(a) + up * std::cos(a), on = (up * std::sin(a) - X * std::cos(a)) * sg;
@@ -247,7 +211,12 @@ void People::pose(const Figure& f, const Pose& w, float* to) const {
             return hip + w.wheel + out * (w.rim + .027f) - along * .098f;
         };
         vec3 along, palm;
-        {  // everybody has moved the seat so that the arms stay a little bent
+        if (w.own) {  // the shoulders belong below the eyes of Chase, and the hips on the seat
+            const vec3 by = vec3(0, .38f, 0) - (o.p[B_ARM_L] + o.p[B_ARM_R]) * .5f,
+                       sits = vec3(0, .01f, by.z + .02f) - hip;
+            for (size_t b = 0; b < RECORDED; b++)
+                o.p[b] += b == B_PELVIS || b >= B_THIGH_L ? sits : b == B_SPINE ? mix(sits, by, .5f) : by;
+        } else {  // everybody has moved the seat so that the arms stay a little bent
             const float l = length(o.p[B_FORE_L] - o.p[B_ARM_L]) + length(o.p[B_HAND_L] - o.p[B_FORE_L]);
             const vec3 far = grip(1, 0, along, palm) - o.p[B_ARM_L];
             const float move =
@@ -256,6 +225,10 @@ void People::pose(const Figure& f, const Pose& w, float* to) const {
         }
         for (size_t s = 0; s < 2; s++) {
             const float sg = s ? -1.f : 1.f;
+            if (w.own) {
+                o.reach(s ? size_t(B_THIGH_R) : size_t(B_THIGH_L), o.p[B_PELVIS] + vec3(sg * .13f, -.2f, .73f + (s ? .03f : 0)));
+                continue;
+            }
             o.reach(s ? size_t(B_THIGH_R) : size_t(B_THIGH_L), hip + vec3(sg * .13f, -.27f, .72f + (s ? .04f : 0)));
             const size_t arm = s ? B_ARM_R : B_ARM_L;
             o.reach(arm, grip(sg, w.steers, along, palm));

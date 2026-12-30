@@ -4,9 +4,10 @@ namespace vv {
 
 Inst carInst(vec3 p, float yaw, float tint, vec2 slope, const CarPose& o) {
     auto step = [](float a) { return float(clampv(int(std::lround(a / .0015f)), -31, 31) & 63); };
-    return {p,        1 + o.roll + 8 * (step(o.nod) + 64 * step(o.sway)),
-            yaw,      tint + std::round(o.wheel / .01f) + 128 * float(o.driven + 2 * o.brakes + 4 * o.back),
-            -slope.x, slope.y};
+    return {
+        p,        1 + o.roll + 8 * (step(o.nod) + 64 * step(o.sway)),
+        yaw,      tint + std::round(o.wheel / .01f) + 128 * float(o.driven + 2 * o.brakes + 4 * o.back + 8 * o.exact),
+        -slope.x, slope.y};
 }
 
 void Traffic::build(const World& w) {
@@ -433,7 +434,8 @@ void Traffic::step(const World& w, vec3 eye, float height, float hours, float dt
         }
     }
     for (auto& c : all) {
-        if (!c.on) continue;
+        if (!c.on || (still && height < 4 && length(c.p - at) < 16))
+            continue;  // nobody drives before the lens of a saved picture
         float z = w.ter.at(c.p);
         if (w.roads[size_t(c.via[0].road)].bridge) {
             const RoadVert &a = w.rv[size_t(c.way[0])], &b = w.rv[size_t(c.way[1])];

@@ -9,6 +9,56 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.6.0
+
+2026-12-30 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.6.0/vila-verde-3.6.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d-render/raw/downloads/3.6.0/vila-verde-3.6.0-windows.exe)
+
+**Português**
+
+- Treze locais novos com história, 36 ao todo: a Aliança Artesanal, o Professor Machado Vilela, a Parla! ao lado do tribunal, a origem do
+  nome Vila Verde, a Casa Gomes, o Paço de Alvim, a Rua de Fáfias, o Conde do Casal, Ao Autarca, o Castro de Barbudo, Santa Engrácia, o rio
+  Homem e a Casa do Brinquedo.
+- O modelo abre na data e na hora de Vila Verde. Depois do pôr do sol abre com a última luz do dia de hoje, e o botão «Agora» mostra a noite
+  verdadeira. A barra das horas continua a deixar escolher outra hora.
+- Os nomes das ruas foram comparados um a um com a lista dos CTT e com as placas. Cerca de 55 ruas não tinham nome, como a Avenida António
+  Sérgio e a Avenida Dr. Bernardo Brito Ferreira, e outras tinham-no errado ou antigo.
+- Em [vilaverde3d.com](https://vilaverde3d.com/locais/), cada local tem agora uma página, com imagem, datas, fontes e um atalho que abre o
+  modelo nesse sítio. Há também a [história da vila em datas](https://vilaverde3d.com/historia/). Tudo em português e em inglês.
+- Página de entrada nova e mais simples: um lenço de namorados com o mapa e uma quadra, duas pombas e um só botão, «Explorar o modelo 3D».
+  Carregar no lenço faz o mesmo. A língua muda-se em cima, à direita, em PT ou EN, e fica guardada. Por baixo do botão estão a história em
+  datas, os 36 locais e a página sobre o modelo.
+- O projeto chama-se agora simplesmente Vila Verde 3D e deixou de mostrar o brasão do município, porque não é uma página oficial. O ícone é o
+  coração do lenço, que no mapa bordado marca a biblioteca.
+- Conduzir é mais natural: as mãos seguram o volante, rodam-no uma de cada vez e metem as mudanças, e o carro já não fica preso em cantos
+  apertados.
+- Edifícios novos feitos a partir da realidade: a Aliança Artesanal, com o portão aberto e o muro das letras, e seis casas à volta dela, no
+  cimo da avenida; os dois prédios junto à escola secundária, com a academia de estudos; a Casa do Brinquedo e a capela de Santa Engrácia.
+  Mais de trinta casas a sul do centro têm agora as janelas, portas e varandas que lá se veem.
+
+**English**
+
+- Thirteen new places with a story, 36 in all: Aliança Artesanal, Professor Machado Vilela, Parla! beside the courthouse, the name Vila
+  Verde, Casa Gomes, Paço de Alvim, Rua de Fáfias, Conde do Casal, Ao Autarca, Castro de Barbudo, Santa Engrácia, the river Homem and the
+  House of Toys.
+- The model opens on the date and at the hour of Vila Verde. After sunset it opens in the last light of today, and the button "Now" shows the
+  real night. The slider still lets you choose any other hour.
+- The names of the streets were compared one by one with the list of the postal service and with the name plates. About 55 streets had no
+  name, such as Avenida António Sérgio and Avenida Dr. Bernardo Brito Ferreira, and others had a wrong or an old one.
+- On [vilaverde3d.com](https://vilaverde3d.com/places/) each place now has a page, with a picture, dates, sources and a link that opens the
+  model at that spot. There is also the [history of the town in dates](https://vilaverde3d.com/history/). All of it in Portuguese and in English.
+- A new and simpler start page: a lovers' handkerchief with the map and a verse, two doves and a single button, "Explore the 3D model". A
+  click on the handkerchief does the same. The language is changed at the upper right, PT or EN, and is remembered. Below the button are the
+  history in dates, the 36 places and the page about the model.
+- The project is now simply called Vila Verde 3D, and it no longer shows the coat of arms of the municipality, because it is not an official
+  page. The icon is the heart of the handkerchief, which marks the library on the embroidered map.
+- Driving feels more natural: the hands hold the wheel, turn it one at a time and change gears, and the car no longer gets stuck in tight
+  corners.
+- New buildings made after the real ones: Aliança Artesanal with its open gate and the wall with the letters, and six houses round it at the
+  upper end of the avenue; the two blocks of flats near the secondary school, with the study academy; the House of Toys and the chapel of
+  Santa Engrácia. More than thirty houses south of the centre now have the windows, doors and balconies that one sees there.
+
 ## 3.5.4
 
 2026-12-29 ·
@@ -527,7 +577,7 @@ Sempre a mais recente / Always the newest:
   estacionamento em fila junto às casas e em espinha do lado do jardim, os plátanos nos seus canteiros de terra, o passeio de
   cubos e a ciclovia.
 - **O que lá está na rua**: a sala de vidro do restaurante, a esplanada da pastelaria com cordas e iucas, os canteiros com sebes
-  à entrada da Rua Professor Elísio Moura, parquímetros, sinais, a passadeira e a curva do topo norte.
+  à entrada da Rua Professor Elísio de Moura, parquímetros, sinais, a passadeira e a curva do topo norte.
 - As ruas desenhadas sobre a fotografia aérea seguem agora todas as curvas da linha traçada, e os carros também.
 - Os lancis compridos deixavam de se ver de lado quando o meio deles saía da imagem. Já não acontece.
 
@@ -540,7 +590,7 @@ Sempre a mais recente / Always the newest:
   granite, cars in a row beside the houses and in slanting bays beside the park, the planes in their beds of earth, the pavement of
   small cubes and the cycle path.
 - **What stands in that street**: the glass room of the restaurant, the deck of the pastry shop with its ropes and yuccas, the beds
-  with clipped hedges at the mouth of Rua Professor Elísio Moura, ticket machines, signs, the crossing and the bend at the northern end.
+  with clipped hedges at the mouth of Rua Professor Elísio de Moura, ticket machines, signs, the crossing and the bend at the northern end.
 - Streets drawn on the aerial photo now follow every bend of the traced line, and so do the cars.
 - Long kerbs used to lose their side when their middle left the picture. They no longer do.
 
@@ -682,7 +732,7 @@ fronts.
   lado nascente.
 - **Um marco que faltava: o portal antigo** no relvado em frente à igreja matriz, em granito, com as volutas no topo e a pequena
   taça onde corria água. À volta estão os dois tanques de pedra, os bancos, os caminhos e as árvores.
-- **As ruas 24 de Outubro, do Município e Dr. João Macedo da Cunha**: estacionamento dos dois lados, relvados, ameixoeiras de folha
+- **As ruas 24 de Outubro, do Município e Dr. João Macedo Cunha**: estacionamento dos dois lados, relvados, ameixoeiras de folha
   vermelha, ecopontos. O terreno desce ali três metros até à rua de trás, e agora também no modelo.
 - **Os prédios ao lado da câmara** têm as varandas de betão com as suas palas, os azulejos, as lojas e o número certo de pisos. Os
   contornos de três prédios e de uma casa foram corrigidos.
@@ -705,7 +755,7 @@ As outras fachadas e as novas histórias vêm a seguir.
   side.
 - **A landmark that was missing: the old gateway** on the green opposite the parish church, of granite, with the scrolls on its top
   and the small bowl where water once ran. Round it are the two stone troughs, the benches, the paths and the trees.
-- **Rua 24 de Outubro, Rua do Município and Rua Dr. João Macedo da Cunha**: parking on both sides, lawns, red-leaved plums, bins. The
+- **Rua 24 de Outubro, Rua do Município and Rua Dr. João Macedo Cunha**: parking on both sides, lawns, red-leaved plums, bins. The
   ground falls three metres there to the street behind, and now it does so in the model too.
 - **The flats beside the town hall** have their concrete balconies with the hoods above them, their tiles, their shops and the right
   number of floors. The outlines of three blocks and one house were corrected.

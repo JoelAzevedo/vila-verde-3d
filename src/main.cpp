@@ -1,4 +1,4 @@
-// Vila Verde 3D render - window, input, camera, on-screen information and offscreen screenshots.
+// Vila Verde 3D - window, input, camera, on-screen information and offscreen screenshots.
 #include "driving.h"
 #include "film.h"
 #include "onfoot.h"
@@ -7,6 +7,7 @@
 #include "settings.h"
 #include "start.h"
 #include "stories.h"
+#include "today.h"
 #include "toolbar.h"
 #include "words.h"
 #include <algorithm>
@@ -104,14 +105,18 @@ struct App {
     Renderer r;
     Camera cam;
     Env env;
+    Today today;
+    vec2 nowAt[2];  // the button that goes back to the present hour
     bool ready = false, stats = false;
     bool help = false, mini = true, uiOn = true, drag = false, touch = false;
+    std::string first;  // the story at whose place one begins: --place, or ?place= in the address of the page
     int labelMode = 0, measure = 0;
     vec3 mA, mB;
     int samples = 24;  // frames averaged into a saved picture
     float live = 0;    // seconds for which the town moves before it is saved, as it does in the window
     float speed = 1, timeS = 0, toast = 0, still = 0;
     std::string toastText, street, parish;
+    vec2 streetP{1e9f, 0};  // where the name of the street was looked up
     float streetT = 0, steep = 0;  // how much the way ahead climbs, metres for each metre
     double mx = 0, my = 0;
     vec2 mouse;
@@ -198,12 +203,15 @@ struct App {
         c.pitch = clampv(c.pitch, -.2f, .35f);
         return c;
     }
+    Camera storyCam(int k) const {
+        const Stories::Story& s = stories.all[size_t(k)];
+        return aim(s.eye, s.h, s.target, s.th);
+    }
     // To the place of a story, which then stands in the part of the picture that its card leaves free.
     void visit(int k) {
         if (!ready || k < 0 || k >= int(stories.all.size())) return;
-        const Stories::Story& s = stories.all[size_t(k)];
         const Way as = going() == Way::Drone ? Way::Drone : Way::Foot;  // out of the car, to look at something
-        Camera c = aim(s.eye, s.h, s.target, s.th);
+        Camera c = storyCam(k);
         const float focal = float(fbH) / 2 / std::tan(opened(c.fov) * PI / 360);
         if (float(fbW) / ui < 620) c.pitch -= std::atan(.24f * float(fbH) / focal);
         else c.yaw -= std::atan(std::min(209 * ui, .22f * float(fbW)) / focal);
@@ -450,10 +458,10 @@ struct App {
             return;
         }
         if (start.choosing) {
-            if (k == GLFW_KEY_ENTER || k == GLFW_KEY_KP_ENTER || k == GLFW_KEY_SPACE) choose(start.marked);
-            else if (k == GLFW_KEY_E || k == GLFW_KEY_P) choose(k == GLFW_KEY_P);
-            else if (k == GLFW_KEY_TAB) start.marked ^= 1;
-            else if (k == GLFW_KEY_LEFT || k == GLFW_KEY_RIGHT) start.marked = k == GLFW_KEY_LEFT;
+            if (k == GLFW_KEY_ENTER || k == GLFW_KEY_KP_ENTER || k == GLFW_KEY_SPACE) enter();
+            else if (k == GLFW_KEY_E || k == GLFW_KEY_RIGHT) speak(Lang::English);
+            else if (k == GLFW_KEY_P || k == GLFW_KEY_LEFT) speak(Lang::Portuguese);
+            else if (k == GLFW_KEY_TAB) speak(lang == Lang::English ? Lang::Portuguese : Lang::English);
             return;
         }
 #endif
@@ -516,9 +524,14 @@ struct App {
                 say(measure ? tr("Click two points to measure", "Clique em dois pontos para medir")
                             : tr("Measuring off", "Medição desligada"));
                 break;
-            case GLFW_KEY_N: env.hours = env.hours > 7 && env.hours < 21 ? 22.6f : 10.6f; break;
+            case GLFW_KEY_N:
+                if (sh) return present();
+                env.hours = env.hours > 7 && env.hours < 21 ? 22.6f : 10.6f;
+                today.leave();
+                break;
             case GLFW_KEY_K:
                 clockRun = !clockRun;
+                today.leave();
                 say(clockRun
                         ? tr("Clock running: one hour per 4 seconds", "Relógio a andar: uma hora em cada 4 segundos")
                         : tr("Clock stopped", "Relógio parado"));
@@ -527,10 +540,12 @@ struct App {
                 env.hours += sh ? -.25f : .25f;
                 if (env.hours >= 24) env.hours -= 24;
                 if (env.hours < 0) env.hours += 24;
+                today.leave();
                 break;
             case GLFW_KEY_Y: {
                 static const int dm[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
                 env.day += sh ? -7 : 7;
+                today.leave();
                 if (env.day > dm[env.month - 1]) {
                     env.day -= dm[env.month - 1];
                     env.month = env.month % 12 + 1;
@@ -555,8 +570,19 @@ struct App {
             default: break;
         }
     }
+    void slide(float h) {  // somebody chooses an hour
+        env.hours = h;
+        clockRun = false;
+        today.leave();
+    }
+    void present() {  // the day and the hour that it is now in Vila Verde
+        clockRun = false;
+        today.now(env);
+    }
+    bool onNow(vec2 p) const { return uiOn && p.x > nowAt[0].x && p.x < nowAt[1].x && p.y > nowAt[0].y && p.y < nowAt[1].y; }
     void click(vec2 p) {
         int to;
+        if (onNow(p)) return present();
         if (uiOn && stories.click(p, to)) return visit(to);
         if (uiOn && !page) {
             int place;
@@ -703,6 +729,7 @@ struct App {
             k.hand = K(GLFW_KEY_SPACE);
             k.hurry = fast || (touch && axes[1] > .97f);
             car.step(world, k, dt, others());
+            chase.sway = foot.sway;
             cam = chase.step(world, car, dt, [this](vec2 p) { return r.covered(p); });
             cam.fov = lerp(cam.fov, std::min(close, cam.fov), zoom);
             return;
@@ -833,8 +860,8 @@ struct App {
         double la, lo;
         world.proj.toGeo(m, la, lo);
         streetT -= dt;
-        if (streetT <= 0) {
-            streetT = .3f;
+        if (streetT <= 0 || length(m - streetP) > 30) {
+            streetT = .3f, streetP = m;
             street = world.in(m) ? world.streetAt(m) : "";
             parish = world.in(m) ? world.parishAt(m) : "";
         }
@@ -911,6 +938,15 @@ struct App {
             u.text(x + 14 * S, 40 * S, 19 * S, a, ink);
             u.text(x + 24 * S + r.text.width(a, 19 * S), 40 * S, 13 * S, b, dim, 0, 1);
             u.text(x + 14 * S, 59 * S, 12.5f * S, c, dim, 0, 1);
+        }
+        nowAt[0] = nowAt[1] = {};
+        if (!narrow && !today.live && !held) {  // back to the hour that it is
+            const std::string n = tr("Now ", "Agora ") + clk(moment().hours);
+            const float size = (touch ? 15 : 13) * S, high = (touch ? 38 : 30) * S, wide = r.text.width(n, size) + 28 * S;
+            nowAt[0] = {W - 14 * S - wide, 78 * S}, nowAt[1] = nowAt[0] + vec2(wide, high);
+            u.box(nowAt[0].x, nowAt[0].y, wide, high, 10 * S, panel);
+            if (!touch && onNow(mouse)) u.box(nowAt[0].x, nowAt[0].y, wide, high, 10 * S, Color(255, 255, 255, 40));
+            u.text(nowAt[0].x + 14 * S, nowAt[0].y + high / 2 + size * .36f, size, n, ink);
         }
         // what the colours mean while the mapped / estimated view is on
         if (env.source) {
@@ -1002,7 +1038,7 @@ struct App {
                 going() == Way::Foot
                     ? tr("WASD walk, Shift run, Space jump, C crouch, right button closer, E story, F drone, H all "
                          "the keys",
-                         "WASD andar, Shift correr, Espaço saltar, C baixar, botão direito aproximar, E história, "
+                         "WASD andar, Shift correr, Espaço saltar, C agachar, botão direito aproximar, E história, "
                          "F drone, H todas as teclas")
                 : going() == Way::Car
                     ? tr("WASD drive, Shift faster, Space handbrake, C view from inside, E story, F on foot, H all the "
@@ -1026,7 +1062,7 @@ struct App {
                  tr("Look around, after a click into the town", "Olhar em volta, depois de clicar na vila")},
                 {"Shift", tr("Run, or go faster", "Correr, ou ir mais depressa")},
                 {tr("Space, C", "Espaço, C"), tr("On foot: jump, crouch. Car: handbrake, view",
-                                                 "A pé: saltar, baixar. Carro: travão de mão, vista")},
+                                                 "A pé: saltar, agachar. Carro: travão de mão, vista")},
                 {"E  Q", tr("Drone: up and down", "Drone: subir e descer")},
                 {"E", tr("On foot, by car: story of what is ahead", "A pé, de carro: história do que está à frente")},
                 {tr("Right button", "Botão direito"), tr("See things closer", "Ver mais de perto")},
@@ -1039,7 +1075,7 @@ struct App {
                  tr("Stories of the places, on to the next one", "Histórias dos locais, ir para a próxima")},
                 {"T, Shift T", tr("Later or earlier", "Mais tarde ou mais cedo")},
                 {"Y, Shift Y", tr("A week later or earlier", "Uma semana depois ou antes")},
-                {"N", tr("Night or day", "Noite ou dia")},
+                {"N", tr("Night or day; Shift: now", "Noite ou dia; Shift: agora")},
                 {"K", tr("Let the clock run", "Pôr o relógio a andar")},
                 {"L", tr("Names: streets, shops, off", "Nomes: ruas, lojas, desligados")},
                 {"R", tr("Measure a distance", "Medir uma distância")},
@@ -1174,8 +1210,11 @@ struct App {
     static constexpr int MIXES = TEX_LAYERS + LEAF_LAYERS + FIGURES;  // pictures, which come before all else
     static constexpr float MIX = 3.8f, COMPILE = .6f, LIGHT = .6f;    // seconds of these on an ordinary computer
 
-    void choose(int language) {
-        lang = language ? Lang::Portuguese : Lang::English;
+    void speak(Lang l) {  // chosen on the start page, for the next time as well
+        lang = l;
+        keep("language", l == Lang::Portuguese);
+    }
+    void enter() {
         start.choosing = false;
         start.chosen(clockTime());
     }
@@ -1188,7 +1227,10 @@ struct App {
     void begin() {
         steps = world.steps();
         steps.insert(steps.begin(), {tr("Opening the files", "A abrir os ficheiros"), .08f,
-                                     [this] { badMap = !world.load(mapError) || !r.people.load(mapError); }});
+                                     [this] {
+                                         badMap = !world.load(mapError) || !r.people.load(mapError) || !r.arms.load(mapError);
+                                         stories.load();
+                                     }});
 #if VV_ALONE
         // A page has little memory: what is finished goes to the card before the next part is made.
         const auto name = [this](int k) { return steps[steps.size() - size_t(k)].name; };
@@ -1298,6 +1340,10 @@ struct App {
     static double toll(double taken, float work) {  // seconds that this computer takes for one of those
         return work < .5f ? .7 : clampv(taken / double(work), .02, 20.);
     }
+    Camera opening() const {
+        const int k = stories.find(first);
+        return k < 0 ? placeCam(1) : storyCam(k);
+    }
     void welcome() {
         cam = footCam(1);  // one begins on foot, in front of the library
         way = Way::Foot;
@@ -1308,6 +1354,15 @@ struct App {
                 : tr("Click to look around with the mouse, and walk with W A S D. F changes to the drone and the car.",
                      "Clique para olhar em volta com o rato e ande com W A S D. F muda para o drone e para o carro."),
             10);
+        if (first.empty()) return;
+        if (const int k = stories.find(first); k >= 0) {
+            stories.open(k);
+            visit(k);
+            fly = false;
+            cam = to;
+            wide = to.fov;
+            walkOn();
+        } else if (LIGHT) say(tr("That place is only in the edition for computers", "Esse local só existe na edição para computador"), 10);
     }
     int handed = 0;
     bool hand() {  // the finished town to the graphics card, a part a call; false after the last one
@@ -1319,16 +1374,15 @@ struct App {
     void show() {
         const double began = clockTime();
         if (!handed) {
-            r.populate(world, placeCam(1), env);
+            r.populate(world, opening(), env);
             r.upload(world);
         }
         // where little memory is, close-up detail is only made while one goes about
-        const size_t bytes = LIGHT ? 0 : r.prepare(world, placeCam(1).eye);
+        const size_t bytes = LIGHT ? 0 : r.prepare(world, opening().eye);
         r.allThere();
         crew.open();
         if (bytes) logf("%.1f MB of close-up detail made ready\n", double(bytes) / 1e6);
         took(lighting(), began);
-        stories.load();
         start.close();
         ready = true;
         readyAt = clockTime();
@@ -1405,7 +1459,7 @@ struct App {
         }
         if (built() && builder.joinable()) {
             builder.join();
-            r.populate(world, placeCam(1), env);
+            r.populate(world, opening(), env);
         }
         if (built() && mixed) {
             if (told != stage()) return tell();
@@ -1531,6 +1585,7 @@ struct App {
             countFrom += since;
             counted = 0;
         }
+        today.step(env);
         if (clockRun) {
             env.hours += dt / 4;
             if (env.hours >= 24) env.hours -= 24;
@@ -1921,6 +1976,25 @@ struct App {
 static App app;
 
 // Compares model distances with geodesic distances on the WGS84 ellipsoid: the proof of the 1:1 scale.
+// The numbers that the README and the pages about the model tell. tools/uptodate.py asks for them.
+static int facts() {
+    World& w = app.world;
+    if (std::string e; !w.load(e)) {
+        logf("%s\n", e.c_str());
+        return 1;
+    }
+    int outlines = 0, fronts = 0, trees = 0, points = 0;
+    for (auto& [id, k] : w.osm.nodes) points += length(k.p) <= MODEL_RADIUS && length(k.p) >= 1;
+    for (auto& s : w.steps()) s.run();
+    for (auto& b : w.buildings) outlines += b.traced, fronts += b.seen;
+    for (auto& d : w.drawn) trees += d.kind == "tree";
+    logf(
+        "{\n  \"buildings\": %zu,\n  \"outlines\": %d,\n  \"fronts\": %d,\n  \"streets_km\": %.1f,\n  \"trees\": %d,\n"
+        "  \"trees_drawn\": %d,\n  \"map_points\": %d,\n  \"heights\": %zu\n}\n",
+        w.buildings.size(), outlines, fronts, w.stats.roadKm, w.stats.trees, trees, points, w.measured.size());
+    return 0;
+}
+
 static int check() {
     std::string e;
     if (!app.world.load(e)) {
@@ -2204,13 +2278,17 @@ static int check() {
 static void onKey(GLFWwindow*, int k, int, int a, int m) {
     if (a == GLFW_PRESS || (a == GLFW_REPEAT && (k == GLFW_KEY_T || k == GLFW_KEY_Y))) app.key(k, m);
 }
+static bool pointing = false;  // the mouse has the shape of a hand
 static void onButton(GLFWwindow* w, int b, int a, int) {
     if (b > 1) return;
     double x, y;
     glfwGetCursorPos(w, &x, &y);
     if (app.start.choosing) {
-        const int on = app.start.under(app.mouse);
-        if (a == GLFW_RELEASE && on >= 0) app.choose(on);
+        const auto on = app.start.under(app.mouse);
+        if (a != GLFW_RELEASE || b != GLFW_MOUSE_BUTTON_LEFT) return;
+        if (on == StartScreen::TO_PORTUGUESE) app.speak(Lang::Portuguese);
+        else if (on == StartScreen::TO_ENGLISH) app.speak(Lang::English);
+        else if (on != StartScreen::NOTHING) app.enter(), glfwSetCursor(w, nullptr), pointing = false;
         return;
     }
     if (app.touch) return;  // the page tells where a finger tapped
@@ -2221,10 +2299,10 @@ static void onButton(GLFWwindow* w, int b, int a, int) {
     }
     if (a == GLFW_PRESS) {
         app.drag = true;
-        app.onCard = app.uiOn && (app.stories.covers(app.mouse) || app.tools.covers(app.mouse));
+        app.onCard = app.onNow(app.mouse) || (app.uiOn && (app.stories.covers(app.mouse) || app.tools.covers(app.mouse)));
         app.sliding =
             b == GLFW_MOUSE_BUTTON_LEFT && app.uiOn && !app.stories.covers(app.mouse) && app.tools.grab(app.mouse);
-        if (app.sliding) app.env.hours = app.tools.hourAt(app.mouse);
+        if (app.sliding) app.slide(app.tools.hourAt(app.mouse));
         app.mx = x;
         app.my = y;
         app.still = 0;
@@ -2235,7 +2313,7 @@ static void onButton(GLFWwindow* w, int b, int a, int) {
             const vec2 at(float(x * app.fbW / std::max(1, ww)), float(y * app.fbH / std::max(1, wh)));
             // a click into the town takes the mouse again
             if (b == GLFW_MOUSE_BUTTON_LEFT && !app.measure && !app.stories.reading() &&
-                !(app.uiOn && (app.stories.covers(at) || app.tools.covers(at))))
+                !app.onNow(at) && !(app.uiOn && (app.stories.covers(at) || app.tools.covers(at))))
                 app.hold(true);
             else app.click(at);
         }
@@ -2254,19 +2332,17 @@ static void onMove(GLFWwindow* w, double x, double y) {
     int ww, wh;
     windowSize(w, ww, wh);
     app.mouse = {float(x * app.fbW / std::max(1, ww)), float(y * app.fbH / std::max(1, wh))};
-    static bool pointing = false;
 #ifdef __EMSCRIPTEN__
-    const bool on = !app.drag && app.uiOn && app.stories.links(app.mouse);
+    const bool on = !app.drag && (app.onNow(app.mouse) || (app.uiOn && app.stories.links(app.mouse)));
     if (pointing != on) pageCursor(pointing = on);
 #else
     static GLFWcursor* const hand = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
-    const int language = app.start.choosing ? app.start.under(app.mouse) : -1;
-    if (language >= 0) app.start.marked = language;
+    app.start.point(app.mouse);
     const bool on =
-        language >= 0 || (!app.drag && app.uiOn && (app.stories.links(app.mouse) || app.tools.links(app.mouse)));
+        app.start.choosing ? app.start.under(app.mouse) != StartScreen::NOTHING : (!app.drag && (app.onNow(app.mouse) || (app.uiOn && (app.stories.links(app.mouse) || app.tools.links(app.mouse)))));
     if (pointing != on) glfwSetCursor(w, (pointing = on) ? hand : nullptr);
 #endif
-    if (app.sliding) app.env.hours = app.tools.hourAt(app.mouse);
+    if (app.sliding) app.slide(app.tools.hourAt(app.mouse));
     if (app.drag && app.ready && !app.onCard) {
         app.look(float(x - app.mx), float(y - app.my));
         app.still += float(std::fabs(x - app.mx) + std::fabs(y - app.my));
@@ -2306,7 +2382,8 @@ static void onChar(GLFWwindow*, unsigned c) {
 extern "C" {  // called by the page around the canvas
 EMSCRIPTEN_KEEPALIVE void vv_go(int k) { app.go(k); }
 EMSCRIPTEN_KEEPALIVE void vv_key(int k, int shift) { app.key(k, shift ? GLFW_MOD_SHIFT : 0); }
-EMSCRIPTEN_KEEPALIVE void vv_hours(float h) { app.env.hours = h; }
+EMSCRIPTEN_KEEPALIVE void vv_hours(float h) { app.slide(h); }
+EMSCRIPTEN_KEEPALIVE void vv_now() { app.present(); }
 EMSCRIPTEN_KEEPALIVE float vv_getHours() { return app.env.hours; }
 EMSCRIPTEN_KEEPALIVE void vv_axis(int i, float v) {
     if (i >= 0 && i < 3) app.axes[i] = v;
@@ -2324,6 +2401,7 @@ EMSCRIPTEN_KEEPALIVE void vv_jump() {  // the upper button for the other thumb
     app.leap = app.walks();
     if (app.rides()) app.key(GLFW_KEY_C, 0);
 }
+EMSCRIPTEN_KEEPALIVE void vv_first(int letter) { app.first += char(letter); }  // the place where one begins, letter by letter
 EMSCRIPTEN_KEEPALIVE void vv_way(int k) { app.take(Way(clampv(k, 0, 2))); }
 EMSCRIPTEN_KEEPALIVE void vv_settings(float mouse, int still, int fps) {
     app.mouseSpeed = clampv(mouse, .15f, 8.f);
@@ -2346,12 +2424,15 @@ EMSCRIPTEN_KEEPALIVE void vv_tap(float x, float y) {
 EMSCRIPTEN_KEEPALIVE void vv_sharp(float share) { app.base = clampv(share, .3f, 1.f); }
 EMSCRIPTEN_KEEPALIVE void vv_touch(int on) { app.touch = on; }
 EMSCRIPTEN_KEEPALIVE void vv_bar(float high) { app.barHigh = high; }  // the bar of the page can have two rows
-EMSCRIPTEN_KEEPALIVE void vv_language(int portuguese) { app.choose(portuguese); }
+EMSCRIPTEN_KEEPALIVE void vv_language(int portuguese) {  // the page asked for it, and keeps it
+    lang = portuguese ? Lang::Portuguese : Lang::English;
+    app.enter();
+}
 EMSCRIPTEN_KEEPALIVE int vv_state() {
     return app.failed() ? -1
            : app.ready && !app.r.warming()
                ? 1 | (app.env.source ? 4 : 0) | (app.measure ? 8 : 0) | (app.labelMode << 4) |
-                     (app.stories.reading() ? 64 : 0) | (int(app.going()) << 7)
+                     (app.stories.reading() ? 64 : 0) | (int(app.going()) << 7) | (app.today.live ? 512 : 0)
                : 0;
 }
 }
@@ -2394,7 +2475,7 @@ int main(int argc, char** argv) {
 #endif
     std::string shot, view, camArg;
     int W = 1440, H = 860, fps = -1;
-    bool doCheck = false, noUi = false, full = false, sized = false, picked = false, spoken = false, mouse = false;
+    bool doCheck = false, doFacts = false, dated = false, noUi = false, full = false, sized = false, picked = false, spoken = false, mouse = false;
 #ifndef __EMSCRIPTEN__
     lang = systemLang();
 #endif
@@ -2406,16 +2487,19 @@ int main(int argc, char** argv) {
         std::string a = argv[i];
         auto next = [&] { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
         if (a == "--check") doCheck = true;
+        else if (a == "--facts") doFacts = true;
         else if (a == "--shot") shot = next();
         else if (a == "--view") view = next();
         else if (a == "--story") view = "s" + next();
+        else if (a == "--place") app.first = next();
         else if (a == "--cam") camArg = next();
         else if (a == "--size") sized = std::sscanf(next().c_str(), "%dx%d", &W, &H) == 2;
         else if (a == "--time") {
             int h = 12, m = 0;
             std::sscanf(next().c_str(), "%d:%d", &h, &m);
             app.env.hours = h + m / 60.f;
-        } else if (a == "--date") std::sscanf(next().c_str(), "%d-%d", &app.env.month, &app.env.day);
+            dated = true;
+        } else if (a == "--date") std::sscanf(next().c_str(), "%d-%d", &app.env.month, &app.env.day), dated = true;
         else if (a == "--source") app.env.source = true;
         else if (a == "--draw-all") app.r.hidden.on = false;  // also what houses hide, to compare
         else if (a == "--check-hidden") views = std::max(1, std::atoi(next().c_str()));
@@ -2441,11 +2525,12 @@ int main(int argc, char** argv) {
             return 0;
         } else {
             logf(
-                "Vila Verde 3D render, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --check-hidden N      draw N places with and without what houses hide and compare\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --cam car:E,N,YAW[,SECONDS[,1]]   behind a car in the street there, after so many seconds of gas; 1: inside\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --licences            whose work is in here, and under which licences\n  --version\n");
+                "Vila Verde 3D, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --check-hidden N      draw N places with and without what houses hide and compare\n  --facts               the numbers of the model: buildings, fronts, streets, trees\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --cam car:E,N,YAW[,SECONDS[,1]]   behind a car in the street there, after so many seconds of gas; 1: inside\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --place NAME          begin at the place of a story, such as biblioteca or santuario-do-alivio\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --licences            whose work is in here, and under which licences\n  --version\n");
             return a == "--help" || a == "-h" ? 0 : 1;
         }
     }
     if (doCheck) return check();
+    if (doFacts) return facts();
     glfwSetErrorCallback([](int, const char* m) { std::fprintf(stderr, "window system: %s\n", m); });
     if (!glfwInit()) {
         complain(tr("Could not start the window system.", "Não foi possível abrir uma janela."));
@@ -2517,6 +2602,7 @@ int main(int argc, char** argv) {
     glfwSetScrollCallback(app.win, onWheel);
     glfwSetCharCallback(app.win, onChar);
 #ifdef __EMSCRIPTEN__
+    app.today.arrive(app.env);
     emscripten_set_main_loop(tick, 0, 1);
 #else
     if (offscreen) {
@@ -2539,6 +2625,9 @@ int main(int argc, char** argv) {
                 app.stories.open(std::atoi(v.c_str() + 1) - 1);
                 if (app.stories.reading()) app.visit(std::atoi(v.c_str() + 1) - 1), app.cam = app.to, app.fly = false;
                 else app.stories.list();
+            } else if (v[0] == 'p') {  // the place of a story, without its card
+                if (const int k = app.stories.find(v.substr(1)); k >= 0) app.cam = app.storyCam(k);
+                else complain("There is no place " + v.substr(1));
             } else if (!v.empty()) app.cam = app.placeCam(clampv(std::atoi(v.c_str()), 0, NPLACES - 1));
             if (!c.empty() && !keys && !app.rides()) {
                 float q[6] = {0, 0, 50, 0, 0, 62};
@@ -2579,12 +2668,14 @@ int main(int argc, char** argv) {
         glfwTerminate();
         return 0;
     }
+    if (!dated) app.today.arrive(app.env);
     app.asked = fps >= 0 ? fps : clampv(int(kept("fps", Pace::USUAL)), 0, Pace::MOST);
     if (!mouse) app.mouseSpeed = clampv(float(kept("mouse", 1)), .15f, 8.f);
     app.follow();
     glfwSetWindowPosCallback(app.win, [](GLFWwindow*, int, int) { app.moved(); });
     app.start.choosing = !spoken;
-    app.start.marked = lang == Lang::Portuguese;
+    if (!spoken)  // the one that somebody chose here before, else that of the computer
+        if (const double l = kept("language", -1); l >= 0) lang = l > 0 ? Lang::Portuguese : Lang::English;
     app.start.open(app.r.text, uint64_t(std::time(nullptr)));
     while (!glfwWindowShouldClose(app.win)) {
         app.frame();

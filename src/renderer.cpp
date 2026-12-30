@@ -14,6 +14,8 @@
 namespace vv {
 
 static constexpr int CROWD = 256;  // people that one picture can show
+static const std::string LINE = "#define LINE " + std::to_string(BONES) + "\n";
+static constexpr int ARMS_WIDE = SMALLEST ? 320 : 640;  // dots of the picture of the driver's arms
 
 bool Renderer::init(std::string& err) {
     using namespace glsl;
@@ -48,9 +50,15 @@ bool Renderer::init(std::string& err) {
     texParams(GL_TEXTURE_2D_ARRAY, true, true, false, true);
     tFolk = texLayers(GL_TEXTURE_2D_ARRAY, colour, q.folk, q.folk, FIGURES);
     texParams(GL_TEXTURE_2D_ARRAY, true, true, false, true);
+    if (!q.carFrom(Traffic::OWN)) {
+        tArms = texLayers(GL_TEXTURE_2D_ARRAY, colour, ARMS_WIDE, ARMS_WIDE * 2, 1);
+        texParams(GL_TEXTURE_2D_ARRAY, true, true, false, true);
+    }
     if (q.relief) {
         TexSpec two{GL_RG8, GL_RG, GL_UNSIGNED_BYTE, true, true, false};
         tFolkN = texLayers(GL_TEXTURE_2D_ARRAY, two, 512, 512, FIGURES);
+        texParams(GL_TEXTURE_2D_ARRAY, true, true, false, true);
+        tArmsN = texLayers(GL_TEXTURE_2D_ARRAY, two, ARMS_WIDE, ARMS_WIDE * 2, 1);
         texParams(GL_TEXTURE_2D_ARRAY, true, true, false, true);
     }
     // the shadow map is read in two ways: compared with a depth, and as plain depths
@@ -151,8 +159,8 @@ bool Renderer::startPrograms() {
             pRail.start(OBJ_VS, C + PANE_FS, M + "#define ONE\n");
             pFolk.start(
                 FOLK_VS, C + FOLK_FS,
-                F + M + "#define MOVES\n" + (post.plain ? "" : "#define BEFORE " + std::to_string(CROWD) + "\n"));
-            pFolkDark.start(FOLK_VS, DARK_FS, "#define DARK\n");
+                F + M + "#define MOVES\n" + LINE + (post.plain ? "" : "#define BEFORE " + std::to_string(CROWD) + "\n"));
+            pFolkDark.start(FOLK_VS, DARK_FS, LINE + "#define DARK\n");
             pTrees.start(OBJ_VS, std::string(LEAF_LIB) + PRE_FS, "#define INST\n#define MOVES\n");
             for (Program* p :
                  {&pSha, &pShaI, &pShaImp, &pWire, &pGlow, &pGtxt, &pSign, &pPane, &pRail, &pFolk, &pFolkDark, &pTrees})
@@ -198,7 +206,7 @@ static const std::vector<IT>& things() {
     }();
     return all;
 }
-static constexpr int LEAVES = TEX_LAYERS + LEAF_LAYERS, PICTURES = LEAVES + FIGURES;
+static constexpr int LEAVES = TEX_LAYERS + LEAF_LAYERS, DRIVER = LEAVES + FIGURES, PICTURES = DRIVER + 1;
 int Renderer::mixes() const { return PICTURES + int(things().size()) + CAR_TYPES + 2; }
 Renderer::Mix Renderer::make(int k) const {
     Mix o;
@@ -211,8 +219,12 @@ Renderer::Mix Renderer::make(int k) const {
         makeLeafFaces(k - TEX_LAYERS, q.leafFace(), o.b);
         return o;
     }
-    if (k < PICTURES) {
+    if (k < DRIVER) {
         makePerson(k - LEAVES, q.folk, o.a, q.relief ? 512 : 0, o.b);
+        return o;
+    }
+    if (k == DRIVER) {
+        if (!q.carFrom(Traffic::OWN)) makeDriver(ARMS_WIDE, o.a, q.relief, o.b);
         return o;
     }
     if ((k -= PICTURES) < int(things().size())) {
@@ -263,6 +275,15 @@ bool Renderer::textureStep() {
         layer(tLeafN, k - TEX_LAYERS, q.leafFace(), o.b);
         return true;
     }
+    if (k == DRIVER) {
+        if (o.a.empty()) return true;
+        glBindTexture(GL_TEXTURE_2D_ARRAY, tArms);
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, ARMS_WIDE, ARMS_WIDE * 2, 1, GL_RGBA, GL_UNSIGNED_BYTE, o.a.data());
+        if (!tArmsN) return true;
+        glBindTexture(GL_TEXTURE_2D_ARRAY, tArmsN);
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, ARMS_WIDE, ARMS_WIDE * 2, 1, GL_RG, GL_UNSIGNED_BYTE, o.b.data());
+        return true;
+    }
     if (k < PICTURES) {
         layer(tFolk, k - LEAVES, q.folk, o.a);
         if (!tFolkN) return true;
@@ -271,7 +292,7 @@ bool Renderer::textureStep() {
         return true;
     }
     if (k == PICTURES)
-        for (GLuint t : {tAlb, tNrm, tLeaf, tLeafN, tFolk, tFolkN}) {
+        for (GLuint t : {tAlb, tNrm, tLeaf, tLeafN, tFolk, tFolkN, tArms, tArmsN}) {
             if (!t) continue;
             glBindTexture(GL_TEXTURE_2D_ARRAY, t);
             glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
@@ -592,30 +613,51 @@ void Renderer::placePeople() {
     glActiveTexture(GL_TEXTURE0);
     tMoves = tex2D({GLenum(LIGHT ? GL_RGBA16F : GL_RGBA32F), GL_RGBA, GL_FLOAT, false}, BONES * 3,
                    post.plain ? CROWD : 2 * CROWD);
-    for (size_t f = 0; f < people.figures.size(); f++)
-        for (int l = 0; l < 3; l++) {
-            GpuMesh& g = folk[f][l];
-            const auto& v = people.figures[f].v[l];
-            const auto& i = people.figures[f].i[l];
-            glGenVertexArrays(1, &g.vao);
-            glBindVertexArray(g.vao);
-            glGenBuffers(1, &g.vbo);
-            glBindBuffer(GL_ARRAY_BUFFER, g.vbo);
-            glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(v.size() * sizeof(SkinVertex)), v.data(), GL_STATIC_DRAW);
-            const GLsizei V = sizeof(SkinVertex);
-            for (GLuint a : {0u, 1u, 2u, 3u, 4u, 8u}) glEnableVertexAttribArray(a);
-            glVertexAttribPointer(0, 3, GL_SHORT, GL_TRUE, V, (void*)0);
-            glVertexAttribPointer(1, 3, GL_BYTE, GL_TRUE, V, (void*)8);
-            glVertexAttribPointer(2, 1, GL_UNSIGNED_BYTE, GL_FALSE, V, (void*)6);
-            glVertexAttribIPointer(3, 4, GL_UNSIGNED_BYTE, V, (void*)16);
-            glVertexAttribPointer(4, 4, GL_UNSIGNED_BYTE, GL_TRUE, V, (void*)20);
-            glVertexAttribPointer(8, 2, GL_UNSIGNED_SHORT, GL_TRUE, V, (void*)12);
-            glGenBuffers(1, &g.ibo);
-            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.ibo);
-            glBufferData(GL_ELEMENT_ARRAY_BUFFER, GLsizeiptr(i.size() * 2), i.data(), GL_STATIC_DRAW);
-            g.count = GLsizei(i.size());
-            g.glass = g.count - GLsizei(people.figures[f].solid[l]);
+    auto send = [](GpuMesh& g, const std::vector<SkinVertex>& v, const std::vector<uint16_t>& i, size_t solid) {
+        glGenVertexArrays(1, &g.vao);
+        glBindVertexArray(g.vao);
+        glGenBuffers(1, &g.vbo);
+        glBindBuffer(GL_ARRAY_BUFFER, g.vbo);
+        glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(v.size() * sizeof(SkinVertex)), v.data(), GL_STATIC_DRAW);
+        const GLsizei V = sizeof(SkinVertex);
+        for (GLuint a : {0u, 1u, 2u, 3u, 4u, 8u}) glEnableVertexAttribArray(a);
+        glVertexAttribPointer(0, 3, GL_SHORT, GL_TRUE, V, (void*)0);
+        glVertexAttribPointer(1, 3, GL_BYTE, GL_TRUE, V, (void*)8);
+        glVertexAttribPointer(2, 1, GL_UNSIGNED_BYTE, GL_FALSE, V, (void*)6);
+        glVertexAttribIPointer(3, 4, GL_UNSIGNED_BYTE, V, (void*)16);
+        glVertexAttribPointer(4, 4, GL_UNSIGNED_BYTE, GL_TRUE, V, (void*)20);
+        glVertexAttribPointer(8, 2, GL_UNSIGNED_SHORT, GL_TRUE, V, (void*)12);
+        glGenBuffers(1, &g.ibo);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g.ibo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, GLsizeiptr(i.size() * 2), i.data(), GL_STATIC_DRAW);
+        g.count = GLsizei(i.size());
+        g.glass = g.count - GLsizei(solid);
+    };
+    for (size_t f = 0; f < people.figures.size(); f++) {
+        const Figure& w = people.figures[f];
+        for (int l = 0; l < 3; l++) send(folk[f][l], w.v[l], w.i[l], w.solid[l]);
+        if (w.who != Arms::WHO || q.carFrom(Traffic::OWN)) continue;
+        // whoever drives the visitor's car: the same without arms, which are finer there
+        driver = int(f);
+        auto arm = [&](uint16_t k) {
+            int much = 0;
+            for (int b = 0; b < 4; b++) {
+                const int n = w.v[0][k].bone[b];
+                if ((n >= B_ARM_L && n <= B_HAND_L) || (n >= B_ARM_R && n <= B_HAND_R)) much += w.v[0][k].weight[b];
+            }
+            return much > 127;
+        };
+        std::vector<uint16_t> rest;
+        size_t solid = 0;
+        for (size_t t = 0; t < w.i[0].size(); t += 3) {
+            const uint16_t* c = &w.i[0][t];
+            if (!(arm(c[0]) && arm(c[1]) && arm(c[2]))) rest.insert(rest.end(), c, c + 3);
+            if (t + 3 == w.solid[0]) solid = rest.size();
         }
+        send(gTorso, w.v[0], rest, solid);
+        send(gArms, arms.v, arms.i, arms.i.size());
+    }
+    arms.v = {}, arms.i = {};
     glBindVertexArray(0);
     for (auto& f : people.figures)
         for (int l = 0; l < 3; l++) f.v[l] = {}, f.i[l] = {};
@@ -876,20 +918,17 @@ static void instPointers(GLuint buf, uint32_t first, size_t each = sizeof(Inst))
 }
 
 // The axles, for the wheels, and what the dials show in the car of whoever drives; nobody can read them in the others.
-static void turn(const Program& p, CarType t, float speed) {
+static void exact(const Program& p, const Traffic::Guest& g) {
+    p.set("uMine", vec4{g.pose.wheel, g.pose.nod, g.pose.sway, carFacts(g.type).knob.y});
+    p.set("uLever", g.lever);
+}
+static void turn(const Program& p, CarType t, const Traffic::Guest* g = nullptr) {
     const CarFacts& f = carFacts(t);
     p.set("uAxle", vec4{f.front, f.rear, f.radius, f.track});
     p.set("uColumn", f.wheel);
-    const float kmh = std::fabs(speed) * 3.6f;
-    float revs = 850, from = 0;  // the engine turns faster until the next gear
-    for (float to : {28.f, 52.f, 80.f, 115.f, 220.f}) {
-        if (kmh <= to) {
-            revs = std::max(850.f, lerp(from > 0 ? 1700.f : 850.f, 3100.f, (kmh - from) / (to - from)));
-            break;
-        }
-        from = to;
-    }
+    const float kmh = g ? std::fabs(g->v) * 3.6f : 0, revs = g ? g->revs : 850;
     p.set("uTurns", vec3(STEERING, revs / 8000 * 1.5f * PI, std::min(kmh / 220, 1.f) * 1.5f * PI));
+    if (g) exact(p, *g);
 }
 void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& pl, vec3 eye, For use, float far) {
     static std::vector<Inst> by[I_COUNT][4], pictures;
@@ -989,7 +1028,7 @@ void Renderer::instances(const Program& p, bool shadow, int kinds) {
             const Range& x = picked.lod[t][l];
             if (!g.vao || !x.count) continue;
             const bool tree = t < I_TREES, car = isCar(IT(t));
-            if (car) turn(p, CarType(t - I_CARS), 0);
+            if (car) turn(p, CarType(t - I_CARS));
             p.set("uKind", car ? 1 : t == I_VINE || t == I_HEDGE ? 2 : tree ? 3 : 0);
             p.set("uSway", tree && l < 2 && !shadow ? 1.f : 0.f);
             glBindVertexArray(g.vao);
@@ -1392,6 +1431,8 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
         }
     }
     // somebody sits at the wheel
+    if (!e.traffic)
+        for (auto& f : walkers.shown) f.clear();
     for (auto& b : traffic.bodies) {
         const Mover& i = traffic.cars[b.type][size_t(b.number)];
         const float close = traffic.guest.on && !b.number && b.type == Traffic::OWN ? 16 : 0;
@@ -1400,7 +1441,8 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
         for (size_t f = 0; f < people.figures.size(); f++)
             if (!people.figures[f].child) grown.push_back(f);
         if (grown.empty()) break;
-        const size_t who = grown[size_t(b.who * 7919) % grown.size()];
+        const bool own = close > 0 && driver >= 0;
+        const size_t who = own ? size_t(driver) : grown[size_t(b.who * 7919) % grown.size()];
         const Figure& f = people.figures[who];
         const CarFacts& facts = carFacts(b.type);
         const vec3 s = facts.seat;
@@ -1416,7 +1458,15 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
         o.pose.wheel = vec3(0, facts.wheel.y - s.y, facts.wheel.x - s.x) / size;
         o.pose.rim = facts.rim / size;
         o.pose.steers = clampv(-b.wheel * STEERING, -1.1f, 1.1f);
-        o.own = b.own;
+        o.eyes = b.own;
+        if ((o.pose.own = own)) {  // it leans on its springs with the car, as the shader has it
+            o.pose.stoop = -.2f;
+            const CarPose& pose = traffic.guest.pose;
+            o.p.y += s.z * pose.sway - s.x * pose.nod;
+            const float k = 1 / std::max(.3f, 1 - .5f * (i.a * i.a + i.b * i.b));
+            climbs = {-pose.nod - (i.a * cs - i.b * sn) * k, -pose.sway + (i.a * sn + i.b * cs) * k};
+            since = dt;
+        }
         if (i.was.yaw < 1e8f) o.was = {o.p + i.was.p - i.p, i.was.yaw + PI / 2};
         walkers.shown[who].push_back(o);
     }
@@ -1425,6 +1475,7 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
     if (!dark) return;
     for (auto& f : shown[1])
         for (auto& r : f) near |= r.count > 0;
+    near |= own.count > 0;
     if (!near) return;
     const vec3 L = light.dir, up = std::fabs(L.y) > .98f ? vec3(0, 0, -1) : vec3(0, 1, 0);
     const mat4 V = lookDir({0, 0, 0}, -L, up);
@@ -1471,7 +1522,7 @@ struct FolkInst {  // 64 bytes: feet and direction, row of the bones, size, widt
 static_assert(sizeof(FolkInst) == 64);
 void Renderer::crowd(const Camera& c, vec3 shadowAt, float shadowReach) {
     const Planes pl = planesOf(viewProj);
-    std::vector<FolkInst> all;
+    std::vector<FolkInst> all, self;
     std::vector<std::array<std::vector<FolkInst>, 6>> by(people.figures.size());
     std::swap(bones, before.bones);
     std::swap(before.now, before.was);
@@ -1486,14 +1537,15 @@ void Renderer::crowd(const Camera& c, vec3 shadowAt, float shadowReach) {
                        dark = std::max(std::fabs(o.p.x - shadowAt.x), std::fabs(o.p.z - shadowAt.z)) <= shadowReach;
             if ((!seen && !dark) || row >= CROWD) continue;
             const Figure& fig = people.figures[f];
-            const Looks l = looksOf(fig, o.seed);
+            Looks l = looksOf(fig, o.seed);
+            if (o.pose.own) l.size = l.wide = 1, std::memset(l.dye, 0, 12), std::memset(l.dye[3], 128, 3);
             FolkInst i;
             i.p = o.p;
             i.yaw = o.yaw;
             i.row = float(row++);
             i.size = l.size;
             i.wide = l.wide;
-            i.seed = o.own ? -1 : o.seed;
+            i.seed = o.eyes ? -1 : o.seed;
             i.was = o.was;
             std::memcpy(i.dye, l.dye, sizeof i.dye);
             bones.resize(size_t(row) * BONES * 12);
@@ -1501,6 +1553,14 @@ void Renderer::crowd(const Camera& c, vec3 shadowAt, float shadowReach) {
             uint32_t own;
             std::memcpy(&own, &o.seed, 4);
             before.now[uint64_t(f) << 32 | own] = row - 1;
+            if (o.pose.own && row + 2 <= CROWD) {  // the arms take the next two lines
+                bones.resize(size_t(row + 2) * BONES * 12);
+                atWheel(&bones[size_t(row - 1) * BONES * 12]);
+                self = {i, i};
+                self[1].row = float(row);
+                for (uint64_t k : {1, 2}) before.now[k << 48] = row++;
+                continue;
+            }
             if (seen) by[f][d < q.folkClose ? 0 : d < q.folkNear ? 1 : 2].push_back(i);
             if (dark) by[f][d < 22 ? 4 : 5].push_back(i);
         }
@@ -1511,6 +1571,8 @@ void Renderer::crowd(const Camera& c, vec3 shadowAt, float shadowReach) {
                 shown[s][f][l] = {uint32_t(all.size()), uint32_t(some.size())};
                 all.insert(all.end(), some.begin(), some.end());
             }
+    own = {uint32_t(all.size()), uint32_t(self.size())};
+    all.insert(all.end(), self.begin(), self.end());
     if (all.empty()) return;
     glBindBuffer(GL_ARRAY_BUFFER, bFolk);
     glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(all.size() * sizeof(FolkInst)), all.data(), GL_STREAM_DRAW);
@@ -1527,35 +1589,77 @@ void Renderer::crowd(const Camera& c, vec3 shadowAt, float shadowReach) {
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, CROWD, BONES * 3, row, GL_RGBA, GL_FLOAT, old.data());
 }
 void Renderer::person(const Program& p, bool shadow) {
+    auto draw = [&](const GpuMesh& g, const Range& r, size_t f, bool thin) {
+        const GLsizei from = thin ? g.count - g.glass : 0, n = thin ? g.glass : g.count - g.glass;
+        if (!r.count || !n) return;
+        if (!shadow) {
+            const Figure& w = people.figures[f];
+            p.set("uFigure", float(f));
+            p.set("uMean", vec3(w.mean[0], w.mean[1], w.mean[2]));
+        }
+        glBindVertexArray(g.vao);
+        glBindBuffer(GL_ARRAY_BUFFER, bFolk);
+        const GLsizei each = sizeof(FolkInst);
+        const size_t first = size_t(r.first) * sizeof(FolkInst);
+        auto point = [&](GLuint a, GLenum type, GLboolean norm, size_t at) {
+            glEnableVertexAttribArray(a);
+            glVertexAttribPointer(a, 4, type, norm, each, (void*)(first + at));
+            glVertexAttribDivisor(a, 1);
+        };
+        for (GLuint k = 0; k < 3; k++) point(5 + k, GL_FLOAT, GL_FALSE, k * 16);
+        for (GLuint k = 0; k < 4; k++) point(9 + k, GL_UNSIGNED_BYTE, GL_TRUE, 48 + k * 4);
+        glDrawElementsInstanced(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, (void*)(size_t(from) * 2), GLsizei(r.count));
+        drawn++;
+        trisDrawn += size_t(n) / 3 * r.count;
+    };
     for (int thin = 0; thin < 2; thin++) {  // strands of hair and glasses have gaps to look through
         if (!shadow) p.set("uThin", thin);
         for (size_t f = 0; f < people.figures.size(); f++)
-            for (int l = 0; l < 3; l++) {
-                const Range& r = shown[shadow][f][l];
-                const GpuMesh& g = folk[f][l];
-                const GLsizei from = thin ? g.count - g.glass : 0, n = thin ? g.glass : g.count - g.glass;
-                if (!r.count || !n) continue;
-                if (!shadow) {
-                    const Figure& w = people.figures[f];
-                    p.set("uFigure", float(f));
-                    p.set("uMean", vec3(w.mean[0], w.mean[1], w.mean[2]));
-                }
-                glBindVertexArray(g.vao);
-                glBindBuffer(GL_ARRAY_BUFFER, bFolk);
-                const GLsizei each = sizeof(FolkInst);
-                const size_t first = size_t(r.first) * sizeof(FolkInst);
-                auto point = [&](GLuint a, GLenum type, GLboolean norm, size_t at) {
-                    glEnableVertexAttribArray(a);
-                    glVertexAttribPointer(a, 4, type, norm, each, (void*)(first + at));
-                    glVertexAttribDivisor(a, 1);
-                };
-                for (GLuint k = 0; k < 3; k++) point(5 + k, GL_FLOAT, GL_FALSE, k * 16);
-                for (GLuint k = 0; k < 4; k++) point(9 + k, GL_UNSIGNED_BYTE, GL_TRUE, 48 + k * 4);
-                glDrawElementsInstanced(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, (void*)(size_t(from) * 2),
-                                        GLsizei(r.count));
-                drawn++;
-                trisDrawn += size_t(n) / 3 * r.count;
-            }
+            for (int l = 0; l < 3; l++) draw(folk[f][l], shown[shadow][f][l], f, thin);
+        if (own.count) draw(gTorso, {own.first, 1}, size_t(driver), thin);
+    }
+    if (!own.count) return;
+    if (!shadow) {
+        p.set("uThin", 0);
+        bindTex(T_FOLK, GL_TEXTURE_2D_ARRAY, tArms);
+        if (tArmsN) bindTex(T_FOLKN, GL_TEXTURE_2D_ARRAY, tArmsN);
+    }
+    draw(gArms, {own.first + 1, 1}, 0, false);
+    if (shadow) return;
+    bindTex(T_FOLK, GL_TEXTURE_2D_ARRAY, tFolk);
+    if (tArmsN) bindTex(T_FOLKN, GL_TEXTURE_2D_ARRAY, tFolkN);
+}
+// The driver of the visitor's own car: `body` has the bones of a figure whose arms are to be found, for two lines behind
+// it.
+void Renderer::atWheel(float* body) {
+    const Traffic::Guest& g = traffic.guest;
+    const CarFacts& car = carFacts(g.type);
+    const Figure& f = people.figures[size_t(driver)];
+    auto seen = [&](vec3 p) { return vec3(car.seat.z - p.z, p.y - car.seat.y, p.x - car.seat.x); };  // from the hips
+    Arms::Seat s;
+    s.wheel = seen(car.wheel);
+    s.rim = car.rim;
+    s.knob = seen(car.knob + vec3(g.lever.x, 0, g.lever.y));
+    for (int k = 0; k < 2; k++) {
+        const size_t b = k ? B_ARM_R : B_ARM_L;
+        const float* m = body + b * 12;
+        const vec3 p = f.pivot[b];
+        s.shoulder[k] = {m[0] * p.x + m[1] * p.y + m[2] * p.z + m[3], m[4] * p.x + m[5] * p.y + m[6] * p.z + m[7],
+                         m[8] * p.x + m[9] * p.y + m[10] * p.z + m[11]};
+    }
+    float* to = body + BONES * 12;
+    std::memset(to, 0, BONES * 24 * sizeof(float));
+    arms.pose(s, g.hold, since, to);
+    // what the body has of them goes along
+    for (int k = 0; k < 2; k++)
+        for (auto [b, a] : {std::pair<int, int>{k ? B_ARM_R : B_ARM_L, Arms::UPPER}, {k ? B_FORE_R : B_FORE_L, Arms::FORE}, {k ? B_HAND_R : B_HAND_L, Arms::HAND}}) {
+            float* m = body + b * 12;
+            std::memcpy(m, to + (k * Arms::EACH + a) * 12, 48);
+            for (int r = 0; r < 3; r++) m[r * 4 + 3] -= m[r * 4 + 1] * Arms::MIDDLE;
+        }
+    for (int b = 0; b < BONES * 3; b++) {
+        float* m = body + b * 12;
+        for (int c = 0; c < 4; c++) m[4 + c] += climbs.x * m[8 + c] + climbs.y * m[c];
     }
 }
 vec2 Renderer::around(vec2 p, float r, bool driving) const {
@@ -1606,7 +1710,7 @@ void Renderer::movers(const Program& p, bool shadow) {
     p.set("uSway", 0.f);
     p.set("uLod", vec2(0, 1e9f));
     for (int t = 0; t < CAR_TYPES; t++) {
-        turn(p, CarType(t), t == Traffic::OWN && traffic.guest.on ? traffic.guest.v : 0);
+        turn(p, CarType(t), t == Traffic::OWN && traffic.guest.on ? &traffic.guest : nullptr);
         for (int l = shadow ? 1 : 0; l < (shadow ? 2 : 4); l++) {
             const GpuMesh& g = props[I_CARS + t].lod[l];
             const Range& r = shadow ? shade[t] : moved[t][l];
@@ -1642,6 +1746,7 @@ void Renderer::panes(const World& w, const Camera& c, const Env& e, const View& 
     pPane.set("uKind", 1);
     pPane.set("uSway", 0.f);
     pPane.set("uLod", vec2(0, 1e9f));
+    exact(pPane, traffic.guest);
     for (int t = 0; t < CAR_TYPES; t++) {
         const GpuMesh& g = props[I_CARS + t].glass;
         const Range &parked = picked.lod[I_CARS + t][0], &driven = moved[t][0];

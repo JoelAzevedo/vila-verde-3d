@@ -9,11 +9,11 @@
 @HEAD@
 </head>
 <body>
-<header><img src="../arms.png" alt="" width="38" height="38"><b>Vila Verde 3D</b><a href="../sobre/" hreflang="pt-PT" lang="pt-PT">Português</a></header>
+@TOP@
 <main>
 <h1>3D model of Vila Verde, Braga</h1>
 <p class="lead">Vila Verde 3D is an interactive 3D model of the town of Vila Verde, in the district of Braga in northern Portugal, at real scale. It opens in the browser, on a computer or a phone, with nothing to install. It is free and open source, and was made by Joel Azevedo.</p>
-<p class="go"><a href="../?lang=en">Open the 3D model</a><a href="@REPOSITORY@">Code on GitHub</a></p>
+<p class="go"><a href="../?lang=en">Explore the 3D model</a><a href="@REPOSITORY@">Code on GitHub</a></p>
 <figure><img src="../images/library.jpg" alt="3D model of the municipal library of Vila Verde and the square to the north of it" width="1600" height="900"><figcaption>The municipal library, in the middle of the model.</figcaption></figure>
 
 <dl>
@@ -28,7 +28,8 @@
 <ul>
 <li>Walk through the streets, with people and cars around you, drive a car yourself, or fly over the town with a drone.</li>
 <li>Read the story of the places you pass, with the source of each fact.</li>
-<li>Change the time of day and the date, and measure distances and heights.</li>
+<li>See the town in the light of today: the model opens on the date and hour of Vila Verde. You can also pick another hour or date.</li>
+<li>Measure distances and heights.</li>
 <li>See what was copied from reality and what was estimated.</li>
 </ul>
 <div class="three">
@@ -48,7 +49,7 @@
 </div>
 
 <h2>Places with a story</h2>
-<p>Each of them has a green marker in the model, which opens a card with the dates, what happened there and the sources. A phone shows those within 900 m of the library.</p>
+<p>Each of them has a green marker in the model, which opens a card with the dates, what happened there and the sources. A phone shows those within 900 m of the library. Each has a page of its own as well: see <a href="../places/">all places, with pictures</a>, or <a href="../history/">the history of the town in dates</a>.</p>
 @PLACES@
 
 <h2>What's new</h2>
@@ -58,10 +59,8 @@
 @FAQ@
 
 <h2>How to cite it</h2>
-<p>Azevedo, J. (2026). <i>Vila Verde 3D render</i> (version @VERSION@) [Interactive 3D model]. GitHub. <a href="@REPOSITORY@">@REPOSITORY@</a></p>
+<p>Azevedo, J. (2026). <i>Vila Verde 3D</i> (version @VERSION@) [Interactive 3D model]. GitHub. <a href="@REPOSITORY@">@REPOSITORY@</a></p>
 </main>
-<footer>
-<p>Version @VERSION@, @DAY@. The program is under the MIT licence. Map © OpenStreetMap contributors, Overture Maps and Microsoft; ground, aerial photo and land use © Direção-Geral do Território; hills © European Union, Copernicus. <a href="@REPOSITORY@/blob/main/LICENSE-DATA.md">All sources and licences</a>.</p>
-</footer>
+@FOOT@
 </body>
 </html>

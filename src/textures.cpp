@@ -60,6 +60,7 @@ void keepMaterials() {
         for (const char* end : {"_c.jpg", "_a.jpg", "_n.jpg"}) keepFile(std::string("textures/leaf_") + s + end);
     for (int k = 0; k < FIGURES; k++)
         for (const char* end : {"_c.jpg", "_a.jpg", "_n.jpg"}) keepFile("textures/folk_" + std::to_string(k) + end);
+    for (const char* end : {"_c.jpg", "_a.jpg", "_n.jpg"}) keepFile(std::string("textures/driver") + end);
 }
 float texMetres(int layer) { return SCANS[layer].metres; }
 float texRelief(int layer) { return SCANS[layer].depth; }
@@ -109,25 +110,25 @@ static Cell cells(float u, float v, int p, int k) {
 }
 
 // Reads data/textures/NAME.jpg into n x n pixels, bottom row first.
-static std::vector<uint8_t> picture(const std::string& name, int n, int channels) {
-    std::vector<uint8_t> out(size_t(n) * n * channels, 160);
+static std::vector<uint8_t> picture(const std::string& name, int n, int channels, int tall = 1) {
+    std::vector<uint8_t> out(size_t(n) * n * tall * channels, 160);
     bool ok;
     const std::string d = readFile(findData("textures/" + name + ".jpg"), &ok);
     int w = 0, h = 0, k;
     stbi_uc* p = ok ? stbi_load_from_memory((const stbi_uc*)d.data(), int(d.size()), &w, &h, &k, channels) : nullptr;
-    if (!p || w != h) {
+    if (!p || w * tall != h) {
         std::fprintf(stderr, "texture %s is missing\n", name.c_str());
         if (p) stbi_image_free(p);
         return out;
     }
     const int f = std::max(1, w / n), g = std::max(1, n / w);  // the pictures are a power of two
-    for (int j = 0; j < n; j++)
+    for (int j = 0; j < n * tall; j++)
         for (int i = 0; i < n; i++)
             for (int c = 0; c < channels; c++) {
                 int s = 0;
                 for (int b = 0; b < f; b++)
                     for (int a = 0; a < f; a++) {
-                        int x = std::min(w - 1, i / g * f + a), y = std::min(h - 1, (n - 1 - j) / g * f + b);
+                        int x = std::min(w - 1, i / g * f + a), y = std::min(h - 1, (n * tall - 1 - j) / g * f + b);
                         s += p[(size_t(y) * w + size_t(x)) * channels + c];
                     }
                 out[(size_t(j) * n + size_t(i)) * channels + c] = uint8_t(s / (f * f));
@@ -215,18 +216,24 @@ void makeLeafFaces(int layer, int n, std::vector<uint8_t>& out) {
     }
 }
 
-void makePerson(int layer, int n, std::vector<uint8_t>& out, int n2, std::vector<uint8_t>& xy) {
-    const std::string name = "folk_" + std::to_string(layer);
-    const std::vector<uint8_t> c = picture(name + "_c", n, 3), a = picture(name + "_a", n, 1);
+static void makeSkin(const std::string& name, int n, std::vector<uint8_t>& out, int n2, std::vector<uint8_t>& xy,
+                     int tall) {
+    const std::vector<uint8_t> c = picture(name + "_c", n, 3, tall), a = picture(name + "_a", n, 1, tall);
     out.resize(a.size() * 4);
     for (size_t q = 0; q < a.size(); q++) {
         for (size_t k = 0; k < 3; k++) out[q * 4 + k] = c[q * 3 + k];
         out[q * 4 + 3] = a[q];
     }
     if (!n2) return;
-    const std::vector<uint8_t> f = picture(name + "_n", n2, 3);
+    const std::vector<uint8_t> f = picture(name + "_n", n2, 3, tall);
     xy.resize(f.size() / 3 * 2);
     for (size_t q = 0; q < f.size() / 3; q++) xy[q * 2] = f[q * 3], xy[q * 2 + 1] = f[q * 3 + 1];
+}
+void makePerson(int layer, int n, std::vector<uint8_t>& out, int n2, std::vector<uint8_t>& xy) {
+    makeSkin("folk_" + std::to_string(layer), n, out, n2, xy, 1);
+}
+void makeDriver(int n, std::vector<uint8_t>& out, bool relief, std::vector<uint8_t>& xy) {
+    makeSkin("driver", n, out, relief ? n : 0, xy, 2);
 }
 
 void makeNoise(int n, std::vector<uint8_t>& o) {

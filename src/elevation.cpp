@@ -37,8 +37,8 @@ struct Elevation {
 };
 namespace {
 
-struct Ironwork {  // one cell of a railing: strokes of flat iron
-    float cell = .3f;
+struct Ironwork {  // one cell of a railing: strokes of flat iron, or of concrete if they are `deep`
+    float cell = .3f, deep = .009f;
     int far = R_SCROLLS;
     std::vector<float> top{.045f, .014f}, low{.06f, .012f};
     std::vector<std::pair<float, std::vector<vec2>>> strokes;
@@ -161,7 +161,8 @@ const Book& book() {
                 close();
                 const auto w = words(l.substr(at), ' ');
                 iron = &b.irons[w.size() > 1 ? w[1] : ""];
-                iron->cell = p.at(0, .3f), iron->top = p.nums("top", iron->top), iron->low = p.nums("low", iron->low);
+                iron->cell = p.at(0, .3f), iron->deep = p.num("deep", .009f), iron->top = p.nums("top", iron->top),
+                iron->low = p.nums("low", iron->low);
                 const std::string far = p.str("far", "scrolls");
                 iron->far = far == "bars"      ? R_BARS
                             : far == "glass"   ? R_GLASS
@@ -627,7 +628,7 @@ private:
         for (int k = 0; k < n; k++) {
             const float a = g.u0 + W * float(k) / float(n), c = g.u0 + W * float(k + 1) / float(n);
             const Color code(int((c - a) / 4 * 255), int(H / 4 * 255), frame << 5 | division << 3 | (look & 7),
-                             int(clampv(shut, 0.f, 1.f) * 127));
+                             blindCode(Color(238, 238, 235), shut));
             m.quad(P(a, g.z0, -d), P(c, g.z0, -d), P(c, g.z1, -d), P(a, g.z1, -d), N, M_GLASS, code, {0, 0},
                    {c - a, H});
         }
@@ -812,7 +813,7 @@ private:
                    Color(int((c - a) / 4 * 255), int(H / 4 * 255), code & 255, fine ? 240 : 255), {0, 0}, {c - a, H});
         }
         if (p.has("slats"))  // a blind behind the glass
-            slatted(g.u0, g.u1, g.z0 + (g.z1 - g.z0) * p.num("open", 0), g.z1, -d + .004f, p.num("slat", .035f),
+            slatted(g.u0, g.u1, g.z0 + (g.z1 - g.z0) * p.num("open", 0), g.z1, -d + .02f, p.num("slat", .035f),
                     named(p, "slats", f).c);
         if (!fine) return;
         sheet(joinery(p, g, p.num("fw", .06f)), -d - .01f, -d + .045f, f);
@@ -1193,7 +1194,8 @@ void ironRailing(Mesh& m, vec3 a, vec3 z, float h, const std::string& kind, Colo
             for (size_t j = 0; j + 1 < st.second.size(); j++) {
                 const vec2 p = st.second[j], r = st.second[j + 1];
                 strip(a + t * (w1 * float(x) + p.x * sx) + up * (p.y * h),
-                      a + t * (w1 * float(x) + r.x * sx) + up * (r.y * h), st.first, .009f);
+                      a + t * (w1 * float(x) + r.x * sx) + up * (r.y * h), st.first,
+                      st.first < .03f ? .009f : k.deep);  // thin ones are iron in any case
             }
         }
     strip(a + up * h, z + up * h, k.top[1], k.top[0]);

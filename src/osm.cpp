@@ -235,23 +235,6 @@ static std::string unescape(const char* a, const char* b) {
 }
 
 // A tiny pull parser: walks over elements and hands out attributes. Enough for .osm files.
-// Names that the map has misspelt or out of date, and what they should be; nothing where one name on the spot is
-// enough.
-static const std::string& rightName(const std::string& name, int64_t way) {
-    static const std::map<std::string, std::string> RIGHT = {
-        {"Praça das Comunidades Germinadas", "Praça das Comunidades Geminadas"},
-        {"Rua Doutor Francisco Pieto", "Rua Doutor Francisco Prieto"},
-        {"Rua de Lampada", "Rua de Lâmpada"},
-        {"Igreja de Geme", "Igreja de Gême"},
-        {"Parque Empresarial de Geme", "Parque Empresarial de Gême"},
-        {"Campo de Futebol do Vilaverdense", "Campo da Cruz do Reguengo"},
-        {"Länk Futebol Clube Vilaverdense", ""}};  // what the club was called until 2024
-    static const std::string none;
-    if (way == 159377841) return none;  // the second pitch, which has the name of the club
-    const auto at = RIGHT.find(name);
-    return at == RIGHT.end() ? name : at->second;
-}
-
 bool OsmData::parse(const std::string& xml) {
     const char* p = xml.data();
     const char* end = p + xml.size();
@@ -335,13 +318,44 @@ bool OsmData::parse(const std::string& xml) {
             a.clear();
             b.clear();
             if (t && attr(ne, e, "k", a) && attr(ne, e, "v", b)) {
-                if (a == "name") b = std::string(rightName(b, way ? way->id : 0));
                 if (a != "name" || !b.empty()) t->kv.emplace_back(a, b);
             }
         }
     }
     for (size_t i = 0; i < ways.size(); i++) wayIndex[ways[i].id] = i;
     return !nodes.empty() && !ways.empty();
+}
+
+void OsmData::rename(const std::string& list) {
+    std::map<std::string, std::string> names;
+    std::unordered_map<int64_t, std::string> one[2];  // nodes, ways
+    std::istringstream in(list);
+    for (std::string l; std::getline(in, l);) {
+        const size_t space = l.find(' '), eq = l.find(" =");
+        if (l.empty() || l[0] == '#' || space == std::string::npos || eq == std::string::npos) continue;
+        const std::string what = l.substr(0, space), which = eq > space ? l.substr(space + 1, eq - space - 1) : "",
+                          name = eq + 3 < l.size() ? l.substr(eq + 3) : "";
+        if (what == "name") names[which] = name;
+        else if (what == "place") {
+            Place p;
+            if (std::sscanf(which.c_str(), "%f,%f", &p.p.x, &p.p.y) == 2) p.name = name, places.push_back(p);
+        } else one[what == "way"][std::strtoll(which.c_str(), nullptr, 10)] = name;
+    }
+    auto put = [&](Tags& t, const std::string* own) {
+        const auto at = names.find(t.get("name"));
+        if (!own && at != names.end()) own = &at->second;
+        if (!own) return;
+        for (auto& k : t.kv)
+            if (k.first == "name") return void(k.second = *own);
+        t.kv.push_back({"name", *own});
+    };
+    auto of = [&](bool way, int64_t id) {
+        const auto at = one[way].find(id);
+        return at == one[way].end() ? nullptr : &at->second;
+    };
+    for (auto& [id, n] : nodes) put(n.tags, of(false, id));
+    for (auto& w : ways) put(w.tags, of(true, w.id));
+    for (auto& r : relations) put(r.tags, nullptr);
 }
 
 static constexpr double WGS_A = 6378137.0, WGS_F = 1 / 298.257223563;

@@ -647,8 +647,10 @@ void Walkers::step(const World& w, const Scene& s, const std::vector<Traffic::Bo
             move(std::min(t, .05f));
         }
     notice(w, s);
+    const vec2 lens = toMap(s.eye);
     for (auto& o : all) {
-        if (!o.on) continue;
+        if (!o.on || (s.still && s.height < 4 && length(o.p - lens) < 5))
+            continue;  // nobody walks past a saved picture
         Shown q;
         q.p = toWorld(o.p, o.z);
         q.yaw = yawTo(o.d);

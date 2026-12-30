@@ -1,0 +1,138 @@
+# The names of streets and places that the map, data/vila_verde.osm, has wrong, old or not at all. src/osm.cpp reads this list.
+#
+#   name OLD = NEW                 wherever the map has that name; nothing after the = where it says the same twice
+#   way NUMBER = NAME              one street or area of the map
+#   way NUMBER = A | E,N | B       a street that is called A as far as that place and B from there on; - for no name
+#   node NUMBER = NAME             one shop or place of the map
+#   place E,N = NAME               a name of its own
+#
+# E,N are metres east and north of the library. The names come from the list of streets of the postal service and from the name
+# plates and boards on street pictures of 2024 and 2026, see docs/DATA.md.
+
+# streets without a name on the map
+way 134970092 = Avenida António Sérgio | -17,-125 | Praça do Município
+way 133192272 = Avenida António Sérgio
+way 1020396501 = Avenida António Sérgio
+way 674970536 = Avenida Primeiro de Maio | 200,-1307 | Avenida António Sérgio
+way 544185408 = Praça de Santo António
+way 136141857 = Largo Professor Eliseu Cardoso Pereira
+way 262772277 = Praça de Santo António
+way 1532331465 = Praça da República
+way 1532331464 = Avenida Doutor Bernardo Brito Ferreira
+way 544183993 = Avenida Doutor Bernardo Brito Ferreira
+way 133342393 = Avenida Abade de Priscos
+way 133342394 = Avenida Abade de Priscos
+way 1306575698 = Rua do Município
+way 133192281 = Rua Paço de Alvim
+way 915920227 = Rua Paço de Alvim
+way 133990422 = Rua das Bouças
+way 420342998 = Rua António Anselmo Gonçalves
+way 1161035456 = Rua Portas da Vila
+way 1352202653 = Rua do Sol
+way 1352202654 = Rua do Sol
+way 1368808987 = Rua da Junqueira
+way 734495615 = Rua Professor Doutor José Bacelar e Oliveira
+way 1232666217 = Rua Bairro de Cagide
+way 347382798 = Rua Doutor Domingos de Oliveira Lopes
+way 347382804 = Rua Doutor Domingos de Oliveira Lopes
+way 734490233 = Rua de Fáfias
+way 136229901 = Rua António Alves Peta
+way 136229902 = Travessa do Monte de Cima
+way 136229904 = Avenida Doutor António Ribeiro Guimarães
+way 667831994 = Rua Professor Egas Moniz
+way 347382770 = Rua Fernão Lopes
+way 347382888 = Rua Fernão Lopes
+way 347382914 = Rua Fernão Lopes
+way 347382903 = Travessa do Bom Retiro
+way 347382926 = Travessa do Bom Retiro
+way 1309063445 = Travessa do Bom Retiro
+way 347382766 = Rua Major Henrique Alves
+way 347382794 = Rua Major Henrique Alves
+way 347382814 = Rua Major Henrique Alves
+way 347382892 = Rua Major Henrique Alves
+way 347382909 = Rua do Condestável Dom Nuno Álvares Pereira
+way 138151847 = Rua da Fonte do Monte
+way 136228884 = Rua do Professor
+way 138151859 = Rua Padre Frei Albano Emílio Alves
+way 235704929 = Rua José Feio Soares de Azevedo
+way 418738950 = Rua do Bom Jesus
+way 235704917 = Rua das Flores
+way 235704925 = Rua Doutor Francisco Barbosa de Brito
+way 136228886 = Avenida Professor Machado Vilela | -1160,-260 | -
+way 1306600377 = Rua de Coimbra
+way 1416068911 = Rua de Coimbra
+way 235704916 = Rua do Pinhal
+way 235704922 = Rua do Moinho
+way 235704926 = Rua Dom Paio Guterres da Silva
+way 235704930 = Rua de São Salvador
+way 598969413 = Rua de São Salvador
+way 435946036 = Rua de Sequeirô
+way 435946027 = Rua Dom João Gomes de Abreu
+way 1163115054 = Travessa do Adro Velho
+
+# streets with another name than the map says
+way 140039154 = Avenida dos Combatentes da Guerra Colonial | -151,341 | Avenida do Autarca
+way 135927521 = Beco da Cachada
+way 138151838 = Travessa do Chelo
+way 813669585 =
+way 1553664602 =
+way 1553664603 =
+way 302693793 = Rua 5 Portela
+name Rua Conde Casal = Rua do Conde do Casal
+name Rua Senhor do Ribeiro = Largo do Senhor do Ribeiro
+name Rua Doutor Francisco Sá Carneiro = Avenida Doutor Francisco Sá Carneiro
+name Rua Professor Doutor José Bacelar de Oliveira = Rua Professor Doutor José Bacelar e Oliveira
+name Rua Professor Mota Leite = Rua Doutor Mota Leite
+name Rua Abreu de Regalados = Rua Abreus de Regalados
+name Rua Luís António de Oliveira Ramos = Rua Professor Luís António Oliveira Ramos
+name Rua Doutor Barbosa de Brito = Rua Doutor Manuel Barbosa de Brito
+name Rua Doutor António Santos Ferreira = Rua Doutor António dos Santos Ferreira
+name Rua Professor Elísio Moura = Rua Professor Elísio de Moura
+name Rua Professor José Bento Morais Soares = Rua Professor José Bento de Morais Soares
+name Travessa Manuel Rodrigues da Cruz = Travessa Padre Manuel Rodrigues da Cruz
+name Beco do Monte Baixo = Beco do Monte de Baixo
+name Rua de Quintas = Rua das Quintas
+name Travessa de Senra = Travessa da Senra
+name Rua Arquitecto André Soares = Rua Arquiteto André Soares
+name Rua Conde Ferreira = Rua Conde de Ferreira
+
+# spelling
+name R. do Condestável Dom Nuno Álvares Pereira = Rua do Condestável Dom Nuno Álvares Pereira
+name Rua Doutor Francisco Pieto = Rua Doutor Francisco Prieto
+name Loteamento Da Veiga = Loteamento da Veiga
+name Rua de S. Simão = Rua de São Simão
+name Rua da Arca (Soutelo) = Rua da Arca
+name Rua de Paiçais = Rua de Painçais
+name Rua de Lampada = Rua de Lâmpada
+name Praça das Comunidades Germinadas = Praça das Comunidades Geminadas
+
+# places
+name Igreja de Geme = Igreja de Gême
+name Parque Empresarial de Geme = Parque Empresarial de Gême
+name Igreja de Nossa Senhora do Alívio = Santuário de Nossa Senhora do Alívio
+name Campo de Futebol do Vilaverdense = Campo da Cruz do Reguengo
+name Länk Futebol Clube Vilaverdense =
+way 159377841 =
+name Serviços de Finanças de Vila Verde = Serviço de Finanças de Vila Verde
+name Posto Territorial de Vila Verde = GNR - Posto Territorial de Vila Verde
+place 33,-14 = Capela de Santo António
+place -62,46 = Praça de Lohmar
+place 166,-333 = Escola Secundária de Vila Verde
+place 626,-144 = Escola Básica de Vila Verde
+place 91,1959 = Capela de Santa Engrácia
+place -1233,-1153 = Capela de Santo Amaro
+
+# shops
+node 1494092138 =
+name Pastelaria Cristo rei = Pastelaria Cristo Rei
+name Novo Banco = novobanco
+name Butcha pizzaria = Pizzaria Butcha
+name O Joao = O João
+name Electro vila = Electro Vila
+name Basilio = Basílio
+name Elisio = Elísio
+name Cidadela Electrónica -Euronics = Cidadela Electrónica - Euronics
+name Café P4- Passion for Drink = Café P4 - Passion for Drink
+name Cuidar Mais - Cuidados de Saúde e Bem Estar = Cuidar Mais - Cuidados de Saúde e Bem-Estar
+name loja do chinês = Utilidades, calçado, vestuário
+name Café/Restaurante D. Graça = Restaurante D. Graça

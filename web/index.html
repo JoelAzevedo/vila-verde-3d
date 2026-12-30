@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
 <meta charset="utf-8">
 <title>Vila Verde 3D</title>
@@ -8,6 +8,9 @@
 <style>
 @font-face{font-family:Inter;font-weight:500;src:url(Inter-Medium-latin.ttf)}
 @font-face{font-family:Inter;font-weight:600;src:url(Inter-SemiBold-latin.ttf)}
+@font-face{font-family:Linen;font-weight:500;src:url(LinenSerif-Medium.ttf)}
+@font-face{font-family:Linen;font-weight:600;src:url(LinenSerif-SemiBold.ttf)}
+@font-face{font-family:Linen;font-weight:500;font-style:italic;src:url(LinenSerif-MediumItalic.ttf)}
 :root{color-scheme:dark;--ink:#fff;--dim:rgba(255,255,255,.68);--panel:rgba(16,24,26,.78);--line:rgba(255,255,255,.14);--green:#5cc46c}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#131a1b;color:var(--ink);font:500 15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
@@ -48,7 +51,7 @@ html.touch:not(.held) .bar{flex-wrap:wrap;justify-content:center;overflow:visibl
 .touch .bar>.rest{order:-1}
 .touch.more .bar::before{content:"";flex-basis:100%;height:0}   /* the four stay in a row of their own, where they were */
 .touch:not(.more) .bar>.rest{display:none!important}
-.touch.more .time{flex:1 0 100%;padding:0 18px}.touch.more .time input{flex:1}
+.time #now{display:none;height:36px;background:rgba(255,255,255,.14)}.touch.more .time #now:not([hidden]){display:flex}.touch.more .time{flex:1 0 100%;padding:0 18px}.touch.more .time input{flex:1}
 .touch .bar button,.touch .pick{touch-action:manipulation}
 .tip{position:fixed;margin:0;padding:8px 13px;max-width:min(44vw,240px);border-radius:10px;background:var(--panel);font-size:14px;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;bottom:calc(224px + env(safe-area-inset-bottom))}
 #tipGo{left:calc(18px + env(safe-area-inset-left))}
@@ -62,55 +65,119 @@ html.touch:not(.held) .bar{flex-wrap:wrap;justify-content:center;overflow:visibl
 .touch .ways span{display:none}.touch .ways svg{display:block}.touch .ways button{padding:0 8px}
 @media(max-width:400px){.touch .bar{gap:1px;padding:5px}.touch .bar button,.touch .pick{padding-left:8px;padding-right:8px}.touch .pick{padding-right:0}.touch .ways button{padding:0 7px}.touch .bar select{padding-right:22px;background-position:right 7px center}.touch #place{width:70px}}
 #said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#start{position:fixed;inset:0;background:#dccfb3;color:#342a24;transition:opacity .7s;overflow:hidden;--go:.55s cubic-bezier(.45,.05,.25,1)}
+/* ---- the start page: a table with a linen cloth, and on it a lovers' handkerchief with the map of the town. Beside it, or below it on
+   a screen that stands, what the model is and the button that opens it. Sizes follow the height of the window, so that all of it is seen
+   at once; `--u` is a unit of the needlework, --side the handkerchief from edge to edge */
+#start{position:fixed;inset:0;overflow:hidden auto;overscroll-behavior:contain;background:#dccfb3;color:#2e241e;font:500 17px/1.5 Linen,Georgia,"Times New Roman",serif;transition:opacity .7s;
+--h:100vh;--red:#9e2a2b;--soft:#4a3f38;--go:.55s cubic-bezier(.45,.05,.25,1);
+--pad:clamp(14px,var(--h)*.036,46px);--n:clamp(.32px,var(--h)*.0008,.68px);--sub:clamp(14.5px,var(--h)*.0235,20px);--gap:clamp(12px,var(--h)*.032,38px);--foot:66px;
+--head:calc(var(--pad) + 136*var(--n) + 1.7*var(--sub));
+--side:clamp(200px,min(var(--h) - var(--head) - var(--gap) - var(--foot),42vw),524px)}
+@supports(height:1svh){#start{--h:100svh}}
+:root[lang^=en] #start{--foot:clamp(66px,246px - var(--h)*.3,84px)}   /* three lines for the translation of the verse where the handkerchief is small */
 .on #start{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
-#start>*{position:absolute;transition:opacity .35s}
 html:not(.laid) #start>*{opacity:0}
-#start canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:auto}
-#start h1{position:absolute;inset:0;margin:0;font-size:0;pointer-events:none}#start h1 canvas{left:auto;top:auto}
-#start h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* the handkerchiefs: a shadow under each, and what is sewn on it. When a language has been chosen, only the map stays, with the facts */
-.cloth{position:absolute}
-.cloth::before{content:"";position:absolute;inset:var(--rim);border-radius:3px;box-shadow:0 2px 4px rgba(52,36,18,.4),.3em .6em 1.5em rgba(52,36,18,.42);transition:box-shadow .25s}
-#town{transition:opacity .35s,translate var(--go)}
-.laid:is(.open,.load,.fail) #town{translate:var(--aside)}
 .still #start *{transition:none!important}
-#languages{inset:0;pointer-events:none}
-#languages button{border:0;background:none;cursor:pointer;outline:0;padding:0;pointer-events:auto;transition:transform .25s,opacity .3s;rotate:var(--turn)}
-#languages .marked{transform:translateY(-1.4%) scale(1.025)}#languages .marked::before{box-shadow:0 3px 7px rgba(52,36,18,.36),.55em 1.1em 2.4em rgba(52,36,18,.46)}
-:is(.open,.load,.fail) :is(#languages,#languages button,#ask){opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
-#ask{left:0;right:0;margin:0;text-align:center;line-height:1.35}
-#about{margin-left:2.2em;font-size:.94em}#about a{color:#5a4936;text-underline-offset:3px}#about a:focus-visible{outline-color:#342a24}
-.tall #about{display:block;margin:.35em 0 0}
-#notes{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;pointer-events:none}
-:is(.open,.load,.fail) #notes{top:var(--low)!important}
-#notes.wide{flex-direction:row;justify-content:space-between;align-items:center}
-#notes p{margin:0;text-align:center;text-wrap:balance;font-size:12.5px;line-height:1.36;color:#4e3f30}#notes.wide p{font-size:13.5px}
-#notes.wide p{max-width:var(--side)}
-#last{pointer-events:auto;-webkit-user-select:text;user-select:text}
-#lite span{display:block}
+:root[lang^=en] #start .pt,:root:not([lang^=en]) #start .en{display:none}
+.said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#table{position:absolute;inset:0 auto auto 0;width:100%;height:100%;touch-action:auto}
+#sheets{position:relative;min-height:100%;display:grid;align-content:center;justify-items:center;padding:var(--pad) clamp(18px,3vw,40px) 0}
+#start canvas{position:absolute;touch-action:auto}
+/* the language, at the upper right */
+#tongue{position:absolute;z-index:1;top:max(8px,env(safe-area-inset-top));right:max(clamp(6px,2.2vw,34px),env(safe-area-inset-right));display:flex;align-items:center;font-size:15.5px;color:#5a4e46;transition:opacity .3s}
+#tongue button{margin:0;border:0;padding:0;width:44px;height:44px;background:none;color:inherit;font:inherit;letter-spacing:.03em;cursor:pointer;touch-action:manipulation}
+#tongue [aria-pressed=true]{color:var(--red);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
+#tongue i{width:1px;height:15px;background:#8d7c69}
+/* the name of the town, sewn on the table cloth, and "3D" on a label beside it */
+#start header{text-align:center;transition:opacity .3s}
+#start h1{display:flex;align-items:center;justify-content:center;gap:calc(var(--n)*20);margin:0;font-size:0}
+#name{position:relative;flex:none;width:calc(var(--n)*646);height:calc(var(--n)*136)}
+#tag{flex:none;--u:var(--n);--rim:24;width:calc(var(--n)*192);height:calc(var(--n)*128);rotate:-2deg}
+#start :is(#name,#doves) canvas{inset:0;width:100%;height:100%}
+#start header p{margin:calc(var(--sub)*.35) 0 0;font-size:var(--sub);line-height:1.35;color:var(--soft)}#start header span{display:inline-block}#start h1 .said{display:block}
+/* a piece of cloth: a shadow under it, and pictures of what is sewn on it, which reach a little over its edge */
+.cloth{position:relative;display:block;isolation:isolate;--rim:9}
+.cloth::before,#town::after{content:"";position:absolute;inset:calc(var(--u)*5);border-radius:3px;box-shadow:0 1px 3px rgba(44,36,32,.34),0 5px 16px rgba(44,36,32,.24)}
+#start .cloth>canvas{left:calc(var(--u)*var(--rim)*-1);top:calc(var(--u)*var(--rim)*-1);width:calc(100% + var(--u)*var(--rim)*2);height:calc(100% + var(--u)*var(--rim)*2)}
+/* both columns */
+#start main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;column-gap:clamp(24px,5vw,72px);width:100%;max-width:1120px;margin-top:var(--gap);padding-bottom:var(--foot)}
+#start figure{position:relative;margin:0;width:var(--side)}
+#town{--u:calc(var(--side)/1160);width:var(--side);height:var(--side);color:inherit;text-decoration:none;-webkit-user-drag:none;transition:translate .25s ease}
+#town::after{box-shadow:0 12px 28px rgba(44,36,32,.14);opacity:0;transition:opacity .25s ease;z-index:-1}
+#badge{position:absolute;left:50%;bottom:-12px;translate:-50% 5px;padding:.36em 1em .42em;border-radius:3px;background:#fbf7ee;color:var(--red);font-size:14px;line-height:1.35;white-space:nowrap;box-shadow:0 1px 3px rgba(44,36,32,.3);opacity:0;transition:opacity .25s ease,translate .25s ease}
+#badge::before{content:"";position:absolute;inset:3px;border:1px dashed rgba(158,42,43,.45);border-radius:2px}
+#start figcaption{position:absolute;top:100%;left:0;right:0;margin-top:16px;font-size:12.5px;font-style:italic;line-height:1.45;text-align:center;color:#5c5048;text-wrap:balance}
+#enter{display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .3s}
+#doves{display:flex;gap:calc(var(--d)*22);--d:clamp(.15px,var(--side)*.00068,.35px)}
+#doves span{position:relative;width:calc(var(--d)*470);height:calc(var(--d)*326)}
+#enter p{margin:.75em 0 1.5em;max-width:40ch;font-size:clamp(15.5px,var(--side)*.0375,19px);line-height:1.56;color:var(--soft);text-wrap:balance}
+#go{position:relative;display:inline-flex;align-items:center;gap:.72em;padding:.94em 1.5em 1em 1.35em;border-radius:10px;background:var(--red);color:#faf6f0;font-size:clamp(16.5px,var(--side)*.036,18.5px);font-weight:600;line-height:1.25;white-space:nowrap;text-decoration:none;touch-action:manipulation;box-shadow:0 1px 2px rgba(44,36,32,.3),0 5px 14px rgba(44,36,32,.18);transition:background .2s}
+#go::before{content:"";position:absolute;inset:4px;border:1px dashed rgba(250,246,240,.45);border-radius:7px;pointer-events:none}
+#go svg{flex:none;width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;transition:translate .2s ease}
+#go svg:last-child{width:1.15em}
+#read{margin-top:1.55em;font-size:.95rem}
+#read p{display:flex;justify-content:center;margin:0;max-width:none;font-size:inherit;line-height:1.4;white-space:nowrap}
+#read a{position:relative;padding:.62em 0;color:#2e241e;text-decoration:underline dotted 1.5px;text-decoration-color:rgba(46,36,30,.5);text-underline-offset:4px}
+#read a+a{margin-left:2.1em}
+#read a+a::before{content:"";position:absolute;left:calc(-1.05em - 4.5px);top:50%;width:9px;height:9px;margin-top:-4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath d='M3.4.4l2.2 2.2m0-2.2L3.4 2.6M.4 3.4l2.2 2.2m0-2.2L.4 5.6m3-2.2l2.2 2.2m0-2.2L3.4 5.6m3-2.2l2.2 2.2m0-2.2L6.4 5.6m-3 .8l2.2 2.2m0-2.2L3.4 8.6' stroke='%23b4494a' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E")}
+@media(hover:hover){html:not(.open,.load,.fail) #town:hover{translate:0 -3px}#town:hover::after{opacity:1}#town:hover #badge{opacity:1;translate:-50% 0}
+#go:hover{background:#822021}#go:hover svg:last-child{translate:3px}#read a:hover{color:var(--red);text-decoration-style:solid;text-decoration-color:currentColor}#tongue button:hover{color:var(--red)}}
+html:not(.open,.load,.fail) #town:focus-visible{translate:0 -3px}#town:focus-visible::after{opacity:1}#town:focus-visible #badge{opacity:1;translate:-50% 0}
+#start :focus-visible{outline:2px solid #342a24;outline-offset:4px;border-radius:4px}#start #go:focus-visible{border-radius:10px}#start #tongue :focus-visible{outline-offset:-5px}
+#notes{position:absolute;left:50%;right:14px;bottom:calc(8px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;font-size:12.5px;line-height:1.36;color:#5a4936}
+#notes p{margin:0;text-wrap:balance}
+#last{pointer-events:auto;font-family:Inter,sans-serif;font-size:12px;-webkit-user-select:text;user-select:text}
 #last:empty,#lite[hidden]{display:none}
-#notes.wide #last{margin-left:auto}
-#notes.short p{font-size:11.5px}#notes.wide.short #lite{display:none}
-#sheet{opacity:0;pointer-events:none;transition:opacity .4s .2s!important}
-:is(.load,.fail) #sheet{opacity:1!important}
+/* the sheet with the facts comes where the text was */
+#enter,#sheet{grid-column:2;grid-row:1}
+#sheet{--u:calc(var(--side)/690);width:calc(var(--u)*670);height:calc(var(--u)*690);opacity:0;visibility:hidden;transition:opacity .4s .2s}
+:is(.load,.fail) #sheet{opacity:1;visibility:visible}
+:is(.leave,.open,.load,.fail) :is(#tongue,#enter,#start figcaption,#badge){opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+:is(.open,.load,.fail) #start{overflow:hidden}
+.open #town{transition:opacity .35s,translate var(--go),scale var(--go)}.open #start header{transition:translate var(--go)}
 #note{position:absolute;left:var(--in);right:var(--in);margin:0;color:#604e3c;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fail #note{white-space:normal;color:#342a24;top:34%!important;font-size:var(--letter)!important}
+.fail #note{white-space:normal;color:#2e241e;top:34%!important;font-size:var(--letter)!important}
 #next,#needle{opacity:0}
 #sewn{transition:opacity .45s}
 .unpicked #sewn{opacity:0}
 #needle{position:absolute;left:0;top:0;transition:opacity .4s,transform .3s linear;will-change:transform}
 .load #needle{opacity:1}
 #needle canvas{animation:sew .9s ease-in-out infinite;transform-origin:0 60%}
-#facts{position:absolute;left:var(--in);right:var(--in);display:grid;line-height:1.36}
+#facts{position:absolute;left:var(--in);right:var(--in);display:grid;line-height:1.4}
 #facts article{grid-area:1/1;animation:come .4s .22s both}
 #facts article.gone{animation:go .22s both}
-#facts h2{font:inherit;font-weight:600;color:#b0242e;margin:0}
+#facts h2{font:inherit;font-weight:600;color:var(--red);margin:0}
 #facts p{margin:0}
 @keyframes come{from{opacity:0}}
 @keyframes go{to{opacity:0}}
 @keyframes sew{50%{transform:translate(3%,-10%) rotate(-7deg)}}
 .fail :is(#needle,#word,#facts){display:none}
+/* a screen that stands, as those of phones do: one column. The button stays close under the handkerchief, where a thumb finds it */
+@media(orientation:portrait) and (max-width:1100px),(max-width:819.98px) and (min-height:481px){
+#start{--pad:clamp(46px,var(--h)*.076,80px);--n:clamp(.3px,min(100vw - 44px,var(--h)*.6)/870,.62px);--sub:clamp(15px,var(--h)*.0225,21px);--gap:clamp(12px,var(--h)*.024,30px);
+--told:0px;--side:clamp(200px,min(100vw - 36px,var(--h) - var(--head) - var(--gap) - var(--told) - 118px),600px)}
+:root[lang^=en] #start{--told:clamp(58px,127px - var(--h)*.1,80px)}   /* the translation of the verse */
+#start,:root[lang^=en] #start{--foot:0px}
+#sheets{align-content:start;padding-left:18px;padding-right:18px}
+#start main{display:flex;flex-direction:column}
+#start figcaption{position:static;margin-top:20px}
+#enter{margin-top:clamp(16px,var(--h)*.028,32px)}
+#go{order:-1;font-size:clamp(16.5px,var(--side)*.034,20px)}
+#doves{margin-top:clamp(20px,var(--h)*.036,40px);--d:clamp(.19px,var(--side)*.0005,.3px)}
+#enter p{margin:.6em 0 0;max-width:36ch;font-size:clamp(16px,var(--side)*.044,20px)}
+#read{margin:1em 0 0}
+#notes{position:static;padding:14px 0 calc(16px + env(safe-area-inset-bottom))}
+#sheet{display:none;width:min(100vw - 20px,620px);--u:calc(min(100vw - 20px,620px)/1160);height:calc(var(--u)*860)}
+:is(.open,.load,.fail) #sheet{display:block}
+:is(.open,.load,.fail) :is(#enter,#start figcaption,#start header p,#tongue){display:none}
+.leave #start header p{opacity:0;transition:opacity .2s}
+:is(.open,.load,.fail) #start{--side:clamp(140px,min(100vw - 36px,var(--h) - var(--pad) - 136*var(--n) - var(--gap) - min(100vw - 20px,620px)*.742 - 44px),600px)}
+:is(.open,.load,.fail) #start main{gap:14px}
+}
+/* no room for one line: the three stand below one another, far enough apart for a finger */
+@media(max-width:519.98px),(min-width:820px) and (max-width:980px) and (orientation:landscape),(max-height:480.98px) and (max-width:980px){#read p{flex-direction:column;align-items:center}#read a{padding:.28em .6em}#read a+a{margin:0}#read a+a::before{display:none}}
+@media(max-width:519.98px){#read a{padding:10px 12px}}
+@media(max-height:480.98px){#start,:root[lang^=en] #start{--foot:26px}#start{--n:clamp(.28px,var(--h)*.00092,.5px);--sub:14.5px}#doves{display:none}#enter p{margin:0 0 1em;line-height:1.45}#read{margin-top:.7em}#notes{position:static;width:50%;margin:0 0 0 50%;padding:2px 0 8px}}
 @media(max-width:1040px){
 html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not(.held) .bar>*{flex:none}html:not(.held) .bar kbd{display:none}
 .held .bar{width:max-content;flex-wrap:wrap;justify-content:center;gap:2px;padding:4px}.held .bar>*{height:29px;padding:0 8px;font-size:13px}.held .bar select{height:29px;padding-right:0;background-image:none}.held #place{width:56px}
@@ -119,16 +186,31 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
 </style>
 </head>
 <body>
-<canvas id="canvas" tabindex="0" aria-label="3D view of Vila Verde. W A S D to move, mouse to look, F for the drone and the car." data-pt-label="Vista 3D de Vila Verde. W A S D para mover, rato para olhar, F para o drone e o carro."></canvas>
+<canvas id="canvas" tabindex="-1" aria-label="3D view of Vila Verde. W A S D to move, mouse to look, F for the drone and the car." data-pt-label="Vista 3D de Vila Verde. W A S D para mover, rato para olhar, F para o drone e o carro."></canvas>
 <div id="start">
   <canvas id="table" aria-hidden="true"></canvas>
-  <h1><canvas id="one" aria-hidden="true"></canvas><span>Vila Verde 3D render</span><canvas id="two" aria-hidden="true"></canvas></h1>
-  <img id="arms" src="arms.png" alt="Brasão de Vila Verde">
-  <div id="town" class="cloth" role="progressbar" aria-labelledby="note" aria-valuemin="0" aria-valuemax="100"><canvas></canvas><canvas id="sewn"></canvas><canvas id="next"></canvas><div id="needle"><canvas></canvas></div></div>
-  <div id="languages"><button id="pt" class="cloth" lang="pt-PT" aria-label="Português"><canvas></canvas></button><button id="en" class="cloth" aria-label="English"><canvas></canvas></button></div>
-  <p id="ask"><span lang="pt-PT">Escolha o idioma</span>&ensp;·&ensp;Choose a language</p>
-  <div id="notes"><p id="lite" hidden></p><p id="last"></p></div>
-  <div id="sheet" class="cloth"><canvas></canvas><canvas id="word" aria-hidden="true"></canvas><p id="note"></p><div id="facts" aria-live="polite"></div></div>
+  <div id="tongue" role="group" aria-label="Língua / Language"><button id="pt" type="button" lang="pt" aria-label="Português" aria-pressed="true">PT</button><i></i><button id="en" type="button" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+  <div id="sheets">
+    <header>
+      <h1><span id="name" aria-hidden="true"><canvas></canvas></span><span id="tag" class="cloth" aria-hidden="true"><canvas></canvas></span><span class="said">Vila Verde 3D</span></h1>
+      <p class="pt" lang="pt"><span>A vila à escala 1:1 —</span> <span>mapa interativo e guia histórico</span></p><p class="en" lang="en"><span>The town at 1:1 scale —</span> <span>interactive map &amp; historical guide</span></p>
+    </header>
+    <main>
+      <figure>
+        <a id="town" class="cloth" href="?lang=pt" aria-label="Explorar o modelo 3D" aria-describedby="scarf"><canvas></canvas><canvas id="sewn"></canvas><canvas id="next"></canvas><span id="needle"><canvas></canvas></span><span id="badge" aria-hidden="true"><span class="pt">Clica no mapa para explorar</span><span class="en">Click the map to explore</span></span></a>
+        <p id="scarf" class="said" lang="pt">Lenço dos namorados com o mapa de Vila Verde bordado e a quadra: Em ruas de linha e cor / bordei a vila inteirinha / leva-a no peito meu bem / que é tão tua como é minha</p>
+        <figcaption class="en" lang="en">“In streets of thread and color, I stitched the whole town; wear it close to your heart, my love, for it is as much yours as mine.”</figcaption>
+      </figure>
+      <div id="enter">
+        <div id="doves" aria-hidden="true"><span><canvas></canvas></span><span><canvas></canvas></span></div>
+        <p class="pt" lang="pt">Percorre as ruas de Vila Verde em 3D e descobre as histórias, os marcos e a memória de @STORIES@&nbsp;locais emblemáticos.</p><p class="en" lang="en">Walk the streets of Vila Verde in 3D and uncover the stories, landmarks, and memory of @STORIES@&nbsp;iconic places.</p>
+        <a id="go" href="?lang=pt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M15.9 8.1l-2.4 5.4-5.4 2.4 2.4-5.4z"/></svg><span class="pt">Explorar o modelo 3D</span><span class="en" lang="en">Explore the 3D model</span><svg viewBox="0 0 22 24" aria-hidden="true"><path d="M2.5 12h16.500M13 6.200l6 5.800-6 5.800"/></svg></a>
+        <!--read-->
+      </div>
+      <div id="sheet" class="cloth"><canvas></canvas><canvas id="word" aria-hidden="true"></canvas><p id="note"></p><div id="facts" aria-live="polite"></div></div>
+    </main>
+    <div id="notes"><p id="lite" hidden></p><p id="last"></p></div>
+  </div>
 </div>
 <div class="stick" id="stick" aria-hidden="true"><i></i></div>
 <div class="lift"><button id="up" aria-label="Go up, jump, or change the view" data-pt-label="Subir, saltar, ou mudar a vista"><i>↑</i><span class="f" data-pt="Saltar">Jump</span><span class="c" data-pt="Vista">View</span></button><button id="down" aria-label="Go down" data-pt-label="Descer"><i>↓</i></button></div>
@@ -139,7 +221,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
   </select></label>
   <button id="stories" aria-pressed="false"><kbd aria-hidden="true">I</kbd><span data-pt="Histórias">Stories</span></button>
   <div class="ways" role="group" aria-label="How to go about" data-pt-label="Como andar"><button id="foot" aria-pressed="true" aria-label="On foot" data-pt-label="A pé"><kbd aria-hidden="true">F</kbd><svg viewBox="0 0 24 24"><circle cx="13" cy="4.2" r="1.9" fill="currentColor" stroke="none"/><path d="M12.6 8.2l-1.4 5.6 3.2 2.9.9 4.6M11 14.2L9.4 17.6l-2 3.6M12.4 8.4L8.8 10.2l-.7 3.2M13 9.2l2.1 2.6 2.7.6"/></svg><span data-pt="A pé">On foot</span></button><button id="drone" aria-pressed="false" aria-label="Drone"><svg viewBox="0 0 24 24"><path d="M2.5 6.5h7M14.5 6.5h7M6 6.5v4.5h12V6.5M8.5 11v2.5a1.5 1.5 0 001.5 1.5h4a1.5 1.5 0 001.5-1.5V11M7 15l-1.5 3.5M17 15l1.5 3.5"/><circle cx="12" cy="17.3" r="1.5"/></svg><span>Drone</span></button><button id="car" aria-pressed="false" aria-label="Car" data-pt-label="Carro"><svg viewBox="0 0 24 24"><path d="M4.8 16.5H2.7v-3.7l2-1.2 2.3-4.3h8l3.3 4.2 3 1.1v3.9h-2M9.2 16.5h5.7M5 11.6h13"/><circle cx="7" cy="16.7" r="2"/><circle cx="17" cy="16.7" r="2"/></svg><span data-pt="Carro">Car</span></button></div>
-  <label class="time rest"><kbd aria-hidden="true">T</kbd><input id="hour" type="range" min="0" max="23.95" step="0.05" value="10.6" aria-label="Time of day" data-pt-label="Hora do dia"><output id="clock">10:36</output></label>
+  <label class="time rest"><kbd aria-hidden="true">T</kbd><input id="hour" type="range" min="0" max="23.95" step="0.05" value="10.6" aria-label="Time of day" data-pt-label="Hora do dia"><output id="clock">10:36</output><button id="now" type="button" title="The hour that it is now in Vila Verde" data-pt-title="A hora que é agora em Vila Verde"><span data-pt="Agora">Now</span></button></label>
   <button id="names" class="rest" aria-pressed="true"><kbd aria-hidden="true">L</kbd><span data-pt="Nomes">Names</span></button>
   <button id="real" class="rest" aria-pressed="false" title="Blue: front seen from the street. Orange: seen only from the air, walls left plain. Green dots: height measured by surveyors." data-pt-title="Azul: fachada vista da rua. Laranja: visto só do ar, paredes deixadas lisas. Pontos verdes: altura medida por topógrafos."><kbd aria-hidden="true">V</kbd><span data-pt="O que é real">What is real</span></button>
   <button id="tape" class="rest" aria-pressed="false"><kbd aria-hidden="true">R</kbd><span data-pt="Medir">Measure</span></button>
@@ -197,14 +279,30 @@ if(light){
 const WASM=light?spare?LIGHT:PHONE:many?THREADS:+'@WASM_BYTES@'||22e6;   // of the program that has to be fetched
 const from=light?spare?'light/':'phone/':many?'threads/':'',tag=LIGHT?'?v=@VERSION@':'';
 let up=false;                                 // true once the program can be called
+let begun=0;                                  // when somebody opened the model
 let raw=false;                                // the mouse tells its own steps, not points of the screen
-let portuguese=/^pt/i.test(navigator.language);
+// The language: the one that somebody chose here before, else that of the device, else Portuguese. ?lang=en in the address opens the
+// model at once in that language.
+let portuguese=(l=>!/^en/i.test(l))((()=>{try{return localStorage.lang}catch(e){}})()||navigator.language||'pt');
 const tr=(en,pt)=>portuguese?pt:en;
+const speak=(l,chosen)=>{                     // turns the page to a language; `chosen`: somebody pressed its button
+  portuguese=l!=='en';root.lang=portuguese?'pt':'en';
+  for(const b of[$('pt'),$('en')])b.setAttribute('aria-pressed',b.id===root.lang);
+  const q=new URLSearchParams(location.search);q.set('lang',root.lang);
+  for(const a of[$('town'),$('go')])if(a.href)a.href='?'+q;   // whoever opens it in a new tab gets the model in that language too
+  if(!begun)$('town').setAttribute('aria-label',tr('Explore the 3D model','Explorar o modelo 3D'));
+  if(light){$('lite').hidden=false;$('lite').textContent=begun&&again?tr('The page closed while it was loading. Now a simpler picture is on its way.','A página fechou-se ao carregar. Agora vem uma imagem mais simples.'):
+    tr('Light version. On a computer you see much more.','Versão leve. Num computador vê muito mais.')}
+  if(!chosen)return;
+  document.title=tr('Vila Verde 3D: virtual tour of Vila Verde, Braga','Vila Verde 3D: visita virtual a Vila Verde, Braga');
+  try{localStorage.lang=root.lang}catch(e){}
+  needlework.place();
+};
 const fail=(en,pt)=>{$('note').textContent=tr(en,pt);root.classList.remove('load','on');root.classList.add('fail');clearInterval(diary.on);diary.wipe();root.classList.add('still');needlework.place()};
 
 // The start screen is needlework, for Vila Verde is known for its lovers' handkerchiefs. data/start.txt holds every stitch of it, made
 // by tools/make_start.py. The threads are laid here, one after the other, for a screen of any size; src/needle.cpp does the same for
-// the program. Sizes are in units of the design; k of them make a CSS pixel, and each piece has q dots to a unit.
+// the program. Sizes are in units of the design; each piece has q dots to a unit.
 const needlework=(()=>{
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,town=$('town'),[base,sewn,next,steel]=town.querySelectorAll('canvas'),lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
   // ---- what there is to sew
@@ -289,59 +387,54 @@ const needlework=(()=>{
       }
     }
   };
-  // ---- where everything goes
+  // ---- where everything goes: the styles say it, and from there comes how many CSS pixels a unit of each piece has
   const RIM=24;                                // of a piece, for its edge and the shadow of its threads
-  let k=1,dpr=1,fine=1,tall=false,made='',marked=portuguese?'pt':'en',chosen=null,left=null,sheetPiece=4,scale=.79,done=0,ring=null,timer=0;
-  const put=(e,x,y,w,h)=>Object.assign(e.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px'});
-  const cloth=(e,p,x,y,s,turn)=>{const w=(p.w+2*RIM)*s,h=(p.h+2*RIM)*s;put(e,x,y,w,h);e.style.fontSize=26*s+'px';e.style.setProperty('--rim',(RIM-8)*s+'px');e.style.setProperty('--turn',turn+'deg')};
+  const stands=matchMedia('(orientation:portrait) and (max-width:1100px),(max-width:819.98px) and (min-height:481px)');   // as in the styles
+  const start=$('start'),sheets=$('sheets'),sheet=$('sheet'),[left_,right_]=$('doves').querySelectorAll('canvas'),name=$('name').firstElementChild,tag=$('tag').firstElementChild;
+  let dpr=1,fine=1,tall=false,made='',chosen=null,left=null,done=0,ring=null,timer=0;
+  let scale=.5,title=.6,flock=.3,page=.7,high=0;   // of the map, the name, the doves and the sheet; how high the table is
+  const wide=e=>parseFloat(getComputedStyle(e).width)||0;
   const arrange=()=>{
-    const W=innerWidth,H=innerHeight;tall=W<1.2*H;root.classList.toggle('tall',tall);
-    k=tall?Math.min(W/1206,H/2600):Math.min(W/2380,H/1280);const x=W/2,y=(H-(tall?2600:1280)*k)/2,at=(u,v)=>[x+u*k,y+v*k];
-    scale=tall?.985:.79;sheetPiece=tall?5:4;
-    const n=tall?.77:1,name=(e,p,u,v)=>put(e,...at(u,v),p.w*n*k,p.h*n*k);
-    name($('one'),pieces[6],tall?-256:-510,tall?115:164);name($('two'),pieces[7],tall?259:510,tall?115:164);
-    put($('arms'),...at(0,tall?310:150),tall?256*k:252*k,(tall?268.8:264.6)*k);
-    cloth(town,pieces[1],...at(0,tall?1030:752),scale*k,0);town.style.setProperty('--aside',tall?'0px':-345*k+'px');
-    for(const l of['pt','en']){const s=l==='pt'?-1:1;cloth($(l),pieces[l==='pt'?2:3],...at(tall?294*s:850*s,tall?1918:756),(tall?.93:1)*k,tall?s*1.7:s*2.5)}
-    const p=pieces[sheetPiece],z=tall?.985:1,sheet=$('sheet');cloth(sheet,p,...at(tall?0:505,tall?2045:752),z*k,0);
-    const letter=Math.max((tall?46:29)*k,tall?14.5:11.5),small=Math.max((tall?36:22)*k,12);sheet.style.setProperty('--letter',letter+'px');sheet.style.setProperty('--in',(RIM+(tall?96:84))*z*k+'px');
-    $('note').style.fontSize=small+'px';$('note').style.top=(RIM+(tall?208:178))*z*k+'px';$('facts').style.fontSize=letter+'px';$('facts').style.top=(RIM+(tall?208:178))*z*k+small*1.3+letter*(tall?.4:.55)+'px';if(chosen)placeWord();
-    const ask=$('ask'),size=Math.max((tall?44:24)*k,13);ask.style.fontSize=size+'px';ask.style.top=y+(tall?2230*k:1243*k-size*.7)+'px';
-    const wide=!tall,e=$('notes'),low=tall?y+2230*k+size*3.3:y+1060*k;e.classList.toggle('short',wide?H<560:W<380);e.classList.toggle('wide',wide);
-    e.style.setProperty('--low',(tall?y+2482*k:low)+'px');Object.assign(e.style,{left:(wide?24:16)+'px',right:(wide?24:16)+'px',top:low+'px',bottom:(wide?H-(y+1280*k)+10:6)+'px'});e.style.setProperty('--side',Math.max(120,x-(560*k+24))+'px');
+    tall=stands.matches;scale=wide(town)/1160;title=wide($('name'))/646;flock=wide($('doves').firstElementChild)/470;page=wide(sheet)/(tall?1160:670);
+    const z=page,H=innerHeight,W=innerWidth,letter=lim((tall?48:28.5)*z,tall?(W<380?13.4:14.8):H<336?10.6:H<380?11.4:12.4,tall?23:31),small=Math.max(.77*letter,12.4),line=(tall?208:178)*z;
+    sheet.style.setProperty('--letter',letter+'px');sheet.style.setProperty('--in',(tall?96:84)*z+15*z+'px');
+    $('note').style.fontSize=small+'px';$('note').style.top=line+15*z+'px';$('facts').style.fontSize=letter+'px';$('facts').style.top=line+15*z+small*1.3+letter*(tall?.4:.55)+'px';if(chosen)placeWord();
   };
-  const word=()=>pieces[chosen==='pt'?8:9],large=()=>tall?1.4:.88;   // what the sheet says at its top; 20 units of its cloth lie to the left of it
-  const placeWord=()=>{const p=word(),s=large()*k,z=tall?.985*k:k;put($('word'),(RIM+(tall?96:84))*z+(p.w/2-20)*s,(RIM+(tall?118:108))*z,p.w*s,p.h*s)};
+  const sheetPiece=()=>tall?5:4,word=()=>pieces[chosen==='pt'?7:8],large=()=>(tall?1.42:.88)*page;   // what the sheet says at its top; 20 units of its cloth lie to the left of it
+  const placeWord=()=>{const p=word(),s=large(),z=page;Object.assign($('word').style,{left:(tall?111:99)*z-20*s+'px',top:(tall?133:123)*z-p.h/2*s+'px',width:p.w*s+'px',height:p.h*s+'px'})};
   // ---- the pictures, as large as the screen shows them; where that is not too much, twice as fine
   const pitch=p=>Math.max(4,Math.round(2*p))/2;   // of the weave: threads that fall between the dots would make stripes
   const faint=p=>Math.min(1,Math.max(.2,p/1.5-.6));   // where the dots cannot show it
   const picture=(c,p,s,layers,ground)=>{       // a piece on a canvas: its cloth, then its threads
-    const q=s*k*dpr*fine,W=Math.round((p.w+2*RIM)*q),H=Math.round((p.h+2*RIM)*q),x=c.getContext('2d');c.width=W;c.height=H;
+    const q=s*dpr*fine,W=Math.round((p.w+2*RIM)*q),H=Math.round((p.h+2*RIM)*q),x=c.getContext('2d');c.width=W;c.height=H;
     const im=x.createImageData(W,H),w=Math.round(p.w*q),h=Math.round(p.h*q);
     if(ground){const m=pitch(2.5*q);weave(im.data,W,W-w>>1,H-h>>1,w,h,m,[250,248,243],.12*faint(m/fine),.045,26*q,true)}
     for(const l of layers)lay(im.data,W,H,l,0,l.n,q,W/2,H/2);
     x.putImageData(im,0,0);
   };
+  const state=()=>[Math.min(devicePixelRatio||1,3),innerWidth,scale,title,flock,page]+'';
   const render=()=>{
-    dpr=Math.min(devicePixelRatio||1,3);fine=!light&&1130*scale*k*dpr<=960?2:1;made=[k*dpr,tall]+'';
-    const d=light?Math.min(dpr,1.5):dpr,W=Math.round(innerWidth*d),H=Math.round(innerHeight*d),q=k*d,c=$('table'),x=c.getContext('2d');c.width=W;c.height=H;
+    dpr=Math.min(devicePixelRatio||1,3);fine=!light&&1130*scale*dpr<=960?2:1;made=state();
+    high=Math.max(start.clientHeight,sheets.offsetHeight+(tall?90:0));   // a little more, for a language with longer texts
+    const d=light?Math.min(dpr,1.5):dpr,W=Math.round(start.clientWidth*d),H=Math.round(high*d),q=lim(innerHeight/1280,.3,.9)*d,c=$('table'),x=c.getContext('2d');c.width=W;c.height=H;c.style.height=high+'px';
     const m=pitch(3.8*q),n=2*m*Math.round(320/m),t=Object.assign(document.createElement('canvas'),{width:n,height:n}),y=t.getContext('2d'),im=y.createImageData(n,n);
     weave(im.data,n,0,0,n,n,m,[238,225,197],.15*faint(m),.045,40*q);y.putImageData(im,0,0);x.fillStyle=x.createPattern(t,'repeat');x.fillRect(0,0,W,H);
-    x.globalCompositeOperation='multiply';x.translate(W/2,.46*H);x.scale(W/1.05,H);const lamp=x.createRadialGradient(0,0,0,0,0,.78);for(let i=0;i<9;i++){const v=Math.min(255,255*(1.03-.27*(i/8*.78)**1.7))|0;lamp.addColorStop(i/8,`rgb(${v},${v},${v})`)}x.fillStyle=lamp;x.fillRect(-2,-2,4,4);
-    if(!chosen){for(const l of['pt','en']){const p=pieces[l==='pt'?2:3];picture($(l).firstElementChild,p,tall?.93:1,[p],true)}picture(sewn,pieces[1],scale,[pieces[1]])}
-    picture(base,pieces[0],scale,[pieces[0]],true);picture($('sheet').firstElementChild,pieces[sheetPiece],tall?.985:1,[pieces[sheetPiece]],true);
-    for(const[e,p]of[[$('one'),pieces[6]],[$('two'),pieces[7]]])picture(e,{...p,w:p.w-2*RIM,h:p.h-2*RIM},tall?.77:1,[p]);
+    x.globalCompositeOperation='multiply';x.translate(W/2,.46*H);x.scale(W/1.05,H);const lamp=x.createRadialGradient(0,0,0,0,0,.78);for(let i=0;i<9;i++){const v=Math.min(255,255*(1.03-.15*(i/8*.78)**1.7))|0;lamp.addColorStop(i/8,`rgb(${v},${v},${v})`)}x.fillStyle=lamp;x.fillRect(-2,-2,4,4);
+    const bare=(e,p,s)=>picture(e,{...p,w:p.w-2*RIM,h:p.h-2*RIM},s,[p]);   // sewn on the table cloth itself
+    if(!chosen){if(flock>0){bare(left_,pieces[2],flock);bare(right_,pieces[3],flock)}picture(sewn,pieces[1],scale,[pieces[1]])}
+    picture(base,pieces[0],scale,[pieces[0]],true);picture(sheet.firstElementChild,pieces[sheetPiece()],page,[pieces[sheetPiece()]],true);
+    bare(name,pieces[6],title);picture(tag,pieces[9],title,[pieces[9]],true);
     if(chosen){trace();unpick();sewWord()}
   };
   const sewWord=()=>{const p=word();picture($('word'),{...p,w:p.w-2*RIM,h:p.h-2*RIM},large(),[p])};
   // ---- while the model loads: a drawing in pencil, and the town sewn over it from the heart outwards
   const trace=()=>{
-    const q=scale*k*dpr*fine,W=base.width,H=base.height,x=base.getContext('2d');x.lineJoin=x.lineCap='round';x.strokeStyle='rgba(112,134,180,.62)';
+    const W=base.width,H=base.height,q=W/(1130+2*RIM),x=base.getContext('2d');x.lineJoin=x.lineCap='round';x.strokeStyle='rgba(112,134,180,.62)';
     for(const l of lines){x.lineWidth=Math.max(1,(l.main?2.4:1.6)*q);x.beginPath();for(let i=0;i<l.x.length;i++)x.lineTo(W/2+l.x[i]*q/6,H/2+l.y[i]*q/6);x.stroke()}
   };
   const unpick=()=>{
     const W=base.width,H=base.height;for(const c of[sewn,next])c.width=W,c.height=H;
-    const g=scale*k*7,s=steel.style;draw(steel,g*dpr);Object.assign(s,{width:16*g+'px',height:20*g+'px',left:-.6*g+'px',top:-12.4*g+'px'});
+    const g=scale*7,s=steel.style;draw(steel,g*dpr);Object.assign(s,{width:16*g+'px',height:20*g+'px',left:-.6*g+'px',top:-12.4*g+'px'});
     left=left||new Uint8ClampedArray(W*H*4);if(left.length!==W*H*4)left=new Uint8ClampedArray(W*H*4);ring=null;const n=done;done=0;next.style.opacity=0;if(n)sew(n,0);
   };
   const draw=(c,g)=>{                          // the needle; its point is at the left
@@ -353,24 +446,33 @@ const needlework=(()=>{
     line(.26,'#e8ebee',[2.3,11],[10.6,5.05]);line(.34,'#3a3430',[9.9,5.7],[10.6,5.2]);
   };
   const sew=(to,s)=>{                          // the threads up to this one; they come up softly within s seconds
-    const p=pieces[1],q=scale*k*dpr*fine,W=next.width,H=next.height;to=Math.min(p.n,to);if(to<=done||!left)return;
+    const p=pieces[1],q=scale*dpr*fine,W=next.width,H=next.height;to=Math.min(p.n,to);if(to<=done||!left)return;
     if(ring){sewn.getContext('2d').drawImage(next,0,0);for(let y=ring[1];y<ring[1]+ring[3];y++)left.fill(0,(y*W+ring[0])*4,(y*W+ring[0]+ring[2])*4)}
     ring=lay(left,W,H,p,done,to,q,W/2,H/2);done=to;
     const x=next.getContext('2d'),t=next.style;x.clearRect(0,0,W,H);x.putImageData(new ImageData(left,W,H),0,0,...ring);
     t.transition='none';t.opacity=s?0:1;if(s){void next.offsetWidth;t.transition=`opacity ${s}s linear`;t.opacity=1}
-    const i=Math.min(64,Math.round(to/p.n*64)),f=scale*k/6;$('needle').style.transform=`translate(${path[0][i]*f+town.offsetWidth/2}px,${path[1][i]*f+town.offsetHeight/2}px)`;
+    const i=Math.min(64,Math.round(to/p.n*64)),f=scale/6;$('needle').style.transform=`translate(${path[0][i]*f+scale*580}px,${path[1][i]*f+scale*580}px)`;
   };
   read();arrange();render();
-  const seen=Promise.all([document.fonts&&document.fonts.load('500 20px Inter'),$('arms').decode().catch(()=>{})]);
-  Promise.race([seen,new Promise(r=>setTimeout(r,900))]).then(()=>{if(!up)arrange();root.classList.add('laid')});   // all of it appears at once, in its place
+  const seen=Promise.all(['500 20px Linen','600 20px Linen','italic 500 20px Linen'].map(f=>document.fonts&&document.fonts.load(f)));
+  Promise.race([seen.catch(()=>{}),new Promise(r=>setTimeout(r,900))]).then(()=>{if(!up){arrange();if(made!==state()||sheets.offsetHeight>high)render()}root.classList.add('laid')});   // all of it appears at once, in its place
   return{
-    place(){arrange();clearTimeout(timer);timer=setTimeout(()=>{if(made!==[k*Math.min(devicePixelRatio||1,3),tall]+''&&!root.classList.contains('on'))render()},200)},
-    mark(l){marked=l;for(const b of['pt','en'])$(b).classList.toggle('marked',b===l)},
-    // the languages go, the thread of the map as well: what stays is the drawing under it, and the sheet for the facts
+    place(){arrange();clearTimeout(timer);timer=setTimeout(()=>{if((made!==state()||sheets.offsetHeight>high)&&!root.classList.contains('on'))render()},200)},
+    // the text goes, and the thread of the map as well: what stays is the drawing under it, and the sheet for the facts comes
     async open(l,now){
-      chosen=l;placeWord();sewWord();trace();if(now||calm)root.classList.add('still');root.classList.add('open','unpicked');
-      if(!root.classList.contains('still'))await new Promise(r=>setTimeout(r,480));
-      for(const c of $('languages').querySelectorAll('canvas'))c.width=c.height=1;
+      if(now||calm)root.classList.add('still');
+      root.classList.add('leave');if(!root.classList.contains('still'))await new Promise(r=>setTimeout(r,200));
+      const before=scale,moving=[town,start.querySelector('header')],was=moving.map(e=>e.getBoundingClientRect());
+      chosen=l;root.classList.add('open');start.scrollTop=0;arrange();sewWord();trace();
+      moving.forEach((e,i)=>{                  // slowly from the place and the size they had to the new ones
+        const t=e.style,a=was[i],b=e.getBoundingClientRect(),k=e===town?a.width/b.width:1;
+        if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+Math.abs(a.width-b.width)<1)return;
+        t.transition='none';t.scale=k;t.translate=`${a.x-b.x+(a.width-b.width)/2}px ${a.y-b.y+(k===1?0:(a.height-b.height)/2)}px`;void e.offsetWidth;t.transition=t.scale=t.translate='';
+      });
+      root.classList.add('unpicked');
+      if(!root.classList.contains('still'))await new Promise(r=>setTimeout(r,560));
+      if(Math.abs(scale-before)>1e-4||tall)picture(base,pieces[0],scale,[pieces[0]],true),trace(),picture(sheet.firstElementChild,pieces[sheetPiece()],page,[pieces[sheetPiece()]],true);
+      made=state();for(const c of[left_,right_])c.width=c.height=1;
       sewn.style.transition='none';done=0;unpick();root.classList.remove('unpicked');sew(pieces[1].t.length*.012|0,calm?0:.4);
     },
     // from and to are shares of the way, s the seconds it will take. A program that keeps the page busy leaves no time to sew in the
@@ -379,13 +481,13 @@ const needlework=(()=>{
       clearInterval(timer);const n=pieces[1].n,began=performance.now();if(busy||calm)return sew(n*to|0,calm?0:Math.min(s,2.5));
       const step=()=>sew(n*(from+(to-from)*lim(((performance.now()-began)/1000+.25)/s))|0,.25);step();timer=setInterval(()=>{step();if(performance.now()-began>s*1000)clearInterval(timer)},250);
     },
-    free(){clearInterval(timer);left=null;for(const c of $('start').querySelectorAll('canvas'))c.width=c.height=1}   // the town needs the memory more
+    free(){clearInterval(timer);left=null;for(const c of start.querySelectorAll('canvas'))c.width=c.height=1}   // the town needs the memory more
   };
 })();
 
 // OPEN is the share of the way for getting the program itself.
 const FIRST=.015,OPEN=.14,go={at:0,from:0,to:0,s:1};
-let begun=0,toldAt=0,fact=0,step='';
+let toldAt=0,fact=0,step='';
 const slide=(from,to,s)=>{Object.assign(go,{at:performance.now(),from,to,s});needlework.grow(from,to,s,up&&!many);$('town').setAttribute('aria-valuenow',Math.round(from*100))};
 const share=()=>go.from+(go.to-go.from)*Math.min(1,(performance.now()-go.at)/1000/go.s);
 const left=()=>{const p=share();return p>.02?(performance.now()-begun)/1000*(1-p)/p:60};
@@ -396,9 +498,9 @@ const tell=()=>{const f=facts[fact%facts.length],a=document.createElement('artic
 const turn=()=>{say();if(facts.length&&root.classList.contains('load')&&performance.now()-toldAt>$('facts').lastElementChild.time&&left()>4)tell()};
 const painted=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
 const begin=async(l,quick)=>{
-  portuguese=l==='pt';root.lang=portuguese?'pt-PT':'en';
-  if(light)$('lite').textContent=again?tr('The page closed while it was loading. Now a simpler picture is on its way.','A página fechou-se ao carregar. Agora vem uma imagem mais simples.'):
-    tr('Light version. On a computer you see much more.','Versão leve. Num computador vê muito mais.');
+  begun=performance.now();speak(l);
+  const t=$('town');for(const n of['href','aria-label','aria-describedby'])t.removeAttribute(n);
+  for(const[n,v]of[['role','progressbar'],['aria-labelledby','note'],['aria-valuemin',0],['aria-valuemax',100]])t.setAttribute(n,v);
   if(portuguese)for(const e of document.querySelectorAll('[data-pt],[data-pt-label],[data-pt-title]')){const d=e.dataset;if(d.pt)e.textContent=d.pt;if(d.ptLabel)e.setAttribute('aria-label',d.ptLabel);if(d.ptTitle)e.title=d.ptTitle}
   try{fact=+localStorage.fact||0}catch(e){}
   await needlework.open(l,quick);
@@ -419,7 +521,7 @@ if(light){let line='';                        // where a phone closed it; stays 
 // 0 for phones and small machines, 2 for graphics cards made for games
 const level=(()=>{const q=/[?&]quality=([012])/.exec(location.search);if(q)return+q[1];if(!gl||touch||(navigator.hardwareConcurrency||8)<=4)return 0;const e=gl.getExtension('WEBGL_debug_renderer_info'),n=e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'';
   return/RTX|RX\s?[5-9]\d{3}|GTX 1[06][6-9]0|Arc.*[AB]\d{3}|Apple M\d+ (Pro|Max|Ultra)/i.test(n)?2:/SwiftShader|llvmpipe|Basic Render/i.test(n)?0:1})(),low=level<1;
-if(light){$('lite').hidden=false;$('lite').innerHTML='<span lang="pt-PT">Versão leve. Num computador vê muito mais.</span><span>Light version. On a computer you see much more.</span>'}
+speak(portuguese?'pt':'en');
 if(gl){const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}   // it has told what the card can do
 const size=()=>{const d=Math.min(devicePixelRatio||1,light&&spare?1.5:2,light?Math.sqrt(2.1e6/(innerWidth*innerHeight)):9);return[Math.max(1,Math.round(innerWidth*d)),Math.max(1,Math.round(innerHeight*d)),d]};
 // Small machines with a fine screen draw the town with fewer dots than it has. Text stays sharp.
@@ -441,11 +543,12 @@ var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.war
   onRuntimeInitialized(){
     root.classList.toggle('touch',touch);Module._vv_touch(touch);
     Module._vv_language(portuguese);
+    const place=/[?&]place=([a-z0-9-]+)/.exec(location.search);   // of a story, where one then begins
     let mouse=1,fps=60;try{mouse=+localStorage.mouse||1;fps=+(localStorage.fps||60)}catch(e){}
     Module._vv_settings(mouse,matchMedia('(prefers-reduced-motion:reduce)').matches,fps>=0?fps:60);
     painted().then(()=>{
-      up=true;
-      try{focus();Module._vv_start(spare?-spare:level,...size())}catch(e){if(e!=='unwind')fail('The 3D view could not start: '+e,'Não foi possível iniciar a vista 3D: '+e)}
+      up=true;cv.tabIndex=0;
+      try{focus();for(const c of place?place[1]:'')Module._vv_first(c.charCodeAt(0));Module._vv_start(spare?-spare:level,...size())}catch(e){if(e!=='unwind')fail('The 3D view could not start: '+e,'Não foi possível iniciar a vista 3D: '+e)}
     });
   }};
 window.Module=Module;
@@ -474,13 +577,14 @@ if(!gl)fail('This browser has no WebGL 2, which the 3D view needs.','Este navega
 else if(!four())old();
 else{
  start=()=>{
-  const asked=/[?&]lang=(en|pt)/.exec(location.search),two=[$('pt'),$('en')];
+  const asked=/[?&]lang=(en|pt)/.exec(location.search);
   if(asked)begin(asked[1],true);                   // the address can choose as well: ?lang=pt
   else if(again)begin(last.l==='pt'?'pt':'en',true);
   else{
-    for(const b of two){b.onclick=()=>begin(b.id);b.onpointerenter=()=>b.focus();b.onfocus=()=>needlework.mark(b.id)}
-    addEventListener('keydown',function key(e){if(root.classList.contains('open'))return removeEventListener('keydown',key);const k=e.key.toLowerCase();if(k==='e'||k==='p')begin(k==='p'?'pt':'en');else if(k==='arrowleft'||k==='arrowright')two[+(k==='arrowright')].focus()});
-    needlework.mark(portuguese?'pt':'en');two[+!portuguese].focus();
+    const go=()=>begun||begin(portuguese?'pt':'en');
+    for(const b of[$('pt'),$('en')])b.onclick=()=>speak(b.id,true);
+    for(const a of[$('go'),$('town')])a.onclick=e=>{if(!a.href||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();go()};   // else a tab of its own
+    addEventListener('keydown',function key(e){if(begun)return removeEventListener('keydown',key);if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='e'||k==='p')speak(k==='p'?'pt':'en',true);else if(k==='enter'&&document.activeElement===document.body)go()});
   }
  };
  if(!waits)start();
@@ -495,11 +599,11 @@ const rates=()=>{const e=$('fps'),all=[];for(let k=0,v;(v=Module._vv_choice(k))>
   if(e.all!==String(all)){e.all=String(all);e.replaceChildren(...all.map(v=>new Option(v?tr('Max ','Máx. ')+v+' FPS':tr('No FPS limit','Sem limite de FPS'),v)))}
   if(document.activeElement!==e||e.value==='')e.value=Module._vv_limit()};
 $('fps').onchange=e=>{if(up)Module._vv_fps(+e.target.value);cv.focus()};
-const poll=setInterval(()=>{if(!up)return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();Module._vv_bar(innerHeight-$('bar').getBoundingClientRect().top);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on','tips');if(ask('speed'))key(71);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(tr('in the town for ','na vila há ')+Math.round((performance.now()-begun)/1000)+' s',1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
+const poll=setInterval(()=>{if(!up)return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();Module._vv_bar(innerHeight-$('bar').getBoundingClientRect().top);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on','tips');if(ask('speed'))key(71);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(tr('in the town for ','na vila há ')+Math.round((performance.now()-begun)/1000)+' s',1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
 const key=k=>up&&Module._vv_key(k,0);
 $('stories').onclick=()=>key(K.I);['foot','drone','car'].forEach((w,k)=>$(w).onclick=()=>up&&Module._vv_way(k));$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);
 $('place').onchange=e=>{if(up&&e.target.value!=='')Module._vv_go(+e.target.value);e.target.value='';cv.focus()};
-$('hour').oninput=e=>{if(up)Module._vv_hours(+e.target.value);clock(+e.target.value)};$('hour').onchange=()=>$('hour').blur();
+$('hour').oninput=e=>{if(up)Module._vv_hours(+e.target.value);clock(+e.target.value)};$('hour').onchange=()=>$('hour').blur();$('now').onclick=()=>up&&Module._vv_now();
 for(const b of document.querySelectorAll('.bar button'))b.addEventListener('click',()=>cv.focus());
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{const on=document.pointerLockElement===cv;root.classList.toggle('held',on);if(on)cv.focus();if(up)Module._vv_held(on)});

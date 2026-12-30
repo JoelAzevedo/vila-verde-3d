@@ -7,7 +7,7 @@ struct SunInfo {
     vec3 dir{0, 1, 0};
     bool summerTime = false;
 };  // degrees; azimuth clockwise from north
-SunInfo sunAt(int month, int day, float clockHours, double lat, double lon, int year = 2026);
+SunInfo sunAt(int month, int day, float clockHours, double lat, double lon);
 void riseSet(int month, int day, double lat, double lon, float& rise, float& set);
 struct Sunlight {  // direction towards the sun, and its light on a surface facing it, divided by pi
     vec3 dir, colour;

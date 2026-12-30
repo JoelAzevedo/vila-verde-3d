@@ -28,6 +28,7 @@ void Stories::load() {
     if (!parseJson(readFile(findData("stories.json"), &ok), j) || !ok) return;
     for (auto& s : j.items) {
         Story o;
+        o.id = s["id"].text;
         both(s["name"], o.name);
         both(s["line"], o.line);
         auto n = [&](const char* key, size_t k) {
@@ -84,6 +85,11 @@ void Stories::open(int k) {
     if (k < 0 || k >= int(all.size())) return;
     show(k);
     all[size_t(k)].read = all[size_t(k)].asked = true;
+}
+int Stories::find(const std::string& id) const {
+    for (size_t k = 0; k < all.size(); k++)
+        if (all[k].id == id) return int(k);
+    return -1;
 }
 int Stories::next() const {
     for (size_t k = 0; k < all.size(); k++)

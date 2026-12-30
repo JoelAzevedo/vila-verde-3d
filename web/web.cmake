@@ -35,7 +35,7 @@ target_link_options(vila_verde PRIVATE -fno-exceptions
   "SHELL:-s ALLOW_MEMORY_GROWTH=1" "SHELL:-s INITIAL_MEMORY=${FIRST_MEMORY}" "SHELL:-s MAXIMUM_MEMORY=${MOST_MEMORY}" "SHELL:-s ${STACK_OPTION}=5242880"
   --no-entry "SHELL:-s ENVIRONMENT=${PLACES}" "SHELL:-s ASSERTIONS=0"
   "SHELL:--embed-file ${DATA}/fonts@/data/fonts" "SHELL:--embed-file ${DATA}/textures@/data/textures")
-foreach(NAME vila_verde.osm ground.bin relief_near.asc relief_mid.asc relief_far.asc buildings.geojson landuse.geojson traced.geojson parishes.geojson cover_near.png cover_far.png heights.csv fronts.txt stories.json people.bin figures.bin)
+foreach(NAME vila_verde.osm ground.bin relief_near.asc relief_mid.asc relief_far.asc buildings.geojson landuse.geojson traced.geojson parishes.geojson cover_near.png cover_far.png heights.csv fronts.txt names.txt stories.json people.bin driver.bin figures.bin)
   if(NAME IN_LIST VV_SQUEEZED)
     target_link_options(vila_verde PRIVATE "SHELL:--embed-file ${VV_PACKED}/${NAME}.z@/data/${NAME}.z")
   elseif(EXISTS ${DATA}/${NAME})
@@ -47,8 +47,8 @@ endforeach()
 set_target_properties(vila_verde PROPERTIES LINK_DEPENDS "${VV_PACK_TO}")
 set_target_properties(vila_verde PROPERTIES SUFFIX ".js" OUTPUT_NAME "vila_verde")
 set(WEB ${CMAKE_SOURCE_DIR}/web)
-set(FONTS ${DATA}/fonts/Inter-Medium-latin.ttf ${DATA}/fonts/Inter-SemiBold-latin.ttf)
+file(GLOB FONTS ${DATA}/fonts/Inter-*.ttf ${DATA}/linen/*.ttf)
 add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/index.html
   COMMAND ${CMAKE_COMMAND} -DWEB=${WEB} -DDATA=${DATA} -DOUT=${CMAKE_BINARY_DIR} -P ${WEB}/page.cmake
-  DEPENDS vila_verde ${WEB}/index.html ${WEB}/page.cmake ${DATA}/history.json ${DATA}/start.txt ${DATA}/arms.png ${FONTS})
+  DEPENDS vila_verde ${WEB}/index.html ${WEB}/page.cmake ${DATA}/history.json ${DATA}/stories.json ${DATA}/start.txt ${FONTS})
 add_custom_target(page ALL DEPENDS ${CMAKE_BINARY_DIR}/index.html)

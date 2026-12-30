@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
-"""Puts the web site together: the page, the program, the one with threads, both editions for phones, two pages of text about the model
-(web/pages) and what search engines and assistants read: titles, structured data, robots.txt, sitemap.xml and llms.txt.
+"""Puts the web site together: the page, the program, the one with threads, both editions for phones, the pages of text about the model
+(web/pages) and about the town (tools/places.py), and what search engines and assistants read: titles, structured data, robots.txt,
+sitemap.xml, llms.txt and llms-full.txt.
 
     python3 tools/site.py build-web dist/site [build-threads build-phone build-light]
 
 tools/release.sh puts the result on the branch "gh-pages", from where GitHub Pages serves it.
 """
+import hashlib
 import json
 import os
 import re
 import shutil
 import sys
+from html import escape
 from pathlib import Path
 
+from PIL import Image
+
+import places  # the pages about the town
 import uptodate  # the news, the places and the numbers, the same as in the README
 
 ADDRESS = os.environ.get("ADDRESS", "https://joelazevedo.github.io/vila-verde-3d-render/")  # release.sh knows if there is a domain
@@ -23,8 +29,11 @@ TITLE = NAME + ": visita virtual a Vila Verde, Braga"  # in the tab and in the l
 SHARED = (NAME + " · Passeie pela vila à escala real",
           "A pé, de carro ou com um drone, no navegador e sem instalar nada. Walk, drive or fly through Vila Verde, Portugal, in your browser.")
 PICTURE = "vila-verde-3d.jpg"
-SEEN = {"pt_PT": "A praça da biblioteca de Vila Verde no modelo 3D; por baixo, em pano bordado, o brasão e as palavras Vila Verde 3D",
-        "en_GB": "The square of the library of Vila Verde in the 3D model; below, on embroidered cloth, the coat of arms and the words Vila Verde 3D"}
+ROOT = Path(__file__).resolve().parent.parent
+TONGUE, OTHER, LOCALE = {"pt": "pt-PT", "en": "en"}, {"pt": "en", "en": "pt"}, {"pt": "pt_PT", "en": "en_GB"}
+MODEL = {"pt": "sobre", "en": "about"}  # the pages about the model
+SEEN = {"pt_PT": "A praça da biblioteca de Vila Verde no modelo 3D; por baixo, em pano bordado, duas pombas com cartas e as palavras Vila Verde 3D",
+        "en_GB": "The square of the library of Vila Verde in the 3D model; below, on embroidered cloth, two doves with letters and the words Vila Verde 3D"}
 ABOUT = ("Ande por Vila Verde (Braga) a pé, de carro ou com um drone, à escala real, sem instalar nada. "
          "Walk, drive or fly through Vila Verde (Braga, Portugal) at real scale, with nothing to install.")
 PICTURES = ("library", "alivio", "town", "praca", "overview", "way-foot", "way-car", "way-drone")  # of docs/images, on the pages about the model
@@ -43,7 +52,7 @@ QUESTIONS = {
          f'Sim. O programa tem licença MIT e os dados têm licenças abertas. Mantenha os créditos da '
          f'<a href="{REPOSITORY}/blob/main/LICENSE-DATA.md">lista de licenças</a>.'),
         ("É um projeto oficial do município?",
-         "Não. É um projeto pessoal de Joel Azevedo e não uma página do Município de Vila Verde. O brasão está aqui por ser o da vila."),
+         "Não. É um projeto pessoal de Joel Azevedo e não uma página do Município de Vila Verde."),
     ],
     "en": [
         ("Is there a 3D model of Vila Verde, Braga?",
@@ -59,7 +68,7 @@ QUESTIONS = {
          f'Yes. The program is under the MIT licence and the data are under open licences. Keep the credits of the '
          f'<a href="{REPOSITORY}/blob/main/LICENSE-DATA.md">list of licences</a>.'),
         ("Is it an official project of the municipality?",
-         "No. It is a personal project of Joel Azevedo and not a page of the municipality of Vila Verde. The coat of arms is here because it is that of the town."),
+         "No. It is a personal project of Joel Azevedo and not a page of the municipality of Vila Verde."),
     ],
 }
 
@@ -85,29 +94,39 @@ def knowledge(version, day):
     code = {"@type": "SoftwareSourceCode", "@id": ADDRESS + "#code", "name": NAME, "codeRepository": REPOSITORY,
             "programmingLanguage": "C++", "author": {"@id": author["@id"]}, "license": "https://opensource.org/license/mit",
             "targetProduct": {"@id": app["@id"]}}
-    return [app, model, code, author, place]
+    site = {"@type": "WebSite", "@id": ADDRESS + "#site", "name": NAME, "alternateName": ["Vila Verde 3D render", "vilaverde3d.com"], "url": ADDRESS,
+            "inLanguage": ["pt-PT", "en"], "about": {"@id": place["@id"]}, "publisher": {"@id": author["@id"]}}
+    return [site, app, model, code, author, place]
 
 
-def head(address, title, about, locale, facts):
+def fresh(name, file):
+    """An address that changes with what it holds, for browsers and message apps keep icons and pictures for weeks"""
+    return f"{name}?{hashlib.sha1((ROOT / file).read_bytes()).hexdigest()[:6]}"
+
+
+def head(address, title, about, locale, facts, picture=None):
+    """What stands in the head of every page. `picture` is (address, width, height, what it shows) of its own one."""
     other = "en_GB" if locale == "pt_PT" else "pt_PT"
-    data = json.dumps({"@context": "https://schema.org", "@graph": facts}, ensure_ascii=False, separators=(",", ":"))
-    return f"""<meta property="og:type" content="website">
+    data = json.dumps({"@context": "https://schema.org", "@graph": facts}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    link, wide, high, seen = picture or (ADDRESS + fresh(PICTURE, "docs/images/preview.jpg"), 1200, 630, SEEN[locale])
+    title, about, seen = escape(title), escape(about), escape(seen)
+    return f"""<meta property="og:type" content="{'article' if picture else 'website'}">
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{about}">
 <meta property="og:url" content="{address}">
-<meta property="og:image" content="{ADDRESS}{PICTURE}">
+<meta property="og:image" content="{link}">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{SEEN[locale]}">
+<meta property="og:image:width" content="{wide}">
+<meta property="og:image:height" content="{high}">
+<meta property="og:image:alt" content="{seen}">
 <meta property="og:locale" content="{locale}">
 <meta property="og:locale:alternate" content="{other}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{about}">
-<meta name="twitter:image" content="{ADDRESS}{PICTURE}">
-<meta name="twitter:image:alt" content="{SEEN[locale]}">
+<meta name="twitter:image" content="{link}">
+<meta name="twitter:image:alt" content="{seen}">
 <meta name="author" content="Joel Azevedo">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#d6c8ac">
@@ -118,9 +137,10 @@ def head(address, title, about, locale, facts):
 
 
 def icons(up=""):
-    """The shield in the tab: as a drawing, as dots for whoever does not read those, and the coat of arms for the start of an iPhone."""
-    return (f'<link rel="icon" href="{up}favicon.ico" sizes="48x48">\n<link rel="icon" href="{up}icon.svg" type="image/svg+xml">\n'
-            f'<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">\n')
+    """The heart of the handkerchief in the tab: as a drawing, as dots for whoever does not read those, and in thread for the start of an iPhone."""
+    dots, lines, thread = (up + fresh(name, "web/" + name) for name in ("favicon.ico", "icon.svg", "apple-touch-icon.png"))
+    return (f'<link rel="icon" href="{dots}" sizes="48x48">\n<link rel="icon" href="{lines}" type="image/svg+xml">\n'
+            f'<link rel="apple-touch-icon" href="{thread}">\n')
 
 
 def marked(line):
@@ -139,20 +159,122 @@ def news(code):
             + f'\n</details>\n<p><a href="{REPOSITORY}/blob/main/CHANGELOG.md">{every}</a></p>')
 
 
+# What there is to read, under the button of the start page: one line, in the language that the page has at the moment
+READ = """<nav id="read" aria-label="Vila Verde">
+          <p class="pt" lang="pt"><a href="historia/">História em datas</a><a href="locais/">{places} locais com história</a><a href="sobre/">Sobre o modelo</a></p>
+          <p class="en" lang="en"><a href="history/">History in dates</a><a href="places/">{places} places with a story</a><a href="about/">About the model</a></p>
+        </nav>"""
+
+
+def alternates(paths):
+    """The same page in both languages, for the head of each"""
+    return "".join(f'<link rel="alternate" hreflang="{tongue}" href="{ADDRESS}{paths[code]}">\n'
+                   for tongue, code in ((TONGUE["pt"], "pt"), (TONGUE["en"], "en"), ("x-default", "en")))
+
+
+def top(code, up, other):
+    """The bar above every page of text; `other` is the same page in the other language"""
+    words = {"pt": (("Locais", places.FOLDER["pt"]), ("História", places.DATES["pt"]), ("Sobre o modelo", MODEL["pt"])),
+             "en": (("Places", places.FOLDER["en"]), ("History", places.DATES["en"]), ("About the model", MODEL["en"]))}[code]
+    links = "".join(f'<a href="{up}{folder}/">{word}</a>' for word, folder in words)
+    tongue = OTHER[code]
+    return (f'<header><a class="home" href="{up}"><img src="{up}heart.svg" alt="" width="30" height="27"><b>{NAME}</b></a><nav>{links}</nav>'
+            f'<a href="{up}{other}" hreflang="{TONGUE[tongue]}" lang="{TONGUE[tongue]}">{"English" if tongue == "en" else "Português"}</a></header>')
+
+
+def short(text, most=165):
+    """The first sentences of a text, as many as a list of search results shows"""
+    out = ""
+    for sentence in re.split(r"(?<=[.!?]) ", text):
+        if out and len(out) + len(sentence) >= most:
+            break
+        out += (" " if out else "") + sentence
+    return out
+
+
+def town_pages(root, target, version, day):
+    """The pages about the town, see tools/places.py. Returns what the map of the site needs: ({language: path}, picture or nothing)."""
+    town = places.Places(root, ADDRESS, REPOSITORY)
+    frame = (root / "web/pages/frame.html").read_text(encoding="utf-8")
+    known = [f for f in knowledge(version, day) if f["@id"].endswith(("#site", "#author", "#place"))]
+    (target / "images/small").mkdir()
+    for place in town.of:
+        with Image.open(root / f"docs/images/places/{place}.jpg") as picture:
+            wide, high = picture.size
+            picture.convert("RGB").resize((480, 270), Image.LANCZOS).save(target / f"images/small/{place}.jpg", quality=80, optimize=True, progressive=True)
+        shutil.copy(root / f"docs/images/places/{place}.jpg", target / "images")
+
+    def write(paths, code, title, about, body, facts, picture=None, named=None, here=None):
+        path = paths[code]
+        up = "../" * path.count("/")
+        page = frame
+        for mark, text in {"@LANG@": TONGUE[code], "@TITLE@": escape(named or title), "@ABOUT@": escape(about), "@UP@": up,
+                           "@HEAD@": icons(up) + alternates(paths) + head(ADDRESS + path, title, about, LOCALE[code], known + facts, picture),
+                           "@TOP@": top(code, up, paths[OTHER[code]]), "@FOOT@": town.footer(code, up, MODEL[code] + "/", small_print(code, version, day), here),
+                           "@BODY@": body}.items():
+            page = page.replace(mark, text)
+        (target / path).mkdir(parents=True)
+        (target / path / "index.html").write_text(page, encoding="utf-8")
+
+    seen = []
+    for folders, make in ((places.FOLDER, town.listing), (places.DATES, town.chronicle)):
+        paths = {code: f"{folders[code]}/" for code in ("pt", "en")}
+        for code in paths:
+            title, about, body = make(code)
+            url, word = ADDRESS + paths[code], places.WORDS[code]["places" if folders is places.FOLDER else "history"]
+            facts = [town.crumbs(code, (word, url)), {"@type": "CollectionPage" if folders is places.FOLDER else "Article", "@id": url + "#page", "url": url,
+                                                      **({"name": title} if folders is places.FOLDER else {"headline": title, "image": ADDRESS + PICTURE}),
+                                                      "description": about, "inLanguage": TONGUE[code], "isPartOf": {"@id": ADDRESS + "#site"}, "about": {"@id": ADDRESS + "#place"},
+                                                      "author": {"@id": ADDRESS + "#author"}, "datePublished": places.SINCE, "dateModified": day}]
+            if folders is places.FOLDER:
+                facts += [town.faq(code, url), {"@type": "ItemList", "@id": url + "#list", "numberOfItems": len(town.stories), "itemListElement": [
+                    {"@type": "ListItem", "position": k, "name": town.title(p, code), "url": ADDRESS + town.path(p, code)} for k, p in enumerate(town.of, 1)]}]
+            write(paths, code, title, about, body, facts)
+        seen.append((paths, None))
+    for place in town.of:
+        paths = {code: town.path(place, code) for code in ("pt", "en")}
+        for code in paths:
+            title, about = town.more[place][code]
+            url, picture = ADDRESS + paths[code], f"{ADDRESS}images/{place}.jpg"
+            facts = [town.crumbs(code, (places.WORDS[code]["places"], f"{ADDRESS}{places.FOLDER[code]}/"), (town.of[place]["name"][code], url)),
+                     *town.data(place, code, url, picture)]
+            for f in facts:
+                if f.get("@type") == "Article":
+                    f["dateModified"] = day
+            write(paths, code, title, short(about), town.body(place, code), facts,
+                  (picture, wide, high, town.shown(place, code)), town.tab(place, code), place)
+        seen.append((paths, f"{ADDRESS}images/{place}.jpg"))
+    return town, seen
+
+
+FOOT = {"pt": 'Versão {version}, {day}. Um projeto pessoal de Joel Azevedo, não uma página do município. Programa com licença MIT. Mapa © colaboradores do OpenStreetMap, '
+              'Overture Maps e Microsoft; terreno, ortofotomapa e uso do solo © Direção-Geral do Território; serras © União Europeia, Copernicus. '
+              '<a href="{code}/blob/main/LICENSE-DATA.md">Todas as fontes e licenças</a>.',
+        "en": 'Version {version}, {day}. A personal project of Joel Azevedo, not a page of the municipality. Program under the MIT licence. Map © OpenStreetMap contributors, '
+              'Overture Maps and Microsoft; ground, orthophoto and land use © Direção-Geral do Território; mountains © European Union, Copernicus. '
+              '<a href="{code}/blob/main/LICENSE-DATA.md">All sources and licences</a>.'}
+
+
+def small_print(code, version, day):
+    return FOOT[code].format(version=version, day=uptodate.date(day, code), code=REPOSITORY)
+
+
 def text_pages(root, target, version, day):
-    """The pages about the model, which can be read without the program, and the lists for search engines and assistants."""
+    """The pages about the model, which can be read without the program, those about the town, and the lists for search engines and assistants."""
     source = root / "web/pages"
-    stories = json.loads((root / "data/stories.json").read_text(encoding="utf-8"))
     known = uptodate.facts()
     (target / "images").mkdir()
     for name in PICTURES:
         shutil.copy(root / f"docs/images/{name}.jpg", target / "images")
     shutil.copy(source / "page.css", target)
+    town, seen = town_pages(root, target, version, day)
+    stories = town.stories
     marks = {"@VERSION@": version, "@DATE@": day, "@STORIES@": str(len(stories)), "@REPOSITORY@": REPOSITORY, "@ADDRESS@": ADDRESS,
              "@STREETS@": str(round(known["streets_km"]))}
-    links = "".join(f'<link rel="alternate" hreflang="{code}" href="{ADDRESS}{folder}/">\n'
-                    for code, folder in (("pt-PT", "sobre"), ("en", "about"), ("x-default", "about")))
-    for code, folder, locale in (("pt", "sobre", "pt_PT"), ("en", "about", "en_GB")):
+    about_model = {code: f"{folder}/" for code, folder in MODEL.items()}
+    links = alternates(about_model)
+    for code, folder in MODEL.items():
+        locale = LOCALE[code]
         page = (source / f"{folder}.html").read_text(encoding="utf-8")
         title, about = re.search(r"<title>(.*?)</title>", page)[1], re.search(r'name="description" content="(.*?)"', page)[1]
         asked = {"@type": "FAQPage", "@id": f"{ADDRESS}{folder}/#questions", "inLanguage": "pt-PT" if code == "pt" else "en",
@@ -160,10 +282,12 @@ def text_pages(root, target, version, day):
                                 for q, a in QUESTIONS[code]]}
         told = {"@HEAD@": icons("../") + links
                           + head(f"{ADDRESS}{folder}/", title, about, locale, knowledge(version, day) + [asked]),
+                "@TOP@": top(code, "../", about_model[OTHER[code]]),
+                "@FOOT@": town.footer(code, "../", about_model[code], small_print(code, version, day)),
                 "@FAQ@": "\n".join(f"<h3>{q}</h3>\n<p>{a}</p>" for q, a in QUESTIONS[code]),
                 "@NEWS@": news(code), "@BUILDINGS@": uptodate.written(known["buildings"], "whole", code),
                 "@PLACES@": '<ol class="places">\n' + "\n".join(
-                    f"<li><b>{s['name'][code]}</b>: {s['line'][code]}</li>"
+                    f"<li><a href=\"../{town.path(s['id'], code)}\">{s['name'][code]}</a>: {s['line'][code]}</li>"
                     for s in stories) + "\n</ol>",
                 "@DAY@": uptodate.date(day, code)}
         for mark, text in (told | marks).items():
@@ -173,13 +297,24 @@ def text_pages(root, target, version, day):
         (target / folder / "index.html").write_text(page, encoding="utf-8")
     text = (source / "llms.txt").read_text(encoding="utf-8")
     listed = {"@BUILDINGS@": uptodate.written(known["buildings"], "whole", "en"),
-              "@PLACES@": "; ".join(f"{s['name']['pt']} ({s['line']['en']})" for s in stories)}
+              "@PLACES@": "\n".join(f"- [{town.title(s['id'], 'en')}]({ADDRESS}{town.path(s['id'], 'en')}): {s['line']['en']} "
+                                    f"([em português]({ADDRESS}{town.path(s['id'], 'pt')}))" for s in stories)}
     for mark, word in (marks | listed).items():
         text = text.replace(mark, word)
     (target / "llms.txt").write_text(text, encoding="utf-8")
-    places = "".join(f"<url><loc>{ADDRESS}{folder}</loc><lastmod>{day}</lastmod></url>\n" for folder in ("", "sobre/", "about/"))
-    (target / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
-                                        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{places}</urlset>\n', encoding="utf-8")
+    model = [f"# {NAME}: questions about the model · Perguntas sobre o modelo", ""]
+    model += [f"**{q}** {re.sub('<.*?>', '', a)}\n" for code in ("en", "pt") for q, a in QUESTIONS[code]]
+    (target / "llms-full.txt").write_text(town.plain(text.split("\n## Links")[0].split("\n## Places")[0]) + "\n" + "\n".join(model), encoding="utf-8")
+    entries = f"<url><loc>{ADDRESS}</loc><lastmod>{day}</lastmod><image:image><image:loc>{ADDRESS}{PICTURE}</image:loc></image:image></url>\n"
+    for paths, picture in [(about_model, f"{ADDRESS}images/library.jpg"), *seen]:
+        same = "".join(f'<xhtml:link rel="alternate" hreflang="{TONGUE[code]}" href="{ADDRESS}{path}"/>' for code, path in paths.items())
+        shown = f"<image:image><image:loc>{picture}</image:loc></image:image>" if picture else ""
+        entries += "".join(f"<url><loc>{ADDRESS}{path}</loc><lastmod>{day}</lastmod>{same}{shown}</url>\n" for path in paths.values())
+    (target / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                                        'xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+                                        f"{entries}</urlset>\n", encoding="utf-8")
+    lost = (source / "404.html").read_text(encoding="utf-8")  # what GitHub Pages shows for an address that does not exist
+    (target / "404.html").write_text(lost.replace("@HEAD@\n", icons(ADDRESS)).replace("@ADDRESS@", ADDRESS), encoding="utf-8")
     if ADDRESS.count("/") == 3:  # crawlers read this file only at the root of a domain
         (target / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {ADDRESS}sitemap.xml\n", encoding="utf-8")
 
@@ -187,13 +322,13 @@ def text_pages(root, target, version, day):
 def main():
     if len(sys.argv) not in (3, 6):
         sys.exit(__doc__)
-    root = Path(__file__).resolve().parent.parent
+    root = ROOT
     build, target = Path(sys.argv[1]), Path(sys.argv[2])
     others = [Path(a) for a in sys.argv[3:]]
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
-    for name in ("vila_verde.js", "vila_verde.wasm", "arms.png", "Inter-Medium-latin.ttf", "Inter-SemiBold-latin.ttf"):
-        shutil.copy(build / name, target)
+    for file in (build / "vila_verde.js", build / "vila_verde.wasm", *build.glob("*.ttf")):
+        shutil.copy(file, target)
     page = (build / "index.html").read_text(encoding="utf-8")
     for folder, edition in zip(("threads", "phone", "light"), others):
         (target / folder).mkdir()
@@ -207,24 +342,24 @@ def main():
     if others:
         shutil.copy(root / "web/isolate.js", target)
         page = page.replace("@VERSION@", version)
-    ask = "Choose a language</p>\n"
-    assert page.count(f"<title>{NAME}</title>\n") == 1 and page.count(ask) == 1, "web/index.html has changed, adapt this script"
+    ask = "<!--read-->"  # there the links go
+    assert page.count(f"<title>{NAME}</title>\n") == 1 and page.count(ask) == 1 and page.count(f"'{TITLE}'") == 1, "web/index.html has changed, adapt this script"
     page = page.replace(f"<title>{NAME}</title>\n", f"<title>{TITLE}</title>\n" + icons() + head(ADDRESS, *SHARED, "pt_PT", knowledge(version, day)))
     page = re.sub(r'(<meta name="description" content=").*?"',
                   r'\1Modelo 3D interativo de Vila Verde (Braga), à escala real: ande a pé, de carro ou com um drone, no navegador, sem instalar nada. '
                   r'Interactive 3D model of Vila Verde, Braga, Portugal, free and open source."', page, count=1)
-    page = page.replace(ask, ask[:-5] + '<small id="about"><a href="sobre/" hreflang="pt-PT" lang="pt-PT">Sobre o modelo</a>&ensp;·&ensp;'
-                        '<a href="about/" hreflang="en">About the model</a></small></p>\n')
+    page = page.replace(ask, READ.format(places=len(json.loads((root / "data/stories.json").read_text(encoding="utf-8")))))
     page = page.replace("<body>\n", f"""<body>
 <noscript><h1>Modelo 3D de Vila Verde, Braga</h1><p>{ABOUT}</p><p><a href="sobre/">Sobre o modelo</a> · <a href="about/">About the model</a> ·
 <a href="{REPOSITORY}">GitHub</a></p></noscript>
 """)
     text_pages(root, target, version, day)
     (target / "index.html").write_text(page, encoding="utf-8")
-    for name in ("docs/images/preview.jpg", "web/icon.svg", "web/favicon.ico", "web/apple-touch-icon.png"):
+    for name in ("docs/images/preview.jpg", "web/icon.svg", "web/favicon.ico", "web/apple-touch-icon.png", "web/pages/heart.svg"):
         shutil.copy(root / name, target)  # preview.jpg for those who still know the picture by its first name
     shutil.copy(root / "docs/images/preview.jpg", target / PICTURE)
-    shutil.copy(root / "data/fonts/Inter-LICENSE.txt", target)
+    for name in ("fonts/Inter-LICENSE.txt", "linen/LinenSerif-LICENSE.txt"):
+        shutil.copy(root / "data" / name, target)
     (target / "licences.txt").write_text("\n\n".join((root / n).read_text(encoding="utf-8") for n in ("LICENSE", "LICENSE-DATA.md")),
                                          encoding="utf-8")
     (target / ".nojekyll").touch()  # GitHub is to serve the files as they are

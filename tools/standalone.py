@@ -5,6 +5,7 @@
 """
 import base64
 import gzip
+import re
 import sys
 import urllib.parse
 from pathlib import Path
@@ -26,12 +27,7 @@ def main():
         parts += f'<script type="text/plain" id="packed-{kind}">{text}</script>\n'
     mark, whole = "</script>\n</body>", "const whole=false;"
     assert page.count(mark) == 1 and page.count(whole) == 1 and page.count("</title>\n") == 1, "web/index.html has changed, adapt this script"
-    for name in ("Inter-Medium-latin.ttf", "Inter-SemiBold-latin.ttf"):
-        assert page.count(f"url({name})") == 1, "web/index.html has changed, adapt this script"
-        font = base64.b64encode((build / name).read_bytes()).decode()
-        page = page.replace(f"url({name})", f"url(data:font/ttf;base64,{font})")
-    assert page.count('src="arms.png"') == 1, "web/index.html has changed, adapt this script"
-    page = page.replace('src="arms.png"', f'src="data:image/png;base64,{base64.b64encode((build / "arms.png").read_bytes()).decode()}"')
+    page = re.sub(r"url\(([\w-]+\.ttf)\)", lambda m: f"url(data:font/ttf;base64,{base64.b64encode((build / m[1]).read_bytes()).decode()})", page)
     icon = urllib.parse.quote(ICON.replace("\n", ""), safe="/:=\" '")
     icon = icon.replace('"', "'")
     page = page.replace("</title>\n", f"</title>\n<meta name=\"version\" content=\"{version}\">\n<link rel=\"icon\" href=\"data:image/svg+xml,{icon}\">\n")

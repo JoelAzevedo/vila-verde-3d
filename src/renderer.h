@@ -202,6 +202,7 @@ public:
     mat4 viewProj;
     SunInfo sun;
     People people;
+    Arms arms;
 
     ~Renderer() { allThere(); }
 
@@ -265,6 +266,14 @@ private:
     GLuint bFolk = 0, tMoves = 0;
     GpuMesh folk[FIGURES][3];
     GLuint tFolk = 0, tFolkN = 0;  // their pictures, a layer each
+    // Whoever drives the visitor's car: which figure it is, without its arms, and these. See hands.h.
+    int driver = -1;
+    GpuMesh gTorso, gArms;
+    GLuint tArms = 0, tArmsN = 0;
+    Range own;               // both in bFolk
+    vec2 climbs;             // how the car leans, metres up for each one ahead and to the left
+    float since = 0;         // seconds since the picture before
+    void atWheel(float* body);
     std::vector<float> bones;      // of everybody in the picture, a row each
     struct {                       // the same in the picture before
         std::vector<float> bones, lines;

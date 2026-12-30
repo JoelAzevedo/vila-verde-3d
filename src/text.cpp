@@ -5,12 +5,14 @@
 #include "stb_truetype.h"
 namespace vv {
 bool Text::init() {
-    const int W = 1024, H = 1024;
+    const int W = 1024, H = FONTS > 2 ? 2048 : 1024;
     std::vector<uint8_t> px(W * H, 0);
     int x = 1, y = 1, row = 0;
     const float S = 40;
-    const char* files[2] = {"fonts/Inter-SemiBold-latin.ttf", "fonts/Inter-Medium-latin.ttf"};
-    for (int f = 0; f < 2; f++) {
+    static const char* const files[5] = {"fonts/Inter-SemiBold-latin.ttf", "fonts/Inter-Medium-latin.ttf",
+                                         "linen/LinenSerif-Medium.ttf", "linen/LinenSerif-SemiBold.ttf",
+                                         "linen/LinenSerif-MediumItalic.ttf"};
+    for (int f = 0; f < FONTS; f++) {
         bool ok;
         std::string d = readFile(findData(files[f]), &ok);
         if (!ok) return false;

@@ -45,6 +45,13 @@ struct Road {
     std::vector<int> v;
     vec2 lo, hi;  // the box round it
     std::string name, ref;
+    std::vector<std::pair<float, std::string>> later;  // from that many metres on the street has another name
+    const std::string& nameAt(float s) const {
+        const std::string* n = &name;
+        for (auto& k : later)
+            if (s >= k.first) n = &k.second;
+        return *n;
+    }
     float hw = 3, walk = 0, len = 0;  // usual half width, pavement on each side, length
     std::vector<float> w;             // half width at each vertex, less where a building stands close
     struct Bay {
@@ -646,7 +653,8 @@ enum {
     LM_FIRE_TOWER,
     LM_AVENUE_WHITE,  // two buildings opposite the hospital: avenue.cpp
     LM_AVENUE_ARCADE,
-    LM_BANK,    // the corner of Praça do Município: bank.cpp
+    LM_BANK,      // the corner of Praça do Município: bank.cpp
+    LM_ARTISANS,  // where the lovers' handkerchiefs are sewn: artisans.cpp
     LM_ALIVIO,  // the sanctuary in Soutelo, and the old chapel behind it: alivio.cpp
     LM_ALIVIO_OLD
 };

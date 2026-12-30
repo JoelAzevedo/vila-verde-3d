@@ -47,11 +47,11 @@ if [[ ${1:-} != --build ]]; then
   fi
 fi
 
-echo "== Vila Verde 3D render $V: scale check"
+echo "== Vila Verde 3D $V: scale check"
 cmake -S . -B build-check -G Ninja -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build build-check
 ctest --test-dir build-check --output-on-failure
-python3 tools/uptodate.py --check || stop "the README or its pictures are behind: see above"
+python3 tools/uptodate.py --check build-check/vila_verde || stop "the README or its pictures are behind: see above"
 
 echo "== Browser"
 rm -rf dist
@@ -99,9 +99,9 @@ put "$W" latest/vila-verde-windows.exe
 put "$(git hash-object -w --stdin <<END
 # Descarregar / Download
 
-Versões prontas a usar do [Vila Verde 3D render](https://github.com/JoelAzevedo/vila-verde-3d-render), uma pasta por versão.
+Versões prontas a usar do [Vila Verde 3D](https://github.com/JoelAzevedo/vila-verde-3d-render), uma pasta por versão.
 A pasta \`latest\` tem a mais recente, que é a $V.<br>
-Ready-to-use versions of [Vila Verde 3D render](https://github.com/JoelAzevedo/vila-verde-3d-render), one folder each.
+Ready-to-use versions of [Vila Verde 3D](https://github.com/JoelAzevedo/vila-verde-3d-render), one folder each.
 The folder \`latest\` holds the newest, which is $V.
 
 [O que mudou em cada versão / What changed in each version](https://github.com/JoelAzevedo/vila-verde-3d-render/blob/main/CHANGELOG.md)

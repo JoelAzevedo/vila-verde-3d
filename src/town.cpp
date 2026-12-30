@@ -27,6 +27,11 @@ bool World::load(std::string& err) {
         err = "could not read " + p;
         return false;
     }
+    osm.rename(readFile(findData("names.txt"), &ok));
+    if (!ok) {
+        err = "could not read data/names.txt";
+        return false;
+    }
     for (size_t k = 0; k < relief.size(); k++)
         if (!relief[k].parse(readFile(q[k], &ok)) || !ok) {
             err = "could not read " + q[k];
@@ -454,8 +459,9 @@ void World::occupancy() {
 }
 
 // Real houses get a garden: the free ground between the street and a few metres behind the house, with a wall and gate.
+// Where the notes of a house say what its wall looks like, there is one for certain: it begins behind the pavement, how
+// wide that may be, and the ways that people have mapped on the plot do not matter.
 void World::gardens() {
-    const uint8_t TAKEN = OC_ROAD | OC_WALK | OC_BUILD | OC_LOT | OC_WATER | OC_AREA | OC_PATH;
     for (size_t i = 0; i < buildings.size(); i++) {
         const Building& b = buildings[i];
         if (b.landmark || !in(b.c, 4)) continue;
@@ -472,7 +478,10 @@ void World::gardens() {
         }
         if (urban && length(b.c) < 420 && (b.kind == BK::Row || (b.flags & BF_SHOPS)))
             for (auto& q : toPolys(inflate({toPath(b.fp)}, 2.6f))) pApron.push_back(toPath(q.outer));
-        if (b.kind != BK::House || A < 62 || (b.flags & BF_SHOPS)) continue;
+        const bool noted = b.notes.count("yard") > 0;
+        if (!noted && (b.kind != BK::House || A < 62 || (b.flags & BF_SHOPS))) continue;
+        const uint8_t TAKEN =
+            uint8_t(OC_ROAD | OC_WALK | OC_BUILD | OC_LOT | OC_WATER | OC_AREA | (noted ? 0 : OC_PATH));
         float s;
         int k = nearestRoad(b.c, 40, &s);
         if (k < 0) continue;
@@ -490,14 +499,16 @@ void World::gardens() {
             v0 = std::min(v0, v);
             v1 = std::max(v1, v);
         }
-        const float edge = r.hw + r.walk + .4f;
-        if (v0 < edge + 1.3f || u1 - u0 > 34) continue;  // straight on the street
+        float edge = r.hw + r.walk + .4f;
+        if (v0 < edge + (noted ? .6f : 1.3f) || u1 - u0 > 34) continue;  // straight on the street
         auto clear = [&](float ua, float ub, float va, float vb) {
             for (float u = ua; u <= ub + .01f; u += std::max(.45f, (ub - ua) / std::ceil((ub - ua) / .9f + .01f)))
                 for (float v = va; v <= vb + .01f; v += .9f)
                     if (occ.get(f + t * u + n * v, 255) & TAKEN) return false;
             return true;
         };
+        if (noted)
+            while (edge < v0 - 1.4f && !clear(u0, u1, edge + .3f, edge + .3f)) edge += .3f;
         if (!clear(u0, u1, edge + .3f, v0 - 1)) continue;
         Rng g(b.seed ^ 5);
         const float side = urban ? g.range(3, 6) : g.range(4, 9), deep = urban ? g.range(5, 12) : g.range(8, 20);
@@ -930,6 +941,7 @@ static float wallTop(const Building& b) {
         case LM_COURT: return b.base + 9.8f;
         case LM_NEWCHURCH: return b.base + 13;
         case LM_BARBUDO: return b.base + 16;
+        case LM_ARTISANS: return b.base + 6;
         case LM_FIRE_HALL:
         case LM_AVENUE_WHITE:
         case LM_ALIVIO_OLD: return b.base + 12;

@@ -26,8 +26,22 @@ program shows the name of the parish where the street has none.
 
 `data/vila_verde.osm` holds everything from OpenStreetMap that touches the circle of 2.85 km around the library: 17,111 points, 1,680 lines and outlines
 and 2 relations. The latest edit in it is from 13 October 2026. User names and edit history were removed; positions and
-tags are unchanged. A few names that are misspelt or out of date there are put right when the map is read; the list is in
-`src/osm.cpp`.
+tags are unchanged.
+
+### Names of streets and places
+
+The map has no name for about sixty streets within a kilometre of the library, not even for Avenida António Sérgio north of the station or for
+Avenida Dr. Bernardo Brito Ferreira, and an old or misspelt one for some others. `data/names.txt` puts that right when the map is read; its
+first lines tell how. The names were compared one by one with
+
+- the list of streets of the postal service CTT, as republished by [Central de Dados](https://github.com/centraldedados/codigos_postais), and the
+  place of each postal code, from the [open list of Rosa Félix](https://github.com/temospena/CP7) of November 2022,
+- street pictures of 2024 and 2026: the name plates on walls and posts where one can be read, otherwise the address that is given for the picture.
+
+The new white plates with the two coats of arms and the postal list agree in every case that was looked at, so that form counts: Rua Abreus de
+Regalados, Rua Doutor Mota Leite, Rua António Augusto Costa. In the parishes round the town, for which the list has no streets, the names are
+those of the map. A street that has no name in any of these sources has none in the model. A shop carries the name of the map, put right where
+its board could be read; shops change, and most have not been checked.
 
 It was cut from a regional extract of north-west Portugal kept in the public GitHub repository
 `JoaoMachado05/PentaMove`. To refresh it, download Portugal from [Geofabrik](https://download.geofabrik.de/europe/portugal.html)
@@ -84,8 +98,8 @@ them, and its list `COVER` tells what the numbers mean. Where nobody has mapped 
 
 ## Traced by eye on the aerial photo of 2025
 
-`data/traced.geojson` has 9,374 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
-Direção-Geral do Território publishes under CC BY 4.0: 1,465 building outlines with their roofs, 2,297 single trees, car
+`data/traced.geojson` has 9,484 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
+Direção-Geral do Território publishes under CC BY 4.0: 1,478 building outlines with their roofs, 2,322 single trees, car
 parks, lawns, fields, vineyards, pools, solar panels, garden walls, and the beds, walls and paving strips of Praça do
 Município. The photo itself was not copied into the repository.
 
@@ -101,7 +115,7 @@ the changes at the next start. Useful properties of a building:
 
 ### House fronts
 
-788 buildings carry notes, opening by opening. 468 of them come from street pictures; the other 320 stand where no street sees
+830 buildings carry notes, opening by opening. 509 of them come from street pictures; the other 321 stand where no street sees
 them, are marked `unseen` and have plain walls. The other buildings of the model have no notes: the program gives them a height, a
 roof, windows, doors, balconies, colours and materials after what is usual in the region, by their size and by what the land-use map
 says about the place. `src/front.h` explains the notation. An example:
@@ -145,11 +159,12 @@ A balcony written as `B5!` has a tray of concrete above it, the shape of the bal
 
 ### Fronts drawn piece by piece
 
-133 outlines follow `data/fronts.txt` instead of such notes: thirteen houses on the west side of Praça da República, from the
+143 outlines follow `data/fronts.txt` instead of such notes: thirteen houses on the west side of Praça da República, from the
 pharmacy to the pastry shop at the northern corner, eleven on its east side, from Edifício Gomes to Praça 5 de Outubro, and
 fifteen on the east side of Praça 5 de Outubro, from the corner opposite the filling station to Beco da Oliveira; the block on
 Rua 24 de Outubro opposite the town hall, on all four sides; 82 in the quarter east of the centre, where some houses are made of two or three parts;
-and the three parts of the gym on Avenida Prof. Machado Vilela. There every
+the three parts of the gym on Avenida Prof. Machado Vilela; six buildings at the upper end of Avenida Dr. Bernardo Brito Ferreira; the two
+blocks of flats near the secondary school; the House of Toys and the chapel of Santa Engrácia. There every
 frame, leaf, railing, step, gutter and lantern has its own place in metres: first along the front from its left end, then above
 the pavement. A building takes a front with the property `drawn0` = its name, for the first side of its outline, `drawn1` for
 the second and so on, and `drawnA` for the top floor that stands back; the other sides and the roof keep their notes.
@@ -164,7 +179,7 @@ point. They agree to about 10 cm. What the shops show behind the glass is made u
 names are set in plain letters, without logos.
 
 Edifício Gomes, numbers 28 to 44, was finished after those pictures were taken. Its old granite front was kept and is measured on
-them. The brown storeys above it and the side in Rua Maria do Céu da Cunha come from the picture of the finished building that its
+them. The brown storeys above it and the side in Rua Maria do Céu Vilhena da Cunha come from the picture of the finished building that its
 builder shows, [Construções Vilaverdense](https://construcoes-vilaverdense.com/imovel/edificio-gomes/), measured with the old front
 as the ruler; the outline of its roof is that of the aerial photo of 2025. Details may have been built differently.
 
@@ -180,10 +195,24 @@ The gym on Avenida Prof. Machado Vilela was measured on pictures of May 2024 fro
 grass for a playing field on the ground. The platform of the flats by the roundabout near the hospital, with its eleven steps, comes from pictures
 of May 2024 from two places, the aerial photo and the laser survey.
 
+The upper end of Avenida Dr. Bernardo Brito Ferreira, from the old school to the roundabout, was measured on pictures of June 2026 from four
+places along the avenue and on the aerial photo of 2025: the low shop with the hall behind it, the corner house with the restaurant and its
+side in the lane, the flats with small glazed tiles, the long house of shops across the avenue, the old house of granite and the flats at the
+roundabout. The same edges seen from two places agree to about 15 cm. What the shops show behind the glass is made up, and boards carry only
+the trade. The old school itself, now the Centro de Dinamização Artesanal, is a model of its own, `src/artisans.cpp`: its front, the garden wall
+with the iron fence, the gate, the stairs and the letters along the lane. The two sides that no street has a view of are estimated.
+
+The two blocks of flats in Rua Prof. Dr. José Bacelar e Oliveira, with the study academy, were measured on pictures of May 2024 from four
+places round them: the shops, the glazed corner, the round balconies like bowls, the painted panel. Their east sides are seen by no street and
+are drawn like the west sides.
+
+The House of Toys (Casa do Brinquedo e da Brincadeira) follows one picture of June 2026, the chapel of Santa Engrácia one of May 2024, both
+with the aerial photo.
+
 The quarter east of the centre lies between Avenida Marechal Humberto Delgado, Rua Fausto Feio, Rua Rainha Santa Isabel, Rua Dr.
 Domingos da Silva Pereira, Cachada and Cagide. Its fronts were measured on pictures of May 2024, most of them on two or three taken
 from different places. They are good to about 30 cm. The place that a picture states for its camera is not exact: in Rua Prof. José
-Bento Morais Soares all of them are 1.3 m out in the same direction. Such an error shows when the same window is measured from two
+Bento de Morais Soares all of them are 1.3 m out in the same direction. Such an error shows when the same window is measured from two
 places, or when doors come out lower than doors are, and was put right before anything was drawn. One house at 94 Avenida do
 Autarca, one in Beco da Cachada and one in Rua de Fáfias are blurred in the pictures and keep plain walls. The old house at 746 Rua
 António Augusto Costa is shown as it stands, with part of its roof gone.
@@ -244,7 +273,8 @@ courses.
 A building with the property `landmark` is drawn by a model of its own instead of its notes: `wayside` is the chapel of
 Senhor do Ribeiro, `academy` the music academy, `pavilion` the café and tourist office, `knowledge` the House of Knowledge.
 `fire hall`, `fire entrance`, `fire tower` and `fire new hall` are the four parts of the fire station, `avenue white` and
-`avenue arcade` the two buildings opposite the hospital, `bank corner` the building with the bank on Praça do Município.
+`avenue arcade` the two buildings opposite the hospital, `bank corner` the building with the bank on Praça do Município, and
+`artisans` the house of the Aliança Artesanal.
 
 ### Praça do Município and the town hall
 
@@ -440,6 +470,9 @@ Cloth and hair can be dyed: the program takes the brightness from the picture an
 twice. It works out how far a step leads from the recording, blends one movement into the next, sets each foot on the slope or the step that is there,
 sits people on the seat that is there, and turns the heads towards whoever speaks. Hands of drivers follow the steering wheel.
 
+`data/driver.bin` and `data/textures/driver_*.jpg` are the arms of the visitor at the wheel. `tools/make_driver.py` cuts them out of one of the same
+figures, makes them finer, keeps every joint of the fingers and closes the hands round the rim of the wheel.
+
 What they do is not based on any count: where they go, how many there are at each hour and who sits outside which café is made
 up by the program.
 
@@ -456,20 +489,10 @@ into the picture. The motifs are old ones of the lovers' handkerchiefs; these dr
 
 ## The opening screens
 
-The coat of arms, `data/arms.png`, is the drawing that Wikipedia shows, made by Sérgio Horta and kept on
-[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Crest_of_Vila_Verde_municipality_(Portugal).png) under CC BY-SA 3.0. That file has
-413 x 434 dots, too few for a large screen, so `tools/make_arms.py` draws the same lines and colours again at 960 x 1008: how much ink a dot holds
-says where the edge of a line runs. It agrees with the description that the town council gives under
-[Heráldica](https://www.cm-vilaverde.pt/visitar/cultura/heraldica/): on silver, a red millstone between two green poplars with black trunks,
-uprooted; round each of them a black vine that ends in a purple bunch of grapes; in the base a wavy blue band; a silver mural crown of four
-towers; a white scroll with VILA VERDE in black.
-
-The small icon, `web/icon.svg`, is a plain shield after these arms, drawn for this model. `tools/make_icon.py` makes the icons of the page
-and of the Windows program from both.
-
-`data/start.txt` holds the needlework: 33,000 stitches, each with its place, its length, its colour and its kind of thread, in the order in
-which they are sewn. `tools/make_start.py` designs it. The large handkerchief is a map of the streets within about 900 m of the library, from
-OpenStreetMap: main streets are dark stems, the others light ones, and the brook, the ribeiro de Pedome, is the blue line. The heart is the library, and
+`data/start.txt` holds the needlework: 22,300 stitches, each with its place, its length, its colour and its kind of thread, in the order in
+which they are sewn. `tools/make_start.py` designs it. The handkerchief has a map of the streets round the library, 2 km wide and
+1.1 km high, from OpenStreetMap: main streets are dark stems, the others light ones, and the brook, the ribeiro de Pedome, is the blue line. Below
+it stands a verse. The heart is the library, and
 the flowers stand at places from `data/stories.json`. A street is sewn after those between it and the library, so the map grows from the heart
 outwards while the model loads. Birds with letters, hearts, keys, grapes and flowers are old motifs of the lovers' handkerchiefs of Vila Verde;
 these were drawn for this model, and the verse was written for it. The words follow Playwrite Portugal by TypeTogether, the handwriting that is
@@ -478,6 +501,12 @@ taught in Portuguese schools.
 `src/needle.cpp` for the program, and `web/index.html` for the page, lay each stitch as a thread with fibres, sheen and shadow, as fine as the
 screen shows it. There are no pictures of the embroidery in the repository. The picture that a message or a post shows for the address of the
 page, `docs/images/preview.jpg`, was sewn with the same tools under a picture of the model.
+
+The icon is the heart that stands for the library on that map. `web/icon.svg` draws it plainly, with a seam, for small sizes;
+`tools/make_icon.py` makes the other icons of the page and that of the Windows program, the large ones out of the stitches themselves.
+
+The texts on these screens are set in Linen Serif, `data/linen/`: the Latin letters of Lora by Cyreal in three weights, under a name of their
+own as the licence asks.
 
 ## Centre and scale
 
@@ -516,7 +545,7 @@ metres on the towers.
 | Eleven houses on the east side of Praça da República | Every opening, frame, balcony, railing, sign and awning, measured on street pictures of June 2022 and June 2024 to about 10 cm: the two jewellers, the bookshop with the granite stair beside it, the bank, the residence of the Misericórdia, the pastry shop with the awning round its corner, the white corner block with its glass balconies, the tavern of big granite blocks, the optician, the flats behind it; the kept front of Edifício Gomes | What stands behind the glass; most backs; the new storeys of Edifício Gomes, known only from the picture of its builder and from the air |
 | Fifteen houses on the east side of Praça 5 de Outubro | Every opening, frame, balcony, railing, sign and awning, measured on street pictures of June 2022 and June 2026 to about 10 cm, from the white corner house to the one with the metal letters and its side in Beco da Oliveira, among them the pink house with the dark attic, the ochre one, the pharmacy, the restored house in green tiles, the house whose plaster falls off, the granite house beside the stair, the bazaar and the house in dotted tiles with its arches; the stair and the porch at its top; phone box, signs, ticket machines, containers | What stands behind the glass; the backs, which are known only from the air |
 | Block on Rua 24 de Outubro opposite the town hall | All four sides, measured on street pictures of May 2024 and June 2026 to about 10 cm: the building with glazed bricks and small tiles at the eastern corner, the three white houses with their long balconies, the recesses between them, the end walls, the backs with their balconies, doors and gates; the tiled roof and the flat lids over the stairs; the street before it with bays, beds, crossing, café tables, lamps and the stair to the basement | What stands behind the glass; the yard behind, seen only in part |
-| More than 70 buildings of the quarter east of the centre | Every opening, frame, balcony, railing, roof edge and gate that the pictures show, measured on street pictures of May 2024 to about 30 cm: the flats and terraces of Rua Fausto Feio and Rua António Augusto Costa, the ochre building on the bend of the avenue, the health centre and the parish council, the rows of brick houses, the houses of Cachada and Cagide, the terrace and the villas of Rua Prof. José Bento Morais Soares; poles, lamps, garden walls and gates | Rear sides, and what hedges and trees hide; the lettering behind glass |
+| More than 70 buildings of the quarter east of the centre | Every opening, frame, balcony, railing, roof edge and gate that the pictures show, measured on street pictures of May 2024 to about 30 cm: the flats and terraces of Rua Fausto Feio and Rua António Augusto Costa, the ochre building on the bend of the avenue, the health centre and the parish council, the rows of brick houses, the houses of Cachada and Cagide, the terrace and the villas of Rua Prof. José Bento de Morais Soares; poles, lamps, garden walls and gates | Rear sides, and what hedges and trees hide; the lettering behind glass |
 | Plane avenue | Two rows of old plane trees on grass verges, carriageway of setts 7.6 m wide, crossings of red and light cubes, promenade of slabs, hedges, lamps, benches | Shape of each single tree |
 | Old church of São Paio | Front of big irregular blocks under a gable edged with round tiles, green panelled door, window with a flat arch, tower with corner piers, belfry with its bell and yoke, stone spire with a weathercock, low chancel, sacristy; the terrace with its wall, lamps and setts; from pictures of May 2024 taken from two places in the lane | The sides that no picture shows; the inside |
 | House of Knowledge | Long skin of dark green glass, zinc band that rises towards the east, vines on wires, doors, courtyard with its tree, from two pictures of May 2024 and the aerial photo | The rear; what stands behind the glass |
@@ -539,22 +568,22 @@ original; its architect, Ernesto Korrodi, died in 1944.
 
 ## Stories of the places
 
-`data/stories.json` holds the twenty-three places with a marker, the most important first, each with its events in English and in
+`data/stories.json` holds the thirty-six places with a marker, the most important first, each with its events in English and in
 Portuguese. `at` is where the marker stands, in metres east and north of the library, `up` its height, and `view` the place and
-the target of the camera. To add a place, copy an entry. Only what a source says is told; where sources disagree or say nothing,
+the target of the camera. To add a place, copy an entry, here and in `web/pages/places.json`. Only what a source says is told; where sources disagree or say nothing,
 the text says so.
 
 | Place | Sources |
 |---|---|
-| Library | Azevedo 1958; [Library](https://www.cm-vilaverde.pt/living/biblioteca-municipal/historia/?lang=en); [Machado Vilela](https://www.cm-vilaverde.pt/living/biblioteca-municipal/sobre-o-patrono/?lang=en) |
+| Library | Azevedo 1958; [Library](https://www.cm-vilaverde.pt/living/biblioteca-municipal/historia/?lang=en); [Machado Vilela](https://www.cm-vilaverde.pt/living/biblioteca-municipal/sobre-o-patrono/?lang=en); the newspaper of 1886 from [AquaLibri](http://hdl.handle.net/20.500.12940/13262) |
 | Town square | Azevedo 1958; [Municipality](https://www.cm-vilaverde.pt/visitar/cultura/historia/?lang=en); Library; [RTP/Lusa, 7 May 2005](https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671); the name of Rua 24 de Outubro on OpenStreetMap |
 | New parish church | Azevedo 1958 |
 | Old church | Azevedo 1958; [municipality](https://www.cm-vilaverde.pt/locais/igreja-velha-igreja-de-sao-paio), which dates it to the 18th century; the list of heritage in annex V of a plan of the Comunidade Intermunicipal do Cávado (cimcavado.pt), which tells of a rebuilding in the 16th |
-| Sanctuary of Alívio | [Wikipedia](https://pt.wikipedia.org/wiki/Nossa_Senhora_do_Al%C3%ADvio) (1790, 18 August 1794, 7 September 1798); [All About Braga, 2 August 2022](https://allaboutbraga.wordpress.com/2022/08/02/santuario-de-nossa-senhora-do-alivio/); [Portugal Num Mapa](https://www.portugalnummapa.com/santuario-do-alivio/) (the first chapel still stands behind the church; the building was finished late in the 20th century); [SIPA 21743](http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=21743) (the offering of 1818, the first stone); [Press Minho](https://www.pressminho.pt/jiboias-crocodilos-mocas-e-vestidos-de-noiva-nos-caminhos-da-fe/) on the snake skins; [Música Portuguesa](https://www.musica-portuguesa.com/oh-senhora-do-alivio-daniel-cristo-musica-tradicional/) (front, towers and nave done by about 1930); the council's page on the pilgrimages. An information panel at the place says that building began in 1813, against all the others; the story leaves that out |
+| Sanctuary of Alívio | [Wikipedia](https://pt.wikipedia.org/wiki/Nossa_Senhora_do_Al%C3%ADvio) (1790, 18 August 1794, 7 September 1798) and [Vila Verde](https://pt.wikipedia.org/wiki/Vila_Verde) (24 April 1846); [All About Braga, 2 August 2022](https://allaboutbraga.wordpress.com/2022/08/02/santuario-de-nossa-senhora-do-alivio/); [Portugal Num Mapa](https://www.portugalnummapa.com/santuario-do-alivio/) (the first chapel still stands behind the church; the building was finished late in the 20th century); [SIPA 21743](http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=21743) (the offering of 1818, the first stone); [Press Minho](https://www.pressminho.pt/jiboias-crocodilos-mocas-e-vestidos-de-noiva-nos-caminhos-da-fe/) on the snake skins; [Música Portuguesa](https://www.musica-portuguesa.com/oh-senhora-do-alivio-daniel-cristo-musica-tradicional/) (front, towers and nave done by about 1930); the council's page on the pilgrimages. An information panel at the place says that building began in 1813, against all the others; the story leaves that out |
 | Chapel of Santo António | [Wikipedia](https://en.wikipedia.org/wiki/Vila_Verde); [Chapel](https://www.cm-vilaverde.pt/locais/capela-de-santo-antonio/?lang=en); Azevedo 1958; *O Vilaverdense*, 22 November 1964 |
 | War memorial | Azevedo 1958; what the street pictures show |
 | Praça da República | Azevedo 1958; the names of both squares from OpenStreetMap; the planes were counted on street pictures of 2024 and on the aerial photo |
-| Praça 5 de Outubro | Azevedo 1958, which gives both 28 May and 28 December 1941. That the tall cross is the Cross of Independence of the book is likely but not stated. The celebrations of 1940 after a page about the like cross of Mesão Frio |
+| Praça 5 de Outubro | Azevedo 1958, which gives both 28 May and 28 December 1941. That the tall cross is the Cross of Independence of the book follows from the [municipality's list of what to see in the parish](https://www.cm-vilaverde.pt/locais/vila-verde/). The celebrations of 1940 after a page about the like cross of Mesão Frio |
 | Granite manor | What street pictures of June 2026 show; no source with its name or age was found |
 | House of Knowledge | [Municipality: concept](https://www.cm-vilaverde.pt/living/conhecimento/conceito/?lang=en) and [origin](https://www.cm-vilaverde.pt/living/conhecimento/?lang=en); street pictures of 2024 |
 | Chapel of Senhor do Ribeiro | The names of the street and of the brook from OpenStreetMap; street pictures of 2024; no source on its age was found |
@@ -563,15 +592,29 @@ the text says so.
 | Vilaverdense FC | Azevedo 1958 (founded on 18 January, office with the firemen); [Sofascore](https://www.sofascore.com/en-us/football/team/lank-fc-vilaverdense/81835) (25 January); [RTP, 22 October 2023](https://www.rtp.pt/noticias/futebol-nacional/lank-vilaverdense-abate-farense_d1523548) on the cup match, played at Campo da Cruz do Reguengo; [zerozero](https://www.zerozero.pt/stadium.php?id=949) on the ground, which opened in 2005; the words at its entrance from street pictures of 2024; its place from OpenStreetMap |
 | Sweetheart handkerchiefs | [Mostra de Vila Verde](https://fbb.pt); [Council of Europe](https://www.coe.int/en/web/interculturalcities/vila-verde); [Government of Portugal](https://portugal.gov.pt/pt/gc25/comunicacao/noticias/lencos-de-namorados-do-minho-recebem-protecao-de-indicacao-geografica-na-ue) |
 | Granite fountain | *O Vilaverdense*, 4 April 1971. It tells of the fountain of 1865 and where it was to go; that the one in the park is the same is likely but not stated |
-| Fairground | Azevedo 1958; [Infopédia](https://www.infopedia.pt/$vila-verde); the programme of the harvest festival of 2024 on cm-vilaverde.pt |
+| Fairground | Its present name from OpenStreetMap; Azevedo 1958; [municipality](https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-imaterial/festas-romarias-e-feiras/feiras/) (in turn with Pico de Regalados); [Infopédia](https://www.infopedia.pt/$vila-verde); the programme of the harvest festival of 2024 on cm-vilaverde.pt |
 | Court | [SIPA 16392](http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=16392) |
-| Music academy | [SIPA 11872](http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872); [Music academy](https://acmvv.pt/wp-content/uploads/2022/01/PROJETO-EDUCATIVO-2020-2023-Atualizado-19.01.2022.pdf) |
+| Music academy | The arms on its front: [municipality](https://www.cm-vilaverde.pt/visitar/cultura/heraldica/) and a street picture of 2024; [SIPA 11872](http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872); [Music academy](https://acmvv.pt/wp-content/uploads/2022/01/PROJETO-EDUCATIVO-2020-2023-Atualizado-19.01.2022.pdf) |
 | Hospital | *O Vilaverdense*, [27 May 1956](https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7702/1/O%20Vilaverdense_0006_1956-05-27.pdf) and [7 January 1962](https://aqualibri.cimcavado.pt/bitstream/20.500.12940/8764/1/O%20Vilaverdense_0147_1962-01-07.pdf) |
 | Adega Cultural | [Municipality, 9 August 2018](https://cm-vilaverde-pro.skillmind.pt/lancamento-da-1-a-pedra-da-adega-cultural-de-vila-verde-adega-convertida-em-moderno-centro-de-artes-e-espetaculos/) and [7 June 2023](https://www.cm-vilaverde.pt/concluidos-trabalhos-de-reabilitacao-do-edificio-da-adega-cultural-de-vila-verde/) |
-| Fire station | Azevedo 1958 |
+| Fire station | Azevedo 1958; the statue from the [municipality's list](https://www.cm-vilaverde.pt/locais/vila-verde/) and street pictures of 2024 |
+| Aliança Artesanal | [AquaLibri 13071](http://hdl.handle.net/20.500.12940/13071) (the sampler of 1944, the founding in 1988); [municipality](https://www.cm-vilaverde.pt/locais/centro-de-dinamizacao-artesanal-alianca-artesanal/), page of 18 September 2026; [marketplace of Vila Verde](https://marketplace.vilaverde.pt/listagem/ponto-espaco-namorar-portugal/) (2015); street pictures of 2026 |
+| Professor Machado Vilela | [Library](https://www.cm-vilaverde.pt/viver/biblioteca-municipal/sobre-o-patrono/); [marketplace of Vila Verde](https://marketplace.vilaverde.pt/listagem/ponto-estatua-machado-vilela/) (the farm, the group that founded the Misericórdia, the handkerchiefs) |
+| Parla! | [RTP/Lusa, 7 May 2005](https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671); [marketplace of Vila Verde](https://marketplace.vilaverde.pt/listagem/ponto-parla-arte-silencio/) (the twin towns too). The stones in the model are a design of our own |
+| The name Vila Verde | Azevedo 1958 (the deed of 1089, the inquiries of 1258); *A Folha de Villa Verde*, [no. 54 of 11 July 1886](http://hdl.handle.net/20.500.12940/13262), which reprints the page of *O Minho Pittoresco* |
+| Casa Gomes | *O Vilaverdense*, 15 September 2026; [Construções Vilaverdense](https://construcoes-vilaverdense.com/imovel/edificio-gomes/) |
+| Paço de Alvim | Wikipedia in Portuguese: [Vila Verde](https://pt.wikipedia.org/wiki/Vila_Verde), which quotes Pinho Leal, *Portugal Antigo e Moderno*, vol. 11 (1886), and [Leonor de Alvim](https://pt.wikipedia.org/wiki/Leonor_de_Alvim); the names of the streets from OpenStreetMap. The marker stands beside the street of that name |
+| Rua de Fáfias, Conde do Casal | Wikipedia in Portuguese: [Vila Verde](https://pt.wikipedia.org/wiki/Vila_Verde) |
+| Ao Autarca | The [municipality's list of what to see in the parish](https://www.cm-vilaverde.pt/locais/vila-verde/) |
+| Castro de Barbudo, Santa Engrácia | The municipality's [list of archaeological places](https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-material/arqueologico/) and [legends](https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-imaterial/lendas-e-tradicoes/lendas/), retold in short; the chapel from a street picture of 2024 |
+| River Homem | The municipality's [legends](https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-imaterial/lendas-e-tradicoes/lendas/), retold in short; the river beach from OpenStreetMap |
+| House of Toys | [Municipality](https://www.cm-vilaverde.pt/locais/casa-do-brinquedo-e-da-brincadeira/), page of 1 October 2026 |
 
 *O Vilaverdense* is the town's paper; its old issues are in the digital library of the Cávado, that of 1964 under the number
 20.500.12940/11890 and that of 1971 under 20.500.12940/11571. SIPA is the heritage register of the Portuguese state.
+
+`tools/places.py` makes a page of its own out of each story, in both languages, for [vilaverde3d.com](https://vilaverde3d.com/places/), and a
+[list of all dates](https://vilaverde3d.com/history/). `web/pages/places.json` gives it the full names of the places and of the sources.
 
 ## History on the start screen
 

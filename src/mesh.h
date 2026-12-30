@@ -77,7 +77,8 @@ enum Mat : uint8_t {
     M_POINTED2,
     M_CRAZY,  // flat stones of every shape and colour set in pale mortar, the facing of the seventies
     M_STEER,  // M_TRIM that turns with the steering wheel of a car
-    M_NEEDLE  // ... and with the needles behind it
+    M_NEEDLE,  // ... with the needles behind it
+    M_LEVER    // ... and with the gear lever, the more the higher up
 };
 
 struct Vertex {  // 28 bytes

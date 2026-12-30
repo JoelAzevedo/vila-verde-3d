@@ -1,4 +1,7 @@
 #include "sun.h"
+
+#include "today.h"
+
 namespace vv {
 static int dow(int y, int m, int d) {
     static const int t[] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};
@@ -6,7 +9,8 @@ static int dow(int y, int m, int d) {
     return (y + y / 4 - y / 100 + y / 400 + t[m - 1] + d) % 7;
 }
 static int lastSunday(int y, int m) { return 31 - dow(y, m, 31); }
-SunInfo sunAt(int mo, int d, float clock, double lat, double lon, int y) {
+SunInfo sunAt(int mo, int d, float clock, double lat, double lon) {
+    static const int y = moment().year;  // on which days the summer time begins and ends
     SunInfo s;
     int a = lastSunday(y, 3), b = lastSunday(y, 10);
     s.summerTime = (mo > 3 && mo < 10) || (mo == 3 && d >= a) || (mo == 10 && d < b);
@@ -32,13 +36,15 @@ SunInfo sunAt(int mo, int d, float clock, double lat, double lon, int y) {
     return s;
 }
 void riseSet(int mo, int d, double lat, double lon, float& r, float& s) {
+    const float EDGE = -.25f;  // its upper edge on the horizon; the bending of the light in the air is in the elevation
     r = 6;
     s = 18;
     float prev = sunAt(mo, d, 0, lat, lon).elevation;
     for (int k = 1; k <= 24 * 12; k++) {
         float h = k / 12.f, e = sunAt(mo, d, h, lat, lon).elevation;
-        if (prev < -.83f && e >= -.83f) r = h;
-        if (prev >= -.83f && e < -.83f) s = h;
+        const float at = h - (e - EDGE) / (e - prev) / 12;
+        if (prev < EDGE && e >= EDGE) r = at;
+        if (prev >= EDGE && e < EDGE) s = at;
         prev = e;
     }
 }

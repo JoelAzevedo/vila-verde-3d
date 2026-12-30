@@ -1,0 +1,277 @@
+{
+  "places": {
+    "biblioteca": {
+      "en-path": "library", "type": "Library", "street": "Praça de Santo António",
+      "pt": ["Biblioteca Municipal Professor Machado Vilela", "A Biblioteca Municipal Professor Machado Vilela fica na Praça de Santo António, no centro de Vila Verde, no distrito de Braga. Ocupa os antigos Paços do Concelho, que a Câmara mandou construir no século XIX. É também o centro do modelo 3D: todas as distâncias se contam a partir daqui."],
+      "en": ["Municipal library of Vila Verde", "The municipal library stands on Praça de Santo António, in the centre of Vila Verde, in the district of Braga in northern Portugal. It occupies the old town hall, which the council had built in the 19th century. It is also the centre of the 3D model: every distance is measured from here."],
+      "same": ["https://www.cm-vilaverde.pt/viver/biblioteca-municipal/"],
+      "links": {"AquaLibri": "http://hdl.handle.net/20.500.12940/13262"}
+    },
+    "praca-do-municipio": {
+      "en-path": "town-square", "type": "CivicStructure", "street": "Praça do Município",
+      "pt": ["Praça do Município de Vila Verde", "A Praça do Município é a praça central de Vila Verde, entre a câmara municipal e a biblioteca. A vila é sede de concelho desde 1855."],
+      "en": ["Praça do Município, the town square of Vila Verde", "Praça do Município is the central square of Vila Verde, between the town hall and the municipal library. The town has been the seat of its municipality since 1855."],
+      "links": {"Municipality|Município": {"pt": "https://www.cm-vilaverde.pt/visitar/cultura/historia/", "en": "https://www.cm-vilaverde.pt/visitar/cultura/historia/?lang=en"}}
+    },
+    "igreja-nova": {
+      "en-path": "parish-church", "type": "CatholicChurch", "street": "Avenida António Sérgio",
+      "pt": ["Igreja matriz de Vila Verde", "A igreja matriz de Vila Verde, dedicada a São Paio, fica na Avenida António Sérgio, junto à Praça do Município. Aqui chamamos-lhe igreja nova, para a distinguir da antiga matriz, a quase 700 m a sudeste."],
+      "en": ["Parish church of Vila Verde", "The parish church of Vila Verde, dedicated to São Paio (Saint Pelagius), stands on Avenida António Sérgio beside the town square. Here it is called the new church, to tell it from the former parish church almost 700 m to the south-east."]
+    },
+    "igreja-velha": {
+      "en-path": "old-church", "type": "CatholicChurch", "street": "Beco da Igreja Velha",
+      "pt": ["Igreja velha de São Paio, Vila Verde", "A igreja velha de São Paio, no Beco da Igreja Velha, foi a matriz de Vila Verde até ao século XX. É imóvel de interesse público. Durante o restauro de 1957 apareceram ali frescos do Renascimento."],
+      "en": ["Old church of São Paio, Vila Verde", "The old church of São Paio, in Beco da Igreja Velha, was the parish church of Vila Verde until the 20th century. It is a listed building. Renaissance frescoes came to light here during the restoration of 1957."],
+      "same": ["https://www.cm-vilaverde.pt/locais/igreja-velha-igreja-de-sao-paio"]
+    },
+    "santuario-do-alivio": {
+      "en-path": "alivio-sanctuary", "type": "CatholicChurch", "street": "Avenida Nossa Senhora do Alívio", "parish": "Soutelo",
+      "pt": ["Santuário de Nossa Senhora do Alívio, Soutelo", "O Santuário de Nossa Senhora do Alívio fica em Soutelo, no concelho de Vila Verde, a 2,5 km a sul do centro da vila. É lugar de romaria, com as grandes festas em setembro. No modelo 3D pode andar à volta da igreja e pelo parque."],
+      "en": ["Sanctuary of Nossa Senhora do Alívio, Soutelo", "The sanctuary of Nossa Senhora do Alívio stands in Soutelo, in the municipality of Vila Verde, 2.5 km south of the town centre. Pilgrims come above all in September. In the 3D model you can walk round the church and through its park."],
+      "same": ["https://www.cm-vilaverde.pt/locais/santuario-do-alivio/", "https://pt.wikipedia.org/wiki/Nossa_Senhora_do_Al%C3%ADvio", "http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=21743"],
+      "links": {"Wikipedia|Wikipédia": "https://pt.wikipedia.org/wiki/Nossa_Senhora_do_Al%C3%ADvio", "Municipality|Município": "https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-imaterial/festas-romarias-e-feiras/festas-e-romarias/"}
+    },
+    "capela-de-santo-antonio": {
+      "en-path": "chapel-of-santo-antonio", "type": "CatholicChurch", "street": "Praça de Santo António",
+      "pt": ["Capela de Santo António, Vila Verde", "A Capela de Santo António fica na praça com o mesmo nome, junto à biblioteca municipal, no centro de Vila Verde. É dedicada ao santo do feriado municipal, que se festeja a 13 de junho."],
+      "en": ["Chapel of Santo António, Vila Verde", "The chapel of Santo António stands on the square of the same name, beside the municipal library, in the centre of Vila Verde. It is dedicated to the saint of the municipal holiday, celebrated on 13 June."],
+      "same": ["https://www.cm-vilaverde.pt/locais/capela-de-santo-antonio/"],
+      "links": {"Wikipedia|Wikipédia": "https://en.wikipedia.org/wiki/Vila_Verde"}
+    },
+    "monumento-aos-mortos": {
+      "en-path": "war-memorial", "type": "LandmarksOrHistoricalBuildings", "street": "Praça da República",
+      "pt": ["Monumento aos Mortos da Grande Guerra, Vila Verde", "O Monumento aos Mortos da Grande Guerra fica no parque da Praça da República, no centro de Vila Verde. Foi inaugurado em 1931 e lembra quem morreu na Primeira Guerra Mundial."],
+      "en": ["War memorial of Vila Verde", "The memorial to the dead of the Great War stands in the park of Praça da República, in the centre of Vila Verde. It was inaugurated in 1931 and remembers those who died in the First World War."]
+    },
+    "lencos-de-namorados": {
+      "en-path": "sweetheart-handkerchiefs", "type": "LandmarksOrHistoricalBuildings", "spot": {"pt": "Monumento aos Lenços de Namorados", "en": "Memorial to the Lenços de Namorados"}, "street": "Praça do Município",
+      "pt": ["Lenços de Namorados de Vila Verde", "Os Lenços de Namorados são lenços bordados com versos e corações, uma tradição do Minho muito ligada a Vila Verde. O monumento que os lembra está na Praça do Município, entre a câmara e a biblioteca."],
+      "en": ["Lenços de Namorados, the sweetheart handkerchiefs of Vila Verde", "Lenços de Namorados are handkerchiefs embroidered with verses and hearts, a tradition of the Minho region that is closely tied to Vila Verde. The memorial to them stands in the town square, between the town hall and the library."],
+      "shows": {"pt": "O monumento aos Lenços de Namorados, na Praça do Município.", "en": "The memorial to the Lenços de Namorados in the town square."}
+    },
+    "alianca-artesanal": {
+      "en-path": "alianca-artesanal", "type": "TouristAttraction", "street": "Avenida Dr. Bernardo Brito Ferreira",
+      "pt": ["Aliança Artesanal, Vila Verde", "A Aliança Artesanal é a cooperativa de artesanato de Vila Verde, conhecida pelos lenços de namorados. A sua casa, o Centro de Dinamização Artesanal, fica na Avenida Dr. Bernardo Brito Ferreira."],
+      "en": ["Aliança Artesanal, the craft centre of Vila Verde", "Aliança Artesanal is the craft cooperative of Vila Verde, known for the sweetheart handkerchiefs. Its house, the Centro de Dinamização Artesanal, stands on Avenida Dr. Bernardo Brito Ferreira."],
+      "same": ["https://www.cm-vilaverde.pt/locais/centro-de-dinamizacao-artesanal-alianca-artesanal/"],
+      "links": {"AquaLibri": "http://hdl.handle.net/20.500.12940/13071", "Municipality 2026|Município 2026": "https://www.cm-vilaverde.pt/locais/centro-de-dinamizacao-artesanal-alianca-artesanal/", "Vila Verde marketplace|Marketplace de Vila Verde": "https://marketplace.vilaverde.pt/listagem/ponto-espaco-namorar-portugal/"}
+    },
+    "machado-vilela": {
+      "en-path": "machado-vilela", "type": "LandmarksOrHistoricalBuildings", "spot": {"pt": "Estátua do Professor Machado Vilela", "en": "Statue of Professor Machado Vilela"}, "street": "Avenida Professor Machado Vilela",
+      "person": {"name": "Álvaro da Costa Machado Vilela", "birthDate": "1871-08-20", "birthPlace": "Barbudo, Vila Verde"},
+      "pt": ["Professor Álvaro Machado Vilela", "O Professor Álvaro Machado Vilela foi jurista, professor em Coimbra e juiz no Egito. Nasceu em Barbudo, em Vila Verde. A sua estátua está na avenida com o seu nome, ao lado do tribunal."],
+      "en": ["Professor Álvaro Machado Vilela", "Professor Álvaro Machado Vilela was a jurist, a professor at Coimbra and a judge in Egypt. He was born in Barbudo, in Vila Verde. His statue stands in the avenue that bears his name, beside the courthouse."],
+      "shows": {"pt": "A estátua do Professor Machado Vilela, ao lado do tribunal.", "en": "The statue of Professor Machado Vilela, beside the courthouse."},
+      "links": {"Library|Biblioteca": {"pt": "https://www.cm-vilaverde.pt/viver/biblioteca-municipal/sobre-o-patrono/", "en": "https://www.cm-vilaverde.pt/living/biblioteca-municipal/sobre-o-patrono/?lang=en"}, "Vila Verde marketplace|Marketplace de Vila Verde": "https://marketplace.vilaverde.pt/listagem/ponto-estatua-machado-vilela/"}
+    },
+    "praca-da-republica": {
+      "en-path": "praca-da-republica", "type": "CivicStructure", "street": "Praça da República",
+      "pt": ["Praça da República, Vila Verde", "A Praça da República fica a norte da biblioteca municipal, no centro de Vila Verde. Tem plátanos antigos e casas dos dois lados, que no modelo 3D foram medidas uma a uma."],
+      "en": ["Praça da República, Vila Verde", "Praça da República lies north of the municipal library, in the centre of Vila Verde. It has old plane trees and houses on both sides, which were measured one by one for the 3D model."]
+    },
+    "praca-5-de-outubro": {
+      "en-path": "praca-5-de-outubro", "type": "CivicStructure", "spot": {"pt": "Praça 5 de Outubro", "en": "Praça 5 de Outubro"}, "street": "Praça 5 de Outubro",
+      "pt": ["Praça 5 de Outubro e o cruzeiro, Vila Verde", "A Praça 5 de Outubro fica a seguir à Praça da República, no centro de Vila Verde. É nela que está o Cruzeiro da Independência, inaugurado em 1941."],
+      "en": ["Praça 5 de Outubro and its tall cross, Vila Verde", "Praça 5 de Outubro follows Praça da República in the centre of Vila Verde. The Cross of Independence, inaugurated in 1941, stands here."],
+      "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/locais/vila-verde/"}
+    },
+    "chafariz": {
+      "en-path": "granite-fountain", "type": "LandmarksOrHistoricalBuildings", "street": "Praça da República",
+      "pt": ["Chafariz de granito de Vila Verde", "O chafariz de granito está no parque a norte da biblioteca municipal de Vila Verde. A Câmara construiu um em 1865, quando faltava água à nova vila. Pode ser este."],
+      "en": ["Granite fountain of Vila Verde", "The granite fountain stands in the park north of the municipal library of Vila Verde. The council built one in 1865, when the new town was short of water. It may be this one."]
+    },
+    "nome-vila-verde": {
+      "en-path": "the-name-vila-verde", "street": "Praça do Município",
+      "pt": ["A origem do nome Vila Verde", "O nome Vila Verde aparece em documentos há mais de novecentos anos. Contamos aqui três menções, de 1089 a 1886. No modelo 3D, a marca está na Praça do Município."],
+      "en": ["The name Vila Verde", "The name Vila Verde, literally “green town”, has stood in documents for more than nine hundred years. Three mentions are told here, from 1089 to 1886. In the 3D model the marker stands in the town square."],
+      "shows": {"pt": "As letras do nome Vila Verde, na Praça do Município.", "en": "The letters of the name Vila Verde in the town square."}
+    },
+    "solar-de-granito": {
+      "en-path": "granite-manor", "type": "LandmarksOrHistoricalBuildings",
+      "pt": ["Solar de granito junto à Capela de Santo António", "Este solar de granito fica ao lado da Capela de Santo António, no centro de Vila Verde. Não encontrámos nenhuma fonte com o nome ou a idade da casa. No modelo 3D foi desenhado a partir de imagens da rua."],
+      "en": ["Granite manor beside the chapel of Santo António", "This granite manor stands beside the chapel of Santo António, in the centre of Vila Verde. No source was found that gives its name or its age. For the 3D model it was drawn from street pictures."]
+    },
+    "casa-do-conhecimento": {
+      "en-path": "house-of-knowledge", "type": "CivicStructure", "street": "Praça 5 de Outubro",
+      "pt": ["Casa do Conhecimento de Vila Verde", "A Casa do Conhecimento de Vila Verde é um lugar para aprender com a tecnologia, junto à Praça 5 de Outubro. O edifício, de vidro verde com videiras à frente, é do arquiteto Eduardo Souto de Moura."],
+      "en": ["House of Knowledge (Casa do Conhecimento), Vila Verde", "The House of Knowledge of Vila Verde is a place to learn with technology, beside Praça 5 de Outubro. The building, green glass with vines in front of it, is by the architect Eduardo Souto de Moura."],
+      "same": ["https://www.cm-vilaverde.pt/viver/conhecimento/"]
+    },
+    "campo-da-feira": {
+      "en-path": "fairground", "type": "CivicStructure", "street": "Praça das Comunidades Geminadas",
+      "pt": ["Campo da Feira de Vila Verde", "O Campo da Feira de Vila Verde chama-se hoje Praça das Comunidades Geminadas. Ali se faz a feira, de quinze em quinze dias, ao sábado, e ali se fez a Festa das Colheitas de 2024."],
+      "en": ["Fairground of Vila Verde", "The fairground of Vila Verde is called Praça das Comunidades Geminadas today, the square of the twin towns. The fair is held here every second Saturday, and the harvest festival of 2024 was here too."],
+      "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-imaterial/festas-romarias-e-feiras/feiras/"}
+    },
+    "tribunal": {
+      "en-path": "courthouse", "type": "Courthouse", "street": "Avenida Professor Machado Vilela",
+      "pt": ["Tribunal de Vila Verde (Palácio da Justiça)", "O tribunal de Vila Verde, ou Palácio da Justiça, fica ao lado da biblioteca municipal, na Avenida Professor Machado Vilela. O edifício é do arquiteto Amoroso Lopes e foi construído em 1970."],
+      "en": ["Courthouse of Vila Verde (Palácio da Justiça)", "The courthouse of Vila Verde, or Palácio da Justiça, stands beside the municipal library on Avenida Professor Machado Vilela. The building is by the architect Amoroso Lopes and dates from 1970."],
+      "same": ["http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=16392"],
+      "links": {"SIPA, the heritage register|SIPA, registo do património": "http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=16392"}
+    },
+    "academia-de-musica": {
+      "en-path": "music-academy", "type": "LandmarksOrHistoricalBuildings", "street": "Avenida Professor Machado Vilela",
+      "pt": ["Academia de Música de Vila Verde", "A Academia de Música de Vila Verde ensina na antiga cadeia da comarca, hoje Centro de Artes e Cultura. Fica na Avenida Professor Machado Vilela, perto do centro da vila."],
+      "en": ["Music academy of Vila Verde", "The music academy of Vila Verde teaches in the old district jail, today a centre for arts and culture. It stands on Avenida Professor Machado Vilela, close to the centre of the town."],
+      "same": ["http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872"],
+      "links": {"SIPA, the heritage register|SIPA, registo do património": "http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872", "Municipality|Município": "https://www.cm-vilaverde.pt/visitar/cultura/heraldica/"}
+    },
+    "hospital": {
+      "en-path": "hospital", "type": "Hospital",
+      "pt": ["Hospital da Misericórdia de Vila Verde", "O hospital de Vila Verde pertence à Santa Casa da Misericórdia. A ideia de fundar a Misericórdia foi lançada em 1943, na sala de sessões da Câmara, para cuidar dos doentes e dos pobres do concelho."],
+      "en": ["Hospital of the Misericórdia of Vila Verde", "The hospital of Vila Verde belongs to the Misericórdia, a Catholic charity. The idea of founding it was launched in 1943 in the council chamber, to care for the sick and the poor of the municipality."]
+    },
+    "paco-de-alvim": {
+      "en-path": "paco-de-alvim", "type": "Place",
+      "pt": ["Paço de Alvim, Vila Verde", "O Paço de Alvim era a casa da família de Leonor de Alvim, que casou com Nuno Álvares Pereira, o Santo Condestável. Hoje o nome vive nas ruas de Vila Verde."],
+      "en": ["Paço de Alvim, Vila Verde", "Paço de Alvim was the house of the family of Leonor de Alvim, who married Nuno Álvares Pereira, the Holy Constable of Portugal. Today the name lives on in the streets of Vila Verde."],
+      "shows": {"pt": "As casas junto à Rua Paço de Alvim.", "en": "Houses beside the street called Paço de Alvim."},
+      "links": {"Wikipedia|Wikipédia": "https://pt.wikipedia.org/wiki/Leonor_de_Alvim"}
+    },
+    "parla": {
+      "en-path": "parla", "type": "LandmarksOrHistoricalBuildings", "street": "Praça de Lohmar",
+      "pt": ["Parla!, escultura de Isaque Pinheiro em Vila Verde", "“Parla!” é uma escultura em mármore de Isaque Pinheiro, feita em 2005. Está na Praça de Lohmar, ao lado do tribunal de Vila Verde."],
+      "en": ["Parla!, a sculpture by Isaque Pinheiro in Vila Verde", "“Parla!” is a marble sculpture by Isaque Pinheiro, made in 2005. It stands in Praça de Lohmar, beside the courthouse of Vila Verde."],
+      "shows": {"pt": "O lugar da escultura, ao lado do tribunal. As pedras do modelo são desenho nosso, não uma cópia da obra.", "en": "The place of the sculpture, beside the courthouse. The stones in the model are a design of our own, not a copy of the work."},
+      "links": {"Vila Verde marketplace|Marketplace de Vila Verde": "https://marketplace.vilaverde.pt/listagem/ponto-parla-arte-silencio/"}
+    },
+    "capela-do-senhor-do-ribeiro": {
+      "en-path": "chapel-of-senhor-do-ribeiro", "type": "CatholicChurch", "street": "Largo do Senhor do Ribeiro",
+      "pt": ["Capela do Senhor do Ribeiro, Vila Verde", "A Capela do Senhor do Ribeiro fica no largo com o mesmo nome, a menos de 300 m da biblioteca de Vila Verde. É pequena e tem um alpendre com seis colunas de granito."],
+      "en": ["Chapel of Senhor do Ribeiro, Vila Verde", "The chapel of Senhor do Ribeiro stands in the square of the same name, less than 300 m from the library of Vila Verde. It is small and has a porch with six granite columns."]
+    },
+    "tradicao-em-movimento": {
+      "en-path": "tradicao-em-movimento", "type": "LandmarksOrHistoricalBuildings", "street": "Rua Engenheiro Adelino Amaro da Costa",
+      "pt": ["Tradição em Movimento, escultura de João Sotero", "“Tradição em Movimento” é uma escultura em aço de João Sotero, feita em 2005. Está junto à Escola Secundária de Vila Verde."],
+      "en": ["Tradição em Movimento, a sculpture by João Sotero", "“Tradição em Movimento” is a steel sculpture by João Sotero, made in 2005. It stands beside the secondary school of Vila Verde."],
+      "shows": {"pt": "O lugar da escultura, junto à escola secundária. As formas do modelo são desenho nosso, não uma cópia da obra.", "en": "The place of the sculpture, beside the secondary school. The shapes in the model are a design of our own, not a copy of the work."}
+    },
+    "adega-cultural": {
+      "en-path": "adega-cultural", "type": "EventVenue",
+      "pt": ["Adega Cultural de Vila Verde", "A Adega Cultural de Vila Verde é um centro de artes e espetáculos no edifício da antiga Adega Cooperativa. As obras acabaram em 2023."],
+      "en": ["Adega Cultural of Vila Verde", "Adega Cultural is the centre for arts and shows of Vila Verde, in the building of the old cooperative wine cellar. The work on it ended in 2023."],
+      "links": {"Municipality 2018|Município 2018": "https://cm-vilaverde-pro.skillmind.pt/lancamento-da-1-a-pedra-da-adega-cultural-de-vila-verde-adega-convertida-em-moderno-centro-de-artes-e-espetaculos/", "Municipality 2023|Município 2023": "https://www.cm-vilaverde.pt/concluidos-trabalhos-de-reabilitacao-do-edificio-da-adega-cultural-de-vila-verde/"}
+    },
+    "bombeiros": {
+      "en-path": "fire-station", "type": "FireStation", "spot": {"pt": "Quartel dos Bombeiros Voluntários de Vila Verde", "en": "Fire station of Vila Verde"}, "street": "Avenida dos Combatentes da Guerra Colonial",
+      "pt": ["Bombeiros Voluntários de Vila Verde", "O quartel dos Bombeiros Voluntários de Vila Verde fica na Avenida dos Combatentes da Guerra Colonial. A corporação existe desde 1915."],
+      "en": ["Volunteer fire brigade of Vila Verde", "The station of the volunteer fire brigade of Vila Verde stands on Avenida dos Combatentes da Guerra Colonial. The brigade has existed since 1915."],
+      "shows": {"pt": "O quartel dos Bombeiros Voluntários de Vila Verde.", "en": "The station of the volunteer fire brigade of Vila Verde."},
+      "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/locais/vila-verde/"}
+    },
+    "casa-gomes": {
+      "en-path": "casa-gomes", "type": "Store", "street": "Praça da República",
+      "pt": ["Casa Gomes, Vila Verde", "A Casa Gomes é uma loja de roupa e tecidos na Praça da República, no centro de Vila Verde. A fachada antiga de granito foi mantida quando a casa ganhou andares novos."],
+      "en": ["Casa Gomes, Vila Verde", "Casa Gomes is a shop for clothes and cloth in Praça da República, in the centre of Vila Verde. Its old granite front was kept when the house was given new storeys."]
+    },
+    "rua-de-fafias": {
+      "en-path": "rua-de-fafias", "type": "Place", "street": "Rua de Fáfias",
+      "pt": ["Rua de Fáfias, Vila Verde", "A Rua de Fáfias fica a nascente do centro de Vila Verde. O nome lembra Egas Fafes de Lanhoso, um cavaleiro do século XII."],
+      "en": ["Rua de Fáfias, Vila Verde", "Rua de Fáfias lies east of the centre of Vila Verde. The name recalls Egas Fafes de Lanhoso, a knight of the 12th century."],
+      "links": {"Wikipedia|Wikipédia": "https://pt.wikipedia.org/wiki/Vila_Verde"}
+    },
+    "conde-do-casal": {
+      "en-path": "conde-do-casal",
+      "person": {"name": "José de Barros Abreu Sousa e Alvim", "alternateName": "Conde do Casal", "birthDate": "1791-11-07", "birthPlace": "Vila Verde"},
+      "pt": ["Conde do Casal, general de Vila Verde", "José de Barros Abreu Sousa e Alvim, conde do Casal, foi general na guerra civil da Patuleia. Nasceu em 1791 na Quinta do Casal, em Vila Verde."],
+      "en": ["Conde do Casal, a general from Vila Verde", "José de Barros Abreu Sousa e Alvim, Count of Casal, was a general in the Portuguese civil war of 1846, the Patuleia. He was born in 1791 at Quinta do Casal, in Vila Verde."],
+      "shows": {"pt": "Uma rua da Cachada, em Vila Verde.", "en": "A street in Cachada, in Vila Verde."},
+      "links": {"Wikipedia|Wikipédia": "https://pt.wikipedia.org/wiki/Vila_Verde"}
+    },
+    "ao-autarca": {
+      "en-path": "ao-autarca", "type": "LandmarksOrHistoricalBuildings",
+      "pt": ["Ao Autarca, escultura em Vila Verde", "“Ao Autarca” é uma escultura com água, de aço entrançado, numa rotunda a norte do centro de Vila Verde. É uma das obras que o município aconselha a ver na freguesia."],
+      "en": ["Ao Autarca, a sculpture in Vila Verde", "“Ao Autarca” is a sculpture and fountain of woven steel on a roundabout north of the centre of Vila Verde. It is one of the works that the municipality recommends seeing in the parish."],
+      "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/locais/vila-verde/"}
+    },
+    "abade-de-priscos": {
+      "en-path": "abbot-of-priscos", "street": "Avenida Abade de Priscos", "parish": "Turiz",
+      "person": {"name": "Manuel Joaquim Machado Rebelo", "alternateName": "Abade de Priscos", "birthDate": "1834-03-29", "deathDate": "1930-09-24", "birthPlace": "Turiz, Vila Verde", "sameAs": "https://en.wikipedia.org/wiki/Manuel_Joaquim_Machado_Rebelo"},
+      "pt": ["Abade de Priscos, o padre cozinheiro de Vila Verde", "O Abade de Priscos, Manuel Joaquim Machado Rebelo, foi padre e cozinheiro. É dele o pudim Abade de Priscos. Nasceu em 1834 em Turiz, em Vila Verde, e a marca do modelo 3D está junto à igreja onde foi batizado."],
+      "en": ["The Abbot of Priscos, the priest who cooked for a king", "The Abbot of Priscos, Manuel Joaquim Machado Rebelo, was a priest and a cook. The pudding Abade de Priscos is his. He was born in 1834 in Turiz, in Vila Verde, and the marker in the 3D model stands beside the church where he was baptised."],
+      "shows": {"pt": "A igreja de Turiz, onde o Abade de Priscos foi batizado.", "en": "The church of Turiz, where the Abbot of Priscos was baptised."}
+    },
+    "vilaverdense": {
+      "en-path": "vilaverdense-fc", "type": "StadiumOrArena", "spot": {"pt": "Campo da Cruz do Reguengo", "en": "Campo da Cruz do Reguengo"},
+      "pt": ["Vilaverdense Futebol Clube e o Campo da Cruz do Reguengo", "O Vilaverdense Futebol Clube, fundado em 1953, é o clube de futebol de Vila Verde. O Campo da Cruz do Reguengo abriu em 2005 e fica a cerca de 1,1 km a nascente da biblioteca municipal."],
+      "en": ["Vilaverdense FC and its ground, Campo da Cruz do Reguengo", "Vilaverdense Futebol Clube, founded in 1953, is the football club of Vila Verde. The ground, Campo da Cruz do Reguengo, opened in 2005 and lies about 1.1 km east of the municipal library."],
+      "shows": {"pt": "O Campo da Cruz do Reguengo, o campo do Vilaverdense.", "en": "Campo da Cruz do Reguengo, the ground of Vilaverdense."}
+    },
+    "casa-do-brinquedo": {
+      "en-path": "house-of-toys", "type": "Museum", "street": "Rua Padre Avelino Alves",
+      "pt": ["Casa do Brinquedo e da Brincadeira, Vila Verde", "A Casa do Brinquedo e da Brincadeira guarda brinquedos e memórias de várias gerações, a 1 km a norte da biblioteca de Vila Verde. Tem exposições e oficinas."],
+      "en": ["House of Toys (Casa do Brinquedo), Vila Verde", "The House of Toys, Casa do Brinquedo e da Brincadeira, keeps toys and memories of several generations, 1 km north of the library of Vila Verde. It has exhibitions and workshops."],
+      "same": ["https://www.cm-vilaverde.pt/locais/casa-do-brinquedo-e-da-brincadeira/"],
+      "links": {"Municipality 2026|Município 2026": "https://www.cm-vilaverde.pt/locais/casa-do-brinquedo-e-da-brincadeira/"}
+    },
+    "rio-homem": {
+      "en-path": "river-homem", "type": "RiverBodyOfWater", "spot": {"pt": "Rio Homem", "en": "River Homem"}, "street": "Rua da Malheira", "parish": "Sabariz",
+      "pt": ["Rio Homem e a lenda do seu nome", "O rio Homem corre a nascente de Vila Verde. No modelo 3D chega-se a ele na Praia Fluvial da Malheira, em Sabariz, a 1,8 km da biblioteca. O nome tem uma lenda."],
+      "en": ["The river Homem and the legend of its name", "The river Homem runs east of Vila Verde. In the 3D model you reach it at the river beach of Malheira, in Sabariz, 1.8 km from the library. Its name, which means “man”, has a legend."],
+      "shows": {"pt": "O rio Homem na Praia Fluvial da Malheira.", "en": "The river Homem at the river beach of Malheira."},
+      "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-imaterial/lendas-e-tradicoes/lendas/"}
+    },
+    "castro-de-barbudo": {
+      "en-path": "castro-de-barbudo", "type": "LandmarksOrHistoricalBuildings", "spot": {"pt": "Castro de Barbudo", "en": "Castro de Barbudo"},
+      "pt": ["Castro de Barbudo e a Fonte do Sardão", "O Castro de Barbudo fica no Monte do Castelo, a 2,5 km a poente da biblioteca de Vila Verde. É um sítio arqueológico, com a lenda de uma moura e de um frade."],
+      "en": ["Castro de Barbudo, the hill fort with a legend", "Castro de Barbudo, a hill fort, lies on Monte do Castelo, 2.5 km west of the library of Vila Verde. It is an archaeological site, with a legend of a Moorish woman and a friar."],
+      "shows": {"pt": "O Monte do Castelo, em Barbudo, visto do ar.", "en": "Monte do Castelo, in Barbudo, seen from the air."},
+      "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-material/arqueologico/"}
+    },
+    "santa-engracia": {
+      "en-path": "santa-engracia", "type": "CatholicChurch", "street": "Rua Monte da Santa", "parish": "Gême",
+      "pt": ["Capela de Santa Engrácia, Gême", "A Capela de Santa Engrácia fica no alto de um monte em Gême, a quase 2 km a norte da biblioteca de Vila Verde. O lugar foi antes um castro, um povoado fortificado."],
+      "en": ["Chapel of Santa Engrácia, Gême", "The chapel of Santa Engrácia stands on top of a hill in Gême, almost 2 km north of the library of Vila Verde. The place was a castro before, a fortified settlement."],
+      "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-material/arqueologico/"}
+    }
+  },
+  "sources": {
+    "A Folha de Villa Verde 1886": ["A Folha de Villa Verde, n.º 54, 11 de julho de 1886", "A Folha de Villa Verde, no. 54, 11 July 1886", "http://hdl.handle.net/20.500.12940/13262"],
+    "Abbot of Priscos|Abade de Priscos": ["Município de Vila Verde: Abade de Priscos", "Municipality of Vila Verde: Abbot of Priscos", "https://www.cm-vilaverde.pt/?p=22792"],
+    "All About Braga 2022": ["All About Braga, 2 de agosto de 2022", "All About Braga, 2 August 2022", "https://allaboutbraga.wordpress.com/2022/08/02/santuario-de-nossa-senhora-do-alivio/"],
+    "AquaLibri": ["AquaLibri, biblioteca digital do Cávado", "AquaLibri, the digital library of the Cávado", "https://aqualibri.cimcavado.pt/"],
+    "Azevedo 1958": ["Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958", "Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958", "https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf"],
+    "Chapel|Capela": ["Município de Vila Verde: Capela de Santo António", "Municipality of Vila Verde: chapel of Santo António", "https://www.cm-vilaverde.pt/locais/capela-de-santo-antonio/"],
+    "Construções Vilaverdense": ["Construções Vilaverdense: Edifício Gomes", "Construções Vilaverdense: Edifício Gomes", "https://construcoes-vilaverdense.com/imovel/edificio-gomes/"],
+    "Council of Europe|Conselho da Europa": ["Conselho da Europa: Vila Verde", "Council of Europe: Vila Verde", "https://www.coe.int/en/web/interculturalcities/vila-verde"],
+    "Government of Portugal|Governo de Portugal": ["Governo de Portugal: proteção dos lenços de namorados do Minho na União Europeia", "Government of Portugal: the sweetheart handkerchiefs of the Minho protected in the European Union", "https://portugal.gov.pt/pt/gc25/comunicacao/noticias/lencos-de-namorados-do-minho-recebem-protecao-de-indicacao-geografica-na-ue"],
+    "Harvest festival 2024|Festa das Colheitas 2024": ["Município de Vila Verde: programa da Festa das Colheitas de 2024", "Municipality of Vila Verde: programme of the harvest festival of 2024", ""],
+    "Heritage list|Inventário do património": ["Comunidade Intermunicipal do Cávado: inventário do património", "Comunidade Intermunicipal do Cávado: list of heritage", ""],
+    "House of Knowledge|Casa do Conhecimento": ["Município de Vila Verde: Casa do Conhecimento", "Municipality of Vila Verde: House of Knowledge", {"pt": "https://www.cm-vilaverde.pt/viver/conhecimento/", "en": "https://www.cm-vilaverde.pt/living/conhecimento/?lang=en"}],
+    "Infopédia": ["Infopédia: Vila Verde", "Infopédia: Vila Verde", "https://www.infopedia.pt/$vila-verde"],
+    "Interpretive centre of Priscos|Centro Interpretativo de Priscos": ["Centro Interpretativo de Priscos: o abade cozinheiro", "Interpretive centre of Priscos: the abbot who cooked", "https://centrointerpretativopriscos.com/o-abade-cozinheiro/"],
+    "Library|Biblioteca": ["Município de Vila Verde: história da biblioteca municipal", "Municipality of Vila Verde: history of the municipal library", {"pt": "https://www.cm-vilaverde.pt/viver/biblioteca-municipal/historia/", "en": "https://www.cm-vilaverde.pt/living/biblioteca-municipal/historia/?lang=en"}],
+    "Machado Vilela": ["Município de Vila Verde: o patrono da biblioteca", "Municipality of Vila Verde: the patron of the library", "https://www.cm-vilaverde.pt/viver/biblioteca-municipal/sobre-o-patrono/"],
+    "Mesão Frio": ["Página sobre o cruzeiro da independência de Mesão Frio", "A page about the like cross of Mesão Frio", ""],
+    "Mostra de Vila Verde": ["Mostra de Vila Verde", "Mostra de Vila Verde", "https://fbb.pt"],
+    "Municipality 2018|Município 2018": ["Município de Vila Verde, 9 de agosto de 2018", "Municipality of Vila Verde, 9 August 2018", ""],
+    "Municipality 2023|Município 2023": ["Município de Vila Verde, 7 de junho de 2023", "Municipality of Vila Verde, 7 June 2023", ""],
+    "Municipality 2026|Município 2026": ["Município de Vila Verde, 2026", "Municipality of Vila Verde, 2026", ""],
+    "Municipality|Município": ["Município de Vila Verde", "Municipality of Vila Verde", "https://www.cm-vilaverde.pt/"],
+    "Music academy|Academia de Música": ["Academia de Música de Vila Verde: projeto educativo 2020–2023", "Music academy of Vila Verde: educational project 2020–2023", "https://acmvv.pt/wp-content/uploads/2022/01/PROJETO-EDUCATIVO-2020-2023-Atualizado-19.01.2022.pdf"],
+    "Música Portuguesa": ["Música Portuguesa: Oh Senhora do Alívio", "Música Portuguesa: Oh Senhora do Alívio", "https://www.musica-portuguesa.com/oh-senhora-do-alivio-daniel-cristo-musica-tradicional/"],
+    "O Vilaverdense 1956": ["O Vilaverdense, 27 de maio de 1956", "O Vilaverdense, 27 May 1956", "https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7702/1/O%20Vilaverdense_0006_1956-05-27.pdf"],
+    "O Vilaverdense 1962": ["O Vilaverdense, 7 de janeiro de 1962", "O Vilaverdense, 7 January 1962", "https://aqualibri.cimcavado.pt/bitstream/20.500.12940/8764/1/O%20Vilaverdense_0147_1962-01-07.pdf"],
+    "O Vilaverdense 1964": ["O Vilaverdense, 22 de novembro de 1964", "O Vilaverdense, 22 November 1964", "http://hdl.handle.net/20.500.12940/11890"],
+    "O Vilaverdense 1971": ["O Vilaverdense, 4 de abril de 1971", "O Vilaverdense, 4 April 1971", "http://hdl.handle.net/20.500.12940/11571"],
+    "O Vilaverdense 2026": ["O Vilaverdense, 15 de setembro de 2026", "O Vilaverdense, 15 September 2026", ""],
+    "Old church|Igreja velha": ["Município de Vila Verde: igreja velha de São Paio", "Municipality of Vila Verde: old church of São Paio", "https://www.cm-vilaverde.pt/locais/igreja-velha-igreja-de-sao-paio"],
+    "OpenStreetMap": ["OpenStreetMap", "OpenStreetMap", "@MAP@"],
+    "Pinho Leal 1886": ["Pinho Leal, Portugal Antigo e Moderno, vol. 11, 1886, citado na Wikipédia", "Pinho Leal, Portugal Antigo e Moderno, vol. 11, 1886, quoted in Wikipedia", "https://pt.wikipedia.org/wiki/Vila_Verde"],
+    "Portugal Num Mapa": ["Portugal Num Mapa: Santuário do Alívio", "Portugal Num Mapa: Santuário do Alívio", "https://www.portugalnummapa.com/santuario-do-alivio/"],
+    "Postal service|CTT": ["Lista de ruas dos CTT, republicada pela Central de Dados", "Street list of the postal service CTT, republished by Central de Dados", "https://github.com/centraldedados/codigos_postais"],
+    "Press Minho 2022": ["Press Minho, 2022", "Press Minho, 2022", "https://www.pressminho.pt/jiboias-crocodilos-mocas-e-vestidos-de-noiva-nos-caminhos-da-fe/"],
+    "RTP 2023": ["RTP, 22 de outubro de 2023", "RTP, 22 October 2023", "https://www.rtp.pt/noticias/futebol-nacional/lank-vilaverdense-abate-farense_d1523548"],
+    "RTP/Lusa 2005": ["RTP/Lusa, 7 de maio de 2005", "RTP/Lusa, 7 May 2005", "https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671"],
+    "SIPA": ["SIPA, registo do património, n.º 21743", "SIPA, the heritage register, no. 21743", "http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=21743"],
+    "SIPA, the heritage register|SIPA, registo do património": ["SIPA, registo do património", "SIPA, the heritage register", "http://www.monumentos.gov.pt/"],
+    "Sofascore": ["Sofascore: Länk FC Vilaverdense", "Sofascore: Länk FC Vilaverdense", "https://www.sofascore.com/en-us/football/team/lank-fc-vilaverdense/81835"],
+    "Street pictures 2024|Imagens de rua de 2024": ["Imagens da rua de 2024", "Street pictures of 2024", ""],
+    "Street pictures 2026|Imagens de rua de 2026": ["Imagens da rua de 2026", "Street pictures of 2026", ""],
+    "This model|Este modelo": ["Este modelo", "This model", "@REPOSITORY@/blob/main/docs/DATA.md"],
+    "Vila Verde marketplace|Marketplace de Vila Verde": ["Marketplace de Vila Verde", "Marketplace of Vila Verde", "https://marketplace.vilaverde.pt/"],
+    "Wikipedia|Wikipédia": ["Wikipédia", "Wikipedia", "https://pt.wikipedia.org/wiki/Vila_Verde"],
+    "zerozero.pt": ["zerozero.pt: Campo da Cruz do Reguengo", "zerozero.pt: Campo da Cruz do Reguengo", "https://www.zerozero.pt/stadium.php?id=949"]
+  }
+}

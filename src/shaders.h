@@ -488,6 +488,8 @@ inline const char* const OBJ_VS = R"GLSL(
     uniform vec3 uEyeV;
     uniform vec3 uColumn;  // the middle of its steering wheel
     uniform vec3 uTurns;   // how much farther than the front wheels that turns; and the two needles, radians
+    uniform vec4 uMine;    // of the visitor's own car: how far it steers and leans, and how high the gear lever is
+    uniform vec2 uLever;   // how far that has been moved, ahead and to the right
     uniform vec4 uAxle;  // where the axles of a car are, front and rear, the radius of its wheels, and how far they are
                          // from its middle
     uniform float uTimeV;
@@ -532,6 +534,9 @@ inline const char* const OBJ_VS = R"GLSL(
             t -= 8. * k;
             tint -= code;
             lamps = floor((code + 64.) / 128.);
+            float steers = (code - 128. * lamps) * .01;
+            bool mine = lamps > 7.5;
+            if (mine) lamps -= 8., steers = uMine.x;
             if (aM == 56u || aM == 57u) {
                 bool front = p.x > 0.;
                 float ct = cos(t), st = sin(t);
@@ -539,17 +544,19 @@ inline const char* const OBJ_VS = R"GLSL(
                 p.xy = m + vec2(ct * q.x + st * q.y, ct * q.y - st * q.x);
                 n.xy = vec2(ct * n.x + st * n.y, ct * n.y - st * n.x);
                 if (front) {
-                    t = (code - 128. * lamps) * .01, ct = cos(t), st = sin(t);
+                    t = steers, ct = cos(t), st = sin(t);
                     m = vec2(uAxle.x, p.z > 0. ? uAxle.w : -uAxle.w), q = p.xz - m;
                     p.xz = m + vec2(ct * q.x - st * q.y, st * q.x + ct * q.y);
                     n.xz = vec2(ct * n.x - st * n.z, st * n.x + ct * n.z);
                 }
             } else {
-                if (aM > 65u) {  // the steering wheel, and the needles of the two dials behind it: see cabin.cpp
+                if (aM == 68u) {
+                    if (mine) p.xz += uLever * clamp((p.y - uMine.w) / .13 + 1., 0., 1.2);
+                } else if (aM > 65u) {  // the steering wheel, and the needles of the two dials behind it: see cabin.cpp
                     bool wheel = aM == 66u;
                     vec3 up = wheel ? vec3(.4232, .906, 0) : vec3(.3192, .9477, 0),
                          q = p - uColumn - (wheel ? vec3(0) : vec3(.258, .02, p.z < uColumn.z ? -.083 : .083));
-                    float a = wheel             ? (code - 128. * lamps) * uTurns.x
+                    float a = wheel             ? steers * uTurns.x
                               : p.z < uColumn.z ? uTurns.y
                                                 : uTurns.z,
                           ca = cos(a) - 1., sa = sin(a), u = dot(q, up), m = dot(n, up);
@@ -557,7 +564,7 @@ inline const char* const OBJ_VS = R"GLSL(
                     n += up * (m * ca - n.z * sa) + vec3(0, 0, m * sa + n.z * ca);
                 }
                 vec2 lean = mod(vec2(k, floor(k / 64.)) + 32., 64.) - 32.;
-                p.y += .0015 * (lean.y * p.z - lean.x * p.x);
+                p.y += mine ? uMine.z * p.z - uMine.y * p.x : .0015 * (lean.y * p.z - lean.x * p.x);
             }
         }
         vec3 l = p * size;
@@ -938,7 +945,7 @@ inline const char* const OBJ_FS = R"GLSL(
     else if (vM == 33) {  // windows: size, frame colour, division, blind
         vec2 sz = vC.rg * 4., p = vUV;
         float code = floor(vC.b * 255. + .5), fc = floor(code / 32.), pst = floor(mod(code, 32.) / 8.),
-              rnd = (mod(code, 8.) + .5) / 8., shut = mod(a8, 128.) / 127.;
+              rnd = (mod(code, 8.) + .5) / 8., shut = mod(a8, 32.) / 31., hue = floor(a8 / 32.);
         vec3 frame = fc < .5    ? vec3(.74, .74, .72)
                      : fc < 1.5 ? vec3(.115, .055, .03)
                      : fc < 2.5 ? vec3(.03, .085, .055)
@@ -972,9 +979,14 @@ inline const char* const OBJ_FS = R"GLSL(
                  t = vec2(h21(vec2(leaf, code)), h21(vec2(code, leaf + 3.))) - .5;
             G = normalize(N + (T * (q.x + t.x * .5) + B * (q.y + t.y * .35)) * inv * .034);
         }
-        vec3 slat = (a8 > 127.5  ? (rnd > .5 ? vec3(.17, .1, .058) : vec3(.09, .1, .1))
-                     : rnd > .62 ? vec3(.62, .6, .56)
-                                 : vec3(.7)) *
+        vec3 slat = (hue < .5    ? vec3(.7)  // see blindCode
+                     : hue < 1.5 ? vec3(.62, .59, .53)
+                     : hue < 2.5 ? vec3(.42, .39, .33)
+                     : hue < 3.5 ? vec3(.24)
+                     : hue < 4.5 ? vec3(.066, .073, .078)
+                     : hue < 5.5 ? vec3(.17, .1, .058)
+                     : hue < 6.5 ? vec3(.27, .15, .085)
+                                 : vec3(.035, .09, .058)) *
                     mix(.9, .74 + .26 * ss(.0, .3, fract(p.y / .05)), sat(1.4 - fw.y * 34.));
         alb = mix(frame, slat, sh);
         gloss = mix(.42, .3, sh);
@@ -1509,14 +1521,14 @@ inline const char* const FOLK_VS = R"GLSL(
 #endif
         for (int k = 0; k < 4; k++) {
             if (aW[k] <= 0.) continue;
-            int b = int(aB[k]) * 3;
-            m0 += texelFetch(uMoves, ivec2(b, row), 0) * aW[k];
-            m1 += texelFetch(uMoves, ivec2(b + 1, row), 0) * aW[k];
-            m2 += texelFetch(uMoves, ivec2(b + 2, row), 0) * aW[k];
+            int n = int(aB[k]), b = n % LINE * 3, l = row + n / LINE;  // the arms of a driver take two lines
+            m0 += texelFetch(uMoves, ivec2(b, l), 0) * aW[k];
+            m1 += texelFetch(uMoves, ivec2(b + 1, l), 0) * aW[k];
+            m2 += texelFetch(uMoves, ivec2(b + 2, l), 0) * aW[k];
 #ifdef BEFORE
-            q2 += vec3(dot(texelFetch(uMoves, ivec2(b, row + BEFORE), 0), p),
-                       dot(texelFetch(uMoves, ivec2(b + 1, row + BEFORE), 0), p),
-                       dot(texelFetch(uMoves, ivec2(b + 2, row + BEFORE), 0), p)) *
+            q2 += vec3(dot(texelFetch(uMoves, ivec2(b, l + BEFORE), 0), p),
+                       dot(texelFetch(uMoves, ivec2(b + 1, l + BEFORE), 0), p),
+                       dot(texelFetch(uMoves, ivec2(b + 2, l + BEFORE), 0), p)) *
                   aW[k];
 #endif
         }

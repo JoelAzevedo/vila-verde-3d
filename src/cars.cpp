@@ -511,18 +511,23 @@ void fittings(Builder& b, const Design& d) {
         return z;
     };
     const int n = lod ? 16 : 44;
-    const float tunnel = f.W / 2 - .42f, y = f.sill + .006f;
-    float before = 0, xb = 0;
-    for (int i = 0; i <= n; i++) {
-        const float x =
-            lerp(-f.L / 2 + f.tail(f.sill + .02f) + .05f, f.L / 2 - f.nose(f.sill + .02f) - .05f, float(i) / float(n));
-        float z = f.side(x, f.sill + .016f) - .008f;
-        z = std::min(z, inside(x, z));
-        for (float a : {f.fa, f.ra})
-            if (std::fabs(x - a) < f.R + f.arch) z = tunnel;
-        if (i) sheet(m, {xb, y, -before}, {x, y, -z}, {x, y, z}, {xb, y, before}, low);
-        before = z;
-        xb = x;
+    const float tunnel = f.W / 2 - .42f, y = f.sill + .006f, x0 = -f.L / 2 + f.tail(f.sill + .02f) + .05f,
+                x1 = f.L / 2 - f.nose(f.sill + .02f) - .05f;
+    std::vector<float> cuts;
+    for (int i = 0; i <= n; i++) cuts.push_back(lerp(x0, x1, float(i) / float(n)));
+    for (float a : {f.fa, f.ra})  // it ends where the wheel needs its room, also when it is turned
+        for (float e : {-1.f, 1.f}) cuts.push_back(a + e * (f.R + f.arch));
+    std::sort(cuts.begin(), cuts.end());
+    auto wide = [&](float x) {
+        const float z = f.side(x, f.sill + .016f) - .008f;
+        return std::min(z, inside(x, z));
+    };
+    for (size_t i = 1; i < cuts.size(); i++) {
+        const float xa = cuts[i - 1], xb = cuts[i], mid = (xa + xb) / 2;
+        if (xa < x0 || xb > x1 || xb - xa < 1e-4f) continue;
+        const bool arch = std::min(std::fabs(mid - f.fa), std::fabs(mid - f.ra)) < f.R + f.arch;
+        const float za = arch ? tunnel : wide(xa), zb = arch ? tunnel : wide(xb);
+        sheet(m, {xa, y, -za}, {xb, y, -zb}, {xb, y, zb}, {xa, y, za}, low);
     }
     const int seg = lod ? 8 : 26;
     for (float a : {f.fa, f.ra})
@@ -1297,6 +1302,7 @@ Design van() {
                {across({{.52f, .93f, .03f}, {.5f, .72f, .05f}}), BLACK, .02f, true},
                {across({{.55f, .44f, .04f}, {.5f, .3f, .04f}}), DEEP, .03f, true}};
     d.sides.push_back({{{2.05f, .1f, 0}, {2.05f, .64f, 0}, {2.9f, .66f, 0}, {2.9f, .1f, 0}}, PLASTIC, 0});
+    d.sides.push_back({{{-2.42f, .1f, 0}, {-2.42f, .53f, 0}, {-2.9f, .53f, 0}, {-2.9f, .1f, 0}}, PLASTIC, 0});
     d.frontWrap = {{{{.66f, .4f, .03f}, {.67f, .47f, .03f}, {.79f, .48f, .03f}, {.79f, .4f, .03f}}, CHROME, .012f}};
     d.tail = {{.95f, .92f, .02f}, {.95f, 1.42f, .02f}, {1.045f, 1.42f, .02f}, {1.05f, .92f, .02f}};
     d.tailIn = {{.96f, 1.2f, .01f}, {.96f, 1.4f, .01f}, {1.035f, 1.4f, .01f}, {1.036f, 1.2f, .01f}};
@@ -1596,7 +1602,8 @@ const CarFacts& carFacts(CarType type) {
                             {-s.L / 2 + s.tail(r.y) + zr * zr * (s.tailA + s.tailB * zr * zr), r.y, zr},
                             {d.seats[0], d.hip, -s.W * .205f},
                             {s.screen.foot.x - d.dash - .28f, s.deck(s.screen.foot.x) - .055f, -s.W * .205f},
-                            .185f};
+                            .185f,
+                            d.knob()};
         }
         return o;
     }();

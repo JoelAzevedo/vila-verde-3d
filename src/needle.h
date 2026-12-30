@@ -25,9 +25,9 @@ struct Patch {  // a part of a picture; x1 and y1 are the first ones outside
 };
 
 struct Sewing {
-    // The large handkerchief without its map; the map, in the order of sewing; one for each language; the sheet for the
-    // facts, in a window that lies and in one that stands; the two halves of the name; what the sheet says at its top.
-    enum Name { LARGE, TOWN, PORTUGUESE, ENGLISH, FACTS, TALL_FACTS, VILA_VERDE, RENDER, CARREGAR, LOADING, PIECES };
+    // The handkerchief without its map; the map, in the order of sewing; two doves; the sheet for the facts, in a window
+    // that lies and in one that stands; the name; what the sheet says at its top; the label with "3D".
+    enum Name { LARGE, TOWN, DOVE, MATE, FACTS, TALL_FACTS, VILA_VERDE, CARREGAR, LOADING, LABEL, PIECES };
     struct Kind {
         float w = 1;             // width of the thread
         float c[3] = {0, 0, 0};  // its colour, as light

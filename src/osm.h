@@ -43,11 +43,17 @@ struct OsmRelation {
 };
 
 struct OsmData {
+    struct Place {  // that has a name in data/names.txt and none on the map
+        vec2 p;
+        std::string name;
+    };
     std::unordered_map<int64_t, OsmNode> nodes;
     std::vector<OsmWay> ways;
     std::vector<OsmRelation> relations;
+    std::vector<Place> places;
     std::unordered_map<int64_t, size_t> wayIndex;
     bool parse(const std::string& xml);
+    void rename(const std::string& list);  // data/names.txt: names that the map has wrong, old or not at all
 };
 
 // Local tangent-plane projection on the WGS84 ellipsoid. At the edge of the model, 2.75 km from the library, it is

@@ -18,6 +18,7 @@ static float closed(const World& w, const Building& b) {
             case LM_FIRE_HALL:
             case LM_FIRE_NEW:
             case LM_AVENUE_WHITE:
+            case LM_ARTISANS:
             case LM_BANK: return 5;
             default: return 0;
         }

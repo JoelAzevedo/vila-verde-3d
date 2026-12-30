@@ -5,17 +5,26 @@
 - Extent: a circle of 2.75 km around the municipal library, 24 km², @BUILDINGS@ buildings, @STREETS@ km of streets, as far as the sanctuary of Nossa Senhora do Alívio in Soutelo.
 - Ground: from the laser survey (LiDAR) of the Direção-Geral do Território, bare earth without houses or trees; hills beyond the circle from satellites.
 - Accuracy: the centre, the quarter east of it and the sanctuary were made building by building from street pictures and the official aerial photo of 2025. Elsewhere the outlines of the houses are real and their fronts are typical of the region.
-- What visitors can do: walk through the town, drive a car or fly a drone, read @STORIES@ stories of its places with their sources, change the time of day, measure distances.
+- What visitors can do: walk through the town, drive a car or fly a drone, read @STORIES@ stories of its places with their sources, see it in the light of any hour and date, measure distances. It opens on today's date and the present hour in Vila Verde.
 - Editions: web page for computers and phones, program for Windows, one page that works offline.
-- Name: Vila Verde 3D; the repository is called vila-verde-3d-render (Vila Verde 3D render).
+- Name: Vila Verde 3D, before version 3.6.0 also "Vila Verde 3D render"; the repository is still called vila-verde-3d-render.
+- Direct links: @ADDRESS@?lang=en opens the model in English at once, @ADDRESS@?lang=pt in Portuguese; each place below has a link that opens the model there. Without them a start page comes first, in the language of the device or in the one chosen there before.
 - Technology: C++17, OpenGL 3.3, WebGL 2 and WebAssembly.
-- Places with a story: @PLACES@.
 - Version @VERSION@, @DATE@. Program under the MIT licence; the data keep licences of their own.
 - It is a personal project, not an official page of the municipality.
+
+## Places with a story
+
+A page for each, with dates, sources, coordinates, a picture from the model and a link that opens the model there.
+
+@PLACES@
 
 ## Links
 
 - [Open the 3D model](@ADDRESS@): the model itself, in the browser
+- [History of Vila Verde in dates](@ADDRESS@history/): a timeline with sources ([em português](@ADDRESS@historia/))
+- [What to see in Vila Verde](@ADDRESS@places/): all places, questions and answers about the town ([em português](@ADDRESS@locais/))
+- [All of these texts in one file](@ADDRESS@llms-full.txt): every story in both languages, with sources and coordinates
 - [About the model](@ADDRESS@about/): description, pictures, questions and answers in English
 - [Sobre o modelo](@ADDRESS@sobre/): descrição, imagens, perguntas e respostas em português
 - [Repository](@REPOSITORY@): source code, data, documentation

@@ -18,8 +18,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import places as town
+
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
+PAGES = "https://vilaverde3d.com/"
 NEWEST = 3  # versions in the news
 MONTHS = {"pt": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(),
           "en": "January February March April May June July August September October November December".split()}
@@ -89,8 +92,9 @@ def news(language):
 
 
 def places(language):
-    lines = [f"{k}. **{s['name'][language]}** – {s['line'][language]}"
-             for k, s in enumerate(json.loads(text("data/stories.json")), 1)]
+    pages = town.Places(ROOT, PAGES, "")
+    lines = [f"{k}. [**{s['name'][language]}**]({PAGES}{pages.path(s['id'], language)}) – {s['line'][language]}"
+             for k, s in enumerate(pages.stories, 1)]
     head = "Os sítios, pela ordem das marcas" if language == "pt" else "The places, in the order of the markers"
     return f"<details>\n<summary>{head}</summary>\n\n" + "\n".join(lines) + "\n\n</details>"
 
@@ -129,6 +133,9 @@ def behind(page, program):
     import pictures  # needs Pillow
     for name in sorted({*re.findall(r"docs/images/([\w-]+)\.jpg", page)} - {*pictures.pictures()}):
         out.append(f"docs/pictures.txt does not say how {name}.jpg is made")
+    for s in json.loads(text("data/stories.json")):
+        if f"{pictures.PLACES}{s['id']}" not in pictures.pictures():
+            out.append(f"docs/pictures.txt has no picture of the place {s['id']}")
     for name in pictures.pictures():
         made = pictures.made(name)
         if made.rsplit(".", 1)[0] != series:

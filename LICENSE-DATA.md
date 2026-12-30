@@ -7,6 +7,7 @@ pictures and films made with it has to keep the credits of this list.
 | Files | Licence | Credit |
 |---|---|---|
 | `data/vila_verde.osm`, `data/parishes.geojson`, `data/cover_near.png`, `data/cover_far.png` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) |
+| `data/names.txt` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); streets compared with the list of the postal service CTT, republished by [Central de Dados](https://github.com/centraldedados/codigos_postais) under the PDDL |
 | `data/buildings.geojson` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | [Overture Maps Foundation](https://overturemaps.org), with data from Microsoft ML Buildings |
 | `data/landuse.geojson` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Carta de Uso e Ocupação do Solo 2025, © [Direção-Geral do Território](https://www.dgterritorio.gov.pt); cut and simplified |
 | `data/traced.geojson` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Joel Azevedo, drawn by eye over the orthophoto of 2025, © [Direção-Geral do Território](https://www.dgterritorio.gov.pt), CC BY 4.0 |
@@ -14,12 +15,11 @@ pictures and films made with it has to keep the credits of this list.
 | `data/heights.csv` | MIT, like the program | Read by eye from public planning documents of the [town council of Vila Verde](https://www.cm-vilaverde.pt) |
 | `data/relief_near.asc` | Free to use with this credit | EU-DEM v1.1, produced with funding by the European Union, © European Union, Copernicus Land Monitoring Service, European Environment Agency (EEA) |
 | `data/relief_mid.asc`, `data/relief_far.asc` | Public domain | NASA SRTM |
-| `data/people.bin`, `data/textures/folk_*.jpg` | MIT | [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft, notice below; the figures simplified, their pictures laid out anew, the movements kept for 26 bones |
+| `data/people.bin`, `data/driver.bin`, `data/textures/folk_*.jpg`, `data/textures/driver_*.jpg` | MIT | [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft, notice below; the figures simplified, their pictures laid out anew, the movements kept for 26 bones; the arms of the driver cut out of one of them and refined |
 | `data/textures/`, all others | [CC0](https://creativecommons.org/publicdomain/zero/1.0/); bark and twigs MIT | [ambientCG](https://ambientcg.com); bark and twigs from [ez-tree](https://github.com/dgreenheck/ez-tree), notice below |
 | `data/start.txt` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | The map in it: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The words follow [Playwrite Portugal](https://github.com/TypeTogether/Playwrite) by TypeTogether, SIL Open Font License 1.1; the letters themselves are not in the file |
-| `data/arms.png`, and the icons made from it: `windows/icon.ico`, `web/apple-touch-icon.png` | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Coat of arms of Vila Verde](https://commons.wikimedia.org/wiki/File:Crest_of_Vila_Verde_municipality_(Portugal).png) by Sérgio Horta, Wikimedia Commons; drawn again at a larger size, with a soft shadow. The arms themselves belong to the municipality |
 | `data/figures.bin` | MIT, like the program | The bodies come from [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0 |
-| `data/fonts/` | SIL Open Font License 1.1 | Inter and a subset of Playfair Display; the licences lie beside them |
+| `data/fonts/`, `data/linen/` | SIL Open Font License 1.1 | Inter, and subsets of Playfair Display and of Lora under names of their own; the licences lie beside them |
 | `third_party/` | Boost, ISC, MIT and public domain | Clipper2, Earcut, stb, glad; the licences lie beside them |
 
 The tone curve in `src/shaders_post.h` is AgX by Troy Sobotka, in the short form published by Benjamin Wrensch, MIT licence.
