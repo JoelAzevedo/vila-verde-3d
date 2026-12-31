@@ -1419,9 +1419,11 @@ void World::surfaces(const Tile& tile, Laid& out) const {
         else if (look == "gravel") drapeAll(own, cSurf, M_GRAVEL, set ? c : Color(240, 224, 200), lift);
         else if (look == "sand") drapeAll(own, cSurf, M_CONCRETE, set ? c : Color(236, 216, 188), lift);
         else if (look == "soil") drapeAll(own, cSurf, M_SOIL, set ? c : Color(206, 190, 164), lift);
-        else if (look == "slabs") {  // granite slabs, their long sides at a compass heading: the shader reads the alpha
+        else if (look == "slabs" || look == "blocks") {
+            // Granite slabs or small blocks of concrete, their long sides at a compass heading: the shader reads the alpha.
             const float turn = std::fmod(d.f->num("turn", 106.9f) - 106.9f + 270.f, 180.f) - 90.f;
-            drapeAll(own, cSurf, M_GRANITE, (set ? c : SLABS).withA(200 + int(std::lround(turn / 3))), lift + .002f);
+            drapeAll(own, cSurf, M_GRANITE, (set ? c : SLABS).withA((look == "slabs" ? 200 : 130) + int(std::lround(turn / 3))),
+                     lift + .002f);
         } else drapeAll(own, cSurf, look == "tiles" ? M_PAVER : M_CONCRETE, c, lift);
     };
     // Where two of the areas that follow overlap, the first one counts.
@@ -1467,7 +1469,10 @@ void World::surfaces(const Tile& tile, Laid& out) const {
     drapeAll(cycle, cSurf, M_ASPHALT, Color(182, 184, 190), .01f);
     const float KERB = .13f;
     const Color kerb(205, 202, 196);
-    const Paths town = circlePath(900, 90);  // granite cubes in the town, slabs outside it
+    Paths town = circlePath(900, 90);  // granite cubes in the town and where features say so, slabs elsewhere
+    for (const Drawn& d : drawn)
+        if (d.kind == "cubes") town.push_back(toPath(d.r));
+    town = unite(town);
     for (const Drawn& d : drawn) {
         if (d.kind != "pavement" || d.f->get("look").empty()) continue;
         if (const Paths here = seen.free(intersect({toPath(d.r)}, walk)); !here.empty()) face(here, d, KERB);

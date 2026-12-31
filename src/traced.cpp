@@ -299,7 +299,9 @@ void World::drawnBuildings() {
                     else if (d.kind == "pool") b.pools.push_back(d.r);
                     else if (d.kind == "roofwall")
                         b.screens.push_back({d.r, d.f->num("height", 1.6f), colourOf(d.f->get("colour"))});
-                    else b.boxes.emplace_back(squareUp(d.r), colourOf(d.f->get("roof_colour")));
+                    else
+                        b.boxes.push_back({squareUp(d.r), colourOf(d.f->get("roof_colour")), d.f->num("height", 0),
+                                           d.f->is("look", "dome")});
                     break;
                 }
     // outlines from the other sources make way

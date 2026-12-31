@@ -1001,6 +1001,15 @@ void mastLamp(const Site& s, float h, int heads) {  // a mast with lamps in a ri
         a.box(.8f, 0, .17f, .1f, h - .035f, h - .018f, M_LAMP, Color(255, 244, 226), true, true);
     }
 }
+void squareLamp(const Site& s, float h, const std::string& tint) {  // a square post of one colour, a flat arm with the light
+    Color c(150, 84, 46);
+    isColour(tint, c);
+    s.box(0, 0, .07f, .07f, -.1f, h, M_STEEL, c);
+    s.box(.34f, 0, .3f, .045f, h - .1f, h - .02f, M_STEEL, Color(150, 154, 156), true, true);
+    s.loft({{.3f, -.13f}, {.92f, -.11f}, {.92f, .11f}, {.3f, .13f}}, h - .05f, {{.34f, -.1f}, {.88f, -.08f}, {.88f, .08f}, {.34f, .1f}}, h + .03f, M_STEEL,
+           Color(162, 166, 168), true, true);
+    s.box(.64f, 0, .2f, .08f, h - .062f, h - .05f, M_LAMP, Color(255, 246, 230), true, true);
+}
 // A flat disc of light hangs beside the top of a slim post, its middle `x` metres in front of it.
 void saucerLamp(const Site& s, float x, float R) {
     const Color c(126, 130, 128), dark(104, 108, 107);
@@ -1357,6 +1366,7 @@ void plate(const Site& s, const GeoFeature* f) {  // an upright panel with a wor
 bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     if (model == "square lantern") squareLantern(s);
     else if (model == "flagpole") flagpole(s, f ? f->num("height", 8) : 8);
+    else if (model == "mast lamp" && f && f->is("look", "square")) squareLamp(s, f->num("height", 7), f->get("colour"));
     else if (model == "mast lamp") mastLamp(s, f ? f->num("height", 9.5f) : 9.5f, f ? int(f->num("heads", 5)) : 5);
     else if (model == "saucer lamp") saucerLamp(s, f ? f->num("reach", .42f) : .42f, f ? f->num("disc", .3f) : .3f);
     else if (model == "twin lamp") twinLamp(s);
@@ -1412,7 +1422,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "ticket machine") ticketMachine(s, f && f->is("alone", "1"));
     else if (model == "notice board") noticeBoard(s);
     else if (model == "steel drum") steelDrum(s, f ? f->num("size", 1) : 1);
-    else return kerbside(s, model, f) || terraceThing(s, model, f);
+    else return kerbside(s, model, f) || terraceThing(s, model, f) || carparkThing(s, model, f);
     return true;
 }
 // Level ground held up by walls, at a height above the sea that the notes give: the pavement before a row of shops on a

@@ -840,9 +840,10 @@ void lilies(const World& w, const Drawn& d, Mesh& m, bool detail) {
 void shrubs(const World& w, const Drawn& d, Mesh& m, bool detail) {  // loose bushes that have grown into each other
     Rng g(mix64(uint64_t(int64_t(d.c.x * 10)) << 21 ^ uint64_t(int64_t(d.c.y * 10))));
     const float r = d.f->num("size", .7f), h = d.f->num("height", .9f);
-    static const std::map<std::string, int> TINT = {{"red", 0},    {"gold", 1}, {"sage", 3},
-                                                    {"green", 15}, {"dark", 6}, {"mixed", -1}};
+    static const std::map<std::string, int> TINT = {{"red", 0},  {"gold", 1},   {"sage", 3},     {"green", 15},
+                                                    {"dark", 6}, {"mixed", -1}, {"lavender", 3}, {"burgundy", 9}};
     const auto t = TINT.find(d.f->get("plant"));
+    const bool lavender = d.f->is("plant", "lavender");
     const int tint = t == TINT.end() ? 15 : t->second;
     const std::string& bloom = d.f->get("bloom");
     auto one = [&](vec2 p) {
@@ -851,6 +852,26 @@ void shrubs(const World& w, const Drawn& d, Mesh& m, bool detail) {  // loose bu
         const float tall = h * g.range(.85f, 1.15f);
         const vec3 foot = toWorld(p, w.floorAt(p) - .05f);
         bush(m, g, foot, r * q, tall, c, int((detail ? 360.f : 40.f) * r * h / .63f), detail ? .21f : .42f);
+        if (lavender) {  // thin stalks with a spike of purple flowers, all over it and leaning out
+            const int n = int((detail ? 130.f : 30.f) * r * r);
+            for (int k = 0; k < n; k++) {
+                const float a = g.f() * 2 * PI, o = std::sqrt(g.f()), H = tall * g.range(.95f, 1.45f),
+                            wd = detail ? .011f : .026f;
+                const vec3 out(std::cos(a) * o, 0, std::sin(a) * o),
+                    from = foot + out * (r * q * .55f) + vec3(0, tall * .4f, 0),
+                    to = foot + out * (r * q * 1.12f) + vec3(0, H, 0), way = normalize(to - from),
+                    x = normalize(cross(way, vec3(.2f, .1f, 1)));
+                if (detail)
+                    m.quad(from - x * .002f, from + x * .002f, to + x * .002f, to - x * .002f, vec3(0, 1, 0), M_PLAIN,
+                           Color(132, 142, 104), {0, 0}, {1, 1});
+                const Color c = mix(Color(112, 88, 168), Color(150, 126, 194), g.f());
+                const float l = g.range(.07f, .12f);
+                for (const vec3& e : {x, cross(way, x)})
+                    m.quad(to - e * wd * .7f, to + e * wd * .7f, to + way * l + e * wd * .5f,
+                           to + way * l - e * wd * .5f, normalize(way + vec3(0, .5f, 0)), M_PLAIN, c, {0, 0}, {1, 1});
+            }
+            return;
+        }
         if (bloom.empty()) return;
         if (bloom == "spikes") {  // acanthus: tall stalks closely set with pale hooded flowers
             for (int k = int(g.range(1.6f, 4.4f)); k > 0; k--) {

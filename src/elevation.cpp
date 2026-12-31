@@ -106,7 +106,7 @@ void shift(Piece& p, float du, float dz) {  // which numbers of a piece are plac
         {"gown", "u-z"},  {"suit", "u-z"},     {"frock", "u-z"},  {"seat", "u-z"},    {"board", "u-z"},
         {"glow", "u-z"},  {"plant", "u-z"},    {"photo", "uuzz"}, {"drape", "uuzz"},  {"rack", "uuzz"},
         {"desk", "uu"},   {"cask", "u-z"},     {"bill", "uuzz"},  {"balls", "uu-z"},  {"blade", "uzz"},
-        {"barrow", "u"},  {"broom", "u"},      {"fin", "u"},      {"wing", "u-u-"},     {"neon", "uzuz"},   {"shrub", "u-z"}};
+        {"barrow", "u"},  {"broom", "u"},      {"fin", "u"},      {"wing", "u-u-"},     {"neon", "uzuz"},   {"lean", "uuzz"},   {"shrub", "u-z"}};
     const auto a = AXES.find(p.kind);
     if (a != AXES.end())
         for (size_t i = 0; i < a->second.size() && i < p.n.size(); i++)
@@ -1515,7 +1515,7 @@ private:
             ironwork(P(p.at(0), p.at(2), p.num("o", .06f)), P(p.at(1), p.at(2), p.num("o", .06f)), p.at(3, 1),
                      p.str("kind", "bars"), face(p, 0, {M_STEEL, iron, 1, 1}).c);
         else if (k == "letters") {
-            if (!reads) return;
+            if (!reads && p.at(2, .3f) < .4f) return;  // large ones can be read from afar
             const float h = p.at(2, .3f),
                         tilt = p.num("tilt", 0) * PI / 180;  // tilt: laid back on the cloth of an awning
             Mesh none;
@@ -1587,6 +1587,19 @@ private:
             for (int i = 0; i < 4; i++)
                 m.tube(P(p.at(0), p.at(1) + at[i] * r, o), P(p.at(0), p.at(1) + at[i + 1] * r, o), w1[i] * r,
                        w1[i + 1] * r, fine ? 8 : 4, M_STEEL, c);
+        } else if (k == "lean") {  // a board that leans: its lower edge stands `o` out from the wall, the upper one `to`
+            const Face f = face(p, 0, stone);
+            const float o = p.num("o", 0), to = p.num("to", 0), t = p.num("thick", .06f), u0 = p.at(0), u1 = p.at(1),
+                        z0 = p.at(2), z1 = p.at(3), L = std::hypot(z1 - z0, to - o), dz = (z1 - z0) / L, dx = (to - o) / L;
+            const vec3 out = N * dz - vec3(0, dx, 0), way = vec3(0, dz, 0) + N * dx;
+            const Color c = tone(f);
+            const vec3 a = P(u0, z0, o), b = P(u1, z0, o), e = P(u1, z1, to), d = P(u0, z1, to), T = out * t;
+            const vec2 lo(u0 * f.su, 0), hi(u1 * f.su, L * f.sv);
+            m.quad(a + T, b + T, e + T, d + T, out, f.mat, c, lo, hi);
+            m.quad(b, a, d, e, -out, f.mat, c.scale(.9f), lo, hi);
+            m.quad(a, b, b + T, a + T, -way, f.mat, c, lo, {hi.x, t});
+            m.quad(d + T, e + T, e, d, way, f.mat, c, lo, {hi.x, t});
+            m.quad(a, a + T, d + T, d, -D, f.mat, c, {0, 0}, {t, L}), m.quad(b + T, b, e, e + T, D, f.mat, c, {0, 0}, {t, L});
         } else if (k ==
                    "tube") {  // a straight one, such as the handrail of a stair; `to` is how far its end stands out
             const float r = p.num("r", .02f), o = p.num("o", .05f);

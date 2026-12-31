@@ -856,15 +856,16 @@ inline const char* const OBJ_FS = R"GLSL(
     }
     if (vM == 2 && !slabs && a8 < 250. &&
         !upright) {                         // granite slabs of the square, laid along the town's grid with fine joints
-        float an = (a8 - 200.) * .0523599;  // or turned from it in steps of three degrees
-        vec2 g = vec2(cos(an) * .957 - sin(an) * .29, -cos(an) * .29 - sin(an) * .957);
-        vec2 q = vec2(dot(vUV, g), dot(vUV, vec2(g.y, -g.x)));
-        float row = floor(q.y / .62);
-        q.x += h21(vec2(row, 7.)) * 1.24;
-        vec2 id = vec2(floor(q.x / 1.24), row), f = vec2(fract(q.x / 1.24) * 1.24, q.y - row * .62),
-             e = min(f, vec2(1.24, .62) - f);
+        bool small = a8 < 165.;  // blocks of concrete, 20 x 10 cm, every second row half a block on
+        float an = (a8 - (small ? 130. : 200.)) * .0523599;  // or turned from it in steps of three degrees
+        vec2 g = vec2(cos(an) * .957 - sin(an) * .29, -cos(an) * .29 - sin(an) * .957),
+             size = small ? vec2(.2, .1) : vec2(1.24, .62), q = vec2(dot(vUV, g), dot(vUV, vec2(g.y, -g.x)));
+        float row = floor(q.y / size.y);
+        q.x += small ? mod(row, 2.) * .1 : h21(vec2(row, 7.)) * 1.24;
+        vec2 id = vec2(floor(q.x / size.x), row), f = vec2(fract(q.x / size.x) * size.x, q.y - row * size.y),
+             e = min(f, size - f);
         float w = max(max(fw.x, fw.y), .002), j = 1. - ss(.002, .007 + w * .8, min(e.x, e.y));
-        alb *= (.94 + .11 * h21(id)) * (1. - .5 * j * min(1., .011 / w));
+        alb *= mix(1., (.94 + .11 * h21(id)) * (1. - .5 * j * min(1., .011 / w)), small ? ss(.09, .03, w) : 1.);
         alb *= mix(vec3(1), vec3(.86, .84, .79), ss(.5, .78, n2 * .55 + n3 * .45) * .8);  // rain and feet
         gloss = max(gloss, .28 + .1 * h21(id + 3.));
     }

@@ -773,7 +773,8 @@ static std::vector<Slope> slopesOf(const Building& b, float foot) {
                 v.push_back({p.x, p.y, z});
             } else if (const size_t h = w.find('#'); h != std::string::npos) {
                 isColour(w.substr(h), s.col);
-                s.mat = w.substr(0, h) == "metal" ? M_METAL : w.substr(0, h) == "concrete" ? M_CONCRETE : M_TILE;
+                const std::string of = w.substr(0, h);
+                s.mat = of == "metal" ? M_METAL : of == "concrete" ? M_CONCRETE : of == "panel" ? M_PLAIN : M_TILE;
             }
         }
         if (v.size() < 3) continue;
@@ -910,7 +911,10 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
         uint32_t drawn = 0;
         for (int i = 0; i < int(b.fp.size()) && i < 32; i++)
             if (elevationOf(b, i)) drawn |= 1u << i;
-        flatRoof(m, b.fp, ze, topH, b.wall, b.roofSet ? b.roofCol : box ? Color(188, 190, 192) : Color(176, 168, 158),
+        flatRoof(m, b.fp, ze, topH, b.wall,
+                 b.roofSet ? b.roofCol
+                 : box     ? Color(188, 190, 192)
+                           : Color(176, 168, 158),
                  drawn);
         if (detail && flat) {
             vec2 c = o.c + o.u * (o.hu * .3f * (h01(b.seed, 21) - .5f));
@@ -1017,13 +1021,16 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
     if (!b.solar.empty())
         for (size_t i = under; i + 2 < m.i.size(); i += 3) {
             const vec3 p = m.v[m.i[i]].p, q = m.v[m.i[i + 1]].p, r = m.v[m.i[i + 2]].p, n = cross(q - p, r - p);
-            if (std::fabs(n.y) > 6 && std::fabs(n.y) > .7f * length(n)) planes.push_back({toMap(p), toMap(q), toMap(r), p.y, q.y, r.y});
+            if (std::fabs(n.y) > 6 && std::fabs(n.y) > .7f * length(n))
+                planes.push_back({toMap(p), toMap(q), toMap(r), p.y, q.y, r.y});
         }
     auto laid = [&](vec2 p, float other) {
         float top = -1e9f;
         for (auto& t : planes) {
-            const float d = cross(t.b - t.a, t.c - t.a), v = cross(p - t.a, t.c - t.a) / d, w = cross(t.b - t.a, p - t.a) / d;
-            if (v > -.01f && w > -.01f && v + w < 1.01f) top = std::max(top, t.za + (t.zb - t.za) * v + (t.zc - t.za) * w);
+            const float d = cross(t.b - t.a, t.c - t.a), v = cross(p - t.a, t.c - t.a) / d,
+                        w = cross(t.b - t.a, p - t.a) / d;
+            if (v > -.01f && w > -.01f && v + w < 1.01f)
+                top = std::max(top, t.za + (t.zb - t.za) * v + (t.zc - t.za) * w);
         }
         return top > -1e8f ? top : other;
     };
@@ -1040,7 +1047,8 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
                     if (inside(q.r, p)) z = std::max(z, q.z(p) + .1f);
                 return z;
             }
-            return !pitched ? ze + .22f : laid(p, ze + std::max(0.f, o.hv - std::fabs(dot(p - o.c, o.v))) * slope) + .16f;
+            return !pitched ? ze + .22f
+                            : laid(p, ze + std::max(0.f, o.hv - std::fabs(dot(p - o.c, o.v))) * slope) + .16f;
         };
         for (float y = -q.hv + .9f; y < q.hv - .7f; y += pitched ? 1.72f : 2.2f) {
             float from = 1e9f;
@@ -1068,12 +1076,43 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
         }
     }
     for (auto& q : b.boxes) {  // lift rooms, plant and glazed terraces above the roof
+        if (q.h > 0) {         // a machine or a skylight, on the slope where it stands
+            const OBB o = orientedBox(q.r);
+            float lo = 1e9f, hi = -1e9f;
+            for (float x : {-1.f, 1.f})
+                for (float y : {-1.f, 1.f}) {
+                    const vec2 p = o.c + o.u * (o.hu * x) + o.v * (o.hv * y);
+                    float z = -1e9f;
+                    for (auto& s : slopes)
+                        if (inside(s.r, p)) z = std::max(z, s.z(p));
+                    if (z < -1e8f) z = ze;
+                    lo = std::min(lo, z), hi = std::max(hi, z);
+                }
+            if (!q.dome) {
+                m.box(o.c, o.u, o.hu, o.hv, lo - .05f, hi + q.h, M_METAL, q.c);
+                continue;
+            }
+            const float kerb = hi + q.h * .4f, in = .3f;
+            m.box(o.c, o.u, o.hu, o.hv, lo - .05f, kerb, M_PLAIN, q.c.scale(.94f));
+            vec3 at[2][4];
+            for (int k = 0; k < 4; k++) {
+                const float x = k == 1 || k == 2 ? 1.f : -1.f, y = k > 1 ? 1.f : -1.f;
+                for (int up = 0; up < 2; up++)
+                    at[up][k] = toWorld(
+                        o.c + o.u * ((o.hu - .05f - in * float(up)) * x) + o.v * ((o.hv - .05f - in * float(up)) * y),
+                        up ? hi + q.h : kerb);
+            }
+            for (int k = 0; k < 4; k++)
+                m.quad(at[0][k], at[0][(k + 1) & 3], at[1][(k + 1) & 3], at[1][k], M_PLAIN, q.c);
+            m.quad(at[1][0], at[1][1], at[1][2], at[1][3], {0, 1, 0}, M_PLAIN, q.c, {0, 0}, {1, 1});
+            continue;
+        }
         const float top = ze + (b.roof == RK::Flat ? 2.5f : 2.7f);
-        for (size_t i = 0; i < q.first.size(); i++) {
-            Wall wl(q.first[i], q.first[(i + 1) % q.first.size()]);
+        for (size_t i = 0; i < q.r.size(); i++) {
+            Wall wl(q.r[i], q.r[(i + 1) % q.r.size()]);
             wl.rect(m, 0, wl.L, ze - .1f, top, 0, M_PLASTER, mix(b.wall, white, .3f));
         }
-        flatRoof(m, q.first, top, .12f, mix(b.wall, white, .3f), q.second);
+        flatRoof(m, q.r, top, .12f, mix(b.wall, white, .3f), q.c);
     }
     for (auto& r : b.pools)
         for (int k = 0; k < 2; k++) {  // its edge, then the water

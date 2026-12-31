@@ -114,6 +114,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f);
 bool alivioThing(const Site& s, const std::string& model);                    // alivio.cpp
 bool kerbside(const Site& s, const std::string& model, const GeoFeature* f);  // kerbside.cpp
 bool terraceThing(const Site& s, const std::string& model, const GeoFeature* f);  // terraces.cpp
+bool carparkThing(const Site& s, const std::string& model, const GeoFeature* f);  // carpark.cpp
 void dollSlide(const Site& s);                                                // doll.cpp
 void wovenFountain(const Site& s);                                            // fountain.cpp
 void steelBlades(const Site& s);                                              // blades.cpp

@@ -9,6 +9,31 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.10.0
+
+2026-12-31 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.10.0/vila-verde-3.10.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.10.0/vila-verde-3.10.0-windows.exe)
+
+**Português**
+
+- Os sítios que toda a gente conhece à entrada da vila foram medidos em imagens da rua e na fotografia aérea, e feitos de novo: o Lidl, o Pingo
+  Doce com o posto de combustível e o segundo parque, o McDonald's, o Burger King, o posto da CEPSA, a loja de tintas CIN e a lavagem de carros.
+  Antes eram caixas lisas. Agora têm as paredes, as coberturas, as esplanadas, os letreiros, os jardins e os parques de estacionamento com as
+  suas marcas.
+- Os nomes estão escritos em letras simples. Os emblemas das marcas não foram copiados.
+- O chão à volta foi medido também: blocos de betão, cubos de granito, passadeiras, setas, lancis e canteiros estão onde se veem do ar.
+- A Rua Paço de Alvim, por trás do Pingo Doce, tem o traçado, o muro e o campo como são hoje.
+
+**English**
+
+- The places that everybody knows at the way into the town were measured on street pictures and on the aerial photo, and made anew: Lidl, Pingo Doce
+  with its filling station and second car park, McDonald's, Burger King, the CEPSA station, the paint shop CIN and the car wash. They were plain
+  boxes before. Now they have their walls, roofs, terraces, signs and gardens, and their car parks have their markings.
+- The names are written in plain letters. The emblems of the brands were not copied.
+- The ground around them was measured as well: blocks of concrete, granite cubes, crossings, arrows, kerbs and beds lie where one sees them
+  from the air.
+- Rua Paço de Alvim, behind Pingo Doce, has the line, the wall and the field that it has today.
 ## 3.9.2
 
 2026-12-31 ·

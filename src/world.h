@@ -179,7 +179,13 @@ struct Building {
     Balcony balcony = Balcony::None;
     Color ground, accent;                       // walls of the ground floor; bands, panels and balcony fronts
     bool frontSet = false;                      // skin, balconies and accent come from the traced file
-    std::vector<std::pair<Ring, Color>> boxes;  // rooms and plant on top of the roof
+    struct RoofBox {
+        Ring r;
+        Color c;
+        float h = 0;        // 0: a room with a roof of its own; else a machine so many metres high
+        bool dome = false;  // a skylight of clear plastic
+    };
+    std::vector<RoofBox> boxes;                 // rooms and plant on top of the roof
     std::vector<Ring> solar;                    // fields of solar panels on the roof
     std::vector<Ring> pools;                    // on a roof terrace
     struct Screen {

@@ -36,7 +36,7 @@ SEEN = {"pt_PT": "A praça da biblioteca de Vila Verde no modelo 3D; por baixo, 
         "en_GB": "The square of the library of Vila Verde in the 3D model; below, on embroidered cloth, two doves with letters and the words Vila Verde 3D"}
 ABOUT = ("Ande por Vila Verde (Braga) a pé, de carro ou com um drone, à escala real, sem instalar nada. "
          "Walk, drive or fly through Vila Verde (Braga, Portugal) at real scale, with nothing to install.")
-PICTURES = ("library", "alivio", "town", "praca", "overview", "felicidade", "rainha", "way-foot", "way-car", "way-drone")  # of docs/images, on the pages about the model
+PICTURES = ("library", "alivio", "town", "praca", "overview", "felicidade", "rainha", "lidl", "pingodoce", "way-foot", "way-car", "way-drone")  # of docs/images, on the pages about the model
 QUESTIONS = {
     "pt": [
         ("Existe um modelo 3D de Vila Verde?",
@@ -56,8 +56,8 @@ QUESTIONS = {
          "de 2024 e junho de 2026, e podem ter mudado desde então. O que está atrás das montras é inventado conforme o ramo. As luzes apagam-se à hora de "
          "fecho. Nenhuma tem ligação a este projeto."),
         ("As casas são iguais às verdadeiras?",
-         "Em parte. Das 634 fachadas feitas a partir de imagens da rua, no centro, no bairro a nascente dele e no Santuário do Alívio, "
-         "165 foram medidas e desenhadas peça a peça. As outras foram apontadas à vista, com os pisos, as janelas, as portas e as cores, e podem "
+         "Em parte. Das 658 fachadas feitas a partir de imagens da rua, no centro, no bairro a nascente dele, na entrada sul da vila e no Santuário "
+         "do Alívio, 180 foram medidas e desenhadas peça a peça. As outras foram apontadas à vista, com os pisos, as janelas, as portas e as cores, e podem "
          "faltar pormenores ou obras recentes. Nas outras zonas, só a posição e o telhado são reais. No próprio modelo, o botão «O que é real» mostra a diferença."),
         ("Posso usar o modelo, ou imagens dele, num trabalho ou num vídeo?",
          f'Sim. O programa tem licença MIT e os dados têm licenças abertas. Mantenha os créditos da '
@@ -87,7 +87,8 @@ QUESTIONS = {
          "the street between May 2024 and June 2026, and may have changed since. What is behind the windows is made up after the trade. The lights go out when "
          "a shop shuts. None of them has a connection with this project."),
         ("Do the houses look like the real ones?",
-         "In part. Of the 634 fronts made after street pictures, in the centre, in the quarter east of it and at the sanctuary of Alívio, 165 "
+         "In part. Of the 658 fronts made after street pictures, in the centre, in the quarter east of it, at the southern way into the town and at the "
+         "sanctuary of Alívio, 180 "
          "were measured and drawn piece by piece. The others were noted by eye, with their floors, windows, doors and colours, and details or recent "
          "works can be missing. Elsewhere only the position and the roof are real. In the model itself, the button “What is real” shows the difference."),
         ("May I use the model, or pictures of it, in my own work or a video?",
