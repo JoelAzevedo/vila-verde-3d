@@ -2,6 +2,7 @@
 // how evenly they reach the eye. Prints what is wrong; quiet when all is well.
 #include "../src/pace.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -77,6 +78,23 @@ static Seen page(double screen, int limit, double work, double tick, int* shows 
     return s;
 }
 
+// Four pictures a second are late, because what lies ahead is made ready: the browser's call for the next one then
+// comes early. That one must be drawn all the same where the screen shows no more than is allowed.
+static void late(double screen, double least) {
+    Pace p;
+    double free = 0;
+    int n = 0;
+    for (int k = 1; k < 60 * screen; k++) {
+        double t = std::max(k / screen, free) + .0002 * some();
+        if (t > (k + 1) / screen) continue;  // the page is still at work: this call is left out
+        if (!p.wants(t)) continue;
+        n++;
+        free = t + (some() < 4 / screen ? .027 : .004);
+    }
+    if (n / 60. >= least) return;
+    std::printf("late pictures, screen %.0f: %.1f a second instead of %.1f\n", screen, n / 60., least), wrong++;
+}
+
 // Somebody changes the limit every five seconds, at any moment. A second later the pace has to be the new one.
 static void changes(double screen, double tick, bool web) {
     Pace p;
@@ -110,53 +128,52 @@ static void changes(double screen, double tick, bool web) {
     }
 }
 
-// A phone: `rest` seconds of a picture do not depend on the dots, `dots` do. Which share it ends with, and how fast.
+// A phone: `rest` seconds of a picture do not depend on the dots, `dots` do for the usual number of them.
 struct Phone {
     double rest, dots;
 };
-static void phone(const char* what, Phone from, Phone to, double least, double most, double rate) {
+// Two minutes with `from`, then two with `to`: which share it ends with each time, how long the graphics work then, and
+// how often it changes. One of eight pictures is late by chance.
+static void phone(const char* what, vv::Dots::Wish wish, float most, Phone from, Phone to, std::array<float, 4> share,
+                  double longest) {
     vv::Dots d;
-    double t = 0, sum = 0, all = 0;
-    int n = 0;
-    for (int k = 0; k < 120; k++) {
-        const double up =
-            std::clamp((k - 4) / 8., 0., 1.);  // six seconds still, twelve on the way up, then still again
-        const Phone p{from.rest + (to.rest - from.rest) * up, from.dots + (to.dots - from.dots) * up};
-        const double took = std::max(1 / 60., p.rest + p.dots * d.share * d.share) * (.98 + .04 * some());
-        if (k >= 24) sum += d.share, all += 1 / took, n++;
-        d.next(1 / took, 60, up <= 0 || k > 12);
-        t += took;
+    d.most = most;
+    d.want(wish);
+    int changed = 0;
+    double sum[2] = {}, took[2] = {}, n[2] = {};
+    for (double t = 0; t < 240; t += d.again()) {
+        const int k = t >= 120;
+        const Phone& p = k ? to : from;
+        const double card = (p.rest + p.dots * double(d.share) * d.share) * (.95 + .1 * some());
+        const float was = d.share;
+        if (t > k * 120 + 25) sum[k] += was, took[k] += card, n[k]++;
+        d.next(card + (some() < .125 ? .012 : 0), 1 / 60.);
+        if (t > k * 120 + 25 && d.share != was) changed++;
     }
-    const double share = sum / n, v = all / n;
-    if (share >= least && share <= most && v > rate) return;
-    std::printf("phone, %s: %.2f of the dots, %.1f pictures a second\n", what, share, v), wrong++;
-}
-
-// The same on the move all the time: how often it falls behind because it tries to be sharper.
-static void flight(const char* what, Phone p, double least, double behind) {
-    vv::Dots d;
-    double sum = 0;
-    int slow = 0;
-    for (int k = 0; k < 400; k++) {
-        const double took = std::max(1 / 60., p.rest + p.dots * d.share * d.share) * (.98 + .04 * some());
-        if (k >= 40) sum += d.share, slow += took > 1 / 52.;
-        d.next(1 / took, 60, false);
-    }
-    if (sum / 360 >= least && slow <= behind * 360) return;
-    std::printf("phone in flight, %s: %.2f of the dots, too slow %.1f %% of the time\n", what, sum / 360, slow / 3.6),
-        wrong++;
+    const double a = sum[0] / n[0], b = sum[1] / n[1], c = std::max(took[0] / n[0], took[1] / n[1]);
+    if (a >= double(share[0]) && a <= double(share[1]) && b >= double(share[2]) && b <= double(share[3]) &&
+        c < longest && changed < 5)
+        return;
+    std::printf("phone, %s: %.2f, then %.2f of the dots, %.1f ms, changed %d times\n", what, a, b, c * 1000, changed);
+    wrong++;
 }
 
 int main() {
-    flight("half and half", {.006, .02}, .6, .04);
-    flight("light", {.004, .010}, .99, 0);
-    flight("heavy", {.008, .035}, .49, .04);
-    phone("dots take the time", {.004, .009}, {.006, .056}, .5, .56, 46);
-    phone("half and half", {.004, .009}, {.008, .02}, .6, .75, 52);
-    phone("corners take the time", {.010, .003}, {.056, .005}, .93, 1, 16);
-    phone("both do", {.006, .006}, {.03, .03}, .5, .56, 25);
-    phone("nothing is slow", {.004, .009}, {.005, .008}, .99, 1, 58);
-    phone("slow from the start", {.006, .056}, {.006, .056}, .5, .56, 46);
+    using vv::Dots;
+    // An iPhone 17 of 2025, measured: at the library on foot, and forty metres above it. Then the same one hot.
+    const Phone foot{.0028, .0042}, air{.0065, .0065}, hot{.0056, .0084}, hotAir{.013, .013};
+    phone("on foot, then in the air", Dots::EVEN, 1.33f, foot, air, {1.3f, 1.34f, .8f, 1}, .0142);
+    phone("in the air, then on foot", Dots::EVEN, 1.33f, air, foot, {.8f, 1.01f, 1.3f, 1.34f}, .0142);
+    phone("hot, and cool again", Dots::EVEN, 1.33f, hot, foot, {.72f, 1, 1.3f, 1.34f}, .0142);
+    phone("in the air and hot", Dots::EVEN, 1.33f, air, hotAir, {.8f, 1.01f, .71f, .73f}, .022);
+    phone("rather sharp", Dots::SHARP, 1.33f, foot, air, {1.3f, 1.34f, 1.3f, 1.34f}, .019);
+    phone("rather sharp, hot", Dots::SHARP, 1.33f, hot, hotAir, {1.05f, 1.34f, .99f, 1.01f}, .027);
+    phone("rather quick", Dots::QUICK, 1.33f, foot, air, {1, 1.2f, .5f, .65f}, .010);
+    phone("slow", Dots::EVEN, 1.33f, {.015, .015}, {.03, .02}, {.71f, .73f, .49f, .51f}, .037);
+    phone("slow, then less to draw", Dots::EVEN, 1.33f, {.03, .02}, {.008, .006}, {.49f, .51f, .7f, 1}, .037);
+    phone("a window without more dots", Dots::EVEN, 1, foot, air, {.99f, 1, .8f, 1}, .0142);
+    late(60, 59.2);
+    late(120, 57.5);
     const double screens[] = {59.94,  60,     60.02, 74.97, 99.98,  119.88, 120,
                               120.03, 143.86, 144,   164.8, 239.76, 240,    360};
     for (double r : screens) {

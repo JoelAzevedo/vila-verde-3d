@@ -40,25 +40,26 @@ private:
     size_t calls = 0;
 };
 
-// On phones: what share of the dots across is drawn, down to half of them when the graphics cannot keep up. Phones do
-// not tell how long their graphics work on a picture, so all this has to go by is how many of them there are in a
-// second.
+// On phones: how many dots of the town are drawn, 1 is the usual number across. There are more where the graphics have
+// time to spare, and fewer where they cannot keep up.
+// How many pictures there are in a second would tell nothing about that. While somebody walks, what lies ahead is made
+// ready and sent to the card, and the pictures that are late for this reason would be as late with half of the dots. So
+// now and then the program waits for a picture, and `card` is how long the graphics worked on it.
 class Dots {
 public:
-    static constexpr float LEAST = .5f;
-    static constexpr int CALM = 6;
+    enum Wish { EVEN, SHARP, QUICK };  // the best of both, rather sharp, rather many pictures a second
+    float most = 1;                    // with so many every dot of the window is drawn
     float share = 1;
-    // Asked every second or two. `v`: pictures a second since the last time. `same`: the view has hardly changed since
-    // then. Whoever climbs has more to draw with every second, and two such numbers would tell nothing about the dots.
-    float next(double v, double goal, bool same);
+    float next(double card, double one);                          // in seconds; `one`: from one picture to the next
+    double again() const { return hot ? .4 : n < 4 ? .7 : 2.5; }  // so long until the next picture that is waited for
+    void want(Wish w);
+    Wish wanted() const { return wish; }
 
 private:
-    float most = 1, settled = 1;  // the share that worked, and the last one that it kept up with
-    double had = 0;               // seconds for a picture with `hadShare` of the dots, in this same view; 0: not known
-    float hadShare = 1;
-    bool matter = true;  // fewer dots make it faster, as far as anybody could see
-    int patience = 0, pause = 20, quick = 0;
-    int calm = CALM;  // so many times it has to keep up before it dares to be sharper; more after each failure
+    Wish wish = EVEN;
+    std::array<double, 4> seen{};  // the last times with this share
+    int n = 0;
+    bool hot = false;  // the last one took too long: is that so again?
 };
 
 }  // namespace vv

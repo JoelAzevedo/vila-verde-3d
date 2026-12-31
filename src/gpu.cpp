@@ -141,6 +141,23 @@ static GpuMesh makeMesh(size_t vertices, const Vertex* v, size_t indices, const 
 GpuMesh makeMesh(const Mesh& m) {
     return m.empty() ? GpuMesh() : makeMesh(m.v.size(), m.v.data(), m.i.size(), m.i.data());
 }
+GpuMesh makeRoom(const Mesh& m) { return m.empty() ? GpuMesh() : makeMesh(m.v.size(), nullptr, m.i.size(), nullptr); }
+bool sendPart(const GpuMesh& g, const Mesh& m, size_t& sent, size_t most) {
+    const size_t V = m.v.size() * sizeof(Vertex), all = V + m.i.size() * 4;
+    if (!g.vao || sent >= all) return true;
+    glBindVertexArray(g.vao);
+    if (sent < V) {
+        most = std::min(most, V - sent);
+        glBindBuffer(GL_ARRAY_BUFFER, g.vbo);
+        glBufferSubData(GL_ARRAY_BUFFER, GLintptr(sent), GLsizeiptr(most), (const char*)m.v.data() + sent);
+    } else {
+        most = std::min(most, all - sent);
+        glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, GLintptr(sent - V), GLsizeiptr(most),
+                        (const char*)m.i.data() + (sent - V));
+    }
+    glBindVertexArray(0);
+    return (sent += most) >= all;
+}
 GpuMesh makeMesh(MeshList& list) {
     if (!list.indices) return {};
     const GpuMesh g = makeMesh(list.vertices, nullptr, list.indices, nullptr);
@@ -332,6 +349,11 @@ void settle() {
     glFinish();
     glGetError();  // the browser answers when it has got so far
 }
+void waitForCard() {
+    glFinish();
+    unsigned char dot[4];  // no browser can tell the colour of a dot before the picture is there
+    glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, dot);
+}
 void Program::first() const {
     used = true;
     if (!LIGHT) return;
@@ -341,6 +363,7 @@ void Program::first() const {
 #else
 void note(const char*) {}
 void settle() {}
+void waitForCard() { glFinish(); }
 void Program::first() const { used = true; }
 #endif
 #ifdef __EMSCRIPTEN__

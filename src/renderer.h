@@ -75,7 +75,11 @@ struct Quality {
         return q;
     }
     // How many bytes of close-up geometry are kept: what stands round the viewer and a little more.
-    size_t room() const { return LIGHT ? 26u << 20 : level > 1 ? 640u << 20 : level ? 384u << 20 : 224u << 20; }
+    // For close-up detail. On a phone the squares round the library need 33 MB: with less they push one another out.
+    size_t room() const {
+        if (LIGHT) return (MODEL_RADIUS < 500 ? 24u : 34u) << 20;
+        return level > 1 ? 640u << 20 : level ? 384u << 20 : 224u << 20;
+    }
     int leafFace() const { return std::min(tex, LIGHT ? 256 : 512); }  // edge of the picture that says how leaves lie
     int face() const { return LIGHT ? tex / 2 : tex; }                 // and of those that say how uneven a material is
     static int suits(const std::string& gpu);  // the level for a graphics card, by the name that OpenGL gives
@@ -292,7 +296,11 @@ private:
     static constexpr int CLOSE = LIGHT ? 2 : 3;  // squares of shadows that show close-up geometry
     bool fits(int chunk, size_t& before) const;
     Tray<std::pair<int, Cut>> tray;
-    void keep(int chunk, Cut& c);
+    void keep(int chunk, Cut& c, GpuMesh there = {});  // `there`: it has been sent already
+    void send();
+    std::pair<int, Cut> going{-1, {}};  // on its way to the card, `sent` bytes of it so far
+    GpuMesh onWay;
+    size_t sent = 0;
     std::vector<std::pair<float, int>> around(const World& w, vec3 eye, float reach);  // nearest first
     GLuint bFar = 0;  // the trees of every chunk again, for those that are drawn as pictures
     std::vector<Range> farTrees;

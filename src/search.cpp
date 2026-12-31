@@ -62,7 +62,11 @@ void Search::gather(const World& w, const Stories& s) {
         all.push_back(std::move(e));
     };
     for (size_t k = 0; k < s.all.size(); k++)
-        if (w.in(s.all[k].at)) add(s.all[k].name[lang == Lang::Portuguese], STORY, s.all[k].at, s.all[k].up, {}, int(k));
+        if (w.in(s.all[k].at)) {
+            add(s.all[k].name[lang == Lang::Portuguese], STORY, s.all[k].at, s.all[k].up, {}, int(k));
+            if (!all.empty() && all.back().story == int(k))  // what a building used to be finds it as well
+                all.back().more = plain(s.all[k].line[lang == Lang::Portuguese]);
+        }
     for (int kind : {0, 2, 1, 3})
         for (auto& l : w.labels)
             if (l.kind == kind)

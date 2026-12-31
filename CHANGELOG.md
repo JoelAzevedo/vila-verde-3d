@@ -9,6 +9,40 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.10.1
+
+2026-12-31 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.10.1/vila-verde-3.10.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.10.1/vila-verde-3.10.1-windows.exe)
+
+**Português**
+
+- Nos telemóveis, a imagem já não perde nitidez à medida que se anda. O programa desenhava menos pontos sempre que uma imagem chegava tarde,
+  mesmo que a razão fosse outra, e depois demorava minutos a voltar atrás. Agora mede de vez em quando o tempo que a parte gráfica leva
+  numa imagem e guia-se por ele. Quando há folga, a imagem fica mais nítida do que antes. Quando não há, fica um pouco mais suave e recupera
+  em segundos.
+- Em «Mais», no telemóvel, há uma escolha nova para a imagem: automática, nítida ou fluida.
+- A pé, nos telemóveis, há menos soluços. O que está mais à frente é preparado e enviado para a parte gráfica em pedaços pequenos, e as
+  letras dos letreiros têm menos cantos onde ninguém dava por eles.
+- As ajudas do início saem mais depressa: a do círculo assim que se anda, a de olhar em volta assim que se desliza o dedo, a dos corações ao
+  fim de quatro a cinco segundos.
+- O edifício da antiga escola primária, na Rua dos Bombeiros, tem agora o nome do que é hoje: Espaço Jovem. A história começa por dizer
+  que foi a escola primária, e a pesquisa também o encontra pelo que foi.
+
+**English**
+
+- On phones the picture no longer gets softer the longer one walks. The program drew fewer dots whenever a picture came late, even when
+  something else was the reason, and then took minutes to go back. Now it measures every now and then how long the graphics take for a
+  picture, and goes by that. Where there is time to spare the picture is sharper than before. Where there is not it gets a little softer,
+  and recovers within seconds.
+- Under "More", on a phone, there is a new choice for the picture: automatic, sharp or smooth.
+- On foot there are fewer hitches on phones. What lies ahead is prepared and sent to the graphics in small pieces, and the letters on signs
+  have fewer corners where nobody noticed them.
+- The first hints go away sooner: the one about the circle as soon as one walks, the one about looking around as soon as a finger slides, the
+  one about the hearts after four to five seconds.
+- The building of the former primary school in Rua dos Bombeiros now has the name of what it is today: Espaço Jovem. Its story begins by
+  saying that it was the primary school, and the search finds it by what it was as well.
+
 ## 3.10.0
 
 2026-12-31 ·

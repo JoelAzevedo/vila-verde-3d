@@ -274,7 +274,8 @@ private:
     uint32_t round = 0;
 };
 
-void thickFirst(Mesh& m, std::vector<Slice>& in);  // sorts each square like that
+// Sorts each square like that, or those from one to another, which takes less time at once.
+void thickFirst(Mesh& m, std::vector<Slice>& in, size_t from = 0, size_t to = ~size_t(0));
 // All squares of a mesh in one, without what is thinner than the last of these classes.
 struct Whole {
     static constexpr int LAST = 5;

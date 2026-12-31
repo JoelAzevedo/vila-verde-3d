@@ -1243,10 +1243,24 @@ std::vector<std::pair<float, int>> Renderer::around(const World& w, vec3 eye, fl
     std::sort(out.begin(), out.end());
     return out;
 }
-void Renderer::keep(int chunk, Cut& c) {
+// To a phone the shapes of a square go in small pieces, one with each picture: some of them are ten megabytes.
+void Renderer::send() {
+    constexpr size_t PIECE = 384 << 10;
+    if (going.first < 0) {
+        if (!tray.take(going)) return;
+        if (made.count(going.first)) return void(going.first = -1);
+        sent = 0;
+        onWay = makeRoom(going.second.m);
+        return;
+    }
+    if (!sendPart(onWay, going.second.m, sent, PIECE)) return;
+    keep(going.first, going.second, std::exchange(onWay, GpuMesh()));
+    going = {-1, Cut()};
+}
+void Renderer::keep(int chunk, Cut& c, GpuMesh there) {
     GpuMesh& g = made[chunk];
-    if (g.vao) return;
-    g = makeMesh(c.m);
+    if (g.vao) return freeMesh(there);
+    g = there.vao ? std::move(there) : makeMesh(c.m);
     g.in = std::move(c.in);
     g.count -= GLsizei(c.clear);
     g.glass = GLsizei(c.clear);
@@ -1292,10 +1306,14 @@ Chore Renderer::next(const World& w, vec3 eye) {
         if (std::exchange(ordered[size_t(c)], 1)) continue;
         return [this, &w, c = c, part = size_t(0), last = 0, m = std::make_shared<Cut>()]() mutable {
             if (!last) last = !w.detailPart(c, part++, m->m);  // and then some steps to sort what has been made
-            else if (last++ == 1) m->clear = m->m.glassLast();
-            else if (last == 3) m->in = m->m.squares(m->m.i.size() - m->clear, 16);
-            else {
-                if (LIGHT) thickFirst(m->m, m->in);
+            else if (last == 1) last++, m->clear = m->m.glassLast();
+            else if (last == 2) last++, part = 0, m->in = m->m.squares(m->m.i.size() - m->clear, 16);
+            else if (LIGHT && part < m->in.size()) {
+                size_t to = part;  // a page does this between two pictures: only so much at once
+                for (size_t n = 0; to < m->in.size() && n < 6000 * 3; to++) n += m->in[to].count;
+                thickFirst(m->m, m->in, part, to);
+                part = to;
+            } else {
                 tray.put({c, std::move(*m)});
                 return false;
             }
@@ -1308,8 +1326,9 @@ Chore Renderer::next(const World& w, vec3 eye) {
 void Renderer::updateDetail(const World& w, vec3 eye, float ground, bool all) {
     const float R = eye.y - ground > q.detail ? 0 : q.detail;
     if (all) prepare(w, eye);
+    if (LIGHT) send();
     std::pair<int, Cut> t;
-    for (size_t sent = madeBytes; madeBytes - sent < (LIGHT ? 1u : 6u << 20) && tray.take(t);) keep(t.first, t.second);
+    for (size_t sent = madeBytes; !LIGHT && madeBytes - sent < 6u << 20 && tray.take(t);) keep(t.first, t.second);
     auto changed = [&](float away) {  // the shadows of that place are due again, in the squares that reach so far
         for (int k = 0; k < CLOSE; k++)
             if (away < squares[k].radius * 2 + 80) squares[k].stamp = 0;

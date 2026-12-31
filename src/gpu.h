@@ -83,6 +83,8 @@ struct GpuMesh {
 };
 GpuMesh makeMesh(const Mesh& m);
 GpuMesh makeMesh(MeshList& m);  // empties the list on the way
+GpuMesh makeRoom(const Mesh& m);  // for what sendPart() sends then, `most` bytes a call; true when all of it is there
+bool sendPart(const GpuMesh& g, const Mesh& m, size_t& sent, size_t most);
 void freeMesh(GpuMesh& g);
 struct Range;
 void drawRanges(const Range* r,
@@ -150,5 +152,6 @@ void note(const char* what);
 // A browser hands shapes and pictures on to another process, and until that has taken them they are in the memory
 // twice. In the light edition this waits for it.
 void settle();
+void waitForCard();  // comes back when everything that was given to the graphics card is done
 
 }  // namespace vv

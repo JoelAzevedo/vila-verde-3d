@@ -87,6 +87,17 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.10.1**, 31 de dezembro de 2026
+
+- Nos telemóveis, a imagem já não perde nitidez à medida que se anda. O programa desenhava menos pontos sempre que uma imagem chegava tarde, mesmo que a razão fosse outra, e depois demorava minutos a voltar atrás. Agora mede de vez em quando o tempo que a parte gráfica leva numa imagem e guia-se por ele. Quando há folga, a imagem fica mais nítida do que antes. Quando não há, fica um pouco mais suave e recupera em segundos.
+- Em «Mais», no telemóvel, há uma escolha nova para a imagem: automática, nítida ou fluida.
+- A pé, nos telemóveis, há menos soluços. O que está mais à frente é preparado e enviado para a parte gráfica em pedaços pequenos, e as letras dos letreiros têm menos cantos onde ninguém dava por eles.
+- As ajudas do início saem mais depressa: a do círculo assim que se anda, a de olhar em volta assim que se desliza o dedo, a dos corações ao fim de quatro a cinco segundos.
+- O edifício da antiga escola primária, na Rua dos Bombeiros, tem agora o nome do que é hoje: Espaço Jovem. A história começa por dizer que foi a escola primária, e a pesquisa também o encontra pelo que foi.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.10.0**, 31 de dezembro de 2026
 
 - Os sítios que toda a gente conhece à entrada da vila foram medidos em imagens da rua e na fotografia aérea, e feitos de novo: o Lidl, o Pingo Doce com o posto de combustível e o segundo parque, o McDonald's, o Burger King, o posto da CEPSA, a loja de tintas CIN e a lavagem de carros. Antes eram caixas lisas. Agora têm as paredes, as coberturas, as esplanadas, os letreiros, os jardins e os parques de estacionamento com as suas marcas.
@@ -94,20 +105,12 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - O chão à volta foi medido também: blocos de betão, cubos de granito, passadeiras, setas, lancis e canteiros estão onde se veem do ar.
 - A Rua Paço de Alvim, por trás do Pingo Doce, tem o traçado, o muro e o campo como são hoje.
 
-<details>
-<summary>As versões anteriores</summary>
-
 **3.9.2**, 31 de dezembro de 2026
 
 - Nos telemóveis, o drone voa mais fluido, sobretudo a subir. As sombras da vila eram desenhadas de novo várias vezes por segundo, com todos os pormenores: uma só imagem chegava aos 4 milhões de triângulos. Agora fica por cerca de 1 milhão, e a média em voo é metade.
 - O que visto de cima seria mais estreito do que um ponto do ecrã já não é desenhado: grades, frisos, lancis. Os carros e as vinhas a centenas de metros têm formas mais simples.
 - Quando o telemóvel não acompanha, a imagem perde nitidez logo durante a subida. Antes, o programa concluía por engano que isso não ajudava e ficava meio minuto na nitidez máxima.
 - Num ou noutro minuto do dia, as sombras eram desenhadas de novo em cada imagem, também no computador. Está corrigido.
-
-**3.9.1**, 31 de dezembro de 2026
-
-- Nos telemóveis, um dedo que entra pela margem do ecrã já não faz o navegador voltar à página anterior a meio da visita. Se mesmo assim se voltar atrás, o modelo continua aberto e uma linha diz como sair.
-- A luz do céu, os caminhos das pessoas e os pormenores das casas por perto são agora calculados aos poucos. Antes, de vez em quando, uma imagem demorava várias vezes mais do que as outras, sobretudo com o drone.
 
 </details>
 <!-- end -->
@@ -160,7 +163,7 @@ menos de 900 m da biblioteca.
 17. [**Campo da Feira**](https://vilaverde3d.com/locais/campo-da-feira/) – Feiras desde antes de 1706
 18. [**Tribunal**](https://vilaverde3d.com/locais/tribunal/) – O Palácio da Justiça
 19. [**Academia de Música**](https://vilaverde3d.com/locais/academia-de-musica/) – A antiga cadeia
-20. [**Antiga escola primária**](https://vilaverde3d.com/locais/antiga-escola-primaria/) – A escola antiga dentro de uma casca nova
+20. [**Espaço Jovem**](https://vilaverde3d.com/locais/antiga-escola-primaria/) – A antiga escola primária dentro de uma casca nova
 21. [**Hospital**](https://vilaverde3d.com/locais/hospital/) – A Misericórdia de Vila Verde
 22. [**Paço de Alvim**](https://vilaverde3d.com/locais/paco-de-alvim/) – A senhora que casou com Nuno Álvares
 23. [**Parla!**](https://vilaverde3d.com/locais/parla/) – Uma pedra com orelha
@@ -256,8 +259,9 @@ A qualidade gráfica escolhe-se em «Definições» ou com a tecla `J`: baixa pa
 gráficas rápidas. Muda enquanto se anda, sem recarregar nada. De início está em automático: o programa escolhe o nível pela placa gráfica e muda-o
 sozinho se ela não acompanhar, ou se tiver pouco que fazer. Em qualquer nível, baixa a resolução quando é preciso e volta a subi-la quando pode. A
 tecla `F3` mostra quantas imagens faz por segundo e quanto tempo leva cada parte do trabalho. Ao iniciar o programa também se pode indicar o nível,
-com `--quality 0`, `1` ou `2`. Num telemóvel ou num tablet abre uma edição mais leve, com um só nível. Se ele não acompanhar, a imagem
-perde nitidez até metade dos pontos na largura e na altura, e volta a ganhá-la.
+com `--quality 0`, `1` ou `2`. Num telemóvel ou num tablet abre uma edição mais leve, com um só nível. De vez em quando
+mede-se ali quanto tempo a parte gráfica leva numa imagem: se há folga, a imagem fica mais nítida; se falta tempo, fica um pouco mais suave.
+Em «Mais» pode pedir-se que seja sempre nítida, ou antes fluida e com menos gasto de bateria.
 
 O programa não passa das 60 imagens por segundo (60 FPS), para o movimento ser regular e o computador não aquecer sem razão. O
 limite sobe-se em «Definições» ou com a tecla `X`: 90, 120, 144 ou 240, o valor do próprio ecrã, ou sem limite. Se a placa gráfica não chegar ao número escolhido, a imagem
@@ -615,6 +619,17 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.10.1**, 31 December 2026
+
+- On phones the picture no longer gets softer the longer one walks. The program drew fewer dots whenever a picture came late, even when something else was the reason, and then took minutes to go back. Now it measures every now and then how long the graphics take for a picture, and goes by that. Where there is time to spare the picture is sharper than before. Where there is not it gets a little softer, and recovers within seconds.
+- Under "More", on a phone, there is a new choice for the picture: automatic, sharp or smooth.
+- On foot there are fewer hitches on phones. What lies ahead is prepared and sent to the graphics in small pieces, and the letters on signs have fewer corners where nobody noticed them.
+- The first hints go away sooner: the one about the circle as soon as one walks, the one about looking around as soon as a finger slides, the one about the hearts after four to five seconds.
+- The building of the former primary school in Rua dos Bombeiros now has the name of what it is today: Espaço Jovem. Its story begins by saying that it was the primary school, and the search finds it by what it was as well.
+
+<details>
+<summary>The versions before</summary>
+
 **3.10.0**, 31 December 2026
 
 - The places that everybody knows at the way into the town were measured on street pictures and on the aerial photo, and made anew: Lidl, Pingo Doce with its filling station and second car park, McDonald's, Burger King, the CEPSA station, the paint shop CIN and the car wash. They were plain boxes before. Now they have their walls, roofs, terraces, signs and gardens, and their car parks have their markings.
@@ -622,20 +637,12 @@ library. Beside them you read how much is done and facts from the history of the
 - The ground around them was measured as well: blocks of concrete, granite cubes, crossings, arrows, kerbs and beds lie where one sees them from the air.
 - Rua Paço de Alvim, behind Pingo Doce, has the line, the wall and the field that it has today.
 
-<details>
-<summary>The versions before</summary>
-
 **3.9.2**, 31 December 2026
 
 - On phones the drone flies more smoothly, above all on the way up. The shadows of the town were drawn anew several times a second, with every detail: a single picture could take 4 million triangles. Now it is about 1 million, and half as many as before on average in flight.
 - What from above would be narrower than a point of the screen is no longer drawn: railings, sills, kerbs. Cars and vines hundreds of metres away have simpler shapes.
 - When a phone cannot keep up, the picture gets softer at once during the climb. Before, the program concluded by mistake that this did not help, and kept the full sharpness for half a minute.
 - In a few minutes of the day the shadows were drawn anew for every picture, on computers as well. That is corrected.
-
-**3.9.1**, 31 December 2026
-
-- On phones, a finger that comes in from the edge of the screen no longer makes the browser go back a page in the middle of a visit. If somebody goes back all the same, the model stays open and a line says how to leave.
-- The light of the sky, the ways that people take and the details of the houses near by are now worked out bit by bit. Before, one picture now and then took several times as long as the others, above all with the drone.
 
 </details>
 <!-- end -->
@@ -688,7 +695,7 @@ when you pass by one of them. A heart only shows while no house stands before it
 17. [**Fairground**](https://vilaverde3d.com/places/fairground/) – Fairs since before 1706
 18. [**Court**](https://vilaverde3d.com/places/courthouse/) – The Palácio da Justiça
 19. [**Music academy**](https://vilaverde3d.com/places/music-academy/) – The old jail
-20. [**Former primary school**](https://vilaverde3d.com/places/former-primary-school/) – The old school inside a new shell
+20. [**Espaço Jovem youth centre**](https://vilaverde3d.com/places/former-primary-school/) – The former primary school inside a new shell
 21. [**Hospital**](https://vilaverde3d.com/places/hospital/) – The Misericórdia of Vila Verde
 22. [**Paço de Alvim**](https://vilaverde3d.com/places/paco-de-alvim/) – The lady who married Nuno Álvares
 23. [**Parla!**](https://vilaverde3d.com/places/parla/) – A stone with an ear
@@ -783,8 +790,9 @@ The quality of the graphics is chosen in "Settings" or with the `J` key: low for
 cards. It changes while you walk, with nothing to load again. It begins on automatic: the program picks the level by the graphics card and changes
 it by itself if the card cannot keep up, or has little to do. At every level it lowers the resolution when it must and raises it again when it can.
 The `F3` key shows how many pictures it makes per second and how long each part of the work takes. The level can also be given when starting the
-program, with `--quality 0`, `1` or `2`. On a phone or a tablet a lighter edition opens, with one level only. If the phone cannot keep up, the
-picture gets softer, down to half of the points across and down, and sharper again later.
+program, with `--quality 0`, `1` or `2`. On a phone or a tablet a lighter edition opens, with one level only. Every now and then it
+measures how long the graphics take for a picture: with time to spare the picture gets sharper, without it a little softer.
+Under "More" one can ask for a picture that is always sharp, or rather a smooth one that uses less battery.
 
 The program never goes beyond 60 pictures a second (60 FPS), so that movement stays even and the computer does not run hot for
 nothing. The limit is raised in "Settings" or with the `X` key: 90, 120, 144 or 240, the rate of your own screen, or no limit. If the graphics card cannot reach the

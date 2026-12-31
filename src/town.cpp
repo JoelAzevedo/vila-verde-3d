@@ -993,6 +993,7 @@ static void meshDrawn(const World& w, const Drawn& d, Mesh& m, bool detail) {
     (isStanding(d) ? meshStanding : isClipped(d) ? meshClipped : meshFence)(w, d, m, detail);
 }
 void World::buildFar() {
+    tooMuch.assign(buildings.size(), 0);
     for (auto& b : buildings) (b.seen || b.landmark ? stats.seen : stats.aerial)++;
     parallel(int(chunks.size()), [&](int n) {
         const size_t c = size_t(n);
@@ -1026,9 +1027,11 @@ bool World::detailPart(int c, size_t part, Mesh& out) const {
     };
     if (!LIGHT) return make(out, true), true;
     Mesh m;  // what takes too much memory for a phone is drawn there as it looks from afar
+    uint8_t lot = 0, &much = part < a ? tooMuch[size_t(k.buildings[part])] : lot;
     m.most = 16000;
-    make(m, true);
-    if (m.full()) {
+    if (!much) make(m, true);
+    if (much || m.full()) {
+        much = 1;
         m = {};
         readable = true;  // the boards of its shops all the same
         make(m, false);

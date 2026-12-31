@@ -224,8 +224,9 @@ std::vector<Letter> letterShapes(const std::string& s, const std::string& font) 
             if (v[j].type == STBTT_vmove) close();
             if (v[j].type == STBTT_vcurve && !r.empty()) {
                 const vec2 a = r.back(), q(pen + float(v[j].cx) * k, float(v[j].cy) * k);
-                for (int t = 1; t < 5; t++) {
-                    const float u = float(t) / 5;
+                constexpr int PARTS = LIGHT ? 3 : 5;
+                for (int t = 1; t < PARTS; t++) {
+                    const float u = float(t) / float(PARTS);
                     r.push_back(mix(mix(a, q, u), mix(q, p, u), u));
                 }
             }
@@ -236,6 +237,8 @@ std::vector<Letter> letterShapes(const std::string& s, const std::string& font) 
         int adv, lsb;
         stbtt_GetCodepointHMetrics(&fi, code, &adv, &lsb);
         Letter l;
+        // The boards of one house can have hundreds of letters. A phone leaves out the corners that nobody would miss.
+        if (LIGHT) all = thin(all, .007f);
         if (!all.empty()) l.shape = toPolys(all);
         l.from = pen;
         pen += float(adv) * k;

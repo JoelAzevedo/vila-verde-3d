@@ -132,6 +132,8 @@ struct App {
     int samples = 24;  // frames averaged into a saved picture
     float live = 0;    // seconds for which the town moves before it is saved, as it does in the window
     float speed = 1, timeS = 0, toast = 0, still = 0;
+    double wordAt = 0;
+    bool shown = false;  // the page has laid the town open: only from then on can anybody read a line of help
     std::string toastText, street, parish;
     vec2 streetP{1e9f, 0};         // where the name of the street was looked up
     double streetAsked = -1;
@@ -1401,8 +1403,12 @@ struct App {
         if (!covered()) word(dt, bar);  // it waits while the search stands in its place
     }
     void word(float dt, bool bar = true) {  // a word on what has just been done
+        const double now = clockTime();
+        const float gone = float(std::min(now - wordAt, .5));
+        wordAt = now;
         if (toast <= 0) return;
-        toast -= dt;
+        if (page <= 0) toast -= dt;
+        else if (shown) toast -= std::max(dt, gone);  // `dt` is less than what goes by while pictures are slow
         const float S = ui, W = float(fbW),
                     up = touch ? barHigh + (float(fbH) < 520 * S ? 52  // between the hints of the page, or over them
                                             : way == Way::Drone  ? 341
@@ -1682,7 +1688,7 @@ struct App {
                 ? tr("Tap a heart to read the story of that place", "Toque num coração para ler a história desse local")
                 : tr("Click to look around with the mouse, and walk with W A S D. F is the drone, G the car.",
                      "Clique para olhar em volta com o rato e ande com W A S D. F é o drone, G é o carro."),
-            10);
+            touch ? 4.5f : 10);
         if (loud) sound.turn(true);
         if (back.on && world.in(back.p, 5)) return comeBack();
         if (first.empty()) return;
@@ -1932,9 +1938,10 @@ struct App {
         }
         changeLevel();
         timeS += dt;
-        lookAhead();
-        counted++;
         const double moment = clockTime();
+        const bool weighs = LIGHT && page > 0 && moment > weighAt;
+        if (!weighs) lookAhead();
+        counted++;
         if (stats && lastAt > 0) {  // the longest time from one picture to the next, over some seconds
             const double gap = (moment - lastAt) * 1000;
             if (gap >= longest || moment > longestAt + 5) longest = gap, longestAt = moment;
@@ -1970,6 +1977,7 @@ struct App {
             sound.listen(world, r.cars(), env, ear, cam.eye.y - world.land(ear), cam.yaw,
                          rides() && chase.inside, dt);
         }
+        if (weighs) waitForCard();  // for whatever is left of the picture before
         const double begun = clockTime();
         r.perPart = stats;
         r.watch(true);
@@ -1985,7 +1993,8 @@ struct App {
                                   fps, int(std::lround(float(fbW) * r.sharp)), int(std::lround(float(fbH) * r.sharp)),
                                   double(r.trisDrawn) * 1e-6, r.q.level);
             now += fmt(tr(", processor %.1f ms", ", processador %.1f ms"), workMs);
-            if (r.cardMs > 0) now += fmt(tr(", graphics card %.1f ms", ", placa gráfica %.1f ms"), double(r.cardMs));
+            if (const double ms = LIGHT ? cardTook : double(r.cardMs); ms > 0)
+                now += fmt(tr(", graphics card %.1f ms", ", placa gráfica %.1f ms"), ms);
             now += fmt(tr(", longest wait %.0f ms", ", espera mais longa %.0f ms"), longest);
             // Lines that are wider than the window go on below, after a comma. On a phone they begin under the name of the street.
             float below = fbW < fbH ? 104 * ui : 26 * ui;
@@ -2041,26 +2050,31 @@ struct App {
 #endif
         r.flushUi(fbW, fbH);
         r.watch(false);
-        workMs = lerp(workMs, (clockTime() - begun) * 1000, .05);
+        const double given = clockTime();
+        workMs = lerp(workMs, (given - begun) * 1000, .05);
+        if (weighs) {
+            waitForCard();
+            weigh(clockTime() - given);
+        }
         drawn++;
+    }
+    // On a phone the number of dots follows the time that the graphics need for them. Phones do not tell it, so now and
+    // then the program waits until a picture is finished. What lies ahead has to wait too, or that picture would be
+    // late.
+    Dots dots;
+    double weighAt = 0, cardTook = 0;  // when the next picture is waited for, and how many ms the last one took
+    void weigh(double card) {
+        const double now = clockTime();
+        weighAt = readyAt + 2;  // the first pictures wait for the graphics programs
+        if (now < weighAt) return;
+        cardTook = card * 1000;
+        share = dots.next(card, 1. / std::min(pace.limit ? pace.limit : 60, pace.screen() ? pace.screen() : 60));
+        weighAt = now + dots.again();
     }
     double workMs = 0;  // of this program in a frame, without the graphics card
     double fps = 0, countFrom = 0;
     double lastAt = 0, longest = 0, longestAt = 0;
     int counted = 0;  // pictures since then
-    // On a phone moving smoothly comes first: whenever it falls behind the screen the picture gets a little softer,
-    // down to half of the dots across, and after a while of keeping up a little sharper again. Phones do not tell how
-    // long the graphics card works, so this goes by the pictures themselves.
-    void smooth(double v) {
-        const vec3 to = cam.dir();
-        const bool same = length(cam.eye - seenFrom) < 1.5f && dot(to, seenTo) > .985f;
-        seenFrom = cam.eye;
-        seenTo = to;
-        share = dots.next(v, std::min(pace.limit ? pace.limit : 60, pace.screen() ? pace.screen() : 60), same);
-        r.sharp = base * share;
-    }
-    Dots dots;
-    vec3 seenFrom, seenTo;  // the view when the pictures were counted last
     // Draws fewer pixels when the graphics card cannot keep up, and more again when it can. Where the card tells how
     // long a picture takes, that decides: a window in the background is slow as well, but not for that reason.
     double paceFrom = 0, paceLast = 0;
@@ -2076,12 +2090,12 @@ struct App {
             r.sharp = base * share;
             return;
         }
+        if (LIGHT) return void(r.sharp = base * share);  // weigh() decides
         paceFrames++;
-        if (now - paceFrom < (LIGHT ? 1.5 : 2.5)) return;
+        if (now - paceFrom < 2.5) return;
         const double v = paceFrames / (now - paceFrom);
         paceFrom = now;
         paceFrames = 0;
-        if (LIGHT) return smooth(v);
         const bool modest = r.q.level < 1;
         // Who asks for more pictures than usual gets them, if need be somewhat softer ones.
         const int asked = page > 0 && pace.screen() ? std::min(pace.limit, pace.screen()) : pace.limit;
@@ -2920,9 +2934,26 @@ EMSCRIPTEN_KEEPALIVE void vv_dolly(float s) { onWheel(nullptr, 0, s); }
 EMSCRIPTEN_KEEPALIVE void vv_tap(float x, float y) {
     if (app.ready) app.click({x, y});
 }
-// The most of the resolution that may be drawn, less on small screens with many dots.
-EMSCRIPTEN_KEEPALIVE void vv_sharp(float share) { app.base = clampv(share, .3f, 1.f); }
+// The share of the window's dots across that the town is drawn with: fewer on small screens with many dots. `most` is
+// for phones whose graphics have time to spare.
+EMSCRIPTEN_KEEPALIVE void vv_sharp(float share, float most) {
+    app.base = clampv(share, .3f, 1.f);
+    app.dots.most = std::max(1.f, clampv(most, .3f, 1.f) / app.base);
+}
+EMSCRIPTEN_KEEPALIVE void vv_wish(
+    int k) {  // on phones: 0 the best of both, 1 rather sharp, 2 rather many pictures a second
+    k = clampv(k, 0, 2);
+    app.dots.want(Dots::Wish(k));
+    app.weighAt = 0;
+    if (!app.ready) return;
+    static const char* const WORDS[3][2] = {
+        {"As sharp as this phone can manage smoothly", "Tão nítida quanto o telemóvel consegue"},
+        {"Always sharp, uses more battery", "Sempre nítida, gasta mais bateria"},
+        {"More pictures a second, less battery", "Mais imagens por segundo, menos bateria"}};
+    app.say(tr(WORDS[k][0], WORDS[k][1]));
+}
 EMSCRIPTEN_KEEPALIVE void vv_touch(int on) { app.touch = on; }
+EMSCRIPTEN_KEEPALIVE void vv_shown() { app.shown = true; }
 EMSCRIPTEN_KEEPALIVE void vv_bar(float high, float left, float right) {
     app.barHigh = high, app.barLeft = left, app.barRight = right;
 }  // it can have two rows

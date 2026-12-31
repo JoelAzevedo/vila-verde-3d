@@ -440,6 +440,8 @@ public:
     void packSurfaces();          // of the streets; pack() does it as well, if nobody asked before
     // Adds a part of the close-up geometry of a chunk, which is made on demand: false when there is no such part.
     bool detailPart(int chunk, size_t part, Mesh& out) const;
+    mutable std::vector<uint8_t>
+        tooMuch;    // houses with more detail than a phone has room for, known from the first time
     struct Thing {  // something that stands there and does not come from `inst`
         enum : uint8_t { KEPT, HOUSE, LOT, FENCE } kind;
         int n;

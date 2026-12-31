@@ -61,7 +61,9 @@ bool Pace::wants(double now) {
     if (!limit) return true;
     const double step = 1. / limit, one = beat > 0 ? beat : 1. / USUAL;
     const double left = due - now;
-    if (left > one / 2 && left < step * 1.01) return false;  // a later call will be closer to the right time
+    // A later call will be closer to the right time. Where the screen shows no more than is allowed none is left out:
+    // this call only seems early because the one before was late.
+    if (one < step * .93 && left > one / 2 && left < step * 1.01) return false;
     // Counted from this picture where the screen keeps the pace by itself, after a pause and for a new limit.
     due = whole(step / one) || step < one || std::fabs(left) > step ? now + step : due + step;
     return true;
@@ -85,48 +87,42 @@ void Pace::learn(double now) {
     if (n >= g.size() / 4 && beat < .02) shows = std::max(shows, named(1 / beat));
 }
 
-float Dots::next(double v, double goal, bool same) {
-    const double took = 1 / std::max(v, .1);
-    if (!same) {
-        had = 0;
-        patience = std::min(patience, 1);
-        pause = 20;
+void Dots::want(Wish w) {
+    wish = w;
+    n = 0;
+    if (wish == SHARP) share = std::max(share, std::min(most, 1.f));  // it can be seen at once
+}
+float Dots::next(double card, double one) {
+    // Shares of the time for one picture: what is aimed at, and what is too much. The rest is left for the browser, for
+    // views with more to draw, and to keep the phone cool.
+    struct Aim {
+        double good, much;
+        float least;
+    };
+    static constexpr Aim AIMS[] = {{.68, .84, .72f}, {1.15, 1.4, 1}, {.46, .58, .5f}};
+    const Aim& a = AIMS[wish];
+    seen[size_t(n++) % seen.size()] = card;
+    hot = card > a.much * one && share > a.least;
+    if (n < 3) return share;
+    double took = card;  // one or two of three may have been late by chance
+    for (int k = 2; k < 4; k++) took = std::min(took, seen[size_t(n - k) % seen.size()]);
+    // About half of the work with the usual dots does not depend on them.
+    const auto with = [](float s) { return 1 + double(s) * s; };
+    const double half = took / with(share);
+    float least = std::min(a.least, most), to = share;
+    // where even these leave few pictures a second there may be fewer still
+    if (wish == EVEN && half * with(least) > (share < least ? 1.4 : 1.7) * one) least = .5f;
+    if (took > a.much * one && share > least)
+        to = std::max(least, std::min(float(std::sqrt(std::max(a.good * one / half - 1, 0.))), share / 1.1f));
+    else if (n >= int(seen.size()) && share < most) {
+        const float more = std::max(least, std::min(most, share * 1.15f));
+        auto s = seen;
+        std::sort(s.begin(), s.end());
+        if (share < least || s[2] * with(more) / with(share) < a.good * one) to = more;
     }
-    if (share > settled && had <= 0 && v < goal * .94) {  // it had just become sharper, and that was too much
-        quick = 0;
-        calm = std::min(calm * 2, 48);
-        return share = most = settled;
-    }
-    if (v >= goal * .88) {
-        had = 0;
-        if (patience > 0) patience--;
-        if (v > goal * .96 && share < most && ++quick > calm) {
-            if (share > settled) calm = std::max(calm / 2, CALM);  // the last step up went well
-            settled = share;
-            share = std::min(most, share * 1.1f);
-            quick = 0;
-        }
-        most = std::min(1.f, most + (same ? .002f : .01f));  // elsewhere there may be less to draw
-        return share;
-    }
-    quick = 0;
-    if (patience > 0) return patience--, share;
-    if (had > 0) {
-        // The same view with more and with fewer dots: `dots` seconds go by with what is drawn, `rest` do not.
-        const double now = double(share) * share, then = double(hadShare) * hadShare,
-                     dots = (took - had) / (now - then), rest = took - dots * now, wish = .97 / goal;
-        matter = dots > 0 && rest + dots > 1.2 * (rest + dots * LEAST * LEAST);
-        had = 0;
-        share = matter ? std::clamp(float(std::sqrt(std::max(wish - rest, 0.) / dots)), LEAST, 1.f) : 1.f;
-        settled = share;
-        patience = pause;
-        pause = std::min(pause * 2, 240);
-        return share;
-    }
-    if (share > LEAST ? !same && !matter : !same) return share;
-    if (same) had = took, hadShare = share;
-    // at the least of them: does the blur gain anything here?
-    return share = share > LEAST ? std::max(LEAST, share * std::clamp(float(std::sqrt(v / goal)), .6f, .9f)) : .7f;
+    to = std::min(to, most);
+    if (to != share) n = 0;
+    return share = to;
 }
 
 }  // namespace vv

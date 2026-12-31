@@ -99,6 +99,7 @@ html.touch:not(.held,.more) .bar{flex-wrap:nowrap}   /* never a second row, whic
 .touch:not(.more) .bar>.rest{display:none!important}
 .time #now{display:none;height:36px;outline:1.2px dashed var(--seam);outline-offset:-3px}.touch.more .time #now:not([hidden]){display:flex}.touch.more .time{flex:1 0 100%;padding:0 14px}.touch.more .time input{flex:1}
 .touch .bar button,.touch .pick{touch-action:manipulation}
+.want{display:none}.touch.more .want{display:flex;flex:1 0 100%;align-items:center;justify-content:center;gap:1px;height:44px}.want em{font:500 14px/1 Inter,system-ui,sans-serif;color:var(--faint);margin-right:10px}.touch .bar .want button{padding:0 clamp(6px,3.2vw,13px);height:40px}   /* sharp or smooth, on phones */
 #credit{display:none}.touch.more .bar #credit{display:block;flex:1 0 100%;width:0;min-width:100%;box-sizing:border-box;padding:3px 12px 7px;text-align:center;text-wrap:balance;white-space:normal;color:var(--faint);font:500 11.5px/1.45 Inter,system-ui,sans-serif}
 .touch :is(.ways,.time,#names){margin-left:0!important}.touch :is(.ways,.time,#names)::after{display:none}
 .tip{position:fixed;margin:0;padding:10px 16px 11px;max-width:min(44vw,250px);font-size:15px;font-weight:600;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;bottom:calc(var(--over) + 132px)}
@@ -106,9 +107,9 @@ html.touch:not(.held,.more) .bar{flex-wrap:nowrap}   /* never a second row, whic
 #tipGo{left:calc(18px + env(safe-area-inset-left))}
 #tipSee{right:calc(18px + env(safe-area-inset-right));text-align:right}
 @media(max-height:480.98px){#tipSee{bottom:calc(var(--over) + 72px)}.drone #tipSee{bottom:calc(var(--over) + 143px)}}   /* the hour stands above it */
-.touch.on.tips:not(.reading,.more) .tip:not(#tipOut){opacity:1;visibility:visible;transition:opacity .5s}
+.touch.on.tips:not(.reading,.more,.went) #tipGo,.touch.on.tips:not(.reading,.more,.saw) #tipSee{opacity:1;visibility:visible;transition:opacity .5s}
 #tipOut{left:50%;top:calc(84px + env(safe-area-inset-top));bottom:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 36px)}.on.out #tipOut{opacity:1;visibility:visible;transition:opacity .25s}
-.touch.on.went #tipGo,.touch.on.saw #tipSee{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.touch.on.went #tipGo,.touch.on.saw #tipSee{transition:opacity .2s,visibility 0s .2s}   /* who has begun needs no telling */
 #tale{position:relative;opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .3s,transform .3s,visibility 0s .3s}
 #tale.near{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s}
 #tale svg{position:absolute;left:9px;top:10px;width:44px;height:44px}#tale path{fill:var(--red)}#tale path+path{fill:none;stroke:var(--pale);stroke-width:1.3;stroke-dasharray:3 2.2}
@@ -284,6 +285,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
   <button id="names" class="rest" aria-pressed="true"><kbd aria-hidden="true">L</kbd><span data-pt="Nomes">Names</span></button>
   <button id="real" class="rest" aria-pressed="false" title="Blue: front seen from the street. Orange: seen only from the air, walls left plain. Green dots: height measured by surveyors." data-pt-title="Azul: fachada vista da rua. Laranja: visto só do ar, paredes deixadas lisas. Pontos verdes: altura medida por topógrafos."><kbd aria-hidden="true">V</kbd><span data-pt="O que é real">What is real</span></button>
   <button id="tape" class="rest" aria-pressed="false"><kbd aria-hidden="true">R</kbd><span data-pt="Medir">Measure</span></button>
+  <div class="want rest" id="picture" role="group" aria-label="Picture" data-pt-label="Imagem"><em aria-hidden="true" data-pt="Imagem">Picture</em><button aria-pressed="true"><span data-pt="Automática">Automatic</span></button><button aria-pressed="false"><span data-pt="Nítida">Sharp</span></button><button aria-pressed="false"><span data-pt="Fluida">Smooth</span></button></div>
   <small id="credit" class="rest" data-pt="Mapa © colaboradores do OpenStreetMap, Overture Maps, Microsoft; terreno e uso do solo © DGT, serras © UE Copernicus">Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU Copernicus</small>
   <button id="settings" aria-expanded="false" aria-controls="panel"><span data-pt="Definições">Settings</span></button>
   <button id="full" aria-label="Full screen" data-pt-label="Ecrã inteiro"><svg viewBox="0 0 24 24"><path class="out" d="M4.5 9.2V4.5h4.7M14.8 4.5h4.7v4.7M19.5 14.8v4.7h-4.7M9.2 19.5H4.5v-4.7"/><path class="in" d="M9.2 4.5v4.7H4.5M19.5 9.2h-4.7V4.5M14.8 19.5v-4.7h4.7M4.5 14.8h4.7v4.7"/></svg><span class="out" data-pt="Ecrã inteiro">Full screen</span><span class="in" data-pt="Sair">Leave</span></button>
@@ -629,7 +631,7 @@ if(gl){const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}   // 
 const size=()=>{const d=Math.min(devicePixelRatio||1,light&&spare?1.5:2,light?Math.sqrt(2.1e6/(innerWidth*innerHeight)):9);return[Math.max(1,Math.round(innerWidth*d)),Math.max(1,Math.round(innerHeight*d)),d]};
 // Small machines with a fine screen draw the town with fewer dots than it has. Text stays sharp.
 const dots=()=>.7e6*Math.min(1.35,Math.max(.8,Math.sqrt(innerWidth*innerHeight/351e3)));   // that a phone draws of the town: more on a larger screen
-const focus=()=>Module._vv_sharp(light?Math.min(1,Math.sqrt([dots(),.8e6,.55e6][spare]/(size()[0]*size()[1]))):low?Math.min(1,1.5/size()[2]):1);
+const focus=()=>{const all=size()[0]*size()[1],few=light?Math.min(1,Math.sqrt([dots(),.8e6,.55e6][spare]/all)):low?Math.min(1,1.5/size()[2]):1;Module._vv_sharp(few,light&&!spare?Math.min(1,Math.sqrt(Math.min(1.5e6,1.6*dots())/all)):few)};   // the second: where the graphics have time to spare
 var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.warn(t),
   onAbort:()=>stop('memory','The model stopped. This device may not have enough free memory. Reload to try again.','O modelo parou. Este dispositivo pode não ter memória livre suficiente. Recarregue a página para tentar de novo.'),
   // On foot the mouse belongs to the view: the browser hides it and tells only how far it moves, unchanged by the settings of
@@ -648,7 +650,7 @@ var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.war
     Module._vv_language(portuguese);
     const place=/[?&]place=([a-z0-9-]+)/.exec(location.search);   // of a story, where one then begins
     let mouse=1,fps=60;try{mouse=+localStorage.mouse||1;fps=+(localStorage.fps||60)}catch(e){}
-    Module._vv_settings(mouse,matchMedia('(prefers-reduced-motion:reduce)').matches,fps>=0?fps:60);Module._vv_wanted(wanted);if(light)$('graphics').remove();try{if(+localStorage.sound)Module._vv_loud()}catch(e){}
+    Module._vv_settings(mouse,matchMedia('(prefers-reduced-motion:reduce)').matches,fps>=0?fps:60);Module._vv_wanted(wanted);if(light){$('graphics').remove();choose(wish())}else $('picture').remove();try{if(+localStorage.sound)Module._vv_loud()}catch(e){}
     if(again&&last.where)Module._vv_back(...last.where);
     painted().then(()=>{
       up=true;cv.tabIndex=0;
@@ -718,7 +720,10 @@ const rates=()=>{const e=$('fps'),all=[];for(let k=0,v;(v=Module._vv_choice(k))>
   const few=Module._vv_quality()<1;if(few!==low){low=few;focus()}};   // another level has been taken over
 if($('level'))$('level').onchange=e=>{if(up)Module._vv_level(+e.target.value);cv.focus()};
 $('fps').onchange=e=>{if(up)Module._vv_fps(+e.target.value);cv.focus()};
-const poll=setInterval(()=>{if(!up||leaving||root.classList.contains('fail'))return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();seat();{const n=touch?Module._vv_near():0,k=n<256?n:0;if(k!==tale){tale=k;$('tale').classList.toggle('near',k>0);if(k)$('tale').lastChild.textContent=k}}root.classList.toggle('night',Module._vv_night()>.5);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;report((again?'model came back, ':'model opened, ')+(light?'light edition':'full edition'));setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on',again?'back':'tips');if(ask('speed'))key(292);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(diary.now(),1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);press($('sound'),!!(s&1024));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
+// On phones: 0 as sharp as the phone can manage smoothly, 1 rather sharp, 2 rather smooth.
+const wish=()=>{try{const k=localStorage.wish;return k==='1'||k==='2'?+k:0}catch(e){return 0}},choose=k=>{[...$('picture').querySelectorAll('button')].forEach((b,n)=>press(b,n===k));Module._vv_wish(k)};
+[...$('picture').querySelectorAll('button')].forEach((b,k)=>b.addEventListener('click',()=>{if(up)choose(k);try{localStorage.wish=k}catch(e){}cv.focus()}));
+const poll=setInterval(()=>{if(!up||leaving||root.classList.contains('fail'))return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();seat();{const n=touch?Module._vv_near():0,k=n<256?n:0;if(k!==tale){tale=k;$('tale').classList.toggle('near',k>0);if(k)$('tale').lastChild.textContent=k}}root.classList.toggle('night',Module._vv_night()>.5);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;report((again?'model came back, ':'model opened, ')+(light?'light edition':'full edition'));setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on',again?'back':'tips');Module._vv_shown();if(ask('speed'))key(292);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(diary.now(),1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);press($('sound'),!!(s&1024));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
 let tale=0;$('tale').onclick=()=>{if(up&&tale)Module._vv_read(tale)};   // the story beside which one stands, unread
 const key=k=>up&&Module._vv_key(k,0);
 $('stories').onclick=()=>key(K.I);['foot','drone','car'].forEach((w,k)=>$(w).onclick=()=>up&&Module._vv_way(k));$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);$('sound').onclick=()=>key(K.O);
@@ -773,7 +778,7 @@ addEventListener('pointerdown',e=>{if(root.classList.contains('asks')&&!e.target
 const panel=$('panel'),settings=[...panel.children],open=on=>{
   if(on){const b=$('settings').getBoundingClientRect();panel.style.right=Math.max(12,innerWidth-b.right)+'px';panel.style.bottom=innerHeight-$('bar').getBoundingClientRect().top+8+'px'}
   root.classList.toggle('listed',on);$('settings').setAttribute('aria-expanded',on)};
-const list=()=>{open(false);seek(false);if(touch)$('more').before(...settings,$('credit'));else panel.append(...settings)};list();
+const list=()=>{open(false);seek(false);if(touch)$('more').before(...settings,...[$('picture')].filter(Boolean),$('credit'));else panel.append(...settings)};list();
 $('settings').onclick=()=>open(!root.classList.contains('listed'));
 addEventListener('pointerdown',e=>{if(root.classList.contains('listed')&&!e.target.closest('#panel,#settings'))open(false)},true);
 addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});addEventListener('resize',()=>open(false));
@@ -792,10 +797,10 @@ for(const b of[cv,$('stick'),$('up'),$('down')])b.addEventListener('touchstart',
 {                                            // one finger looks or taps, two fingers pinch, the stick moves
   const P=new Map();let gap=0,went=0,seen=0;const ax=(i,v)=>up&&Module._vv_axis(i,v),mine=e=>touch&&e.pointerType!=='mouse';
   cv.addEventListener('pointerdown',e=>{if(!mine(e))return;more(false);went=P.size?99:0;P.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);gap=0});
-  cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const by=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);went+=by;if(P.size===1&&up){Module._vv_look((e.clientX-o.clientX)*1.5,(e.clientY-o.clientY)*1.3);if((seen+=by)>150)root.classList.add('saw')}P.set(e.pointerId,e);if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(gap&&up)Module._vv_dolly((d-gap)/26);gap=d}});
+  cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const by=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);went+=by;if(P.size===1&&up){Module._vv_look((e.clientX-o.clientX)*1.5,(e.clientY-o.clientY)*1.3);if((seen+=by)>10)root.classList.add('saw')}P.set(e.pointerId,e);if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(gap&&up)Module._vv_dolly((d-gap)/26);gap=d}});
   const end=e=>{P.delete(e.pointerId);gap=0};
   cv.addEventListener('pointerup',e=>{if(P.has(e.pointerId)&&P.size===1&&went<9&&up){const d=size()[2];Module._vv_tap(e.clientX*d,e.clientY*d)}end(e)});cv.addEventListener('pointercancel',end);
-  const st=$('stick'),nub=st.firstElementChild;let id=null;const move=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}nub.style.transform=`translate(${x*36}px,${y*36}px)`;ax(0,x);ax(1,-y);if(l>.5)root.classList.add('went')};
+  const st=$('stick'),nub=st.firstElementChild;let id=null;const move=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}nub.style.transform=`translate(${x*36}px,${y*36}px)`;ax(0,x);ax(1,-y);if(l>.12)root.classList.add('went')};
   st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);move(e)});st.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e)});const off=()=>{id=null;nub.style.transform='';ax(0,0);ax(1,0)};st.addEventListener('pointerup',off);st.addEventListener('pointercancel',off);
   $('up').addEventListener('pointerdown',()=>up&&Module._vv_jump());
   for(const[b,v]of[['up',1],['down',-1]]){$(b).addEventListener('pointerdown',()=>ax(2,v));for(const t of['pointerup','pointercancel','pointerleave'])$(b).addEventListener(t,()=>ax(2,0))}

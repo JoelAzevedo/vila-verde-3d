@@ -556,15 +556,15 @@
   },
   {
     "id": "antiga-escola-primaria",
-    "name": {"en": "Former primary school", "pt": "Antiga escola primária"},
-    "line": {"en": "The old school inside a new shell", "pt": "A escola antiga dentro de uma casca nova"},
+    "name": {"en": "Espaço Jovem youth centre", "pt": "Espaço Jovem"},
+    "line": {"en": "The former primary school inside a new shell", "pt": "A antiga escola primária dentro de uma casca nova"},
     "at": [-153.2, 66.3], "up": 3.6,
     "view": [-157.4, 57.4, 2, -148.5, 75, 3.3],
     "events": [
       {
         "when": "2010",
-        "en": "Street pictures still show the school: walls of granite blocks and, all round it, a fence on a granite wall.",
-        "pt": "As imagens de rua ainda mostram a escola: paredes de blocos de granito e, à volta, uma vedação sobre um muro de granito.",
+        "en": "This building was the primary school. Street pictures of that year still show it: walls of granite blocks and, all round it, a fence on a granite wall.",
+        "pt": "Este edifício foi a escola primária. As imagens de rua desse ano ainda a mostram: paredes de blocos de granito e, à volta, uma vedação sobre um muro de granito.",
         "source": "Street pictures 2010|Imagens de rua de 2010"
       },
       {

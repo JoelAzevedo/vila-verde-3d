@@ -28,20 +28,26 @@ private:
 };
 }  // namespace
 
-void thickFirst(Mesh& m, std::vector<Slice>& in) {
+void thickFirst(Mesh& m, std::vector<Slice>& in, size_t from, size_t to) {
+    to = std::min(to, in.size());
+    if (from >= to) return;
+    const uint32_t start = in[from].first / 3;  // the slices lie one behind the other
     size_t n = 0;
-    for (const Slice& p : in) n += p.count / 3;
+    for (size_t k = from; k < to; k++) n += in[k].count / 3;
     if (!n) return;
     // corners at the same place, to the millimetre, whoever has made them
-    std::vector<uint32_t> spot(m.v.size());
+    constexpr uint32_t NONE = ~0u;
+    std::vector<uint32_t> spot(m.v.size(), NONE);
     {
-        Numbers number(m.v.size());
+        Numbers number(std::min(n * 3, m.v.size()));
         uint32_t next = 0;
         auto part = [&](float x) { return uint64_t(int64_t(std::lround(double(x) * 512)) + (1 << 20)) & 0x1fffff; };
-        for (size_t k = 0; k < m.v.size(); k++) {
-            const vec3 p = m.v[k].p;
+        for (size_t k = size_t(start) * 3; k < (start + n) * 3; k++) {
+            uint32_t& s = spot[m.i[k]];
+            if (s != NONE) continue;
+            const vec3 p = m.v[m.i[k]].p;
             bool fresh;
-            spot[k] = number.at(part(p.x) | part(p.y) << 21 | part(p.z) << 42, next, fresh);
+            s = number.at(part(p.x) | part(p.y) << 21 | part(p.z) << 42, next, fresh);
             next += fresh;
         }
     }
@@ -57,7 +63,7 @@ void thickFirst(Mesh& m, std::vector<Slice>& in) {
     };
     Numbers sides(n * 3);
     for (uint32_t t = 0; t < n; t++) {
-        const uint32_t* c = &m.i[size_t(t) * 3];
+        const uint32_t* c = &m.i[size_t(start + t) * 3];
         const vec3 a = m.v[c[0]].p, b = m.v[c[1]].p, d = m.v[c[2]].p, up = cross(b - a, d - a);
         Face& f = face[t];
         f.of = t;
@@ -80,15 +86,17 @@ void thickFirst(Mesh& m, std::vector<Slice>& in) {
     std::vector<vec2> sum(n);  // area and way round of each surface
     for (uint32_t t = 0; t < n; t++) sum[surface(t)] += vec2(face[t].area, face[t].round);
     std::vector<uint32_t> of[THICK];
-    for (Slice& p : in) {
+    for (size_t s = from; s < to; s++) {
+        Slice& p = in[s];
         for (auto& o : of) o.clear();
-        for (uint32_t t = p.first / 3; t < (p.first + p.count) / 3; t++) {
+        for (uint32_t t = p.first / 3 - start; t < (p.first + p.count) / 3 - start; t++) {
             const vec2 all = sum[surface(t)];
             const float wide =
                 std::max(face[t].area / std::max(face[t].longest, 1e-6f), all.x / std::max(all.y, 1e-3f));
             size_t k = 0;
             while (wide < THICKS[k]) k++;
-            of[k].insert(of[k].end(), {m.i[size_t(t) * 3], m.i[size_t(t) * 3 + 1], m.i[size_t(t) * 3 + 2]});
+            const uint32_t* c = &m.i[size_t(start + t) * 3];
+            of[k].insert(of[k].end(), {c[0], c[1], c[2]});
         }
         uint32_t at = 0;
         for (size_t k = 0; k < THICK; k++) {

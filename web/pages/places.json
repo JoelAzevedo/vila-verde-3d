@@ -119,8 +119,8 @@
     },
     "antiga-escola-primaria": {
       "en-path": "former-primary-school", "type": "LandmarksOrHistoricalBuildings", "street": "Rua dos Bombeiros",
-      "pt": ["Antiga escola primária de Vila Verde", "A antiga escola primária de Vila Verde fica entre a Rua dos Bombeiros e a Rua Primeiro de Maio. As obras de 2021 e 2022 fizeram dela o Centro de Promoção de Gastronomia e Ciências Gastronómicas. Desde 24 de outubro de 2026 é o Espaço Jovem."],
-      "en": ["Former primary school of Vila Verde", "The former primary school of Vila Verde stands between Rua dos Bombeiros and Rua Primeiro de Maio. Works in 2021 and 2022 made it the Centro de Promoção de Gastronomia e Ciências Gastronómicas, a centre for gastronomy. Since 24 October 2026 it has been Espaço Jovem, a place for young people."]
+      "pt": ["Espaço Jovem de Vila Verde, na antiga escola primária", "O Espaço Jovem de Vila Verde fica entre a Rua dos Bombeiros e a Rua Primeiro de Maio, no edifício da antiga escola primária. As obras de 2021 e 2022 fizeram dele o Centro de Promoção de Gastronomia e Ciências Gastronómicas. É Espaço Jovem desde 24 de outubro de 2026."],
+      "en": ["Espaço Jovem of Vila Verde, in the former primary school", "Espaço Jovem, a place for young people, stands between Rua dos Bombeiros and Rua Primeiro de Maio, in the former primary school of Vila Verde. Works in 2021 and 2022 made the building the Centro de Promoção de Gastronomia e Ciências Gastronómicas, a centre for gastronomy. It has been Espaço Jovem since 24 October 2026."]
     },
     "hospital": {
       "en-path": "hospital", "type": "Hospital",
