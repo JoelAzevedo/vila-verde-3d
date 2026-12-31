@@ -589,6 +589,17 @@ Mesh propMesh(IT t, int lod) {
         case I_GINKGO: return ginkgoTree(lod);
         case I_VINE: {  // one 5 m length of trellis
             Rng g(21);
+            if (lod) {  // from afar: posts, and a few large tufts of leaves
+                for (float x : {-2.5f, 0.f})
+                    block(m, {x - .05f, -.3f, -.05f}, {x + .05f, 1.95f, .05f}, M_PLAIN, Color(150, 140, 122));
+                for (int k = 0; k < 10; k++) {
+                    const float z = k & 1 ? 1.f : -1.f, x = -2.5f + (k + .5f) * .5f;
+                    card(m, {x, g.range(1.42f, 1.62f), .1f * z}, vec3(1, 0, 0) * .55f,
+                         normalize(vec3(0, 1, -.25f * z)) * .56f, normalize(vec3(g.range(-.3f, .3f), .75f, z * .7f)),
+                         leafC(Color(150 + int(105 * g.f()), int(g.range(90, 165)), 255), LF_VINE));
+                }
+                return m;
+            }
             for (float x : {-2.5f, 0.f}) bar(m, {x, -.3f, 0}, {x, 1.95f, 0}, .045f, Color(150, 140, 122), M_PLAIN, 4);
             for (float y : {1.05f, 1.85f}) bar(m, {-2.5f, y, 0}, {2.5f, y, 0}, .008f, steel, M_PLAIN, 3);
             for (int k = 0; k < 3; k++) {
@@ -607,6 +618,7 @@ Mesh propMesh(IT t, int lod) {
         }
         case I_HEDGE: {
             m.box({0, 0}, {1, 0}, .82f, .3f, -.2f, 1.32f, M_HEDGE, Color(182, 214, 140));
+            if (lod) return m;
             Rng g(4);
             for (int k = 0; k < 34; k++) {
                 const float z = k % 3 == 2 ? 0.f : k & 1 ? 1.f : -1.f;

@@ -85,4 +85,48 @@ void Pace::learn(double now) {
     if (n >= g.size() / 4 && beat < .02) shows = std::max(shows, named(1 / beat));
 }
 
+float Dots::next(double v, double goal, bool same) {
+    const double took = 1 / std::max(v, .1);
+    if (!same) {
+        had = 0;
+        patience = std::min(patience, 1);
+        pause = 20;
+    }
+    if (share > settled && had <= 0 && v < goal * .94) {  // it had just become sharper, and that was too much
+        quick = 0;
+        calm = std::min(calm * 2, 48);
+        return share = most = settled;
+    }
+    if (v >= goal * .88) {
+        had = 0;
+        if (patience > 0) patience--;
+        if (v > goal * .96 && share < most && ++quick > calm) {
+            if (share > settled) calm = std::max(calm / 2, CALM);  // the last step up went well
+            settled = share;
+            share = std::min(most, share * 1.1f);
+            quick = 0;
+        }
+        most = std::min(1.f, most + (same ? .002f : .01f));  // elsewhere there may be less to draw
+        return share;
+    }
+    quick = 0;
+    if (patience > 0) return patience--, share;
+    if (had > 0) {
+        // The same view with more and with fewer dots: `dots` seconds go by with what is drawn, `rest` do not.
+        const double now = double(share) * share, then = double(hadShare) * hadShare,
+                     dots = (took - had) / (now - then), rest = took - dots * now, wish = .97 / goal;
+        matter = dots > 0 && rest + dots > 1.2 * (rest + dots * LEAST * LEAST);
+        had = 0;
+        share = matter ? std::clamp(float(std::sqrt(std::max(wish - rest, 0.) / dots)), LEAST, 1.f) : 1.f;
+        settled = share;
+        patience = pause;
+        pause = std::min(pause * 2, 240);
+        return share;
+    }
+    if (share > LEAST ? !same && !matter : !same) return share;
+    if (same) had = took, hadShare = share;
+    // at the least of them: does the blur gain anything here?
+    return share = share > LEAST ? std::max(LEAST, share * std::clamp(float(std::sqrt(v / goal)), .6f, .9f)) : .7f;
+}
+
 }  // namespace vv

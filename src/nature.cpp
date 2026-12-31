@@ -1872,56 +1872,18 @@ static void put(MeshList& to, Mesh& m, Range& r) {
     r.count = uint32_t(m.i.size());
     r.first = to.add(m);
 }
-// What a square of a mesh looks like from afar: corners that lie closer together than `cell` metres become one, and
-// what has no area left goes.
-static Range afar(const Mesh& m, const Slice& s, float cell, Mesh& out) {
-    const uint32_t first = uint32_t(out.i.size());
-    struct Spot {
-        vec3 sum;
-        float n = 0;
-    };
-    std::unordered_map<uint64_t, uint32_t> number;
-    std::vector<Spot> spots;
-    std::vector<uint32_t> at(s.count);
-    for (uint32_t k = 0; k < s.count; k++) {
-        const vec3 p = m.v[m.i[s.first + k]].p;
-        auto part = [&](float x) { return uint64_t(int64_t(std::floor(x / cell)) + (1 << 20)) & 0x1fffff; };
-        const auto [it, fresh] = number.insert({part(p.x) | part(p.y) << 21 | part(p.z) << 42, uint32_t(spots.size())});
-        if (fresh) spots.push_back({});
-        Spot& o = spots[at[k] = it->second];
-        o.sum += p;
-        o.n++;
-    }
-    std::unordered_map<uint64_t, uint32_t> corner;  // of the old mesh, in the new one
-    std::unordered_map<uint64_t, uint8_t> laid;     // triangles that lie on top of one another count once
-    for (uint32_t k = 0; k + 2 < s.count; k += 3) {
-        uint32_t a[3] = {at[k], at[k + 1], at[k + 2]};
-        if (a[0] == a[1] || a[1] == a[2] || a[0] == a[2]) continue;
-        std::sort(a, a + 3);
-        if (!laid.insert({uint64_t(a[0]) | uint64_t(a[1]) << 21 | uint64_t(a[2]) << 42, 1}).second) continue;
-        for (uint32_t j = 0; j < 3; j++) {
-            const uint32_t old = m.i[s.first + k + j];
-            const auto [it, fresh] = corner.insert({uint64_t(old) << 32 | at[k + j], uint32_t(out.v.size())});
-            if (fresh) {
-                out.v.push_back(m.v[old]);
-                out.v.back().p = spots[at[k + j]].sum / spots[at[k + j]].n;
-            }
-            out.i.push_back(it->second);
-        }
-    }
-    return {first, uint32_t(out.i.size()) - first};
-}
-
 void World::packSurfaces() {
     if (cSurf.empty()) return;
     parallel(int(chunks.size()), [&](int n) {
         const size_t c = size_t(n);
         chunks[c].surfIn = cSurf[c].squares(cSurf[c].i.size(), 32);
+        if (LIGHT) thickFirst(cSurf[c], chunks[c].surfIn);
         chunks[c].overIn = cOver[c].squares(cOver[c].i.size(), 32);
     });
     for (size_t c = 0; c < chunks.size(); c++) {
         Chunk& k = chunks[c];
         put(surf, cSurf[c], k.surf);
+        if (LIGHT) k.surfAll = surf.whole(k.surfIn);
         put(surf, cOver[c], k.over);
         for (Slice& p : k.surfIn) p.first += k.surf.first;
         for (Slice& p : k.overIn) p.first += k.over.first;
@@ -1929,6 +1891,7 @@ void World::packSurfaces() {
     cSurf.clear();
     cOver.clear();
     stats.tris = surf.indices / 3;
+    stats.bytes = surf.vertices * sizeof(Vertex) + surf.indices * 4;
 }
 void World::pack() {
     // ground mesh: shared grid vertices, triangles grouped by chunk, rim cells clipped to the circle
@@ -2058,7 +2021,6 @@ void World::pack() {
     });
     const int RAYS = LIGHT ? 384 : 720, RINGS = LIGHT ? 64 : 120,
               SECTORS = 16;  // of the land beyond the model, see below
-    std::vector<Mesh> far_(chunks.size());
     size_t grid = size_t(RAYS) * RINGS * 6, things = 0;
     for (auto& v : idx) grid += v.size();
     for (auto& v : cInst) things += v.size();
@@ -2078,11 +2040,10 @@ void World::pack() {
         k.glass.count = cAlways[c].glassLast();
         k.alwaysIn = cAlways[c].squares(cAlways[c].i.size() - k.glass.count, 16);
         k.farIn = cFar[c].squares(cFar[c].i.size(), 16);
+        if (LIGHT) thickFirst(cAlways[c], k.alwaysIn), thickFirst(cFar[c], k.farIn);
         k.used = !idx[c].empty();
         if (!k.used) return;
         k.landIn = sliced(idx[c], idx[c].size(), 32, [&](uint32_t q) { return tv[q].p; });
-        if (LIGHT)
-            for (const Slice& p : k.alwaysIn) k.alwaysAfar.push_back(afar(cAlways[c], p, .2f, far_[c]));
         for (uint32_t q : idx[c]) {
             k.zlo = std::min(k.zlo, tv[q].p.y);
             k.zhi = std::max(k.zhi, tv[q].p.y);
@@ -2097,17 +2058,14 @@ void World::pack() {
         k.terrain = {uint32_t(ti.size()), uint32_t(idx[c].size())};
         ti.insert(ti.end(), idx[c].begin(), idx[c].end());
         put(stat, cAlways[c], k.always);
+        if (LIGHT) k.alwaysAll = stat.whole(k.alwaysIn);
         k.always.count -= k.glass.count;
         k.glass.first = k.always.first + k.always.count;
         put(stat, cFar[c], k.far);
+        if (LIGHT) k.farAll = stat.whole(k.farIn);
         for (Slice& p : k.alwaysIn) p.first += k.always.first;
         for (Slice& p : k.farIn) p.first += k.far.first;
         for (Slice& p : k.landIn) p.first += k.terrain.first;
-        if (!far_[c].empty()) {
-            Range all;
-            put(stat, far_[c], all);
-            for (Range& p : k.alwaysAfar) p.first += all.first;
-        }
         put(water, cWater[c], k.water);
         stats.chunks += k.used;
     }
@@ -2167,6 +2125,8 @@ void World::pack() {
         heights[k * 2 + 1] = uint8_t(v >> 8);
     }
     stats.tris += (ti.size() + stat.indices + water.indices) / 3;
+    stats.bytes += (stat.vertices + water.vertices) * sizeof(Vertex) + tv.size() * sizeof(TerrainVertex) +
+                   (ti.size() + stat.indices + water.indices) * 4;
     cAlways.clear();
     cFar.clear();
     cWater.clear();

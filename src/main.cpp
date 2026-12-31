@@ -569,6 +569,7 @@ struct App {
     void changeLevel() {  // once a picture
         if (!r.changing() || r.changeStep() < 1) return;
         most = share = 1;
+        dots = {};
         paceFrom = settledAt = clockTime();
         paceFrames = weak = strong = 0;
         if (std::exchange(waits, false)) say(levelText());
@@ -1738,9 +1739,9 @@ struct App {
         readyAt = clockTime();
         cam = placeCam(1);
         logf(
-            "%d buildings, %d with the front as seen from the street, %d seen only from the air, %.1f km of streets, %d trees, %zu triangles before close-up detail\n",
+            "%d buildings, %d with the front as seen from the street, %d seen only from the air, %.1f km of streets, %d trees, %zu triangles before close-up detail, %.0f MB\n",
             world.stats.seen + world.stats.aerial, world.stats.seen, world.stats.aerial, world.stats.roadKm,
-            world.stats.trees, world.stats.tris);
+            world.stats.trees, world.stats.tris, double(world.stats.bytes) / 1048576);
     }
 #ifdef __EMSCRIPTEN__
     // The page draws the start screen (web/index.html). While a step runs, the page cannot do anything else, so it
@@ -2051,36 +2052,15 @@ struct App {
     // down to half of the dots across, and after a while of keeping up a little sharper again. Phones do not tell how
     // long the graphics card works, so this goes by the pictures themselves.
     void smooth(double v) {
-        const double goal = std::min(pace.limit ? pace.limit : 60, pace.screen() ? pace.screen() : 60);
-        if (v < goal * .88) {
-            quick = 0;
-            if (patience > 0) patience--;
-            else if (helps > 0 && v < helps * 1.06) {  // fewer dots did not help, so it is something else
-                share = sharper;
-                patience = pause;
-                pause = std::min(pause * 2, 240);
-                helps = 0;
-            } else if (share > .5f) {
-                if (share > settled) most = std::max(settled, .5f);  // it had just become sharper
-                helps = v;
-                sharper = share;
-                share = std::max(.5f, share * clampv(float(std::sqrt(v / goal)), .74f, .93f));
-            }
-        } else {
-            helps = 0;
-            if (patience > 0) patience--;
-            if (v > goal * .96 && share < most && ++quick > 6) {
-                settled = share;
-                share = std::min(most, share * 1.1f);
-                quick = 0;
-            }
-            most = std::min(1.f, most + .002f);  // elsewhere there may be less to draw
-        }
+        const vec3 to = cam.dir();
+        const bool same = length(cam.eye - seenFrom) < 1.5f && dot(to, seenTo) > .985f;
+        seenFrom = cam.eye;
+        seenTo = to;
+        share = dots.next(v, std::min(pace.limit ? pace.limit : 60, pace.screen() ? pace.screen() : 60), same);
         r.sharp = base * share;
     }
-    double helps = 0;                // pictures a second before the last step down
-    float sharper = 1, settled = 1;  // the share before that; and the last one that it kept up with
-    int patience = 0, pause = 20;    // times to look on; the next time that nothing helps
+    Dots dots;
+    vec3 seenFrom, seenTo;  // the view when the pictures were counted last
     // Draws fewer pixels when the graphics card cannot keep up, and more again when it can. Where the card tells how
     // long a picture takes, that decides: a window in the background is slow as well, but not for that reason.
     double paceFrom = 0, paceLast = 0;

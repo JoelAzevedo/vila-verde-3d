@@ -5,6 +5,7 @@
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #include <emscripten/html5.h>
+#include <webgl/webgl1_ext.h>
 #endif
 
 namespace vv {
@@ -147,8 +148,10 @@ GpuMesh makeMesh(MeshList& list) {
     glBindBuffer(GL_ARRAY_BUFFER, g.vbo);
     size_t v = 0, i = 0, given = 0;
     for (Mesh& m : list.parts) {
-        glBufferSubData(GL_ARRAY_BUFFER, GLintptr(v), GLsizeiptr(m.v.size() * sizeof(Vertex)), m.v.data());
-        glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, GLintptr(i), GLsizeiptr(m.i.size() * 4), m.i.data());
+        // browsers take a size of nothing for everything there is
+        if (!m.v.empty())
+            glBufferSubData(GL_ARRAY_BUFFER, GLintptr(v), GLsizeiptr(m.v.size() * sizeof(Vertex)), m.v.data());
+        if (!m.i.empty()) glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, GLintptr(i), GLsizeiptr(m.i.size() * 4), m.i.data());
         v += m.v.size() * sizeof(Vertex);
         i += m.i.size() * 4;
         given += m.v.size() * sizeof(Vertex) + m.i.size() * 4;
@@ -159,6 +162,25 @@ GpuMesh makeMesh(MeshList& list) {
     glBindVertexArray(0);
     list = MeshList();
     return g;
+}
+static bool manyAtOnce = false;
+void drawRanges(const Range* r, size_t n) {
+    static std::vector<GLsizei> count;
+    static std::vector<const void*> first;
+    if (n > 1 && manyAtOnce) {
+        count.clear(), first.clear();
+        for (size_t k = 0; k < n; k++) {
+            count.push_back(GLsizei(r[k].count));
+            first.push_back((const void*)(size_t(r[k].first) * 4));
+        }
+#ifdef __EMSCRIPTEN__
+        return glMultiDrawElementsWEBGL(GL_TRIANGLES, count.data(), GL_UNSIGNED_INT, first.data(), GLsizei(n));
+#else
+        return glMultiDrawElements(GL_TRIANGLES, count.data(), GL_UNSIGNED_INT, first.data(), GLsizei(n));
+#endif
+    }
+    for (size_t k = 0; k < n; k++)
+        glDrawElements(GL_TRIANGLES, GLsizei(r[k].count), GL_UNSIGNED_INT, (void*)(size_t(r[k].first) * 4));
 }
 void freeMesh(GpuMesh& g) {
     if (g.vao) glDeleteVertexArrays(1, &g.vao);
@@ -335,6 +357,7 @@ bool gpuCheck(std::string& err) {
 #ifdef __EMSCRIPTEN__
     firstCorner();
     const auto c = emscripten_webgl_get_current_context();
+    manyAtOnce = emscripten_webgl_enable_WEBGL_multi_draw(c);
     const bool full = emscripten_webgl_enable_extension(c, "EXT_color_buffer_float"),
                half = emscripten_webgl_enable_extension(c, "EXT_color_buffer_half_float");
     if (!full && !half) {

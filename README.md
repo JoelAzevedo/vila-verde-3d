@@ -84,13 +84,20 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.9.2**, 31 de dezembro de 2026
+
+- Nos telemóveis, o drone voa mais fluido, sobretudo a subir. As sombras da vila eram desenhadas de novo várias vezes por segundo, com todos os pormenores: uma só imagem chegava aos 4 milhões de triângulos. Agora fica por cerca de 1 milhão, e a média em voo é metade.
+- O que visto de cima seria mais estreito do que um ponto do ecrã já não é desenhado: grades, frisos, lancis. Os carros e as vinhas a centenas de metros têm formas mais simples.
+- Quando o telemóvel não acompanha, a imagem perde nitidez logo durante a subida. Antes, o programa concluía por engano que isso não ajudava e ficava meio minuto na nitidez máxima.
+- Num ou noutro minuto do dia, as sombras eram desenhadas de novo em cada imagem, também no computador. Está corrigido.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.9.1**, 31 de dezembro de 2026
 
 - Nos telemóveis, um dedo que entra pela margem do ecrã já não faz o navegador voltar à página anterior a meio da visita. Se mesmo assim se voltar atrás, o modelo continua aberto e uma linha diz como sair.
 - A luz do céu, os caminhos das pessoas e os pormenores das casas por perto são agora calculados aos poucos. Antes, de vez em quando, uma imagem demorava várias vezes mais do que as outras, sobretudo com o drone.
-
-<details>
-<summary>As versões anteriores</summary>
 
 **3.9.0**, 31 de dezembro de 2026
 
@@ -104,20 +111,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - A norte do centro, mais 33 edifícios têm a fachada que se vê da rua, em vez de uma típica da região: os da Rua da Misericórdia e os da Avenida Dr. António Ribeiro Guimarães.
 - As tílias, as ameixeiras, as bétulas e mais dois tipos de árvore desapareciam a cerca de 200 metros. Já se veem ao longe.
 - Os créditos do mapa já não ficam atrás da barra em janelas largas, e os nomes dos ribeiros já não aparecem por cima das casas.
-
-**3.8.4**, 31 de dezembro de 2026
-
-- «Procurar» na barra: escreva umas letras do nome de uma rua, de uma loja, de um edifício ou de um local com história, e o modelo leva-o até lá. Com a tecla `P` abre logo. Também servem palavras do dia a dia: «gasolina», «farmácia» ou «supermercado» mostram os que há, a começar pelos mais próximos.
-- Os locais da antiga lista «Ir para» aparecem no mesmo sítio, enquanto não se escreve nada.
-- O ecrã do carro mostra as ruas verdadeiras à volta, com o nome da rua, e mexe-se com o carro. Na vista de dentro, o outro mapa esconde-se.
-- Botão de ecrã inteiro na barra. Em telemóveis e tablets é só o sinal. No iPhone o navegador não o permite.
-- Entraram os nomes de 24 lojas que faltavam no mapa, e os supermercados e as bombas de gasolina também têm nome.
-- Na Praça da República, o canteiro e os cubos junto à passadeira da pastelaria chegam ao lancil, e o estacionamento chega ao canteiro. Essa passadeira e a que vai da biblioteca para o estacionamento estão onde a fotografia aérea as mostra.
-- Ao lado da biblioteca já não há uma fenda entre as lajes e a rua.
-- Em cima do nome da rua aparece «Praça do Município» quando se está na praça.
-- Os carros andam e param dentro da faixa. Em algumas ruas passavam com uma roda por cima do lancil.
-- Os painéis solares assentam nos telhados. Em telhados grandes e quase planos, parte deles afundava-se.
-- No programa para Windows, a tecla que guarda uma imagem passou a ser `F12`.
 
 </details>
 <!-- end -->
@@ -266,7 +259,8 @@ A qualidade gráfica escolhe-se em «Definições» ou com a tecla `J`: baixa pa
 gráficas rápidas. Muda enquanto se anda, sem recarregar nada. De início está em automático: o programa escolhe o nível pela placa gráfica e muda-o
 sozinho se ela não acompanhar, ou se tiver pouco que fazer. Em qualquer nível, baixa a resolução quando é preciso e volta a subi-la quando pode. A
 tecla `F3` mostra quantas imagens faz por segundo e quanto tempo leva cada parte do trabalho. Ao iniciar o programa também se pode indicar o nível,
-com `--quality 0`, `1` ou `2`. Num telemóvel ou num tablet abre uma edição mais leve, com um só nível.
+com `--quality 0`, `1` ou `2`. Num telemóvel ou num tablet abre uma edição mais leve, com um só nível. Se ele não acompanhar, a imagem
+perde nitidez até metade dos pontos na largura e na altura, e volta a ganhá-la.
 
 O programa não passa das 60 imagens por segundo (60 FPS), para o movimento ser regular e o computador não aquecer sem razão. O
 limite sobe-se em «Definições» ou com a tecla `X`: 90, 120, 144 ou 240, o valor do próprio ecrã, ou sem limite. Se a placa gráfica não chegar ao número escolhido, a imagem
@@ -532,7 +526,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp`, `src/today.cpp`, `src/hours.cpp` | Cor do céu, nuvens, posição do sol; o dia e a hora em que o modelo abre; o horário das lojas e os feriados |
 | `src/surround.cpp` | Quanto céu se vê de cada sítio e quanta luz lhe devolve o que está à volta |
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/gl.h`, `src/shaders.h`, `src/shaders_post.h`, `src/shaders_sky.h` | Desenho: sombras, reflexos, neblina, fusão de fotogramas, curva de tons |
-| `src/hidden.cpp` | O que fica escondido atrás das casas e não precisa de ser desenhado |
+| `src/hidden.cpp`, `src/afar.cpp` | O que fica escondido atrás das casas e não precisa de ser desenhado; o que ao longe é estreito de mais para se ver, e formas mais simples para o que é pequeno |
 | `src/textures.cpp`, `data/textures/` | Materiais e folhas |
 | `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/linen/` | Página de entrada, ecrã de carregamento e factos da história da vila, em português e em inglês; os bordados, ponto por ponto; as letras destas páginas |
 | `src/stories.cpp`, `data/stories.json` | Marcas, cartões e textos das histórias dos sítios, em português e em inglês |
@@ -542,7 +536,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/sound.cpp` | O som ambiente: de que é feito, o que se ouve em cada sítio e quem o toca |
 | `src/film.cpp` | Os passeios para filmar |
 | `src/core.h`, `src/mesh.h`, `src/poly.cpp`, `src/world.h` | O que todos usam: contas, cores, malhas, polígonos; a vila inteira, tal como passa de uns para os outros |
-| `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | O limite de imagens por segundo; o que fica guardado de uma vez para a outra; um ensaio do limite com ecrãs de muitos tipos |
+| `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | O limite de imagens por segundo e a nitidez nos telemóveis; o que fica guardado de uma vez para a outra; um ensaio do limite com ecrãs de muitos tipos |
 | `web/` | Página à volta da versão para o navegador, com o seu próprio ecrã de carregamento; `isolate.js`, que lhe dá todos os processadores; `tally.js`, que conta as visitas a vilaverde3d.com sem cookies; `pages/`, a apresentação do modelo em português e em inglês, o que as páginas dos sítios dizem além das histórias, e o `llms.txt` |
 | `tools/uptodate.py`, `tools/pictures.py`, `docs/pictures.txt`, `docs/facts.json` | Põem este README em dia com o modelo e fazem de novo as suas imagens; de onde é vista cada imagem; os números do modelo |
 | `tools/release.sh`, `tools/github_releases.sh`, `tools/standalone.py`, `tools/site.py`, `tools/places.py`, `tools/light_data.py`, `tools/pack_data.py` | Criam e publicam uma versão; juntam a versão para o navegador num só ficheiro; preparam a página da internet; escrevem uma página para cada sítio com história; reduzem os dados à parte que cabe nas edições para telemóveis; comprimem os dados maiores |
@@ -622,13 +616,20 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.9.2**, 31 December 2026
+
+- On phones the drone flies more smoothly, above all on the way up. The shadows of the town were drawn anew several times a second, with every detail: a single picture could take 4 million triangles. Now it is about 1 million, and half as many as before on average in flight.
+- What from above would be narrower than a point of the screen is no longer drawn: railings, sills, kerbs. Cars and vines hundreds of metres away have simpler shapes.
+- When a phone cannot keep up, the picture gets softer at once during the climb. Before, the program concluded by mistake that this did not help, and kept the full sharpness for half a minute.
+- In a few minutes of the day the shadows were drawn anew for every picture, on computers as well. That is corrected.
+
+<details>
+<summary>The versions before</summary>
+
 **3.9.1**, 31 December 2026
 
 - On phones, a finger that comes in from the edge of the screen no longer makes the browser go back a page in the middle of a visit. If somebody goes back all the same, the model stays open and a line says how to leave.
 - The light of the sky, the ways that people take and the details of the houses near by are now worked out bit by bit. Before, one picture now and then took several times as long as the others, above all with the drone.
-
-<details>
-<summary>The versions before</summary>
 
 **3.9.0**, 31 December 2026
 
@@ -642,20 +643,6 @@ library. Beside them you read how much is done and facts from the history of the
 - North of the centre, another 33 buildings have the front that is seen from the street, instead of one that is usual in the region: those of Rua da Misericórdia and Avenida Dr. António Ribeiro Guimarães.
 - Limes, plums, birches and two more kinds of tree used to vanish about 200 metres away. They can now be seen from afar.
 - The credit of the map no longer lies behind the bar in wide windows, and the names of brooks no longer appear on top of houses.
-
-**3.8.4**, 31 December 2026
-
-- "Search" in the bar: type a few letters of the name of a street, a shop, a building or a place with a story, and the model takes you there. The key `P` opens it at once. Everyday words work too: "petrol", "pharmacy" or "supermarket" show what there is, the nearest first.
-- The places of the former list "Go to" appear in the same spot as long as nothing is typed.
-- The screen in the car shows the real streets around it, with the name of the street, and moves with the car. In the view from inside, the other map hides.
-- A button for the full screen in the bar. On phones and tablets it is only the sign. On an iPhone the browser does not allow it.
-- The names of 24 shops that the map lacks came in, and supermarkets and fuel stations have their names as well.
-- On Praça da República, the lawn and the cubes beside the crossing by the pastry shop reach the kerb, and the car park reaches the lawn. That crossing and the one from the library to the car park lie where the aerial photo shows them.
-- Beside the library there is no longer a gap between the slabs and the street.
-- The name at the top says "Praça do Município" when one stands on that square.
-- Cars drive and stop within the carriageway. In some streets a wheel went over the kerb.
-- Solar panels lie on their roofs. On large, nearly flat roofs some of them used to sink in.
-- In the Windows program the key that saves a picture is now `F12`.
 
 </details>
 <!-- end -->
@@ -803,7 +790,8 @@ The quality of the graphics is chosen in "Settings" or with the `J` key: low for
 cards. It changes while you walk, with nothing to load again. It begins on automatic: the program picks the level by the graphics card and changes
 it by itself if the card cannot keep up, or has little to do. At every level it lowers the resolution when it must and raises it again when it can.
 The `F3` key shows how many pictures it makes per second and how long each part of the work takes. The level can also be given when starting the
-program, with `--quality 0`, `1` or `2`. On a phone or a tablet a lighter edition opens, with one level only.
+program, with `--quality 0`, `1` or `2`. On a phone or a tablet a lighter edition opens, with one level only. If the phone cannot keep up, the
+picture gets softer, down to half of the points across and down, and sharper again later.
 
 The program never goes beyond 60 pictures a second (60 FPS), so that movement stays even and the computer does not run hot for
 nothing. The limit is raised in "Settings" or with the `X` key: 90, 120, 144 or 240, the rate of your own screen, or no limit. If the graphics card cannot reach the
@@ -1069,7 +1057,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp`, `src/today.cpp`, `src/hours.cpp` | Colour of the sky, clouds, position of the sun; the day and hour at which the model opens; the hours of the shops and the public holidays |
 | `src/surround.cpp` | How much sky each place sees and how much light its surroundings throw back |
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/gl.h`, `src/shaders.h`, `src/shaders_post.h`, `src/shaders_sky.h` | Drawing: shadows, mirror images, haze, frame blending, tone curve |
-| `src/hidden.cpp` | What is hidden behind houses and need not be drawn |
+| `src/hidden.cpp`, `src/afar.cpp` | What is hidden behind houses and need not be drawn; what is too narrow to be seen from afar, and simpler shapes for what is small |
 | `src/textures.cpp`, `data/textures/` | Materials and leaves |
 | `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/linen/` | Start page, loading screen and facts from the history of the town, in English and Portuguese; the embroidery, stitch by stitch; the letters of these pages |
 | `src/stories.cpp`, `data/stories.json` | Markers, cards and texts of the stories of the places, in English and in Portuguese |
@@ -1079,7 +1067,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/sound.cpp` | The sound of the town: what it is made of, what is heard at each place and who plays it |
 | `src/film.cpp` | The walks to be filmed |
 | `src/core.h`, `src/mesh.h`, `src/poly.cpp`, `src/world.h` | What all of them use: sums, colours, meshes, polygons; the whole town, as it is handed from one to the next |
-| `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | The limit of pictures a second; what is remembered from one time to the next; a trial of the limit with screens of many kinds |
+| `src/pace.cpp`, `src/settings.cpp`, `tests/pace.cpp` | The limit of pictures a second and the sharpness on phones; what is remembered from one time to the next; a trial of the limit with screens of many kinds |
 | `web/` | The page around the browser version, with a loading screen of its own; `isolate.js`, which gives it all processors; `tally.js`, which counts the visits to vilaverde3d.com without cookies; `pages/`, the text about the model in Portuguese and English, what the pages of the places say besides their stories, and `llms.txt` |
 | `tools/uptodate.py`, `tools/pictures.py`, `docs/pictures.txt`, `docs/facts.json` | Bring this README in step with the model and make its pictures again; where each picture is seen from; the numbers of the model |
 | `tools/release.sh`, `tools/github_releases.sh`, `tools/standalone.py`, `tools/site.py`, `tools/places.py`, `tools/light_data.py`, `tools/pack_data.py` | Make and publish a version; pack the browser version into one file; put the web page together; write a page for each place with a story; cut the data down to the part that the editions for phones hold; squeeze the larger data |

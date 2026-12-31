@@ -37,6 +37,7 @@ struct Quality {
     float detail = 230;                                  // metres within which buildings are drawn with real windows
     float treeClose = 20, treeNear = 62, treeMid = 200;  // where simpler models of a tree take over
     float carClose = 18, carNear = 62, carMid = 130;     // and of a car
+    float afar = 280;                                    // where cars and all other things are a few points wide
     float folkClose = 10, folkNear = 38, crowd = 1;      // and of a person; how many people there are
     int cube = 192;                                      // edge of the picture that paint and glass mirror
     bool grass = true, soft = true, relief = true, probe = true;
@@ -58,6 +59,7 @@ struct Quality {
         q.carClose = 32;
         q.carNear = 120;
         q.carMid = 220;
+        q.afar = 460;
         q.cube = 384;
         q.folk = 1024;
         q.folkClose = 18;
@@ -92,6 +94,7 @@ struct Quality {
             q.folk = SMALLEST ? 256 : 384;
             q.detail = std::min(q.detail, SMALLEST ? 60.f : 75.f);
             q.carClose = 0;
+            q.afar = 110;
             q.seen = 256;
             q.shadow = std::min(q.shadow, SMALLEST ? 768 : 1024);
             q.skyW = std::min(q.skyW, SMALLEST ? 1024 : 1280);
@@ -111,6 +114,7 @@ struct Quality {
         q.carClose = 7;
         q.carNear = 34;
         q.carMid = 75;
+        q.afar = 150;
         q.folkClose = 5;
         q.folkNear = 18;
         q.crowd = .6f;
@@ -272,8 +276,9 @@ private:
     mutable uint8_t fedEmpty = 0;  // see GpuMesh::fed; of vEmpty
     std::vector<std::vector<uint8_t>>
         turf[SHEET_COUNT];  // where grass grows on each sheet, in squares of 1, 2, 4 and 8 cells
+    static constexpr int MODELS = 6;  // of a thing: 0 close by, 4 a few points wide, 5 only two or three
     struct Prop {
-        GpuMesh lod[4], glass;  // glass: windows of the closest model of a car
+        GpuMesh lod[MODELS], glass;  // glass: windows of the closest model of a car
         vec2 box;
         float tall = 0, wide = 0;
     };
@@ -293,10 +298,13 @@ private:
     std::vector<Range> farTrees;
     Traffic traffic;
     GLuint bMove = 0;
-    Range moved[CAR_TYPES][4],
+    Range moved[CAR_TYPES][MODELS],
         shade[CAR_TYPES];  // of bMove: cars in the picture at each level, and those that throw shadows
     Walkers walkers;
-    GLuint bFolk = 0, tMoves = 0;
+    // How everybody stands, sent anew with every picture. The graphics may still be at work on the last two, and phones
+    // would wait for them before anything is written over: so there are three, one after the other.
+    GLuint bFolk = 0, tMoves[3] = {};
+    size_t movesAt = 0;
     GpuMesh folk[FIGURES][3];
     GLuint tFolk = 0, tFolkN = 0;  // their pictures, a layer each
     // Whoever drives the visitor's car: which figure it is, without its arms, and these. See hands.h.
@@ -363,12 +371,13 @@ private:
     // The standing things that a picture needs, sorted one by one by how closely they are looked at. What is out of
     // sight is left out, so that the graphics card does not work through leaves that nobody sees.
     struct Picked {
-        Range lod[I_COUNT][4];   // the last one: the simplest cars
+        Range lod[I_COUNT][MODELS];
         Range near;              // pictures of trees, one by one
         std::vector<Range> far;  // and of all trees of a place, in bFar
     } picked;
     enum class For { Picture, Shadow, Mirror };
     void pick(const World& w, const std::vector<int>& vis, const Planes& pl, vec3 eye, For use, float far);
+    float asFrom = 0;  // the least distance from which things are looked at there, metres
     void instances(const Program& p, bool shadow, int kinds = I_COUNT);
     void impostors(const Program& p);
     void lawn(const World& w, const Camera& c, const Planes& pl, const View& v, float height);

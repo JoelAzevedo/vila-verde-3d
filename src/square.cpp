@@ -425,11 +425,11 @@ void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count,
                                    {120, 130, 72}, {90, 110, 66},  {74, 96, 60},   {90, 110, 66},
                                    {110, 52, 48},  {90, 110, 66},  {90, 110, 66},  {90, 110, 66},
                                    {90, 110, 66},  {90, 110, 66},  {90, 110, 66},  {84, 108, 66}};
-    const int K = 7;  // solid heart, so that no light shines through
+    constexpr int K = LIGHT ? 4 : 7, S = LIGHT ? 8 : 14;  // solid heart, so that no light shines through
     for (int k = 0; k < K; k++) {
         const float a = PI * float(k) / float(K), b = PI * float(k + 1) / float(K);
         m.tube(foot + vec3(0, h * (.5f - .43f * std::cos(a)), 0), foot + vec3(0, h * (.5f - .43f * std::cos(b)), 0),
-               r * HEART * std::sin(a) + .003f, r * HEART * std::sin(b) + .003f, 14, M_HEDGE, CORE[clampv(tint, 0, 15)]);
+               r * HEART * std::sin(a) + .003f, r * HEART * std::sin(b) + .003f, S, M_HEDGE, CORE[clampv(tint, 0, 15)]);
     }
     for (int k = 0; k < count; k++) {
         const float y = 1 - (float(k) + .5f) / float(count) * 1.8f, a = float(k) * 2.39996f,

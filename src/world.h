@@ -297,9 +297,9 @@ struct Chunk {
     float zlo = 1e9f, zhi = -1e9f;
     std::vector<int> buildings, lots, fences;              // the last are numbers of drawn features
     Range terrain, surf, over, always, far, water, glass;  // the last: balustrades one can see through
-    // The squares of these, see sliced() in mesh.h, and what those of the first look like from afar, for phones.
+    // The squares of these, see sliced() in mesh.h, and for phones their thicker triangles in one piece.
     std::vector<Slice> alwaysIn, farIn, surfIn, overIn, landIn;
-    std::vector<Range> alwaysAfar;
+    Whole alwaysAll, farAll, surfAll;
     std::array<Range, I_COUNT> inst{};
 };
 struct TerrainVertex {
@@ -419,7 +419,7 @@ struct Stats {
     int seen = 0, aerial = 0, trees = 0;  // buildings whose front is known, and those only seen from the air
     double roadKm = 0, pathKm = 0;
     int crossings = 0, chunks = 0;
-    size_t tris = 0;
+    size_t tris = 0, bytes = 0;  // of all that stays on the graphics card
 };
 
 class World {

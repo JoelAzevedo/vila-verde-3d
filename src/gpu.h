@@ -84,6 +84,9 @@ struct GpuMesh {
 GpuMesh makeMesh(const Mesh& m);
 GpuMesh makeMesh(MeshList& m);  // empties the list on the way
 void freeMesh(GpuMesh& g);
+struct Range;
+void drawRanges(const Range* r,
+                size_t n);  // of the numbers of corners in the present mesh, with one call where that is possible
 // For what is sent anew with every picture. A buffer gets one of a few sizes, a little more than it needs: the graphics
 // of iPhones keep the old ones to use them again, but only for the very same size. When it was another one with every
 // picture, they ended the picture halfway every now and then to clear them away.

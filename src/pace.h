@@ -40,4 +40,25 @@ private:
     size_t calls = 0;
 };
 
+// On phones: what share of the dots across is drawn, down to half of them when the graphics cannot keep up. Phones do
+// not tell how long their graphics work on a picture, so all this has to go by is how many of them there are in a
+// second.
+class Dots {
+public:
+    static constexpr float LEAST = .5f;
+    static constexpr int CALM = 6;
+    float share = 1;
+    // Asked every second or two. `v`: pictures a second since the last time. `same`: the view has hardly changed since
+    // then. Whoever climbs has more to draw with every second, and two such numbers would tell nothing about the dots.
+    float next(double v, double goal, bool same);
+
+private:
+    float most = 1, settled = 1;  // the share that worked, and the last one that it kept up with
+    double had = 0;               // seconds for a picture with `hadShare` of the dots, in this same view; 0: not known
+    float hadShare = 1;
+    bool matter = true;  // fewer dots make it faster, as far as anybody could see
+    int patience = 0, pause = 20, quick = 0;
+    int calm = CALM;  // so many times it has to keep up before it dares to be sharper; more after each failure
+};
+
 }  // namespace vv

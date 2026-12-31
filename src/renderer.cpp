@@ -278,6 +278,10 @@ static const std::vector<IT>& things() {
 }
 static constexpr int LEAVES = TEX_LAYERS + LEAF_LAYERS, DRIVER = LEAVES + FIGURES, PICTURES = DRIVER + 1;
 int Renderer::mixes() const { return PICTURES + int(things().size()) + CAR_TYPES + 2; }
+static void thin(const Mesh& m, float cell, Mesh& to) {
+    to.clear();
+    Afar(m, cell).add(0, m.i.size(), to);
+}
 Renderer::Mix Renderer::make(int k) const {
     Mix o;
     if (k < TEX_LAYERS) {
@@ -310,8 +314,15 @@ Renderer::Mix Renderer::make(int k) const {
     }
     if ((k -= PICTURES) < int(things().size())) {
         const IT t = things()[size_t(k)];
-        for (int l = 0; l < (t < I_TREES ? 3 : 1); l++)
-            o.meshes.push_back(l == 0 && t < I_TREES && q.treeClose <= 0 ? Mesh() : propMesh(t, l));
+        if (t < I_TREES) {
+            for (int l = 0; l < 3; l++) o.meshes.push_back(l == 0 && q.treeClose <= 0 ? Mesh() : propMesh(t, l));
+            return o;
+        }
+        o.meshes = {propMesh(t, 0), propMesh(t, 1)};
+        // masts and pylons stand out against the sky however far away they are
+        const bool own =
+            t == I_VINE || t == I_HEDGE || t == I_TOWER || t == I_MAST || t == I_POLE || t == I_POST || t == I_POSTLAMP;
+        if (!own) thin(o.meshes[0], .25f, o.meshes[1]);
         return o;
     }
     if ((k -= int(things().size())) < CAR_TYPES)
@@ -319,6 +330,12 @@ Renderer::Mix Renderer::make(int k) const {
             CarMesh m = carMesh(CarType(k), l);
             o.meshes.push_back(std::move(m.body));
             if (l == 0) o.meshes.push_back(std::move(m.glass));
+            if (l < 3) continue;
+            for (float cell : {.45f, .95f}) {
+                Mesh far;
+                thin(o.meshes.back(), cell, far);
+                o.meshes.push_back(std::move(far));
+            }
         }
     return o;
 }
@@ -395,14 +412,14 @@ bool Renderer::textureStep() {
                 props[t].tall = h;
                 props[t].wide = r;
             }
-            props[t].lod[l] = makeMesh(m);
+            props[t].lod[t >= I_TREES && l ? 4 : l] = makeMesh(m);
         }
         return true;
     }
     k -= int(things().size());
     Prop& c = props[I_CARS + k];
     size_t at = 0;
-    for (int l = q.carFrom(k); l < 4; l++) {
+    for (int l = q.carFrom(k); l < MODELS; l++) {
         c.lod[l] = makeMesh(o.meshes[at++]);
         if (l == 0) c.glass = makeMesh(o.meshes[at++]);
     }
@@ -469,7 +486,7 @@ void Renderer::bindTextures() const {
     holdTex(T_CLOUD, GL_TEXTURE_2D, sky.shadow ? sky.shadow : tNoise);
     holdTex(T_GNDH, GL_TEXTURE_2D_ARRAY, surround.ground ? surround.ground : tLeaf);
     holdTex(T_TOWN, GL_TEXTURE_2D, surround.town ? surround.town : tNoise);
-    holdTex(T_MOVES, GL_TEXTURE_2D, tMoves ? tMoves : tNoise);
+    holdTex(T_MOVES, GL_TEXTURE_2D, tMoves[movesAt] ? tMoves[movesAt] : tNoise);
     holdTex(T_FOLK, GL_TEXTURE_2D_ARRAY, tFolk);
     holdTex(T_FOLKN, GL_TEXTURE_2D_ARRAY, tFolkN ? tFolkN : tLeafN);
     holdTex(T_PANE, GL_TEXTURE_2D, pane.tex[0] ? pane.tex[0] : tNoise);
@@ -696,8 +713,9 @@ void Renderer::placeThings(const World& w) {
 }
 void Renderer::placePeople() {
     glActiveTexture(GL_TEXTURE0);
-    tMoves = tex2D({GLenum(LIGHT ? GL_RGBA16F : GL_RGBA32F), GL_RGBA, GL_FLOAT, false}, BONES * 3,
-                   post.plain ? CROWD : 2 * CROWD);
+    for (GLuint& t : tMoves)
+        t = tex2D({GLenum(LIGHT ? GL_RGBA16F : GL_RGBA32F), GL_RGBA, GL_FLOAT, false}, BONES * 3,
+                  post.plain ? CROWD : 2 * CROWD);
     auto send = [](GpuMesh& g, const std::vector<SkinVertex>& v, const std::vector<uint16_t>& i, size_t solid) {
         glGenVertexArrays(1, &g.vao);
         glBindVertexArray(g.vao);
@@ -937,7 +955,8 @@ static float farBox(vec3 e, const Chunk& c) {
     return length(d);
 }
 
-constexpr float AFAR = 100;  // metres from where on phones draw the coarse version of the landmarks
+// Phones leave out what is thinner than this share of a point of the picture.
+constexpr float THIN = .4f;
 struct Runs {
     std::vector<Range> r;
     void add(Range x) {
@@ -947,10 +966,8 @@ struct Runs {
     }
     size_t draw() const {
         size_t n = 0;
-        for (auto& x : r) {
-            glDrawElements(GL_TRIANGLES, GLsizei(x.count), GL_UNSIGNED_INT, (void*)(size_t(x.first) * 4));
-            n += x.count / 3;
-        }
+        for (auto& x : r) n += x.count / 3;
+        drawRanges(r.data(), r.size());
         return n;
     }
 };
@@ -1029,7 +1046,7 @@ static void turn(const Program& p, CarType t, const Traffic::Guest* g = nullptr)
     if (g) exact(p, *g);
 }
 void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& pl, vec3 eye, For use, float far) {
-    static std::vector<Inst> by[I_COUNT][4], pictures;
+    static std::vector<Inst> by[I_COUNT][MODELS], pictures;
     for (auto& t : by)
         for (auto& l : t) l.clear();
     pictures.clear();
@@ -1037,7 +1054,7 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
     far_.r.clear();
     const bool dark = use == For::Shadow, mirror = use == For::Mirror;
     struct Kind {
-        float reach, up, wide, cut[4];  // size, height of the middle, half the width, where each level ends
+        float reach, up, wide, cut[MODELS];  // size, height of the middle, half the width, where each level ends
         bool tree, car;
     };
     Kind kind[I_COUNT];
@@ -1049,12 +1066,15 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
         k.up = props[t].tall / 2;
         k.wide = props[t].wide;
         const float end = std::min(propRange(IT(t)), dark ? 420.f : 1e9f);
-        k.cut[3] = 0;
+        std::fill(k.cut, k.cut + MODELS, 0.f);
+        k.cut[4] = k.cut[5] = end;
         if (t == I_SHRUB) k.cut[0] = q.treeClose, k.cut[1] = q.treeNear, k.cut[2] = end;
         else if (k.tree) k.cut[0] = std::min(far, q.treeClose), k.cut[1] = std::min(far, q.treeNear), k.cut[2] = far;
-        else if (k.car) k.cut[0] = dark ? 0 : q.carClose, k.cut[1] = q.carNear, k.cut[2] = q.carMid, k.cut[3] = end;
-        else k.cut[0] = k.cut[1] = k.cut[2] = end;
-        if ((mirror || (dark && (t == I_BENCH || t == I_TOMB || far <= 0))) && t >= I_SHRUB) k.cut[2] = k.cut[3] = 0;
+        else if (k.car)
+            k.cut[0] = dark ? 0 : q.carClose, k.cut[1] = q.carNear, k.cut[2] = q.carMid, k.cut[3] = q.afar,
+            k.cut[4] = q.afar * 2.4f;
+        else k.cut[0] = std::min(end, q.afar);
+        if ((mirror || (dark && (t == I_BENCH || t == I_TOMB || far <= 0))) && t >= I_SHRUB) k.cut[2] = k.cut[5] = 0;
     }
     for (int c : vis) {
         const Chunk& ch = w.chunks[size_t(c)];
@@ -1064,15 +1084,16 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
         for (int t = away ? I_SHRUB : 0; t < I_COUNT; t++) {
             const Range& r = ch.inst[size_t(t)];
             const Kind& k = kind[t];
-            if (!r.count || (t >= I_SHRUB && nearest * .92f > std::max(k.cut[2], k.cut[3]))) continue;
+            if (!r.count || (t >= I_SHRUB && nearest * .92f > k.cut[5])) continue;
             for (uint32_t i = r.first; i < r.first + r.count; i++) {
                 const Inst& o = w.inst[i];
                 const float s = k.car ? 1.f : o.s, h = o.p.x * .37f + o.p.z * .71f;
                 // neighbours do not change their level at the same step
-                const float d = length(o.p - eye) * (.92f + .16f * (h - std::floor(h)));
-                int l = d < k.cut[0] ? 0 : d < k.cut[1] ? 1 : d < k.cut[2] ? 2 : 3;
-                if (l == 3 && t >= I_SHRUB && d > k.cut[3]) continue;
-                if (!k.tree && !k.car) l = 0;
+                const float d =
+                    std::max(length(o.p - eye) * (.92f + .16f * (h - std::floor(h))), k.tree ? 0.f : asFrom);
+                int l = 0;
+                while (l < (k.tree ? 3 : MODELS - 1) && d >= k.cut[l]) l++;
+                if (l > 2 && t >= I_SHRUB && d > k.cut[5]) continue;
                 if (!pl.holds(o.p + vec3(0, k.up * s, 0), k.reach * s, dark)) continue;
                 if (use == For::Picture &&
                     hidden.post(toMap(o.p), k.wide * s * 1.05f + .15f, o.p.y + k.up * 2.1f * s + .2f))
@@ -1110,7 +1131,7 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
         return r;
     };
     for (int t = 0; t < I_COUNT; t++) {
-        for (int l = 0; l < 4; l++) picked.lod[t][l] = put(by[t][l]);
+        for (int l = 0; l < MODELS; l++) picked.lod[t][l] = put(by[t][l]);
     }
     picked.near = put(pictures);
     picked.far = far_.r;
@@ -1120,7 +1141,7 @@ void Renderer::pick(const World& w, const std::vector<int>& vis, const Planes& p
 void Renderer::instances(const Program& p, bool shadow, int kinds) {
     p.set("uLod", vec2(0, 1e9f));
     for (int t = 0; t < kinds; t++)
-        for (int l = 0; l < 4; l++) {
+        for (int l = 0; l < MODELS; l++) {
             const GpuMesh& g = props[t].lod[l];
             const Range& x = picked.lod[t][l];
             if (!g.vao || !x.count) continue;
@@ -1253,6 +1274,7 @@ size_t Renderer::prepare(const World& w, vec3 eye) {
         for (size_t part = 0; w.detailPart(want[size_t(k)].second, part, c.m); part++) {}
         c.clear = c.m.glassLast();
         c.in = c.m.squares(c.m.i.size() - c.clear, 16);
+        if (LIGHT) thickFirst(c.m, c.in);
     });
     for (size_t k = 0; k < want.size(); k++) {
         ordered[size_t(want[k].second)] = 1;
@@ -1269,10 +1291,11 @@ Chore Renderer::next(const World& w, vec3 eye) {
         if (!fits(c, sum)) return nullptr;
         if (std::exchange(ordered[size_t(c)], 1)) continue;
         return [this, &w, c = c, part = size_t(0), last = 0, m = std::make_shared<Cut>()]() mutable {
-            if (!last) last = !w.detailPart(c, part++, m->m);  // and then two steps to sort what has been made
+            if (!last) last = !w.detailPart(c, part++, m->m);  // and then some steps to sort what has been made
             else if (last++ == 1) m->clear = m->m.glassLast();
+            else if (last == 3) m->in = m->m.squares(m->m.i.size() - m->clear, 16);
             else {
-                m->in = m->m.squares(m->m.i.size() - m->clear, 16);
+                if (LIGHT) thickFirst(m->m, m->in);
                 tray.put({c, std::move(*m)});
                 return false;
             }
@@ -1327,7 +1350,7 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
     while (r < h * 1.5f) r *= 1.6f;
     const mat4 V = lookDir({0, 0, 0}, -L, up);
     const Easel old = drawnInto();
-    int budget = all ? 4 : 2;
+    int budget = all ? 4 : LIGHT ? 1 : 2;  // so many squares are drawn for one picture
     bool begun = false;
     // A phone has only one square less: drawing the third again and again while somebody walks took it too long.
     constexpr int LAST = LIGHT ? 2 : 3;
@@ -1339,7 +1362,7 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
         const bool whole = r > 1100 || k == LAST;
         const float rad = whole ? MODEL_RADIUS + 40 : r;
         vec3 mid = whole ? vec3(0, w.ter.lo + 60, 0) : vec3(c.eye.x, ground + std::min(h, 12.f) * .5f, c.eye.z);
-        const float step = rad * .12f;
+        const float step = rad * (LIGHT ? .18f : .12f);
         vec4 m = V.mul(mid);
         if (!whole) {
             m.x = std::round(m.x / step) * step;
@@ -1350,7 +1373,7 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
         Square& s = squares[k];
         // the widest one shows everything that throws a shadow, so it takes its time while the clock runs
         const bool fresh = s.radius == rad && length(s.centre - at) < .01f && s.stamp &&
-                           dot(s.sun, L) > (k == LAST ? .999998f : .9999999f);
+                           length(s.sun - L) < (k == LAST ? .002f : .00045f);
         if (fresh || (budget <= 0 && s.radius > 0)) continue;
         budget--;
         s.radius = rad;
@@ -1382,26 +1405,30 @@ void Renderer::shadows(const World& w, const Camera& c, float ground, bool all) 
         std::vector<int> vis;
         for (size_t i = 0; i < w.chunks.size(); i++)
             if (w.chunks[i].used && pl.sees(cLo(w.chunks[i]), cHi(w.chunks[i]), true)) vis.push_back(int(i));
+        const float dot_ = 2 * rad / float(q.shadow);  // of the picture of shadows, metres
         const bool close = !whole && rad < 160;
-        pick(w, vis, pl, c.eye, For::Shadow, close ? q.treeMid : 0);
+        // Things need not be finer than they would be for an eye that sees dots as large as these.
+        asFrom = LIGHT ? dot_ / .0013f : 0;
+        pick(w, vis, pl, c.eye, For::Shadow, !close ? 0 : LIGHT && rad > 100 ? .01f : q.treeMid);
+        asFrom = 0;
         pSha.use();
         samplers(pSha);
         pSha.set("uVP", shM[k]);
         // close by with every window sill, as it stands in the picture, further out the simple houses
         const bool fine = k < CLOSE && !whole;
+        const float least = (dot_ > .1f ? 1 : THIN) * dot_;  // narrower things show there only close by
+        Runs st;
         auto reach = [&](Runs& to, const std::vector<Slice>& in) {
             for (const Slice& p : in)
-                if (pl.sees(p.lo, p.hi, true)) to.add({p.first, p.count});
+                if (pl.sees(p.lo, p.hi, true)) to.add({p.first, LIGHT ? enough(p.upTo, least) : p.count});
         };
-        Runs st;
+        auto all_ = [&](const Range& r, const Whole& o) { st.add(LIGHT ? Range{o.first, enough(o.upTo, least)} : r); };
         for (int i : vis) {
             const Chunk& b = w.chunks[size_t(i)];
-            if (whole && b.alwaysAfar.empty()) st.add(b.always);
-            else if (whole)
-                for (const Range& p : b.alwaysAfar) st.add(p);
+            if (whole) all_(b.always, b.alwaysAll);
             else reach(st, b.alwaysIn);
             if (fine && detail.count(i)) continue;
-            if (whole) st.add(b.far);
+            if (whole) all_(b.far, b.farAll);
             else reach(st, b.farIn);
         }
         glBindVertexArray(gStat.vao);
@@ -1486,23 +1513,28 @@ void Renderer::drivers(const World& w, const Camera& c, const Env& e, float grou
     bool near = false;
     for (int t = 0; t < CAR_TYPES; t++) {
         const float reach = std::hypot(props[I_CARS + t].wide, 1.8f) + .4f;
-        for (int l = 0; l < 5; l++) {  // each level of the picture, then whatever throws a shadow there
-            Range& r = l < 4 ? moved[t][l] : shade[t];
+        for (int l = 0; l <= MODELS; l++) {  // each level of the picture, then whatever throws a shadow there
+            Range& r = l < MODELS ? moved[t][l] : shade[t];
             r.first = uint32_t(v.size());
             for (auto& i : traffic.cars[t]) {
                 const float away = length(i.p - c.eye),
                             close = traffic.guest.on && t == Traffic::OWN && &i == &traffic.cars[t][0] && !q.carFrom(t)
                                         ? std::max(q.carClose, 16.f)
                                         : q.carClose;
-                const int level = away < close ? 0 : away < q.carNear ? 1 : away < q.carMid ? 2 : 3;
-                if (l < 4 ? level != l || !pl.holds(i.p + vec3(0, .8f, 0), reach + 1) ||
-                                hidden.post(toMap(i.p), reach, i.p.y + 4)
-                          : std::fabs(i.p.x - at.x) > rad * 1.6f || std::fabs(i.p.z - at.z) > rad * 1.6f)
+                const int level = away < close           ? 0
+                                  : away < q.carNear     ? 1
+                                  : away < q.carMid      ? 2
+                                  : away < q.afar        ? 3
+                                  : away < q.afar * 2.4f ? 4
+                                                         : 5;
+                if (l < MODELS ? level != l || !pl.holds(i.p + vec3(0, .8f, 0), reach + 1) ||
+                                     hidden.post(toMap(i.p), reach, i.p.y + 4)
+                               : std::fabs(i.p.x - at.x) > rad * 1.6f || std::fabs(i.p.z - at.z) > rad * 1.6f)
                     continue;
                 v.push_back(i);
             }
             r.count = uint32_t(v.size()) - r.first;
-            near |= l == 4 && r.count > 0;
+            near |= l == MODELS && r.count > 0;
         }
     }
     if (!v.empty()) stream(bMove, v);
@@ -1663,8 +1695,10 @@ void Renderer::crowd(const Camera& c, vec3 shadowAt, float shadowReach) {
     all.insert(all.end(), self.begin(), self.end());
     if (all.empty()) return;
     stream(bFolk, all);
+    movesAt = (movesAt + 1) % 3;
+    holdTex(T_MOVES, GL_TEXTURE_2D, tMoves[movesAt]);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, tMoves);
+    glBindTexture(GL_TEXTURE_2D, tMoves[movesAt]);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, BONES * 3, row, GL_RGBA, GL_FLOAT, bones.data());
     if (post.plain) return;
     std::vector<float>& old =
@@ -1802,7 +1836,7 @@ void Renderer::movers(const Program& p, bool shadow) {
     p.set("uLod", vec2(0, 1e9f));
     for (int t = 0; t < CAR_TYPES; t++) {
         turn(p, CarType(t), t == Traffic::OWN && traffic.guest.on ? &traffic.guest : nullptr);
-        for (int l = shadow ? 1 : 0; l < (shadow ? 2 : 4); l++) {
+        for (int l = shadow ? 1 : 0; l < (shadow ? 2 : MODELS); l++) {
             const GpuMesh& g = props[I_CARS + t].lod[l];
             const Range& r = shadow ? shade[t] : moved[t][l];
             if (!g.vao || !r.count) continue;
@@ -1941,6 +1975,8 @@ void Renderer::solid(const World& w, const Camera& c, const Env& e, const View& 
     auto shows = [&](const Slice& p) {
         return pl.sees(p.lo, p.hi) && !hidden.box({p.lo.x, -p.hi.z}, {p.hi.x, -p.lo.z}, p.hi.y);
     };
+    auto least = [&](float away) { return THIN * v.pixel * away; };  // of the thickness that can be seen from there
+    auto afar = [&](const Whole& o, float away) { return Range{o.first, enough(o.upTo, least(away))}; };
     // What is close goes first, for it hides most of the rest, and the card is spared the work on that.
     constexpr float RINGS[] = {8, 20, 40, 80};
     constexpr size_t LAST = sizeof RINGS / sizeof *RINGS;
@@ -1955,13 +1991,14 @@ void Renderer::solid(const World& w, const Camera& c, const Env& e, const View& 
         const Chunk& k = w.chunks[size_t(i)];
         const bool close = distBox(c.eye, k) < 600;  // far away it is not worth the trouble
         auto add = [&](Runs* to, size_t step, const Range& all, const std::vector<Slice>& in) {
+            const bool always = &in == &k.alwaysIn;
+            if (LIGHT && (always || &in == &k.farIn) && least(distBox(c.eye, k)) >= THICKS[Whole::LAST])
+                return to[LAST * step].add(afar(always ? k.alwaysAll : k.farAll, distBox(c.eye, k)));
             if (!close) return to[LAST * step].add(all);
-            for (size_t j = 0; j < in.size(); j++) {
-                const Slice& p = in[j];
+            for (const Slice& p : in) {
                 if (hidden.on && !shows(p)) continue;
                 const float away = distBox(c.eye, p.lo, p.hi);
-                const bool coarse = away > AFAR && &in == &k.alwaysIn && !k.alwaysAfar.empty();
-                to[ring(away) * step].add(coarse ? k.alwaysAfar[j] : Range{p.first, p.count});
+                to[ring(away) * step].add({p.first, LIGHT ? enough(p.upTo, least(away)) : p.count});
             }
         };
         add(plain.data(), 1, k.always, k.alwaysIn);
@@ -1986,7 +2023,7 @@ void Renderer::solid(const World& w, const Camera& c, const Env& e, const View& 
     part(P_THINGS);
     pick(w, vis, pl, c.eye, For::Picture, q.treeMid);
     if (std::any_of(picked.lod, picked.lod + I_TREES,
-                    [](const Range(&t)[4]) { return t[0].count + t[1].count + t[2].count + t[3].count > 0; })) {
+                    [](const Range(&t)[MODELS]) { return t[0].count + t[1].count + t[2].count > 0; })) {
         common(pTrees, v.moved, c.eye, e, time, number);
         glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
         glEnable(GL_POLYGON_OFFSET_FILL);
@@ -2017,9 +2054,12 @@ void Renderer::solid(const World& w, const Camera& c, const Env& e, const View& 
     glPolygonOffset(2, 4);
     common(pTer, v.moved, c.eye, e, time, number);
     auto some = [&](Runs& to, const Chunk& k, const Range& all, const std::vector<Slice>& in) {
-        if (distBox(c.eye, k) > 600) return to.add(all);
+        const float far = distBox(c.eye, k);
+        const bool streets = LIGHT && &in == &k.surfIn;
+        if (streets && least(far) >= THICKS[Whole::LAST]) return to.add(afar(k.surfAll, far));
+        if (far > 600) return to.add(all);
         for (const Slice& p : in)
-            if (shows(p)) to.add({p.first, p.count});
+            if (shows(p)) to.add({p.first, streets ? enough(p.upTo, least(distBox(c.eye, p.lo, p.hi))) : p.count});
     };
     Runs te;
     for (int i : vis) some(te, w.chunks[size_t(i)], w.chunks[size_t(i)].terrain, w.chunks[size_t(i)].landIn);
@@ -2101,8 +2141,8 @@ void Renderer::veils(const World& w, const Camera& c, const Env& e, const View& 
         }
         for (int t = 0; t < CAR_TYPES; t++)  // head and tail lamps of the cars on the road
             for (int k = 0; k < 4; k++) {
-                const Range all{moved[t][0].first,
-                                moved[t][0].count + moved[t][1].count + moved[t][2].count + moved[t][3].count};
+                Range all{moved[t][0].first, 0};
+                for (const Range& r : moved[t]) all.count += r.count;
                 if (!all.count) break;
                 const CarFacts& f = carFacts(CarType(t));
                 const float side = k & 1 ? 1.f : -1.f;

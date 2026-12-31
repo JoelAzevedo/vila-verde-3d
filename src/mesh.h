@@ -92,9 +92,21 @@ struct Vertex {  // 28 bytes
 };
 inline int8_t snorm(float f) { return int8_t(std::lround(clampv(f, -1.f, 1.f) * 127)); }
 
+// On phones the triangles of a square are sorted by how wide the surface is that they are a part of, in classes: from
+// afar the first of them do, and what is much narrower than a point of the picture is left out: bars, sills, kerbs. In
+// metres; the last class has all the rest.
+constexpr int THICK = 11;
+constexpr float THICKS[THICK] = {.9f, .6f, .42f, .3f, .2f, .14f, .1f, .065f, .04f, .025f, 0};
+using UpTo = std::array<uint32_t, THICK>;              // how many corners there are up to each class
+inline uint32_t enough(const UpTo& to, float least) {  // the corners of all triangles that are at least so thick
+    int k = 0;
+    while (k < THICK - 1 && THICKS[k] > least) k++;
+    return to[size_t(k)];
+}
 struct Slice {  // of a mesh, drawn on its own: its corners and the box round them
     uint32_t first, count;
     vec3 lo, hi;
+    UpTo upTo{};
 };
 // Sorts the first `n` corners of a list of triangles by squares of `side` metres on the ground, so that each square can
 // be left out of a picture on its own. `at` tells where a corner lies.
@@ -136,6 +148,7 @@ std::vector<Slice> sliced(std::vector<uint32_t>& i, size_t n, float side, At at)
             q.lo = {std::min(q.lo.x, p.x), std::min(q.lo.y, p.y), std::min(q.lo.z, p.z)};
             q.hi = {std::max(q.hi.x, p.x), std::max(q.hi.y, p.y), std::max(q.hi.z, p.z)};
         }
+        q.upTo.fill(q.count);
         out.push_back(q);
     }
     return out;
@@ -245,6 +258,29 @@ struct Mesh {
     }
 };
 
+// What a mesh looks like from afar: corners that lie closer together than `cell` metres become one, and what has no
+// area left goes. The mesh has to stay as it is meanwhile.
+class Afar {
+public:
+    Afar(const Mesh& m, float cell);
+    uint32_t add(size_t first, size_t count,
+                 Mesh& out);  // a part of its list of corners; tells how many are left of it
+
+private:
+    const Mesh& m;
+    std::vector<uint32_t> spot;  // where each corner has gone, one of these
+    std::vector<vec3> middle;
+    std::vector<std::pair<uint32_t, uint32_t>> corner;  // when each was added last, and as which one
+    uint32_t round = 0;
+};
+
+void thickFirst(Mesh& m, std::vector<Slice>& in);  // sorts each square like that
+// All squares of a mesh in one, without what is thinner than the last of these classes.
+struct Whole {
+    static constexpr int LAST = 5;
+    uint32_t first = 0;
+    UpTo upTo{};
+};
 // Many meshes that the graphics card gets as one. They are never joined in memory, which would take up twice as much.
 struct MeshList {
     std::vector<Mesh> parts;
@@ -259,6 +295,25 @@ struct MeshList {
         }
         m = Mesh();
         return first;
+    }
+    // The thick triangles of the mesh that was added last once more, those of all squares together: one piece for the
+    // look from afar.
+    Whole whole(const std::vector<Slice>& in) {
+        Whole o;
+        o.first = indices;
+        if (in.empty()) return o;
+        Mesh again;
+        for (int k = 0; k <= Whole::LAST; k++) {
+            for (const Slice& p : in) {
+                const auto from = parts.back().i.begin() + p.first;
+                again.i.insert(again.i.end(), from + (k ? p.upTo[size_t(k) - 1] : 0), from + p.upTo[size_t(k)]);
+            }
+            o.upTo[size_t(k)] = uint32_t(again.i.size());
+        }
+        for (size_t k = Whole::LAST + 1; k < THICK; k++) o.upTo[k] = o.upTo[Whole::LAST];
+        indices += uint32_t(again.i.size());
+        parts.push_back(std::move(again));
+        return o;
     }
 };
 

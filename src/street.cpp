@@ -70,7 +70,7 @@ void flowerHead(Mesh& m, Rng& g, vec3 c, float r, Color col, bool detail) {
 // Leaves cut into a block with rounded edges: half its size along x and y, from z0 to z1.
 void clippedBlock(const Site& s, Rng& g, float cx, float cy, vec2 half, float z0, float z1, float hard, int tint,
                   Color core, float twigs) {
-    const int A = s.fine ? 40 : 18, B = s.fine ? 12 : 7;
+    const int A = s.fine ? 40 : LIGHT ? 12 : 18, B = s.fine ? 12 : LIGHT ? 5 : 7;
     const float e = 2 / hard;  // 1 is an ellipsoid, less makes it a box
     auto bend = [&](float v) { return (v < 0 ? -1.f : 1.f) * std::pow(std::fabs(v), e); };
     auto on = [&](float a, float b, float k) {

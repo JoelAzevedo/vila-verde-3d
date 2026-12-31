@@ -9,6 +9,32 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.9.2
+
+2026-12-31 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.9.2/vila-verde-3.9.2-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.9.2/vila-verde-3.9.2-windows.exe)
+
+**Português**
+
+- Nos telemóveis, o drone voa mais fluido, sobretudo a subir. As sombras da vila eram desenhadas de novo várias vezes por segundo, com
+  todos os pormenores: uma só imagem chegava aos 4 milhões de triângulos. Agora fica por cerca de 1 milhão, e a média em voo é metade.
+- O que visto de cima seria mais estreito do que um ponto do ecrã já não é desenhado: grades, frisos, lancis. Os carros e as vinhas a
+  centenas de metros têm formas mais simples.
+- Quando o telemóvel não acompanha, a imagem perde nitidez logo durante a subida. Antes, o programa concluía por engano que isso não
+  ajudava e ficava meio minuto na nitidez máxima.
+- Num ou noutro minuto do dia, as sombras eram desenhadas de novo em cada imagem, também no computador. Está corrigido.
+
+**English**
+
+- On phones the drone flies more smoothly, above all on the way up. The shadows of the town were drawn anew several times a second, with
+  every detail: a single picture could take 4 million triangles. Now it is about 1 million, and half as many as before on average in flight.
+- What from above would be narrower than a point of the screen is no longer drawn: railings, sills, kerbs. Cars and vines hundreds of metres
+  away have simpler shapes.
+- When a phone cannot keep up, the picture gets softer at once during the climb. Before, the program concluded by mistake that this did
+  not help, and kept the full sharpness for half a minute.
+- In a few minutes of the day the shadows were drawn anew for every picture, on computers as well. That is corrected.
+
 ## 3.9.1
 
 2026-12-31 ·
