@@ -44,6 +44,7 @@ LON, LAT, KX, KY = -8.43605065, 41.6492528, 83300.4, 111070.6  # the library, an
 RED, DARKRED, ORANGE, GOLD, YELLOW, PINK, ROSE = (214, 30, 44), (158, 18, 38), (240, 98, 32), (246, 160, 28), (250, 200, 44), (232, 78, 140), (246, 156, 186)
 SKY, BLUE, LIME, GREEN, OLIVE, DARKGREEN, TEAL = (46, 176, 226), (30, 106, 196), (146, 196, 60), (66, 160, 58), (112, 170, 52), (22, 108, 66), (20, 140, 140)
 PURPLE, PLUM, VIOLET, WHITE, BLACK = (146, 44, 132), (116, 40, 130), (168, 62, 150), (252, 250, 244), (30, 28, 34)
+HONEY, LAKE = (216, 140, 0), (22, 158, 208)  # deep enough to write with
 INDIGO, MIST, LAGOON, BLUSH = (62, 92, 132), (112, 156, 172), (66, 128, 122), (206, 96, 126)  # threads that have seen the sun: for the doves
 FLOSS, TWIST, YARN = 0, 1, 2
 UP = -math.pi / 2
@@ -705,10 +706,13 @@ def needle(piece):
 
 
 # -------------------------------------------------------------------------------------------------------------- all pieces
-# In many colours, as on the old handkerchiefs: words that belong together have the same one. It is spelled as it is spoken, as
-# the verses on the old ones often are
-VERSE = ((("Em ruas", RED), ("de linha", GREEN), ("e cor", BLUE)), (("bordei", ORANGE), ("a vila inteirinha", PURPLE)),
-         (("leba-a", GREEN), ("nu teu", BLUE), ("curação", RED)), (("qué tão tua", PURPLE), ("cumo é minha", GREEN)))
+# In many colours, as on the old handkerchiefs: every word has its own, and never that of the word beside it. It is spelled as it is
+# spoken, as the verses on the old ones often are
+VERSE = ((("Em", RED), ("ruas", ORANGE), ("de", LAKE), ("linha", PINK), ("e", GREEN), ("cor", BLUE)),
+         (("bordei", GREEN), ("a", RED), ("vila", HONEY), ("inteirinha", PURPLE)),
+         (("leba-a", LAKE), ("nu", ORANGE), ("teu", GREEN), ("curação", RED)),
+         (("qué", HONEY), ("tão", PINK), ("tua", BLUE), ("cumo", ORANGE), ("é", GREEN), ("minha", PURPLE)))
+LIGHT = ORANGE, PINK, LAKE, GREEN, HONEY  # these are laid a little thicker, or they would be hard to read on the linen
 FIRE = (MIST, ORANGE, GOLD, RED, MIST, ORANGE, YELLOW, GOLD)
 SEA = (INDIGO, LAGOON, MIST, BLUSH, YELLOW, INDIGO, MIST, ORANGE)
 
@@ -761,7 +765,9 @@ def main():
     large = Piece(1130, 1130, 21)
     large.edge(RED, 25, 11)
     for i, line in enumerate(VERSE):
-        large.words([(word, colour) for part, colour in line for word in part.split()], 0, 172 + 95 * i, 63, 5.1)
+        first = len(large.stitches)
+        large.words(line, 0, 172 + 95 * i, 63, 5.1)
+        large.stitches[first:] = [(*q[:4], q[4] * 1.16, *q[5:]) if q[5] in LIGHT else q for q in large.stitches[first:]]
     map_ = Piece(1130, 1130, 11)
     pencil = town(map_)
     pieces = [large, map_, dove(1), dove(0), sheet(640, 660), sheet(1130, 830), name(["Vila", "Verde"]), loading(["A", "carregar"]), loading(["Loading"]), label("3D")]

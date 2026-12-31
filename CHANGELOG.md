@@ -9,6 +9,22 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.10.3
+
+2026-12-31 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.10.3/vila-verde-3.10.3-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.10.3/vila-verde-3.10.3-windows.exe)
+
+**Português**
+
+- A quadra do lenço da página de entrada está agora bordada a oito cores, palavra a palavra, como nos lenços de namorados antigos. As linhas
+  mais claras são um pouco mais grossas, para que se leiam bem.
+
+**English**
+
+- The verse on the handkerchief of the opening page is now sewn in eight colours, word by word, as on the old lovers' handkerchiefs. The
+  lighter threads are a little thicker, so that they are easy to read.
+
 ## 3.10.2
 
 2026-12-31 ·

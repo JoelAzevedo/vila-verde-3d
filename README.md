@@ -87,14 +87,18 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.10.3**, 31 de dezembro de 2026
+
+- A quadra do lenço da página de entrada está agora bordada a oito cores, palavra a palavra, como nos lenços de namorados antigos. As linhas mais claras são um pouco mais grossas, para que se leiam bem.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.10.2**, 31 de dezembro de 2026
 
 - A página da [história de Vila Verde](https://vilaverde3d.com/historia/) começa agora por contá-la de seguida, dos primeiros povoados até hoje e aos planos para depois, ao lado de um desenho da vila em 1887. Só então vêm as datas, com as suas fontes.
 - Ao lado das datas, uma agulha vai cosendo um fio à medida que se lê, com o ano junto dela. Quem a arrastar, ou tocar no fio, vai ter a essa altura da história. No telemóvel, o fio fica junto à margem direita.
 - A página do Espaço Jovem, a antiga escola primária, tem um endereço com esse nome: [locais/espaco-jovem](https://vilaverde3d.com/locais/espaco-jovem/). O endereço de antes leva lá.
-
-<details>
-<summary>As versões anteriores</summary>
 
 **3.10.1**, 31 de dezembro de 2026
 
@@ -103,13 +107,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - A pé, nos telemóveis, há menos soluços. O que está mais à frente é preparado e enviado para a parte gráfica em pedaços pequenos, e as letras dos letreiros têm menos cantos onde ninguém dava por eles.
 - As ajudas do início saem mais depressa: a do círculo assim que se anda, a de olhar em volta assim que se desliza o dedo, a dos corações ao fim de quatro a cinco segundos.
 - O edifício da antiga escola primária, na Rua dos Bombeiros, tem agora o nome do que é hoje: Espaço Jovem. A história começa por dizer que foi a escola primária, e a pesquisa também o encontra pelo que foi.
-
-**3.10.0**, 31 de dezembro de 2026
-
-- Os sítios que toda a gente conhece à entrada da vila foram medidos em imagens da rua e na fotografia aérea, e feitos de novo: o Lidl, o Pingo Doce com o posto de combustível e o segundo parque, o McDonald's, o Burger King, o posto da CEPSA, a loja de tintas CIN e a lavagem de carros. Antes eram caixas lisas. Agora têm as paredes, as coberturas, as esplanadas, os letreiros, os jardins e os parques de estacionamento com as suas marcas.
-- Os nomes estão escritos em letras simples. Os emblemas das marcas não foram copiados.
-- O chão à volta foi medido também: blocos de betão, cubos de granito, passadeiras, setas, lancis e canteiros estão onde se veem do ar.
-- A Rua Paço de Alvim, por trás do Pingo Doce, tem o traçado, o muro e o campo como são hoje.
 
 </details>
 <!-- end -->
@@ -618,14 +615,18 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.10.3**, 31 December 2026
+
+- The verse on the handkerchief of the opening page is now sewn in eight colours, word by word, as on the old lovers' handkerchiefs. The lighter threads are a little thicker, so that they are easy to read.
+
+<details>
+<summary>The versions before</summary>
+
 **3.10.2**, 31 December 2026
 
 - The page with the [history of Vila Verde](https://vilaverde3d.com/history/) now begins by telling it in one piece, from the first settlements to today and the plans for later, beside a drawing of the town in 1887. Then come the dates, with their sources.
 - Beside the dates a needle sews a thread while one reads, with the year next to it. Whoever drags it, or touches the thread, comes to that part of the history. On a phone the thread runs along the right edge.
 - The page of Espaço Jovem, the former primary school, has an address with that name: [places/espaco-jovem](https://vilaverde3d.com/places/espaco-jovem/). The address it had before leads there.
-
-<details>
-<summary>The versions before</summary>
 
 **3.10.1**, 31 December 2026
 
@@ -634,13 +635,6 @@ library. Beside them you read how much is done and facts from the history of the
 - On foot there are fewer hitches on phones. What lies ahead is prepared and sent to the graphics in small pieces, and the letters on signs have fewer corners where nobody noticed them.
 - The first hints go away sooner: the one about the circle as soon as one walks, the one about looking around as soon as a finger slides, the one about the hearts after four to five seconds.
 - The building of the former primary school in Rua dos Bombeiros now has the name of what it is today: Espaço Jovem. Its story begins by saying that it was the primary school, and the search finds it by what it was as well.
-
-**3.10.0**, 31 December 2026
-
-- The places that everybody knows at the way into the town were measured on street pictures and on the aerial photo, and made anew: Lidl, Pingo Doce with its filling station and second car park, McDonald's, Burger King, the CEPSA station, the paint shop CIN and the car wash. They were plain boxes before. Now they have their walls, roofs, terraces, signs and gardens, and their car parks have their markings.
-- The names are written in plain letters. The emblems of the brands were not copied.
-- The ground around them was measured as well: blocks of concrete, granite cubes, crossings, arrows, kerbs and beds lie where one sees them from the air.
-- Rua Paço de Alvim, behind Pingo Doce, has the line, the wall and the field that it has today.
 
 </details>
 <!-- end -->

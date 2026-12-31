@@ -94,6 +94,7 @@ def from_page(site, names, known):
         for name in names:
             _, language, share, _ = known[name]
             page = browser.new_page(viewport={"width": WIDE, "height": HIGH}, locale={"pt": "pt-PT", "en": "en-GB"}[language])
+            page.set_default_timeout(240000)  # a busy computer takes its time
             page.goto(f"http://127.0.0.1:{server.server_address[1]}/?one")
             page.wait_for_function("document.documentElement.classList.contains('laid')")
             page.wait_for_timeout(1500)

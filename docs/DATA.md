@@ -614,8 +614,8 @@ into the picture. The motifs are old ones of the lovers' handkerchiefs; these dr
 `data/start.txt` holds the needlework: 22,300 stitches, each with its place, its length, its colour and its kind of thread, in the order in
 which they are sewn. `tools/make_start.py` designs it. The handkerchief has a map of the streets round the library, 2 km wide and
 1.1 km high, from OpenStreetMap: main streets are dark stems, the others light ones, and the brook, the ribeiro de Pedome, is the blue line. Below
-it stands a verse. The heart is the library, and
-the flowers stand at places from `data/stories.json`. A street is sewn after those between it and the library, so the map grows from the heart
+it stands a verse, in which every word has a colour of its own, as on the old handkerchiefs; the lighter threads are laid a little thicker, so
+that they are easy to read. The heart is the library, and the flowers stand at places from `data/stories.json`. A street is sewn after those between it and the library, so the map grows from the heart
 outwards while the model loads. Birds with letters, hearts, keys, grapes and flowers are old motifs of the lovers' handkerchiefs of Vila Verde;
 these were drawn for this model, and the verse was written for it. The words follow Playwrite Portugal by TypeTogether, the handwriting that is
 taught in Portuguese schools.
