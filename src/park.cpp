@@ -730,6 +730,27 @@ void flowers(const World& w, const Drawn& d, Mesh& m, bool detail) {
         return std::sin(p.x * .9f + 1.3f * std::sin(p.y * .7f)) + .8f * std::sin(p.y * 1.3f + p.x * .4f);
     };
     const float area = 4 * o.hu * o.hv;
+    if (d.f->is("plant", "pansies")) {  // low and close together, every colour beside every other
+        const Color K[6] = {{246, 206, 52}, {244, 242, 232}, {122, 34, 58}, {232, 150, 48}, {240, 214, 96}, {92, 58, 128}};
+        const float low = d.f->num("height", .15f);
+        clippedField(m, g, d.r, low * .8f, "green", [&](vec2 p) { return w.floorAt(p); }, 0);
+        for (int k = int(area * (detail ? 230 : 46)); k > 0; k--) {
+            const vec2 p = o.c + o.u * g.range(-o.hu, o.hu) + o.v * g.range(-o.hv, o.hv);
+            if (!inside(d.r, p)) continue;
+            const Color c = K[clampv(int((patch(p * 1.7f) * .22f + .5f + g.range(-.42f, .42f)) * 6), 0, 5)].scale(g.range(.84f, 1.f));
+            const vec3 at = toWorld(p, w.floorAt(p) + low * g.range(.85f, 1.35f));
+            const vec3 up = normalize(vec3(g.range(-.7f, .7f), 1, g.range(-.7f, .7f))), x = normalize(cross(up, vec3(.3f, .1f, 1))), z = cross(x, up);
+            const float r = (detail ? .042f : .09f) * g.range(.85f, 1.2f), t = g.f() * 3;
+            const int F = detail ? 5 : 3;
+            const uint32_t i = m.vert(at - up * (r * .25f), up, M_PLAIN, 0, 0, detail ? Color(70, 40, 44) : c);
+            for (int j = 0; j < F; j++) {
+                const float a = t + 2 * PI * float(j) / float(F);
+                m.vert(at + (x * std::cos(a) + z * std::sin(a)) * r, up, M_PLAIN, 0, 0, c);
+            }
+            for (int j = 0; j < F; j++) m.tri(i, i + 1 + uint32_t((j + 1) % F), i + 1 + uint32_t(j));
+        }
+        return;
+    }
     for (int k = int(area * (detail ? 26 : 5)); k > 0; k--) {
         const vec2 p = o.c + o.u * g.range(-o.hu, o.hu) + o.v * g.range(-o.hv, o.hv);
         if (!inside(d.r, p)) continue;
@@ -931,10 +952,36 @@ void cable(const World& w, const Drawn& d, Mesh& m, bool detail) {  // slim post
     }
 }
 
+// A beam of steel along a line, its upper edge at the height `top`, `deep` high and `wide` across; `posts` stand under it,
+// so many metres from its beginning, and are `post` thick.
+void beam(const World& w, const Drawn& d, Mesh& m) {
+    Color c(238, 239, 236);
+    isColour(d.f->get("colour"), c);
+    const float top = d.f->num("top", w.floorAt(d.r[0]) + 3), deep = d.f->num("deep", .27f), W = d.f->num("wide", .16f) / 2;
+    float run = 0;
+    std::istringstream list(d.f->get("posts"));
+    std::vector<float> at;
+    for (float q; list >> q;) at.push_back(q);
+    const float P = d.f->num("post", .2f) / 2;
+    for (size_t i = 0; i + 1 < d.r.size(); i++) {
+        const vec2 a = d.r[i], b = d.r[i + 1];
+        const float L = length(b - a);
+        if (L < .02f) continue;
+        const vec2 e = (b - a) * (1 / L);
+        m.box((a + b) * .5f, e, L / 2 + W * .9f, W, top - deep, top, M_PLAIN, c, true, true);
+        for (float q : at)
+            if (q >= run - .001f && q < run + L + (i + 2 == d.r.size() ? .01f : -.001f)) {
+                const vec2 p = a + e * (q - run);
+                m.box(p, e, P, P, w.floorAt(p) - .1f, top - deep, M_PLAIN, c, false);
+            }
+        run += L;
+    }
+}
+
 }  // namespace
 
 bool isStanding(const Drawn& d) {
-    for (const char* k : {"monument", "cable", "shrubs", "lilies", "flowers", "hedge", "platform", "steps"})
+    for (const char* k : {"monument", "cable", "beam", "shrubs", "lilies", "flowers", "hedge", "platform", "steps"})
         if (d.kind == k) return true;
     return false;
 }
@@ -1013,6 +1060,7 @@ static void broadSteps(const Drawn& d, Mesh& m, bool detail) {
 void meshStanding(const World& w, const Drawn& d, Mesh& m, bool detail) {
     if (d.kind == "steps") return broadSteps(d, m, detail);
     if (d.kind == "cable") return cable(w, d, m, detail);
+    if (d.kind == "beam") return beam(w, d, m);
     if (d.kind == "shrubs") return shrubs(w, d, m, detail);
     if (d.kind == "lilies") return lilies(w, d, m, detail);
     if (d.kind == "flowers") return flowers(w, d, m, detail);

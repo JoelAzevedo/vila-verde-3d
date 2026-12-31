@@ -36,7 +36,7 @@ SEEN = {"pt_PT": "A praça da biblioteca de Vila Verde no modelo 3D; por baixo, 
         "en_GB": "The square of the library of Vila Verde in the 3D model; below, on embroidered cloth, two doves with letters and the words Vila Verde 3D"}
 ABOUT = ("Ande por Vila Verde (Braga) a pé, de carro ou com um drone, à escala real, sem instalar nada. "
          "Walk, drive or fly through Vila Verde (Braga, Portugal) at real scale, with nothing to install.")
-PICTURES = ("library", "alivio", "town", "praca", "overview", "way-foot", "way-car", "way-drone")  # of docs/images, on the pages about the model
+PICTURES = ("library", "alivio", "town", "praca", "overview", "felicidade", "rainha", "way-foot", "way-car", "way-drone")  # of docs/images, on the pages about the model
 QUESTIONS = {
     "pt": [
         ("Existe um modelo 3D de Vila Verde?",
@@ -51,9 +51,13 @@ QUESTIONS = {
         ("O modelo está lento no meu computador. O que posso fazer?",
          "Na barra em baixo, abra «Definições» e escolha gráficos médios ou baixos. Em automático, o modelo ajusta-se sozinho ao fim de alguns "
          "segundos. Veja também se o navegador tem a aceleração gráfica ligada, porque sem ela é o processador que desenha tudo."),
+        ("As lojas são as que lá existem?",
+         "As do centro, sim. Mais de 50 lojas, cafés, restaurantes, bancos e farmácias têm o nome, as cores e os toldos que se viam na rua entre maio "
+         "de 2024 e junho de 2026, e podem ter mudado desde então. O que está atrás das montras é inventado conforme o ramo. As luzes apagam-se à hora de "
+         "fecho. Nenhuma tem ligação a este projeto."),
         ("As casas são iguais às verdadeiras?",
-         "Em parte. Das 598 fachadas feitas a partir de imagens da rua, no centro, no bairro a nascente dele e no Santuário do Alívio, "
-         "155 foram medidas e desenhadas peça a peça. As outras foram apontadas à vista, com os pisos, as janelas, as portas e as cores, e podem "
+         "Em parte. Das 634 fachadas feitas a partir de imagens da rua, no centro, no bairro a nascente dele e no Santuário do Alívio, "
+         "165 foram medidas e desenhadas peça a peça. As outras foram apontadas à vista, com os pisos, as janelas, as portas e as cores, e podem "
          "faltar pormenores ou obras recentes. Nas outras zonas, só a posição e o telhado são reais. No próprio modelo, o botão «O que é real» mostra a diferença."),
         ("Posso usar o modelo, ou imagens dele, num trabalho ou num vídeo?",
          f'Sim. O programa tem licença MIT e os dados têm licenças abertas. Mantenha os créditos da '
@@ -78,8 +82,12 @@ QUESTIONS = {
         ("The model is slow on my computer. What can I do?",
          "Open “Settings” in the bar at the bottom and choose medium or low graphics. On automatic, the model adapts by itself after some seconds. "
          "See as well whether graphics acceleration is switched on in the browser, because without it the processor has to draw everything."),
+        ("Are the shops those that exist there?",
+         "Those of the centre are. More than 50 shops, cafés, restaurants, banks and pharmacies have the name, the colours and the awnings that were seen in "
+         "the street between May 2024 and June 2026, and may have changed since. What is behind the windows is made up after the trade. The lights go out when "
+         "a shop shuts. None of them has a connection with this project."),
         ("Do the houses look like the real ones?",
-         "In part. Of the 598 fronts made after street pictures, in the centre, in the quarter east of it and at the sanctuary of Alívio, 155 "
+         "In part. Of the 634 fronts made after street pictures, in the centre, in the quarter east of it and at the sanctuary of Alívio, 165 "
          "were measured and drawn piece by piece. The others were noted by eye, with their floors, windows, doors and colours, and details or recent "
          "works can be missing. Elsewhere only the position and the roof are real. In the model itself, the button “What is real” shows the difference."),
         ("May I use the model, or pictures of it, in my own work or a video?",
@@ -114,6 +122,7 @@ def knowledge(version, day):
            "featureList": ["Andar a pé, de carro ou com um drone · Walk, drive or fly a drone", "Procurar ruas, lojas e locais · Search for streets, shops and places",
                            "Locais com história, com datas e fontes · Places with a story, with dates and sources",
                            "A luz de qualquer hora e data, a começar pela de agora · The light of any hour and date, beginning with now",
+                           "Mais de 50 lojas do centro com os seus letreiros e montras · More than 50 shops of the centre with their boards and windows",
                            "Som ambiente · Sound of the town", "Gráficos de baixos a altos · Graphics from low to high", "Medir distâncias · Measure distances"],
            "image": ADDRESS + PICTURE, "screenshot": ADDRESS + "images/library.jpg", "about": {"@id": place["@id"]},
            "author": {"@id": author["@id"]}, "license": "https://opensource.org/license/mit", "sameAs": REPOSITORY}

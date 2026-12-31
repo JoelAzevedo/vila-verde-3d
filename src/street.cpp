@@ -14,10 +14,11 @@ namespace vv {
 
 // Letters of steel or stone on a plane: o is where the first one begins, `along` the way one reads.
 float plainLetters(Mesh& m, const std::string& text, vec3 o, vec3 along, vec3 up, float h, Color c, float thick,
-                   float gap) {
+                   float gap, const char* font) {
     static thread_local std::map<std::string, std::vector<Letter>> known;
-    auto it = known.find(text);
-    if (it == known.end()) it = known.emplace(text, letterShapes(text, "Inter-SemiBold-latin.ttf")).first;
+    const std::string key = std::string(font) + '|' + text;
+    auto it = known.find(key);
+    if (it == known.end()) it = known.emplace(key, letterShapes(text, font)).first;
     const vec3 N = normalize(cross(along, up));
     float more = 0;
     for (auto& l : it->second) {
@@ -48,15 +49,22 @@ float plainLetters(Mesh& m, const std::string& text, vec3 o, vec3 along, vec3 up
 }
 // A ball of small flowers.
 void flowerHead(Mesh& m, Rng& g, vec3 c, float r, Color col, bool detail) {
-    const int n = detail ? 34 : 7;
+    const int n = detail ? 44 : 7;
+    if (detail) {  // what is seen between the blossoms is their own shade, not the sky behind
+        const float R = r * .86f;
+        m.tube(c - vec3(0, R * .62f, 0), c, R * .72f, R, 7, M_PLAIN, col.scale(.58f));
+        m.tube(c, c + vec3(0, R * .7f, 0), R, R * .68f, 7, M_PLAIN, col.scale(.66f));
+        m.tube(c + vec3(0, R * .7f, 0), c + vec3(0, R, 0), R * .68f, .004f, 7, M_PLAIN, col.scale(.72f));
+    }
     for (int k = 0; k < n; k++) {
         const float y = 1 - 1.55f * (float(k) + .5f) / float(n), a = float(k) * 2.4f, q = std::sqrt(1 - y * y);
-        const vec3 e(q * std::cos(a), y, q * std::sin(a)), x = normalize(cross(e, vec3(.3f, 1, .2f))), z = cross(e, x);
-        const float s = r * (detail ? .3f : .62f) * g.range(.85f, 1.15f), t = g.f() * 3;
+        const vec3 d(q * std::cos(a), y, q * std::sin(a)), e = detail ? normalize(d + vec3(g.range(-.3f, .3f), g.range(-.3f, .3f), g.range(-.3f, .3f))) : d,
+                   x = normalize(cross(e, vec3(.3f, 1, .2f))), z = cross(e, x);
+        const float s = r * (detail ? .225f : .62f) * g.range(.8f, 1.2f), t = g.f() * 3;
         const vec3 u = (x * std::cos(t) + z * std::sin(t)) * s, v = (z * std::cos(t) - x * std::sin(t)) * s,
-                   o = c + e * (r * g.range(.9f, 1.04f));
+                   o = c + d * (r * g.range(.88f, 1.02f));
         m.quad(o - u * .55f - v, o + u - v * .55f, o + u * .55f + v, o - u + v * .55f, normalize(e + vec3(0, .35f, 0)),
-               M_PLAIN, col.scale(g.range(.82f, 1.f)), {0, 0}, {1, 1});
+               M_PLAIN, col.scale(g.range(.78f, 1.f)), {0, 0}, {1, 1});
     }
 }
 // Leaves cut into a block with rounded edges: half its size along x and y, from z0 to z1.
@@ -263,8 +271,8 @@ void zoneSign(const Site& s, bool ends) {  // where parking has to be paid for b
 }
 void nameBoard(const Site& s, const std::string& name) {  // the name of a street on a post of bright steel
     s.bar(s.P(0, 0, -.2f), s.P(0, 0, 2.62f), .052f, .052f, s.fine ? 14 : 7, M_ALLOY, Color(190, 192, 190), true);
-    s.turned(0, 0, {{.075f, 0}, {.075f, .34f}, {.055f, .36f}}, 14, M_STEEL, Color(66, 68, 68));
-    s.box(0, 0, .07f, .07f, 2.18f, 2.6f, M_STEEL, Color(70, 74, 74));
+    s.turned(0, 0, {{.11f, 0}, {.11f, .02f}, {.075f, .05f}, {.075f, .34f}, {.055f, .36f}}, 14, M_STEEL, Color(66, 68, 68));
+    s.turned(0, 0, {{.066f, 2.2f}, {.066f, 2.58f}, {0, 2.59f}}, s.fine ? 14 : 7, M_ALLOY, Color(178, 176, 166));
     const Color c(22, 104, 66);
     const float L = .98f, z = 2.4f, r = .16f;  // it is square at the post and round at its far end
     for (float turn : {0.f, 180.f}) {
@@ -284,9 +292,9 @@ void nameBoard(const Site& s, const std::string& name) {  // the name of a stree
         const float h = rows.size() > 1 ? .085f : .1f;
         for (size_t k = 0; k < rows.size(); k++) {
             Mesh none;
-            const float w = plainLetters(none, rows[k], {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, h, PLATE), mid = way * .52f,
-                        up = rows.size() > 1 ? (k ? -.115f : .025f) : -.035f;
-            plainLetters(t.m, rows[k], t.P(.0145f, mid - w / 2, z + up), t.D(0, 1), {0, 1, 0}, h, PLATE);
+            const float full = plainLetters(none, rows[k], {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, h, PLATE), fit = std::min(1.f, .76f / full),
+                        w = full * fit, mid = way * .52f, up = rows.size() > 1 ? (k ? -.115f : .025f) : -.035f;
+            plainLetters(t.m, rows[k], t.P(.0145f, mid - w / 2, z + up), t.D(0, 1), {0, 1, 0}, h * fit, PLATE);
         }
     }
 }
@@ -429,8 +437,140 @@ void stopSign(const Site& s, bool alone) {  // mostly with a second, round one b
     plate(s, .045f, regular(0, 1.9f, .3f, 24), .012f, M_STEEL, SIGN_BLUE);
     if (s.fine) bentArrow(s, .05f, -.01f, 1.9f, .19f, PLATE);
 }
-void drumBin(const Site& s) {  // a litter bin: a drum of painted steel that hangs between two posts
-    const Color c(74, 92, 108), dark(24, 26, 28);
+// Somebody who walks over a crossing, in black on a white triangle; the plate is `r` high and wide to either side of its middle.
+void crossingFace(const Site& s, float x, float z, float r) {
+    plate(s, x, oblong(0, z, r, r, .02f), .012f, M_STEEL, SIGN_BLUE);
+    plate(s, x + .004f, {{-.82f * r, z - .78f * r}, {.82f * r, z - .78f * r}, {0, z + .8f * r}}, .002f, M_PLAIN, PLATE);
+    if (!s.fine) return;
+    const Color ink(18, 18, 20);
+    auto limb = [&](float y0, float z0, float y1, float z1, float w) {
+        const vec2 d = normalize(vec2(y1 - y0, z1 - z0)), e = vec2(-d.y, d.x) * (w * r);
+        const vec2 p(y0 * r, z + z0 * r), q(y1 * r, z + z1 * r);
+        plate(s, x + .007f, {p - e, q - e, q + e, p + e}, .001f, M_PLAIN, ink);
+    };
+    plate(s, x + .007f, regular(0, z + .33f * r, .085f * r, 10), .001f, M_PLAIN, ink);
+    limb(0, .22f, .02f, -.14f, .08f), limb(.02f, -.14f, -.24f, -.56f, .045f), limb(.02f, -.14f, .22f, -.56f, .045f);
+    limb(0, .17f, -.24f, -.06f, .035f), limb(0, .17f, .2f, -.08f, .035f);
+    for (int k = -2; k <= 2; k++) limb(.27f * float(k) - .06f, -.66f, .27f * float(k) + .06f, -.66f, .04f);
+}
+// A post with its real signs, told by words from the top downwards: "crossing;right". The words are `crossing`, `right`, `left`,
+// `ahead`, `roundabout`, `stop`, `yield`, `no entry`, `no stopping`, `no parking`, `parking`, `dead end`, `one way` or the number of a
+// speed limit; a word in quotes becomes a white board with those letters.
+void signPost(const Site& s, const std::string& text, float top) {
+    std::vector<std::string> all;
+    std::istringstream in(text);
+    for (std::string w; std::getline(in, w, ';');) all.push_back(w);
+    pole(s, top, .032f);
+    const Color red(192, 30, 38), ink(24, 26, 30);
+    const float x = .045f, r = .3f;
+    float z = top - .02f;
+    auto disc = [&](Color rim, Color ground, float edge = .86f) {
+        plate(s, x, regular(0, z - r, r, s.fine ? 28 : 12), .012f, M_STEEL, rim);
+        plate(s, x + .004f, regular(0, z - r, r * edge, s.fine ? 28 : 12), .002f, M_PLAIN, ground);
+    };
+    auto bar = [&](float turn, float w, Color c, float at) {  // right across the disc
+        const vec2 d(std::cos(turn), std::sin(turn)), e = vec2(-d.y, d.x) * w;
+        plate(s, x + at, {vec2(0, z - r) - d * r * .84f - e, vec2(0, z - r) + d * r * .84f - e, vec2(0, z - r) + d * r * .84f + e, vec2(0, z - r) - d * r * .84f + e},
+              .001f, M_PLAIN, c);
+    };
+    for (const std::string& w : all) {
+        float h = 2 * r;
+        if (w == "crossing") crossingFace(s, x, z - r, r);
+        else if (w == "right" || w == "left" || w == "ahead" || w == "roundabout") {
+            disc(SIGN_BLUE, SIGN_BLUE);
+            if (w == "ahead") {
+                plate(s, x + .008f, {{-.05f, z - r - .19f}, {.05f, z - r - .19f}, {.05f, z - r + .05f}, {-.05f, z - r + .05f}}, .002f, M_PLAIN, PLATE);
+                plate(s, x + .008f, {{-.13f, z - r + .04f}, {.13f, z - r + .04f}, {0, z - r + .21f}}, .002f, M_PLAIN, PLATE);
+            } else if (w == "right") bentArrow(s, x + .008f, -.01f, z - r, .19f, PLATE);
+            else if (w == "left") {
+                auto piece = [&](Ring q) {
+                    for (vec2& a : q) a = {.01f - a.x * .19f, z - r + a.y * .19f};
+                    std::reverse(q.begin(), q.end());
+                    plate(s, x + .008f, q, .002f, M_PLAIN, PLATE);
+                };
+                piece({{-.32f, -1}, {-.32f, .56f}, {-.74f, .56f}, {-.74f, -1}});
+                piece({{.2f, .16f}, {.2f, .56f}, {-.74f, .56f}, {-.74f, .16f}});
+                piece({{.94f, .36f}, {.16f, 1}, {.16f, -.28f}});
+            } else
+                for (int k = 0; k < 3; k++) {  // three arrows that chase one another
+                    const float a = 2 * PI * float(k) / 3;
+                    for (int i = 0; i < 5; i++) {
+                        const float b = a - .26f * float(i), c = b - .28f;
+                        const vec2 p(std::cos(b), std::sin(b)), q(std::cos(c), std::sin(c));
+                        plate(s, x + .008f, {vec2(0, z - r) + q * .12f, vec2(0, z - r) + q * .17f, vec2(0, z - r) + p * .17f, vec2(0, z - r) + p * .12f}, .002f, M_PLAIN, PLATE);
+                    }
+                }
+        } else if (w == "no entry") {
+            disc(PLATE, red, .95f);
+            plate(s, x + .008f, oblong(0, z - r, .21f, .05f, .005f), .002f, M_PLAIN, PLATE);
+        } else if (w == "no stopping" || w == "no parking") {
+            disc(red, SIGN_BLUE, .84f);
+            bar(-PI / 4, .03f, red, .008f);
+            if (w == "no stopping") bar(PI / 4, .03f, red, .0085f);
+        } else if (w == "stop") {
+            h = .72f;
+            plate(s, x, regular(0, z - .36f, .39f, 8, PI / 8), .012f, M_STEEL, PLATE);
+            plate(s, x + .004f, regular(0, z - .36f, .363f, 8, PI / 8), .002f, M_PLAIN, red);
+            if (s.fine) middle(s, "STOP", x + .008f, 0, z - .46f, .27f, .58f, PLATE);
+        } else if (w == "yield") {
+            h = .62f;
+            plate(s, x, {{0, z - .62f}, {.36f, z}, {-.36f, z}}, .012f, M_STEEL, red);
+            plate(s, x + .004f, {{0, z - .48f}, {.235f, z - .07f}, {-.235f, z - .07f}}, .002f, M_PLAIN, PLATE);
+        } else if (w == "hump") {  // a warning: the ramp across the street
+            h = .62f;
+            plate(s, x, {{-.36f, z - .62f}, {.36f, z - .62f}, {0, z}}, .012f, M_STEEL, red);
+            plate(s, x + .004f, {{-.25f, z - .56f}, {.25f, z - .56f}, {0, z - .13f}}, .002f, M_PLAIN, PLATE);
+            plate(s, x + .008f, {{-.17f, z - .52f}, {.17f, z - .52f}, {.17f, z - .48f}, {-.17f, z - .48f}}, .002f, M_PLAIN, ink);
+            plate(s, x + .008f, {{-.1f, z - .48f}, {.1f, z - .48f}, {.055f, z - .41f}, {-.055f, z - .41f}}, .002f, M_PLAIN, ink);
+        } else if (w == "parking") {
+            plate(s, x, oblong(0, z - r, r, r, .02f), .012f, M_STEEL, SIGN_BLUE);
+            middle(s, "P", x + .004f, 0, z - r - .17f, .46f, .5f, PLATE);
+        } else if (w == "parking zone") {  // on a white plate, with the word above
+            h = .86f;
+            plate(s, x, oblong(0, z - .43f, .3f, .43f, .03f), .012f, M_STEEL, PLATE);
+            plate(s, x + .004f, oblong(0, z - .5f, .21f, .25f, .02f), .002f, M_PLAIN, SIGN_BLUE);
+            if (s.fine) middle(s, "ZONA", x + .004f, 0, z - .17f, .085f, .3f, Color(92, 108, 150));
+            middle(s, "P", x + .008f, 0, z - .66f, .32f, .36f, PLATE);
+        } else if (w == "parking for the disabled") {  // the sun has bleached it
+            const Color faded(150, 190, 208);
+            h = .46f;
+            plate(s, x, oblong(0, z - .23f, .3f, .23f, .03f), .012f, M_STEEL, PLATE);
+            plate(s, x + .004f, oblong(0, z - .23f, .275f, .205f, .02f), .002f, M_PLAIN, faded);
+            middle(s, "P", x + .008f, -.1f, z - .36f, .27f, .2f, PLATE);
+            if (s.fine) {
+                const float u = .15f, v = z - .33f;  // a wheel, a back, a seat, a head
+                for (int i = 0; i < 10; i++) {
+                    const float a0 = PI * (.75f + .125f * float(i)), a1 = a0 + PI * .125f;
+                    const vec2 p(std::cos(a0), std::sin(a0)), q(std::cos(a1), std::sin(a1));
+                    plate(s, x + .008f, {vec2(u, v) + p * .045f, vec2(u, v) + p * .06f, vec2(u, v) + q * .06f, vec2(u, v) + q * .045f}, .002f, M_PLAIN, PLATE);
+                }
+                plate(s, x + .008f, oblong(u - .012f, v + .07f, .012f, .05f, .003f), .002f, M_PLAIN, PLATE);
+                plate(s, x + .008f, oblong(u + .02f, v + .03f, .035f, .011f, .003f), .002f, M_PLAIN, PLATE);
+                plate(s, x + .008f, regular(u - .012f, v + .145f, .02f, 10), .002f, M_PLAIN, PLATE);
+            }
+        } else if (w == "dead end") {
+            plate(s, x, oblong(0, z - r, r, r, .02f), .012f, M_STEEL, SIGN_BLUE);
+            plate(s, x + .004f, oblong(0, z - r - .06f, .045f, .19f, .003f), .002f, M_PLAIN, PLATE);
+            plate(s, x + .004f, oblong(0, z - r + .16f, .16f, .045f, .003f), .002f, M_PLAIN, red);
+        } else if (w == "one way") {
+            plate(s, x, oblong(0, z - r, r, r, .02f), .012f, M_STEEL, SIGN_BLUE);
+            plate(s, x + .004f, {{-.05f, z - r - .2f}, {.05f, z - r - .2f}, {.05f, z - r + .04f}, {-.05f, z - r + .04f}}, .002f, M_PLAIN, PLATE);
+            plate(s, x + .004f, {{-.14f, z - r + .03f}, {.14f, z - r + .03f}, {0, z - r + .22f}}, .002f, M_PLAIN, PLATE);
+        } else if (!w.empty() && w[0] >= '0' && w[0] <= '9') {
+            disc(red, PLATE, .8f);
+            if (s.fine) middle(s, w, x + .008f, 0, z - r - .1f, .28f, .36f, ink);
+        } else if (w.size() > 2 && (w[0] == '"' || w[0] == '\'')) {
+            h = .2f;
+            plate(s, x, oblong(0, z - .1f, r, .1f, .01f), .012f, M_STEEL, PLATE);
+            if (s.fine) middle(s, w.substr(1, w.size() - 2), x + .004f, 0, z - .145f, .12f, .54f, ink);
+        }
+        z -= h + .03f;
+    }
+}
+void drumBin(const Site& s, const GeoFeature* f) {  // a litter bin: a drum of painted steel that hangs between two posts
+    Color c(74, 92, 108);
+    const Color dark(24, 26, 28);
+    if (f) isColour(f->get("colour"), c);
     for (float y : {-.31f, .31f}) s.bar(s.P(0, y, -.2f), s.P(0, y, .78f), .022f, .022f, 6, M_STEEL, c.scale(.8f), true);
     s.turned(0, 0,
              {{0, .2f}, {.22f, .2f}, {.265f, .8f}, {.28f, .81f}, {.28f, .85f}, {.25f, .85f}, {.24f, .5f}, {0, .5f}},
@@ -723,7 +863,7 @@ void twoStones(const Site& s) {  // blocks of white stone; one has the rim of an
 // Professor Machado Vilela, whose name the library carries, in the dress of a doctor of Coimbra. The figure is our own
 // (tools/make_figures.py): the real one gave the place, the height, the dress and what is written on the stone.
 void gownedMan(const Site& s) {
-    const Color c(236, 233, 224), bronze(116, 95, 66);
+    const Color c(236, 233, 224), bronze(104, 118, 106);
     s.solid(cut(.98f, .98f, .015f), -.25f, .14f, M_GRANITE, c.scale(.86f));
     s.solid(cut(.8f, .8f, .015f), .14f, .3f, M_GRANITE, c.scale(.93f));
     s.solid(cut(.61f, .61f, .012f), .3f, 1.98f, M_GRANITE, c);
@@ -861,15 +1001,16 @@ void mastLamp(const Site& s, float h, int heads) {  // a mast with lamps in a ri
         a.box(.8f, 0, .17f, .1f, h - .035f, h - .018f, M_LAMP, Color(255, 244, 226), true, true);
     }
 }
-void saucerLamp(const Site& s) {  // a flat disc of light hangs beside the top of a slim post
-    const Color c(150, 154, 150), dark(112, 116, 114);
+// A flat disc of light hangs beside the top of a slim post, its middle `x` metres in front of it.
+void saucerLamp(const Site& s, float x, float R) {
+    const Color c(126, 130, 128), dark(104, 108, 107);
     const int n = s.fine ? 12 : 6;
     s.turned(0, 0, {{.12f, -.1f}, {.12f, .9f}, {.075f, 1.f}, {.06f, 4.95f}, {0, 4.98f}}, n, M_STEEL, c);
-    s.bar(s.P(0, 0, 4.72f), s.P(.36f, 0, 4.66f), .03f, .026f, 7, M_STEEL, c, true);
-    s.turned(.42f, 0,
-             {{0, 4.52f}, {.2f, 4.525f}, {.285f, 4.56f}, {.3f, 4.6f}, {.24f, 4.66f}, {.09f, 4.72f}, {0, 4.74f}},
+    s.bar(s.P(0, 0, 4.72f), s.P(x * .86f, 0, 4.66f), .03f, .026f, 7, M_STEEL, c, true);
+    s.turned(x, 0,
+             {{0, 4.52f}, {R * .67f, 4.525f}, {R * .95f, 4.56f}, {R, 4.6f}, {R * .8f, 4.66f}, {R * .3f, 4.72f}, {0, 4.74f}},
              s.fine ? 26 : 10, M_STEEL, dark);
-    s.turned(.42f, 0, {{0, 4.51f}, {.2f, 4.516f}}, s.fine ? 24 : 10, M_LAMP, Color(255, 244, 226));
+    s.turned(x, 0, {{0, 4.51f}, {R * .67f, 4.516f}}, s.fine ? 24 : 10, M_LAMP, Color(255, 244, 226));
 }
 void twinLamp(const Site& s) {  // two flat discs of light on either side of a slim dark post
     const Color c(132, 136, 138);
@@ -901,6 +1042,45 @@ void crossingLight(const Site& s) {  // a square mast whose lamp lights a crossi
 }
 // White boards on one post, each pointing its own way. "text" holds, for each board, where it points (degrees from north), how
 // high its middle is, and one or two rows: "190 4.2 Braga;20 3.8 Monção|Caldelas".
+// Wide boards one above the other on a post, each with an arrow at its right end. `text` holds, from the top downwards and parted by
+// `;`, a colour (w white, o orange, b brown, u blue, g green), where the arrow points (up, right, left) and the words, two rows with `|`.
+void wayBoards(const Site& s, const std::string& text, float width, float top, float high) {
+    std::istringstream all(text);
+    const float hw = width / 2, hh = high / 2;
+    float z = top;
+    const Color ink(28, 28, 30);
+    pole(s, top + .1f, .045f);
+    for (std::string one; std::getline(all, one, ';'); z -= high + .02f) {
+        std::istringstream in(one);
+        std::string colour, way, rows, row;
+        in >> colour >> way;
+        std::getline(in >> std::ws, rows);
+        const Color face = colour == "o"   ? Color(222, 96, 44)
+                           : colour == "b" ? Color(112, 58, 34)
+                           : colour == "u" ? SIGN_BLUE
+                           : colour == "g" ? Color(36, 110, 66)
+                                           : PLATE,
+                    text_ = colour == "w" ? ink : PLATE;
+        plate(s, .06f, oblong(0, z - hh, hw, hh, .03f), .014f, M_STEEL, text_);
+        plate(s, .063f, oblong(0, z - hh, hw - .018f, hh - .018f, .02f), .001f, M_PLAIN, face);
+        if (!s.fine) continue;
+        const float turn = way == "right" ? -PI / 2 : way == "left" ? PI / 2 : 0, c = std::cos(turn), n = std::sin(turn);
+        auto arrow = [&](Ring q) {
+            for (vec2& a : q) a = vec2(hw - hh * .95f, z - hh) + vec2(a.x * c - a.y * n, a.x * n + a.y * c) * (hh * .74f);
+            plate(s, .067f, q, .001f, M_PLAIN, text_);
+        };
+        arrow({{-.16f, -1}, {.16f, -1}, {.16f, .3f}, {-.16f, .3f}});
+        arrow({{-.62f, .1f}, {.62f, .1f}, {0, 1}});
+        std::istringstream lines(rows);
+        const bool two = rows.find('|') != std::string::npos;
+        for (int i = 0; std::getline(lines, row, '|'); i++) {
+            Mesh none;
+            const float wide = plainLetters(none, row, {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, 1, ink), room = width - high * 1.15f,
+                        size = std::min(two ? high * .4f : high * .52f, room / std::max(wide, .1f));
+            plainLetters(s.m, row, s.P(.068f, -hw + .07f, z - (two ? (i ? high * .86f : high * .43f) : high * .5f + size * .36f)), s.D(0, 1), {0, 1, 0}, size, text_);
+        }
+    }
+}
 void fingerPost(const Site& s, const std::string& text) {
     const Color ink(26, 28, 32);
     std::istringstream all(text);
@@ -1148,6 +1328,13 @@ void steelBollard(const Site& s, float h) {
     s.turned(0, 0, {{.075f, -.1f}, {.075f, .02f}, {.052f, .03f}, {.052f, h - .02f}, {.045f, h}, {0, h}},
              s.fine ? 14 : 6, M_ALLOY, Color(190, 194, 196));
 }
+void slottedPost(const Site& s, float h) {  // a flat post of steel, light falls out of its rows of square holes
+    const Color c(196, 194, 184), dark(58, 58, 54);
+    s.box(0, 0, .05f, .09f, -.1f, h, M_STEEL, c, true);
+    if (!s.fine) return;
+    for (int k = 0; k < 4; k++)
+        for (float x : {-.052f, .052f}) s.box(x, k & 1 ? .03f : -.03f, .0015f, .02f, h - .12f - .09f * float(k), h - .08f - .09f * float(k), M_PLAIN, dark, false);
+}
 void plate(const Site& s, const GeoFeature* f) {  // an upright panel with a word on it
     const float w = f ? f->num("width", 1.4f) : 1.4f, h = f ? f->num("height", 1.8f) : 1.8f,
                 up = f ? f->num("up", .5f) : .5f;
@@ -1171,7 +1358,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     if (model == "square lantern") squareLantern(s);
     else if (model == "flagpole") flagpole(s, f ? f->num("height", 8) : 8);
     else if (model == "mast lamp") mastLamp(s, f ? f->num("height", 9.5f) : 9.5f, f ? int(f->num("heads", 5)) : 5);
-    else if (model == "saucer lamp") saucerLamp(s);
+    else if (model == "saucer lamp") saucerLamp(s, f ? f->num("reach", .42f) : .42f, f ? f->num("disc", .3f) : .3f);
     else if (model == "twin lamp") twinLamp(s);
     else if (model == "crossing light") crossingLight(s);
     else if (model == "way signs") waySigns(s);
@@ -1179,6 +1366,8 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "glass terrace") glassTerrace(s, f ? f->num("length", 8) : 8, f ? f->num("depth", 3.4f) : 3.4f);
     else if (model == "hoops") hoops(s, f ? f->num("length", 2.4f) : 2.4f);
     else if (model == "steel bollard") steelBollard(s, f ? f->num("height", .9f) : .9f);
+    else if (model == "white post") s.box(0, 0, .12f, .12f, -.1f, f ? f->num("height", 3) : 3.f, M_PLAIN, Color(238, 239, 236));
+    else if (model == "slotted post") slottedPost(s, f ? f->num("height", 1.05f) : 1.05f);
     else if (model == "granite post") {  // an old post of split granite beside a field
         const float h = f ? f->num("height", 2.2f) : 2.2f;
         s.box(0, 0, .085f, .11f, -.4f, h, M_GRANITE, Color(150, 142, 128), true);
@@ -1197,9 +1386,12 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "map panel") mapPanel(s);
     else if (model == "path post") pathPost(s);
     else if (model == "half dome") halfDome(s);
+    else if (model == "way boards")
+        wayBoards(s, f ? f->get("text") : "", f ? f->num("width", 1.5f) : 1.5f, f ? f->num("height", 3) : 3, f ? f->num("each", .35f) : .35f);
+    else if (model == "sign post") signPost(s, f ? f->get("text") : "", f ? f->num("height", 3) : 3);
     else if (model == "stop sign") stopSign(s, f && f->is("alone", "1"));
     else if (model == "waste drum") wasteDrum(s);
-    else if (model == "drum bin") drumBin(s);
+    else if (model == "drum bin") drumBin(s, f);
     else if (model == "arrow sign") arrowSign(s, f ? f->get("text") : "");
     else if (model == "no turn") noTurn(s);
     else if (model == "green boards") greenBoards(s);
@@ -1220,7 +1412,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "ticket machine") ticketMachine(s, f && f->is("alone", "1"));
     else if (model == "notice board") noticeBoard(s);
     else if (model == "steel drum") steelDrum(s, f ? f->num("size", 1) : 1);
-    else return kerbside(s, model, f);
+    else return kerbside(s, model, f) || terraceThing(s, model, f);
     return true;
 }
 // Level ground held up by walls, at a height above the sea that the notes give: the pavement before a row of shops on a
@@ -1230,7 +1422,7 @@ void platform(const World& w, const Drawn& d, Mesh& m) {
     makeCCW(r);
     float low = 1e9f;
     for (vec2 p : r) low = std::min(low, w.ter.at(p));
-    const float top = d.f->num("top", low + .3f);
+    const float top = d.f->num("top", low + d.f->num("rise", .3f));
     Color c(206, 200, 188), side(196, 190, 178);
     isColour(d.f->get("tint"), c), isColour(d.f->get("edge"), side);
     const std::string& look = d.f->get("look");

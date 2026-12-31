@@ -407,7 +407,7 @@ void meshYard(const World& w, const Lot& l, const std::string& note, Mesh& m, bo
 }
 
 // "umbrella": a clear trunk under a crown clipped flat; "ball": a few bare stems under a round one; "cone": to the
-// ground.
+// ground; "dome": half a ball on one short stem.
 void meshClipped(const World& w, const Drawn& d, Mesh& m, bool detail) {
     const float R = d.f->num("crown", 3) / 2, z = w.floorAt(d.c);
     Rng g(mix64(uint64_t(int64_t(d.c.x * 10)) << 20 ^ uint64_t(int64_t(d.c.y * 10))));
@@ -416,11 +416,14 @@ void meshClipped(const World& w, const Drawn& d, Mesh& m, bool detail) {
     const float H = d.f->num("height", umbrella ? 6.2f
                                        : cone   ? R * 5
                                                 : R * 2 + .9f),
-                foot = cone       ? .05f
-                       : umbrella ? H * .4f
-                                  : H - R * 1.8f;
+                foot = d.f->num("foot", cone ? .05f : umbrella ? H * .4f : H - R * 1.8f);
     const Color bark(150, 138, 120);
     const vec3 at = toWorld(d.c, z);
+    if (kind == "dome") {
+        const float under = d.f->num("foot", H * .46f);
+        m.tube(at - vec3(0, .1f, 0), at + vec3(.02f, under + .1f, .01f), .034f, .027f, detail ? 8 : 5, M_BARK, bark);
+        return dome(m, g, at + vec3(0, under, 0), R, H - under, detail ? 520.f : 0.f);
+    }
     if (umbrella) {
         m.tube(at - vec3(0, .3f, 0), at + vec3(.1f, foot * .7f, .05f), .27f, .2f, 9, M_BARK, bark);
         for (int k = 0; k < 7; k++) {
@@ -432,11 +435,12 @@ void meshClipped(const World& w, const Drawn& d, Mesh& m, bool detail) {
         for (int k = 0; k < 4; k++) {
             const float a = float(k) * 1.57f + g.f();
             m.tube(at + vec3(std::cos(a) * .1f, -.1f, std::sin(a) * .1f),
-                   at + vec3(std::cos(a) * R * .45f, foot + R * .5f, std::sin(a) * R * .45f), .045f, .03f, 5, M_BARK,
+                   at + vec3(std::cos(a) * R * .45f, foot + R * .5f, std::sin(a) * R * .45f), std::min(.045f, R * .05f), std::min(.03f, R * .04f), 5, M_BARK,
                    bark.scale(1.1f));
         }
     const float skin = 4 * PI * R * (umbrella ? (R + H - foot) / 2 : R);
-    bush(m, g, at + vec3(0, foot, 0), R, H - foot, 15, int(skin * (detail ? 20.f : 5.f)), detail ? .24f : .46f);
+    const float leaf = std::min(1.f, R / .8f);  // small ones are clipped finer
+    bush(m, g, at + vec3(0, foot, 0), R, H - foot, 15, int(skin * (detail ? 20.f : 5.f) / (leaf * leaf)), (detail ? .24f : .46f) * leaf);
 }
 
 }  // namespace vv

@@ -1028,7 +1028,12 @@ bool World::detailPart(int c, size_t part, Mesh& out) const {
     Mesh m;  // what takes too much memory for a phone is drawn there as it looks from afar
     m.most = 16000;
     make(m, true);
-    if (m.full()) m = {}, make(m, false);
+    if (m.full()) {
+        m = {};
+        readable = true;  // the boards of its shops all the same
+        make(m, false);
+        readable = false;
+    }
     out.append(m);
     return true;
 }

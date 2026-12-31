@@ -117,6 +117,11 @@
       "same": ["http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872"],
       "links": {"SIPA, the heritage register|SIPA, registo do património": "http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872", "Municipality|Município": "https://www.cm-vilaverde.pt/visitar/cultura/heraldica/"}
     },
+    "antiga-escola-primaria": {
+      "en-path": "former-primary-school", "type": "LandmarksOrHistoricalBuildings", "street": "Rua dos Bombeiros",
+      "pt": ["Antiga escola primária de Vila Verde", "A antiga escola primária de Vila Verde fica entre a Rua dos Bombeiros e a Rua Primeiro de Maio. As obras de 2021 e 2022 fizeram dela o Centro de Promoção de Gastronomia e Ciências Gastronómicas. Desde 24 de outubro de 2026 é o Espaço Jovem."],
+      "en": ["Former primary school of Vila Verde", "The former primary school of Vila Verde stands between Rua dos Bombeiros and Rua Primeiro de Maio. Works in 2021 and 2022 made it the Centro de Promoção de Gastronomia e Ciências Gastronómicas, a centre for gastronomy. Since 24 October 2026 it has been Espaço Jovem, a place for young people."]
+    },
     "hospital": {
       "en-path": "hospital", "type": "Hospital",
       "pt": ["Hospital da Misericórdia de Vila Verde", "O hospital de Vila Verde pertence à Santa Casa da Misericórdia. A ideia de fundar a Misericórdia foi lançada em 1943, na sala de sessões da Câmara, para cuidar dos doentes e dos pobres do concelho."],
@@ -159,6 +164,11 @@
       "en": ["Volunteer fire brigade of Vila Verde", "The station of the volunteer fire brigade of Vila Verde stands on Avenida dos Combatentes da Guerra Colonial. The brigade has existed since 1915."],
       "shows": {"pt": "O quartel dos Bombeiros Voluntários de Vila Verde.", "en": "The station of the volunteer fire brigade of Vila Verde."},
       "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/locais/vila-verde/"}
+    },
+    "gnr": {
+      "en-path": "gnr-station", "type": "PoliceStation", "street": "Rua dos Bombeiros",
+      "pt": ["Posto da GNR de Vila Verde", "O Posto Territorial de Vila Verde da Guarda Nacional Republicana fica na Rua dos Bombeiros, perto do centro da vila. É o posto antigo, refeito e ampliado: funciona no edifício renovado desde o fim de setembro de 2017."],
+      "en": ["GNR station of Vila Verde", "The Vila Verde station of the Guarda Nacional Republicana, the Portuguese national guard, stands on Rua dos Bombeiros, close to the centre of the town. It is the old station, rebuilt and enlarged, and has been in use again since the end of September 2017."]
     },
     "casa-gomes": {
       "en-path": "casa-gomes", "type": "Store", "street": "Praça da República",
@@ -231,6 +241,7 @@
     "Abbot of Priscos|Abade de Priscos": ["Município de Vila Verde: Abade de Priscos", "Municipality of Vila Verde: Abbot of Priscos", "https://www.cm-vilaverde.pt/?p=22792"],
     "All About Braga 2022": ["All About Braga, 2 de agosto de 2022", "All About Braga, 2 August 2022", "https://allaboutbraga.wordpress.com/2022/08/02/santuario-de-nossa-senhora-do-alivio/"],
     "AquaLibri": ["AquaLibri, biblioteca digital do Cávado", "AquaLibri, the digital library of the Cávado", "https://aqualibri.cimcavado.pt/"],
+    "ArchDaily 2022": ["ArchDaily Brasil, 2022: Centro de Promoção Gastronómica e Ciências Gastronómicas de Vila Verde", "ArchDaily Brasil, 2022: the centre for gastronomy of Vila Verde", "https://www.archdaily.com/pt/984963/centro-de-promocao-gastronomica-e-ciencias-gastronomicas-de-vila-verde-luis-peixoto"],
     "Azevedo 1958": ["Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958", "Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958", "https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf"],
     "Chapel|Capela": ["Município de Vila Verde: Capela de Santo António", "Municipality of Vila Verde: chapel of Santo António", "https://www.cm-vilaverde.pt/locais/capela-de-santo-antonio/"],
     "Construções Vilaverdense": ["Construções Vilaverdense: Edifício Gomes", "Construções Vilaverdense: Edifício Gomes", "https://construcoes-vilaverdense.com/imovel/edificio-gomes/"],
@@ -245,16 +256,21 @@
     "Machado Vilela": ["Município de Vila Verde: o patrono da biblioteca", "Municipality of Vila Verde: the patron of the library", "https://www.cm-vilaverde.pt/viver/biblioteca-municipal/sobre-o-patrono/"],
     "Mesão Frio": ["Página sobre o cruzeiro da independência de Mesão Frio", "A page about the like cross of Mesão Frio", ""],
     "Mostra de Vila Verde": ["Mostra de Vila Verde", "Mostra de Vila Verde", "https://fbb.pt"],
+    "Municipality 2016|Município 2016": ["Município de Vila Verde, 22 de setembro de 2016", "Municipality of Vila Verde, 22 September 2016", "https://www.cm-vilaverde.pt/novo-quartel-da-gnr-de-vila-verde-em-fase-de-conclusao-num-investimento-superior-a-1me/"],
     "Municipality 2018|Município 2018": ["Município de Vila Verde, 9 de agosto de 2018", "Municipality of Vila Verde, 9 August 2018", ""],
+    "Municipality 2020|Município 2020": ["Município de Vila Verde, 4 de fevereiro de 2020", "Municipality of Vila Verde, 4 February 2020", "https://www.cm-vilaverde.pt/camara-municipal-avanca-com-a-requalificacao-do-edificio-da-antiga-escola-primaria-de-vila-verde/"],
+    "Municipality 2021|Município 2021": ["Município de Vila Verde, janeiro de 2021", "Municipality of Vila Verde, January 2021", "https://www.cm-vilaverde.pt/ministra-da-coesao-territorial-lancou-a-1a-pedra-do-centro-de-promocao-da-gastronomia-e-ciencias-gastronomicas-de-vila-verde/"],
     "Municipality 2023|Município 2023": ["Município de Vila Verde, 7 de junho de 2023", "Municipality of Vila Verde, 7 June 2023", ""],
     "Municipality 2026|Município 2026": ["Município de Vila Verde, 2026", "Municipality of Vila Verde, 2026", ""],
     "Municipality|Município": ["Município de Vila Verde", "Municipality of Vila Verde", "https://www.cm-vilaverde.pt/"],
     "Music academy|Academia de Música": ["Academia de Música de Vila Verde: projeto educativo 2020–2023", "Music academy of Vila Verde: educational project 2020–2023", "https://acmvv.pt/wp-content/uploads/2022/01/PROJETO-EDUCATIVO-2020-2023-Atualizado-19.01.2022.pdf"],
     "Música Portuguesa": ["Música Portuguesa: Oh Senhora do Alívio", "Música Portuguesa: Oh Senhora do Alívio", "https://www.musica-portuguesa.com/oh-senhora-do-alivio-daniel-cristo-musica-tradicional/"],
+    "O Minho 2017": ["O Minho, 26 de agosto de 2017", "O Minho, 26 August 2017", "https://ominho.pt/antonio-vilela-entrega-chaves-do-novo-quartel-gnr-vila-verde/"],
     "O Vilaverdense 1956": ["O Vilaverdense, 27 de maio de 1956", "O Vilaverdense, 27 May 1956", "https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7702/1/O%20Vilaverdense_0006_1956-05-27.pdf"],
     "O Vilaverdense 1962": ["O Vilaverdense, 7 de janeiro de 1962", "O Vilaverdense, 7 January 1962", "https://aqualibri.cimcavado.pt/bitstream/20.500.12940/8764/1/O%20Vilaverdense_0147_1962-01-07.pdf"],
     "O Vilaverdense 1964": ["O Vilaverdense, 22 de novembro de 1964", "O Vilaverdense, 22 November 1964", "http://hdl.handle.net/20.500.12940/11890"],
     "O Vilaverdense 1971": ["O Vilaverdense, 4 de abril de 1971", "O Vilaverdense, 4 April 1971", "http://hdl.handle.net/20.500.12940/11571"],
+    "O Vilaverdense 2018": ["O Vilaverdense, 18 de junho de 2018", "O Vilaverdense, 18 June 2018", "https://ovilaverdense.pt/ministro-da-administracao-interna-inaugura-novo-quartel-da-gnr-de-vila-verde/"],
     "O Vilaverdense 2026": ["O Vilaverdense, 15 de setembro de 2026", "O Vilaverdense, 15 September 2026", ""],
     "Old church|Igreja velha": ["Município de Vila Verde: igreja velha de São Paio", "Municipality of Vila Verde: old church of São Paio", "https://www.cm-vilaverde.pt/locais/igreja-velha-igreja-de-sao-paio"],
     "OpenStreetMap": ["OpenStreetMap", "OpenStreetMap", "@MAP@"],
@@ -266,7 +282,9 @@
     "RTP/Lusa 2005": ["RTP/Lusa, 7 de maio de 2005", "RTP/Lusa, 7 May 2005", "https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671"],
     "SIPA": ["SIPA, registo do património, n.º 21743", "SIPA, the heritage register, no. 21743", "http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=21743"],
     "SIPA, the heritage register|SIPA, registo do património": ["SIPA, registo do património", "SIPA, the heritage register", "http://www.monumentos.gov.pt/"],
+    "Semanário VOX 2026": ["Semanário VOX, 26 de outubro de 2026", "Semanário VOX, 26 October 2026", "https://semanariovox.org/2026/10/26/vila-verde-ocupa-centro-de-ciencias-gastronomicas-com-espaco-jovem/"],
     "Sofascore": ["Sofascore: Länk FC Vilaverdense", "Sofascore: Länk FC Vilaverdense", "https://www.sofascore.com/en-us/football/team/lank-fc-vilaverdense/81835"],
+    "Street pictures 2010|Imagens de rua de 2010": ["Imagens da rua de 2010", "Street pictures of 2010", ""],
     "Street pictures 2024|Imagens de rua de 2024": ["Imagens da rua de 2024", "Street pictures of 2024", ""],
     "Street pictures 2026|Imagens de rua de 2026": ["Imagens da rua de 2026", "Street pictures of 2026", ""],
     "This model|Este modelo": ["Este modelo", "This model", "@REPOSITORY@/blob/main/docs/DATA.md"],

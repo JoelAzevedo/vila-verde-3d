@@ -244,12 +244,13 @@ enum IT : int {
     I_GINKGO,
     I_AVENUE,  // old plane tree of the avenue
     I_CEDAR,   // large conifers with hanging branches
-    I_SHRUB,
     I_LINDEN,   // limes that were kept low and grew wide
     I_SAPLING,  // a young plane with a bare stem
     I_PLUM,     // purple-leaved plums, cut into broad low crowns
     I_POLLARD,  // street trees cut back to stumps every year: a thick forked trunk, a few feathery sprays
     I_BIRCH,    // silver birches: a white stem, a light crown of hanging twigs
+    I_CRAPE,    // little trees by the kerb: a thin stem, a few long branches, leaves that let the sky through
+    I_SHRUB,    // the last of them: all before it are drawn from afar as pictures of themselves, bushes are left out there
     I_TREES,
     I_VINE = I_TREES,
     I_LAMP,
@@ -690,7 +691,8 @@ void hipRoof(Mesh& m, const Ring& fp, float overhang, float zEave, float pitch, 
              Color soffit);
 void gableRoof(Mesh& m, vec2 c, vec2 u, float hu, float hv, float overU, float overV, float zEave, float pitch,
                Color tile, Color soffit, Color gableWall, Mat gableMat = M_PLASTER, int hipped = 0);
-void flatRoof(Mesh& m, const Ring& fp, float z, float parapet, Color wall, Color deck);
+// `drawn`: a bit for each side with a front of its own, which has the edge in it already
+void flatRoof(Mesh& m, const Ring& fp, float z, float parapet, Color wall, Color deck, uint32_t drawn = 0);
 
 const Color SLABS(216, 214, 207, 200);  // granite slabs with fine joints: the shader knows them by the alpha value
 

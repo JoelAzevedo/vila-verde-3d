@@ -101,7 +101,7 @@ void meshYard(const World& w, const Lot& l, const std::string& note, Mesh& m, bo
 void meshClipped(const World& w, const Drawn& d, Mesh& m, bool detail);
 inline bool isClipped(const Drawn& d) {  // trees cut into shapes are built one by one
     const std::string& s = d.f->get("species");
-    return d.kind == "tree" && (s == "umbrella" || s == "ball" || s == "cone");
+    return d.kind == "tree" && (s == "umbrella" || s == "ball" || s == "cone" || s == "dome");
 }
 bool isStanding(const Drawn& d);  // park.cpp: monuments, playground, racks, beds
 struct Site;
@@ -113,6 +113,7 @@ bool roadside(const Site& s, const std::string& model, const GeoFeature* f);
 bool streetThing(const Site& s, const std::string& model, const GeoFeature* f);
 bool alivioThing(const Site& s, const std::string& model);                    // alivio.cpp
 bool kerbside(const Site& s, const std::string& model, const GeoFeature* f);  // kerbside.cpp
+bool terraceThing(const Site& s, const std::string& model, const GeoFeature* f);  // terraces.cpp
 void dollSlide(const Site& s);                                                // doll.cpp
 void wovenFountain(const Site& s);                                            // fountain.cpp
 void steelBlades(const Site& s);                                              // blades.cpp
@@ -122,8 +123,11 @@ void boulder(const Site& s, float size);
 void plankBench(const Site& s, float half);
 void platform(const World& w, const Drawn& d, Mesh& m);  // street.cpp
 void greenShelter(const Site& s);
+// True while a house is made for a phone as it looks from afar, but close enough for the words on it to be read.
+extern thread_local bool readable;
 float plainLetters(Mesh& m, const std::string& text, vec3 o, vec3 along, vec3 up, float h, Color c, float thick = 0,
-                   float gap = 0);  // returns how long the word is
+                   float gap = 0,
+                   const char* font = "Inter-SemiBold-latin.ttf");  // returns how long the word is
 void flowerHead(Mesh& m, Rng& g, vec3 c, float r, Color col, bool detail);
 void clippedBlock(const Site& s, Rng& g, float cx, float cy, vec2 half, float z0, float z1, float hard, int tint,
                   Color core, float twigs);
@@ -133,6 +137,7 @@ void placeModel(Mesh& m, const std::string& model, vec2 p, float turn, float z, 
                 const GeoFeature* f = nullptr);
 // A loose round bush; tint picks the colour of its leaves (see the leaf shader).
 void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count, float size);  // square.cpp
+void dome(Mesh& m, Rng& g, vec3 foot, float r, float h, float twigs);
 void twig(Mesh& m, Rng& g, vec3 p, vec3 out, float size, int tint, float open = 1, vec3 face = {});
 
 void meshChapel(const World& w, const Building& b, Mesh& m);    // chapel.cpp

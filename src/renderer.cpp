@@ -2,6 +2,7 @@
 
 #include <utility>
 #include "facade.h"
+#include "hours.h"
 #include "shaders.h"
 
 #if !VV_ALONE
@@ -495,12 +496,12 @@ static void samplers(const Program& p) {  // a program remembers them
 }
 
 void Renderer::bakeImpostors() {
-    const int F = 4, n = q.impostor;
+    const int F = 4, n = q.impostor, kinds = I_SHRUB;  // bushes are never drawn as pictures
     TexSpec s = RGBA8;
     s.mips = true;
     glActiveTexture(GL_TEXTURE0);
-    tImpA = texLayers(GL_TEXTURE_2D_ARRAY, s, n, n, I_TREES * F);
-    tImpN = texLayers(GL_TEXTURE_2D_ARRAY, s, n, n, I_TREES * F);
+    tImpA = texLayers(GL_TEXTURE_2D_ARRAY, s, n, n, kinds * F);
+    tImpN = texLayers(GL_TEXTURE_2D_ARRAY, s, n, n, kinds * F);
     const GLuint old = drawnInto().frame;
     GLuint fb, rb;
     glGenFramebuffers(1, &fb);
@@ -520,7 +521,7 @@ void Renderer::bakeImpostors() {
     bindTex(T_IMPN, GL_TEXTURE_2D_ARRAY, 0);
     samplers(pBake);
     pBake.set("uMode", 0);
-    for (int t = 0; t < I_TREES; t++)
+    for (int t = 0; t < kinds; t++)
         for (int f = 0; f < F; f++) {
             for (int k = 0; k < 2; k++)
                 glFramebufferTextureLayer(GL_FRAMEBUFFER, bufs[k], k ? tImpN : tImpA, 0, t * F + f);
@@ -585,7 +586,7 @@ void Renderer::placeLamps(const World& w) {
             }
     for (auto& d : w.drawn)
         if (isStation(d)) stationLights(w, d, at);
-        else if (d.f && (d.f->is("model", "saucer lamp") || d.f->is("model", "mast lamp"))) {
+        else if (d.f && (d.f->is("model", "saucer lamp") || d.f->is("model", "mast lamp") || d.f->is("model", "twin lamp"))) {
             const bool mast = d.f->is("model", "mast lamp");
             const float t = d.f->num("turn", 0) * PI / 180;
             const vec2 p = d.c + vec2(std::sin(t), std::cos(t)) * (mast ? 0.f : .42f);
@@ -972,7 +973,8 @@ void Renderer::common(const Program& p, const mat4& vp, vec3 eye, const Env& e, 
     p.set("uWas", was);
     p.set("uTimeWas", timeWas);
     p.set("uNight", night);
-    p.set("uHours", e.hours);
+    if (const int at = p.loc("uOpen"); at >= 0) glUniform4uiv(at, 3, shopLamps);
+    p.set("uHome", hours::awake(e.hours));
     p.set("uFrame", number);
     p.set("uMode", e.source ? 1 : 0);
     p.set("uProbeOn", q.probe && cubeDone >= 6 ? 1.f : 0.f);
@@ -2153,6 +2155,7 @@ void Renderer::draw(const World& w, const Camera& c, const Env& e, int outW, int
     w.proj.toGeo({0, 0}, la, lo);
     sun = sunAt(e.month, e.day, e.hours, la, lo);
     night = 1 - smoothst(-5.5f, 1.5f, sun.elevation);
+    hours::lamps(e, shopLamps);
     const bool first = offline && post.blended == 0;  // a new offline picture: everything at once, then only blending
     if (!offline || first) {
         bindTex(0, GL_TEXTURE_2D, 0);

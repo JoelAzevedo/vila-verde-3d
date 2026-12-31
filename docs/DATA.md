@@ -145,7 +145,7 @@ green; the other 13,700 m² are paved like the street or the pavement beside the
 
 ### House fronts
 
-830 buildings carry notes, opening by opening. 509 of them come from street pictures; the other 321 stand where no street sees
+868 buildings carry notes, opening by opening. 553 of them come from street pictures; the other 315 stand where no street sees
 them, are marked `unseen` and have plain walls. The other buildings of the model have no notes: the program gives them a height, a
 roof, windows, doors, balconies, colours and materials after what is usual in the region, by their size and by what the land-use map
 says about the place. `src/front.h` explains the notation. An example:
@@ -189,10 +189,13 @@ A balcony written as `B5!` has a tray of concrete above it, the shape of the bal
 
 ### Fronts drawn piece by piece
 
-143 outlines follow `data/fronts.txt` instead of such notes: thirteen houses on the west side of Praça da República, from the
+165 outlines follow `data/fronts.txt` instead of such notes: thirteen houses on the west side of Praça da República, from the
 pharmacy to the pastry shop at the northern corner, eleven on its east side, from Edifício Gomes to Praça 5 de Outubro, and
 fifteen on the east side of Praça 5 de Outubro, from the corner opposite the filling station to Beco da Oliveira; the block on
-Rua 24 de Outubro opposite the town hall, on all four sides; 82 in the quarter east of the centre, where some houses are made of two or three parts;
+Rua 24 de Outubro opposite the town hall, on all four sides; seven houses on the west side of Rua 25 de Abril, from the corner of Rua Primeiro
+de Maio to Foto Felicidade, and the three after it on the south side of Avenida Prof. Machado Vilela; four buildings in the west of that avenue, with
+the restaurants Camada and Letraria; the station of the GNR and the former primary school on Rua dos Bombeiros; the corner house with Damabrigo
+and Flor de Lis and 82 more in the quarter east of the centre, where some houses are made of two or three parts;
 the three parts of the gym on Avenida Prof. Machado Vilela; six buildings at the upper end of Avenida Dr. Bernardo Brito Ferreira; the two
 blocks of flats near the secondary school; the House of Toys and the chapel of Santa Engrácia. There every
 frame, leaf, railing, step, gutter and lantern has its own place in metres: first along the front from its left end, then above
@@ -205,8 +208,7 @@ does not stand behind the houses, for the east side, and for Praça 5 de Outubro
 2026 from the main road, which show the whole row across the square. Edges that are known to be level or upright, or to repeat,
 gave the place, the direction and the height of the camera, and with those a point of the picture becomes metres on the wall.
 Two or three pictures of each front, taken a few steps apart, are solved together, so that a corner seen in all of them is one
-point. They agree to about 10 cm. What the shops show behind the glass is made up, posters are plain sheets of colour, and shop
-names are set in plain letters, without logos.
+point. They agree to about 10 cm.
 
 Edifício Gomes, numbers 28 to 44, was finished after those pictures were taken. Its old granite front was kept and is measured on
 them. The brown storeys above it and the side in Rua Maria do Céu Vilhena da Cunha come from the picture of the finished building that its
@@ -215,7 +217,7 @@ as the ruler; the outline of its roof is that of the aerial photo of 2025. Detai
 
 The block on Rua 24 de Outubro was measured on pictures of May 2024 and June 2026 from sixteen places round it, four of them for its
 backs, which are seen from Rua do Município and from the lane behind. Dirt that has run down from the balconies is drawn where the
-pictures show it. The boards of its shops carry their names or trades in plain letters.
+pictures show it.
 
 Praça 5 de Outubro is shown as it was in June 2026, when numbers 84 to 90 had just been restored: dark green tiles between frames
 of clean granite, a storey of ribbed metal and a roof terrace behind them. The corner house opposite the filling station stood
@@ -228,16 +230,44 @@ of May 2024 from two places, the aerial photo and the laser survey.
 The upper end of Avenida Dr. Bernardo Brito Ferreira, from the old school to the roundabout, was measured on pictures of June 2026 from four
 places along the avenue and on the aerial photo of 2025: the low shop with the hall behind it, the corner house with the restaurant and its
 side in the lane, the flats with small glazed tiles, the long house of shops across the avenue, the old house of granite and the flats at the
-roundabout. The same edges seen from two places agree to about 15 cm. What the shops show behind the glass is made up, and boards carry only
-the trade. The old school itself, now the Centro de Dinamização Artesanal, is a model of its own, `src/artisans.cpp`: its front, the garden wall
+roundabout. The same edges seen from two places agree to about 15 cm. The old school itself, now the Centro de Dinamização Artesanal, is a model of its own, `src/artisans.cpp`: its front, the garden wall
 with the iron fence, the gate, the stairs and the letters along the lane. The two sides that no street has a view of are estimated.
 
 The two blocks of flats in Rua Prof. Dr. José Bacelar e Oliveira, with the study academy, were measured on pictures of May 2024 from four
 places round them: the shops, the glazed corner, the round balconies like bowls, the painted panel. Their east sides are seen by no street and
-are drawn like the west sides.
+are drawn like the west sides. The front of the academy, with its boards, the films on the glass and the ribbed panel, was drawn again for version
+3.9.0 from two of those pictures and two photos by Joel Azevedo.
 
 The House of Toys (Casa do Brinquedo e da Brincadeira) follows one picture of June 2026, the chapel of Santa Engrácia one of May 2024, both
 with the aerial photo.
+
+The west side of Rua 25 de Abril, a street without cars, was last seen by the camera car in March 2010: its upper floors come from those pictures,
+the ground floors with their boards from visitors' pictures of 2024, the terrace, the beds and the pergola in front from the aerial photo of 2025.
+The party walls were put right with the line of the eaves on that photo. Avenida Prof. Machado Vilela, numbers 17 to 79, was measured on pictures of
+May 2024 from two places. All of this is good to about 30 cm.
+
+Foto Felicidade, on the corner of that street and the avenue, was measured again for version 3.9.0 on four street pictures, solved together with the
+aerial photo: the glass corner, the band with its name, the balconies with their shades, the kerb, the posts and the lamps of the junction. They
+agree to about 10 cm. Two photos by Joel Azevedo show what stands in its windows.
+
+Camada, number 162, has the corner of the brick flats in the west of the avenue. The newest street pictures, of May 2024, are from before it opened:
+the front, the deck and the sails above it are measured on them and on the aerial photo, its door and the board beside it follow a photo by Joel
+Azevedo of December 2026. Letraria, number 147, is the front
+of the brewery's hall; no street picture shows it, so it follows pictures of its terrace and the aerial photo.
+
+The corner house in Rua Luís Vaz de Camões, numbers 21 and 22, with Damabrigo and Flor de Lis under wide eaves, was measured on pictures of May
+2024 from four places round it and on the aerial photo, to about 10 cm: both fronts, the terrace with its hut, the wall of black tiles, plants, posts
+and signs. Until version 3.8.4 it had a front that belongs to another house.
+
+The station of the Guarda Nacional Republicana on Rua dos Bombeiros was measured on pictures of May 2024 from four places: walls of grey-beige
+brick below white plaster, the bands of grey metal, the louvres of brick before the windows, the porch, the garage, the garden, the flagpoles. Only what
+anybody sees from the street is drawn, and its arms are left out.
+
+The former primary school beside it, today the Centro de Promoção de Gastronomia e Ciências Gastronómicas, was measured on pictures of May 2024 from
+seven places and on the aerial photo, to a few centimetres where two of them see the same edge: two white wings with ribs that go on over the roof,
+the glazed arcade, the beams of steel over the square, the letters on the wall. The lawns, the bench, the cycle path with its marks and the setts of
+Rua Primeiro de Maio come from the same pictures. The north sides, and a part of the upper floor in the east that trees hide, are drawn like the
+sides that can be seen.
 
 The quarter east of the centre lies between Avenida Marechal Humberto Delgado, Rua Fausto Feio, Rua Rainha Santa Isabel, Rua Dr.
 Domingos da Silva Pereira, Cachada and Cagide. Its fronts were measured on pictures of May 2024, most of them on two or three taken
@@ -246,6 +276,27 @@ Bento de Morais Soares all of them are 1.3 m out in the same direction. Such an 
 places, or when doors come out lower than doors are, and was put right before anything was drawn. One house at 94 Avenida do
 Autarca, one in Beco da Cachada and one in Rua de Fáfias are blurred in the pictures and keep plain walls. The old house at 746 Rua
 António Augusto Costa is shown as it stands, with part of its roof gone.
+
+#### Shops
+
+More than 50 shops, cafés, restaurants, banks and pharmacies of the centre stand in these fronts as street pictures of May 2024 to June 2026 show
+them: name and trade on the board in the colours of the house, awnings, blinds, posters, plants, menus and what is put out on the pavement. For
+the letters the closest of fourteen cuts of free typefaces was taken, so they come close to the real ones and are not the same. Marks that are logos are
+left out, posters are drawings of our own with dashes for words, and names of persons, telephone numbers and addresses on the boards are left out as well.
+A shop that has closed or changed since then is still shown as it was: the bookshop Livraria Rainha shut for good at the end of April 2026, and
+its windows stay dark.
+
+What is behind the glass is made up. A `room` gets floor, walls, ceiling, lamps and goods by its trade: `clothes`, `bridal`, `books`, `optician`,
+`pharmacy`, `butcher`, `jewels`, `restaurant`, `cafe`, `bar`, `bank`, `office`, `hair`, `flowers`, `furniture`, `appliances`, `children`, `photo`,
+`goods` or `empty`. `src/shopfit.cpp` puts them there. Daylight falls in through the window and fades towards the back, and the lamps count for more after dark.
+On phones, and everywhere from far away, a painted window takes the place of the room.
+
+The lamps of a shop burn while it is open. A line `hours` in `data/fronts.txt` gives the opening hours of the shops after it, written as in
+OpenStreetMap: `hours "Mo-Fr 09:00-12:30,14:00-19:00; Sa 09:00-13:00"`; without words it brings back the usual hours of each trade, which
+`src/hours.cpp` lists. Thirty shops have the hours that they, the marketplace of the municipality or OpenStreetMap published, looked up on 31 December
+2026. The day of the week is that of the present year. On public holidays, and on 13 June, the holiday of Vila Verde, a shop keeps the hours of a
+Sunday. One in twelve leaves a small light on when it shuts. In homes the lamps go out late: four in ten are lit at nine in the evening, one in
+forty at three in the night.
 
 | Word | What it makes |
 |---|---|
@@ -258,7 +309,14 @@ António Augusto Costa is shown as it stands, with part of its roof gone.
 | `balcony`, `rail` | A slab with its profile and railing; a railing alone. `round` takes the corners off a slab, `way` gives its outline corner by corner, `open` leaves a gap in its railing from here to there, `horn` and `swell` bend a railing outwards |
 | `grime u0 u1 z0 z1 FACE` | Dirt that runs down a wall from an edge: its two colours, `much` of it, and in how many `runs`; `grime` on a balcony does it for its slab |
 | `iron NAME`, `stroke` | The pattern of a railing, one cell of it, as strokes of flat iron |
-| `letters`, `awning`, `lamp`, `leaf`, `cooler` | Words in plain letters; awnings, with `stripes` if they have some; lanterns on a bracket; louvred shutters that stand open; air conditioners |
+| `letters` | Words: `font` chooses one of the cuts in `data/fonts/signs`, `wide` gives their length in metres, `thick` how far they stand out, `slant` leans them, `tilt` lays them back on an awning, `stack` sets them one under the other |
+| `awning`, `lamp`, `leaf`, `cooler` | Awnings, with `stripes` if they have some; lanterns on a bracket, or with `spot` a small lamp under a ceiling; louvred shutters that stand open; air conditioners |
+| `pane`, `room`, `trade` | A shop window one can look through; the room behind it, from where to where, how high and how deep; what a front with ordinary shop windows sells, so that each of them gets such a room. `film` on a `pane` is a sheet of that colour behind the glass, which glows while the lamps are on |
+| `hours` | When the shops after it are open |
+| `wing u0 o0 u1 o1 of=NAME` | Another front of the file on a wall that leads away from this one: between two points, each told by how far along and how far out it is |
+| `gown`, `suit`, `frock`, `rack`, `seat`, `desk`, `drape`, `photo`, `plant`, `shrub`, `cask` | Single things in a window or before the door |
+| `blade`, `fin`, `board`, `bill`, `glow`, `neon` | A sign that stands out from the wall and reads from both sides; a flat board square to the wall; a board that lies on the wall; a poster; a sign with light in it; a cross or a line of light |
+| `balls`, `barrow`, `broom` | What an ironmonger or a toy shop puts out on the pavement |
 | `pipe`, `gutter`, `tiles`, `wire`, `tube` | Downpipes; gutters; a row of roof tiles; cables from one point to another; a round bar from one point to another, which may lead away from the wall |
 | `stone`, `joinery`, `doors`, `irons`, `pointing`, `wear` | What the pieces after them are made of |
 | `plane` | Moves the pieces after it in or out |
@@ -285,15 +343,16 @@ courses.
 | `zebra` | A crossing from kerb to kerb: `length` along the street, `step` from stripe to stripe, `stripe` its width, `turn` its heading; `count` how many there are; `ramps` the two rows of squares before and behind a raised crossing, for each side the distance of the nearer row from the middle, the place of the first square, and the numbers of the first and the last; `part` = `1` for a piece of a crossing that is drawn already; `paint` = `0` if the stripes are of white cubes, drawn as `inset` |
 | `fence` | A garden wall, railing or clipped hedge with its gates, or `chain`: posts of rough granite with a chain between them. The railing may be one of those in `data/fronts.txt`; `over` lets brambles or vines lean over the wall; `top`, such as `84.8 83.9`, gives the heights above the sea of the upper edge at the two ends, where it does not follow the ground. `src/yards.cpp` lists the words |
 | `litter` | Trodden earth under old trees, with leaves on it |
-| `tree` | `species` and `crown` in metres; `cedar` is a true cedar; `umbrella`, `ball` and `cone` are clipped trees; `ginkgo` may have a trunk clad in ivy up to `ivy` metres and a `hedge` round its foot; `plum` has purple leaves; `pollard` is cut back to its stumps every year; `birch` has a white stem and hanging twigs |
+| `tree` | `species` and `crown` in metres; `cedar` is a true cedar; `umbrella`, `ball` and `cone` are clipped trees; `ginkgo` may have a trunk clad in ivy up to `ivy` metres and a `hedge` round its foot; `plum` has purple leaves; `pollard` is cut back to its stumps every year; `birch` has a white stem and hanging twigs; `crape` is a small street tree with a light crown; `dome` is cut into half a ball on one stem. `foot` is how high the crown begins, `pit` = `grass` puts the tree into a round patch of grass without a rim |
 | `planting`, `inlay`, `lowwall` | On Praça do Município only: clipped hedges (a line with its `width`), beds of flowers (an area) and round bushes (a point with its `size`), each of a `plant`; what is let into the slabs, by its `look`: `brick`, `soil`, `buff`, `slot` for a gutter, `grate`; low walls and stone benches |
-| `lawn`, `verge` | Grass, with an edge of granite where a pavement meets it; a strip of it beside a carriageway. `look` = `worn` lets bare soil show |
-| `platform` | A raised floor at `top` metres above the sea, on a wall of `look`; `rail` lists the edges that have a railing |
+| `lawn`, `verge` | Grass, with an edge of granite where a pavement meets it; a strip of it beside a carriageway. `look` = `worn` lets bare soil show; `edge` = `sharp` cuts a narrow strip out exactly, where the picture of the ground with its cells of 1 m would blur it |
+| `platform` | A raised floor at `top` metres above the sea, or `rise` metres above the ground, on a wall of `look`; `rail` lists the edges that have a railing |
+| `beam` | Beams along a line, `deep` by `wide`, their upper edge at `top` metres above the sea, with posts as thick as `post` at the distances listed in `posts` |
 | `roofbox`, `solar`, `roofwall`, `pool`, `canopy` | What stands on a roof; solar panels, which lie flat on a sloping roof; walls between the terraces on a roof, with their `height` and `colour`; swimming pools, with `up` = `1` on such a terrace; roofs on posts |
-| `monument` | Something with a model of its own, `model`, that looks to the compass heading `turn`: `war memorial`, `fountain`, `doll`, `woven fountain`, `old gateway`, `fireman`, `post box`, `flight` (an outside stair, `turn` is the way up, `up` the height at which it begins, `wall` the side with a wall), `glass terrace`, `rope terrace`, `corner awning` (sheets on a frame that goes round the corner of a house, with the tables below it), `zone sign`, `name board`, `way signs`, `finger post` (boards that point their own way: `text` holds heading, height and words of each), `arrow sign`, `cabinet` (an electricity box, `width` by `height`, with the widths of its `doors`), `crossing light`, `twin lamp`, `phone box`, `waste drum`, `no entry`, `stairwell` (steps down along `line` to `depth`, with a railing), `tables` (café tables with their chairs), `drum bin`, `granite table`, `notice pillar`, `old steps`, `lady fountain`, `plate` (a sign, or letters on a wall if its `colour` is `none`), `lattice mast`, `granite post` and others at the end of `src/park.cpp`, `src/street.cpp`, `src/kerbside.cpp`, `src/station.cpp` and `src/alivio.cpp` |
-| `hedge`, `shrubs`, `lilies`, `flowers` | Clipped hedges, along a line or over a whole area; loose bushes, with `bloom` = `spikes` acanthus; beds of flowers |
+| `monument` | Something with a model of its own, `model`, that looks to the compass heading `turn`: `war memorial`, `fountain`, `doll`, `woven fountain`, `old gateway`, `fireman`, `post box`, `flight` (an outside stair, `turn` is the way up, `up` the height at which it begins, `wall` the side with a wall), `glass terrace`, `rope terrace`, `corner awning` (sheets on a frame that goes round the corner of a house, with the tables below it), `zone sign`, `name board`, `way signs`, `finger post` (boards that point their own way: `text` holds heading, height and words of each), `arrow sign`, `cabinet` (an electricity box, `width` by `height`, with the widths of its `doors`), `crossing light`, `twin lamp`, `phone box`, `waste drum`, `no entry`, `stairwell` (steps down along `line` to `depth`, with a railing), `tables` (café tables with their chairs), `drum bin`, `sign post` (traffic signs one below the other, `text` names them: `no entry`, `crossing`, `hump`, `parking zone` and others), `way boards`, `board box` (a glass box for menus), `block` (a low stone with a plate), `slotted post`, `white post`, `arbour`, `shrub box`, `round hut`, `yucca tree`, `flower trolley`, `granite table`, `notice pillar`, `old steps`, `lady fountain`, `plate` (a sign, or letters on a wall if its `colour` is `none`), `lattice mast`, `granite post` and others at the end of `src/park.cpp`, `src/street.cpp`, `src/kerbside.cpp`, `src/station.cpp` and `src/alivio.cpp` |
+| `hedge`, `shrubs`, `lilies`, `flowers` | Clipped hedges, along a line or over a whole area; loose bushes, with `bloom` = `spikes` acanthus; beds of flowers, with `plant` = `pansies` and their `height` |
 | `path` | A path `width` metres wide along a line; with a `look` it is paved so, and `raised` = `1` lays it as high as a kerb |
-| `lamp`, `bench`, `bin`, `cable` | Single lamps, benches and bins; slim posts with a wire between them. A lamp's `look` is `tall`, `flat`, `globe` (a ball of glass, silvered above) or, without the word, the one with two discs |
+| `lamp`, `bench`, `bin`, `cable` | Single lamps, benches and bins; slim posts with a wire between them. A lamp's `look` is `tall`, `flat`, `globe` (a ball of glass, silvered above) or, without the word, the one with two discs. The model `saucer lamp` is a flat disc on a bent arm, `reach` metres out |
 | `poles` | Concrete poles from one to the next with their cables: `lamps` and `posts`, a 0 or 1 for each, tell which carry a lamp and which are left out because the line ends on a house, at `ends` metres; `turn`, the heading of the lamps; `wires`, how many |
 | `vineyard` | Rows of vines; `row` is their angle, counted from east against the clock |
 | `traced` | An area in which only traced and mapped buildings count, none of the machine-traced outlines |
@@ -479,8 +538,8 @@ at 564 m and Braga cathedral at 192 m.
 
 ## Google Maps and photographs
 
-Google Maps was used for looking, with the satellite view and Street View pictures taken between June 2022 and June 2026,
-together with photographs found on the web. They decided:
+Google Maps was used for looking, with the satellite view and Street View pictures taken between June 2022 and June 2026 (for Rua 25 de Abril
+also March 2010), together with photographs found on the web. They decided:
 
 - the shape, heights and materials of the landmarks, listed below;
 - the fronts of the buildings around Praça da República, along the avenue, round the library and in the larger blocks
@@ -492,8 +551,8 @@ together with photographs found on the web. They decided:
 - the monuments, fountains, beds and the playground of the park, and the small chapel of Senhor do Ribeiro.
 
 For the landmarks and the fronts drawn piece by piece, the same view was drawn with the program and compared with the street
-picture side by side. Names on shops come from OpenStreetMap, but for the houses of Praça da República and Praça 5 de
-Outubro and the corner of the avenue, where they are those on the fronts in the pictures.
+picture side by side. Names on shops come from OpenStreetMap, but for the shops of the centre described [above](#shops), where they are those on
+the boards in the pictures.
 
 Google Maps also gave the positions of five places to check that the model lines up: the library, the town hall, the new
 and the old parish church, and Quinta da Praia Verde. No Google image, map tile or 3D model is in the repository.
@@ -540,7 +599,8 @@ up by the program.
 ## Statues and reliefs
 
 `data/figures.bin` was made with `tools/make_figures.py`. Each figure is a body from MakeHuman (CC0), bent into its pose, with robes,
-hair and the things it holds modelled round it as distance fields; the whole is then turned into one skin and thinned out. How open
+hair and the things it holds modelled round it as distance fields; the whole is then turned into one skin and thinned out. With `--look --only=NAME`
+it makes a single figure and shows it. How open
 to the sky each point lies is stored with it, and the shader uses that for the patina of the bronze and the dirt in the folds. Heads
 and hands are worked out by themselves on a finer grid and stored as parts of their figure, such as `suitor.head`.
 
@@ -583,7 +643,7 @@ metres on the towers.
 | Landmark | Follows the pictures | Guessed |
 |---|---|---|
 | Municipal library, in the former town hall | North front measured on two pictures of June 2026 and one of April 2015 that agree to about 10 cm: granite centre with three arches and arched leaves, long iron balcony, door with its fan, steps and ramp, parapet with the arms in a round gable; eight windows a floor on the long sides; tile picture, lantern, dormer | Exact shape of the arms, sides seen only from afar |
-| Court | Sizes from ten street pictures of 2010, 2015, 2024 and 2026 and the aerial photo: seven bays with balconies above barred windows, entrance with the great window, pilasters with obelisks, north block with its window and arms, open gallery with tiles and dark beams, west wing, steps and ramp | The rear, seen only in part; the relief, which has its real place, size and theme but figures of our own |
+| Court | Sizes from ten street pictures of 2010, 2015, 2024 and 2026 and the aerial photo: seven bays with balconies above barred windows, entrance with the great window, pilasters with obelisks, north block with its window and arms, open gallery with tiles and dark beams, west wing, steps and ramp; the roof of dark slate, the chimney and the letters over the door as pictures of 2024 and the aerial photo of 2025 show them | The rear, seen only in part; the relief of grey granite, which has its real place, size and theme but a composition of our own: a veiled woman with the balance and a book, a young man with a shield and a scroll |
 | Café and tourist office | Thin roof, glass walls, timber block, louvres, letters, parasols and steps, placed with two pictures of May 2024 and the aerial photo | The glass rooms on the side of the park |
 | Statue of Professor Machado Vilela | Place, height, dress, pedestal and inscription, from pictures of 2024 and 2026 | The figure itself, which is our own |
 | Town hall | All sides, measured on street pictures of June 2026 and May 2024 to about 10 cm: three wings of pale granite with ribbons of green glass, white north block, drums of dark metal at both ends with their box windows, glass tower and granite polygon in the south-west, offices behind louvres on two sides; canopy, stair of 13 steps that goes round its corner, wall of veined marble with the map of the parishes and the name | The bird by the door, whose paint is our own; roof equipment; what stands behind the glass |
@@ -629,7 +689,7 @@ original; its architect, Ernesto Korrodi, died in 1944.
 
 ## Stories of the places
 
-`data/stories.json` holds the thirty-six places with a marker, the most important first, each with its events in English and in
+`data/stories.json` holds the thirty-eight places with a marker, the most important first, each with its events in English and in
 Portuguese. `at` is where the marker stands, in metres east and north of the library, `up` its height, and `view` the place and
 the target of the camera. To add a place, copy an entry, here and in `web/pages/places.json`. Only what a source says is told; where sources disagree or say nothing,
 the text says so.
@@ -658,6 +718,8 @@ the text says so.
 | Music academy | The arms on its front: [municipality](https://www.cm-vilaverde.pt/visitar/cultura/heraldica/) and a street picture of 2024; [SIPA 11872](http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872); [Music academy](https://acmvv.pt/wp-content/uploads/2022/01/PROJETO-EDUCATIVO-2020-2023-Atualizado-19.01.2022.pdf) |
 | Hospital | *O Vilaverdense*, [27 May 1956](https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7702/1/O%20Vilaverdense_0006_1956-05-27.pdf) and [7 January 1962](https://aqualibri.cimcavado.pt/bitstream/20.500.12940/8764/1/O%20Vilaverdense_0147_1962-01-07.pdf) |
 | Adega Cultural | [Municipality, 9 August 2018](https://cm-vilaverde-pro.skillmind.pt/lancamento-da-1-a-pedra-da-adega-cultural-de-vila-verde-adega-convertida-em-moderno-centro-de-artes-e-espetaculos/) and [7 June 2023](https://www.cm-vilaverde.pt/concluidos-trabalhos-de-reabilitacao-do-edificio-da-adega-cultural-de-vila-verde/) |
+| Former primary school | Street pictures of October 2010 (walls of granite blocks, the fence); [municipality, 4 February 2020](https://www.cm-vilaverde.pt/camara-municipal-avanca-com-a-requalificacao-do-edificio-da-antiga-escola-primaria-de-vila-verde/) and [January 2021](https://www.cm-vilaverde.pt/ministra-da-coesao-territorial-lancou-a-1a-pedra-do-centro-de-promocao-da-gastronomia-e-ciencias-gastronomicas-de-vila-verde/); [ArchDaily, 2022](https://www.archdaily.com/pt/984963/centro-de-promocao-gastronomica-e-ciencias-gastronomicas-de-vila-verde-luis-peixoto); [Semanário VOX, 26 October 2026](https://semanariovox.org/2026/10/26/vila-verde-ocupa-centro-de-ciencias-gastronomicas-com-espaco-jovem/). No source was found for the year in which the school was built |
+| GNR station | [Municipality, 22 September 2016](https://www.cm-vilaverde.pt/novo-quartel-da-gnr-de-vila-verde-em-fase-de-conclusao-num-investimento-superior-a-1me/); [O Minho, 26 August 2017](https://ominho.pt/antonio-vilela-entrega-chaves-do-novo-quartel-gnr-vila-verde/); [O Vilaverdense, 18 June 2018](https://ovilaverdense.pt/ministro-da-administracao-interna-inaugura-novo-quartel-da-gnr-de-vila-verde/); street pictures of 2024 |
 | Fire station | Azevedo 1958; the statue from the [municipality's list](https://www.cm-vilaverde.pt/locais/vila-verde/) and street pictures of 2024 |
 | Aliança Artesanal | [AquaLibri 13071](http://hdl.handle.net/20.500.12940/13071) (the sampler of 1944, the founding in 1988); [municipality](https://www.cm-vilaverde.pt/locais/centro-de-dinamizacao-artesanal-alianca-artesanal/), page of 18 September 2026; [marketplace of Vila Verde](https://marketplace.vilaverde.pt/listagem/ponto-espaco-namorar-portugal/) (2015); street pictures of 2026 |
 | Professor Machado Vilela | [Library](https://www.cm-vilaverde.pt/viver/biblioteca-municipal/sobre-o-patrono/); [marketplace of Vila Verde](https://marketplace.vilaverde.pt/listagem/ponto-estatua-machado-vilela/) (the farm, the group that founded the Misericórdia, the handkerchiefs) |

@@ -446,6 +446,32 @@ void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count,
         twig(m, g, p - up * (big * .5f), up, big * 1.15f, tint, open, d);
     }
 }
+// Half a ball on its flat side, clipped smooth like a hedge: the crown of a small tree cut into a mushroom.
+void dome(Mesh& m, Rng& g, vec3 foot, float r, float h, float twigs) {
+    if (LIGHT) twigs *= .12f;
+    const Color c(150, 172, 104);
+    const int K = 6, S = LIGHT ? 12 : 20;
+    const float lip = h * .16f;  // it turns in a little under its widest place
+    auto ring = [&](int k) {     // radius and height, from the underside to the top
+        if (k <= 0) return vec2(.02f, lip * .7f);
+        if (k == 1) return vec2(r * .86f, 0.f);
+        const float a = PI / 2 * float(k - 2) / float(K - 2);
+        return vec2(r * std::cos(a) + .003f, lip + (h - lip) * std::sin(a));
+    };
+    for (int k = 0; k < K; k++) {
+        const vec2 a = ring(k), b = ring(k + 1);
+        m.tube(foot + vec3(0, a.y, 0), foot + vec3(0, b.y, 0), a.x * .95f, b.x * .95f, S, M_HEDGE, c);
+    }
+    const float fine = std::min(1.f, 7.6f / std::sqrt(std::max(1.f, twigs)));
+    for (int k = int(2 * PI * r * h * twigs); k > 0; k--) {
+        const float y = g.f(), a = g.f() * 2 * PI, q = std::sqrt(1 - y * y);
+        const vec3 d(q * std::cos(a), y, q * std::sin(a)), p = foot + vec3(d.x * r, lip + (h - lip) * d.y, d.z * r) * .97f;
+        const vec3 up = normalize(vec3(0, 1, 0) - d * d.y + cross(d, onUnit(g)) * .8f + d * .2f);
+        const float big = g.range(.12f, .17f) * fine;
+        if (k % 5 == 0) twig(m, g, p, d, big, 15, .7f + .3f * y);
+        else twig(m, g, p - up * (big * .5f), up, big, 15, .7f + .3f * y, d);
+    }
+}
 
 // ---------------------------------------------------------------- letters
 static void raisedText(Mesh& m, const std::vector<Letter>& s, const Wall& q, float u, float z, float h, float depth,

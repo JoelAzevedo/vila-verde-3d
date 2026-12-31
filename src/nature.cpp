@@ -724,6 +724,7 @@ void World::vegetation() {
             else if (d.f->is("species", "avenue")) t = I_AVENUE;
             else if (d.f->is("species", "orange")) t = I_ORANGE;
             else if (d.f->is("species", "olive")) t = I_OLIVE;
+            else if (d.f->is("species", "crape")) t = I_CRAPE;
             else if (d.f->is("species", "lime")) t = I_LIME;
             else if (d.f->is("species", "linden")) t = I_LINDEN;
             else if (d.f->is("species", "young plane")) t = I_SAPLING;

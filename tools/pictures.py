@@ -61,7 +61,7 @@ def from_program(program, names, known):
     with tempfile.TemporaryDirectory() as folder:
         for (more, small), group in kinds.items():
             options = [w for m in more for w in {"pt": ("--lang", "pt"), "en": ("--lang", "en"), "source": ("--source",)}.get(m, ())]
-            if not more:
+            if not {*more} - {"shops"}:
                 options.append("--no-ui")
             for k in range(0, len(group), TOGETHER):
                 part = group[k:k + TOGETHER]

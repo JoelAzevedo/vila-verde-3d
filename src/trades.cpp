@@ -38,6 +38,13 @@ static const Trade TRADES[] = {
     {"electronics_repair", "repairs", "reparações", "eletrónica repair"},
     {"funeral_directors", "undertaker", "agência funerária", "funeral"},
     {"lottery", "betting shop", "apostas", "euromilhões totoloto raspadinhas jogos lottery"},
+    {"books", "bookshop", "livraria", "livros papelaria books stationery"},
+    {"deli", "regional food", "produtos regionais", "enchidos vinhos queijos azeite mercearia food wine"},
+    {"baby_goods", "baby shop", "bebé e criança", "roupa brinquedos children toys"},
+    {"insurance", "insurance", "seguros", "seguradora"},
+    {"laboratory", "laboratory", "análises clínicas", "saúde sangue laboratório blood tests health"},
+    {"energy", "energy", "energia", "eletricidade gás luz electricity gas"},
+    {"mall", "arcade", "galeria comercial", "lojas centro comercial shops"},
     {"photo", "photographer", "fotografia", "fotógrafo fotos photos"},
     // services
     {"fuel", "fuel station", "posto de combustível", "bombas bomba gasolina gasóleo gasolineira abastecer petrol gas station"},

@@ -5,8 +5,11 @@
 #include <functional>
 #include "carve.h"
 #include "facade.h"
+#include "hours.h"
 
 namespace vv {
+static const float OFFICE = hours::mark(hours::usual("office", 1));  // its lamps burn as long as people work there
+
 namespace {
 const vec2 SW(70.4f, 365.8f), SE(123.3f, 345.3f), NE(128.f, 361.6f), NN(84.3f, 371.1f), NW(72.1f, 372.9f);
 const float SILL = 87.45f;  // top of the glass under the zinc, metres above the sea
@@ -66,7 +69,8 @@ void door(Mesh& m, const World& w, const Wall& q, float a, float b, float up, fl
     for (int k = 0; k < 2; k++) {
         const float u0 = k ? mid : a, u1 = k ? b : mid;
         m.quad(q.P(u0, z, -.05f), q.P(u1, z, -.05f), q.P(u1, h, -.05f), q.P(u0, h, -.05f), q.N(), M_SHOP,
-               Color(int((u1 - u0) / 4 * 255), int(up / 4 * 255), 3 * 32 + 9, 120), {0, 0}, {u1 - u0, up});
+               Color(int((u1 - u0) / 4 * 255), int(up / 4 * 255), 3 * 32 + 9, 120), {0, OFFICE},
+               {u1 - u0, OFFICE + up});
         for (float u : {u0, u1}) q.slab(m, u - .035f, u + .035f, z, h, -.08f, .03f, M_STEEL, FRAME);
         q.slab(m, u0, u1, z, z + .08f, -.08f, .03f, M_STEEL, FRAME);
         q.slab(m, u0, u1, h - .06f, h, -.08f, .03f, M_STEEL, FRAME);

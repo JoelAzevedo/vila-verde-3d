@@ -438,7 +438,7 @@ void hipRoof(Mesh& m, const Ring& fp, float over, float zEave, float pitch, floa
         d = nd;
     }
 }
-void flatRoof(Mesh& m, const Ring& fp, float z, float par, Color wall, Color deck) {
+void flatRoof(Mesh& m, const Ring& fp, float z, float par, Color wall, Color deck, uint32_t drawn) {
     Poly q;
     q.outer = fp;
     Ring v;
@@ -451,7 +451,8 @@ void flatRoof(Mesh& m, const Ring& fp, float z, float par, Color wall, Color dec
     const float t = .22f;
     for (size_t i = 0; i < fp.size(); i++) {
         Wall w(fp[i], fp[(i + 1) % fp.size()]);
-        w.rect(m, 0, w.L, z - .02f, z + par, 0, M_PLASTER, wall);
+        const float back = i < 32 && drawn >> i & 1 ? -.03f : 0.f;
+        w.rect(m, 0, w.L, z - .02f, z + par, back, M_PLASTER, wall);
         m.quad(w.P(w.L, z, -t), w.P(0, z, -t), w.P(0, z + par, -t), w.P(w.L, z + par, -t), -w.N(), M_PLASTER,
                wall.scale(.9f), {0, 0}, {w.L, par});
         m.quad(w.P(0, z + par), w.P(w.L, z + par), w.P(w.L, z + par, -t), w.P(0, z + par, -t), {0, 1, 0}, M_CONCRETE,
@@ -906,7 +907,11 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
                    {0, 1, 0}, M_METAL, c.scale(.92f), {0, 0}, {w.L, .15f});
         }
     } else if (b.roof == RK::Flat) {
-        flatRoof(m, b.fp, ze, topH, b.wall, b.roofSet ? b.roofCol : box ? Color(188, 190, 192) : Color(176, 168, 158));
+        uint32_t drawn = 0;
+        for (int i = 0; i < int(b.fp.size()) && i < 32; i++)
+            if (elevationOf(b, i)) drawn |= 1u << i;
+        flatRoof(m, b.fp, ze, topH, b.wall, b.roofSet ? b.roofCol : box ? Color(188, 190, 192) : Color(176, 168, 158),
+                 drawn);
         if (detail && flat) {
             vec2 c = o.c + o.u * (o.hu * .3f * (h01(b.seed, 21) - .5f));
             if (inside(b.fp, c)) m.box(c, o.u, 1.7f, 1.5f, ze, ze + 2.6f, M_PLASTER, b.wall);

@@ -4,6 +4,8 @@
 #include "carve.h"
 #include "facade.h"
 #include "front.h"
+#include "hours.h"
+#include "shopfit.h"
 #include "text.h"
 
 namespace vv {
@@ -96,14 +98,19 @@ Piece pieceOf(const std::string& line) {
 }
 void shift(Piece& p, float du, float dz) {  // which numbers of a piece are places along the front, which are heights
     static const std::map<std::string, std::string> AXES = {
-        {"skin", "uuzz"}, {"void", "uuzz"},    {"hole", "uuzz"}, {"window", "uuzz"}, {"door", "uuzz"},
-        {"leaf", "uuzz"}, {"shutter", "uuzz"}, {"shop", "uuzz"}, {"vent", "uuzz"},   {"box", "uuzz"},
-        {"mould", "uuz"}, {"balcony", "uuz"},  {"rail", "uuz"},  {"awning", "uuz"},  {"gutter", "uuz"},
-        {"tiles", "uuz"}, {"letters", "uz"},   {"lamp", "uz"},   {"knob", "uz"},     {"cooler", "uz"},
-        {"pipe", "uzz"},  {"wire", "uzuz"},    {"tube", "uzuz"}};
+        {"skin", "uuzz"}, {"void", "uuzz"},    {"hole", "uuzz"},  {"window", "uuzz"}, {"door", "uuzz"},
+        {"leaf", "uuzz"}, {"shutter", "uuzz"}, {"shop", "uuzz"},  {"vent", "uuzz"},   {"box", "uuzz"},
+        {"mould", "uuz"}, {"balcony", "uuz"},  {"rail", "uuz"},   {"awning", "uuz"},  {"gutter", "uuz"},
+        {"tiles", "uuz"}, {"letters", "uz"},   {"lamp", "uz"},    {"knob", "uz"},     {"cooler", "uz"},
+        {"pipe", "uzz"},  {"wire", "uzuz"},    {"tube", "uzuz"},  {"pane", "uuzz"},   {"room", "uuzz"},
+        {"gown", "u-z"},  {"suit", "u-z"},     {"frock", "u-z"},  {"seat", "u-z"},    {"board", "u-z"},
+        {"glow", "u-z"},  {"plant", "u-z"},    {"photo", "uuzz"}, {"drape", "uuzz"},  {"rack", "uuzz"},
+        {"desk", "uu"},   {"cask", "u-z"},     {"bill", "uuzz"},  {"balls", "uu-z"},  {"blade", "uzz"},
+        {"barrow", "u"},  {"broom", "u"},      {"fin", "u"},      {"wing", "u-u-"},     {"neon", "uzuz"},   {"shrub", "u-z"}};
     const auto a = AXES.find(p.kind);
     if (a != AXES.end())
-        for (size_t i = 0; i < a->second.size() && i < p.n.size(); i++) p.n[i] += a->second[i] == 'u' ? du : dz;
+        for (size_t i = 0; i < a->second.size() && i < p.n.size(); i++)
+            p.n[i] += a->second[i] == 'u' ? du : a->second[i] == 'z' ? dz : 0;
     if (p.kind == "plate")
         for (vec2& q : p.line) q = q + vec2(du, dz);
     if (p.kind == "course") {
@@ -154,6 +161,10 @@ const Book& book() {
                 const auto w = words(l.substr(at), ' ');
                 name = w.size() > 1 ? w[1] : "";
                 Elevation& e = b.fronts[name];
+                if (!e.pieces.empty()) {  // told twice: the later one counts, both at once would lie in one another
+                    std::fprintf(stderr, "fronts.txt: the front %s is there twice\n", name.c_str());
+                    e = {};
+                }
                 e.length = p.at(0, 1), e.foot = p.num("foot", -1), e.top = p.num("top", 0),
                 e.wear = p.num("wear", .25f);
                 iron = nullptr;
@@ -171,7 +182,10 @@ const Book& book() {
                             : far == "tubes"   ? R_TUBES
                                                : R_SCROLLS;
             } else if (p.kind == "stroke" && iron) iron->strokes.push_back({p.at(0, .012f), p.line});
-            else all.push_back(p);
+            else {
+                all.push_back(p);
+                if (p.kind == "hours" && !p.text.empty()) all.back().n = {float(hours::numberOf(p.text))};
+            }
         }
         close();
         return b;
@@ -233,7 +247,10 @@ public:
         plane = 0;
         for (auto& p : e.pieces) {
             if (m.full()) return;
+            const size_t from = m.v.size();
             one(p), count++;
+            for (size_t i = from; i < m.v.size(); i++)
+                if (m.v[i].mat == M_INSIDE || m.v[i].mat == M_INSIDELAMP) m.v[i].u = shut;
         }
     }
 
@@ -241,7 +258,7 @@ private:
     int level() const { return int(std::lround(plane * 1000)); }
     static bool isGap(const std::string& k) {
         return k == "window" || k == "door" || k == "shutter" || k == "shop" || k == "vent" || k == "void" ||
-               k == "hole";
+               k == "hole" || k == "pane";
     }
     vec3 P(float u, float z, float o) const { return q.P(u * s, foot + z, plane + o); }
     static Paths rect(float u0, float u1, float z0, float z1) {
@@ -828,6 +845,43 @@ private:
         slatted(g.u0, g.u1, g.z0 + .06f, g.z1, -d, p.num("slat", .09f), f.c);
         box(g.u0, g.u1, g.z0, g.z0 + .06f, -d - .02f, -d + .02f, {M_PLAIN, f.c.scale(.85f), 1, 1});
     }
+    // How far into the house the rooms reach that this program puts behind the shop windows at one end of a front; 0:
+    // none stands there. `seen`: whether anything opens in the first metres from that end.
+    static float roomAt(const Elevation& e, bool end, bool& seen) {
+        float deep = 0, far = 3.6f;
+        std::string sells = "auto";
+        seen = false;
+        for (auto& p : e.pieces) {
+            if (p.kind == "trade") sells = p.str("as"), far = p.num("deep", 3.6f);
+            if (!isGap(p.kind) || p.kind == "void" || p.kind == "hole" || p.at(2) > 2.6f) continue;
+            const float from = end ? e.length - p.at(1) : p.at(0);
+            seen |= from < 3.5f;
+            if (p.kind == "shop" && !sells.empty() && !p.has("slats") && p.num("kind", 1) < 4.5f && from < .4f)
+                deep = std::max(deep, far + p.num("in", .12f));
+        }
+        return deep;
+    }
+    // Two fronts that meet in shop windows look into one room: the first of them goes to the corner and has no wall
+    // there, the other begins behind it. False: nothing of the room is left.
+    bool roundCorner(Room& r, bool end) const {
+        if (end ? r.u1 < e.length - .1f : r.u0 > .1f) return true;
+        const int n = int(b.fp.size());
+        for (int i = 0; i < n; i++) {
+            const vec2 a = b.fp[size_t(i)], z = b.fp[size_t(i + 1) % size_t(n)];
+            if (length(a - q.a) > .01f || length(z - q.at(q.L)) > .01f) continue;
+            const int other = (i + (end ? 1 : n - 1)) % n;
+            const Elevation* next = elevationOf(b, other);
+            bool seen = false;
+            const float deep = next ? roomAt(*next, !end, seen) : 0;
+            if (!seen) return true;
+            const bool mine = deep <= 0 || i < other;
+            const float edge = mine ? .13f : deep + .01f;
+            (end ? r.u1 : r.u0) = end ? std::min(r.u1, e.length - edge) : std::max(r.u0, edge);
+            if (mine) (end ? r.right : r.left) = false;
+            return r.u1 - r.u0 > .7f;
+        }
+        return true;
+    }
     void shop(const Piece& p) {
         const Gap g = gapOf(p);
         const float d = p.num("in", .12f), H = std::min(g.z1 - g.z0, 3.98f), W = g.u1 - g.u0;
@@ -835,12 +889,35 @@ private:
         surround(p, g, false);
         reveal(g, d,
                p.num("trim", 0) > 0 ? named(p, "stone", stone) : named(p, "side", {M_PLASTER, {226, 224, 218}, 1, 1}));
+        if (const float kind = p.num("kind", 1); NEAR && !trade.empty() && !p.has("slats") && kind < 4.5f) {
+            glass(p, g, d, f);
+            Room r = space(p);
+            r.glass = -d;
+            r.u0 = std::max(g.u0 - .3f, .02f), r.u1 = std::min(g.u1 + .3f, e.length - .02f);
+            r.z0 = g.z0 < .6f ? g.z0 - .015f : std::min(g.z0, tradeFloor), r.z1 = std::max(g.z1 + .22f, r.z0 + 2.45f);
+            r.back = -d - tradeDeep;
+            const std::string sells = trade != "auto" ? trade
+                                      : kind < 1.5f   ? "goods"
+                                      : kind < 3.5f   ? "clothes"
+                                                      : "office";
+            if (!roundCorner(r, true) || !roundCorner(r, false)) return;
+            r.wall = named(tradePiece, "wall", {M_PLAIN, usualWall(sells), 1, 1}).c,
+            r.floor = named(tradePiece, "ground", {M_PLAIN, r.floor, 1, 1}).c;
+            r.light = tradeLight > 0 ? tradeLight : usualLight(sells);
+            keeps(sells);
+            aboveGround(r, g.z0 - .012f);
+            bare(r);
+            furnish(r, sells);
+            return;
+        }
         const int n = std::max(1, int(std::ceil(W / 3.9f)));
         const int code = int(p.num("kind", 1)) * 32 + int(p.num("look", float(int(h01(b.seed, 77, count) * 31.9f))));
+        static const char* SELLS[] = {"goods", "goods", "clothes", "clothes", "cafe", "office", "office", "empty"};
+        const float v = hours::mark(keeps(trade != "auto" && !trade.empty() ? trade : SELLS[code >> 5 & 7]));
         for (int k = 0; k < n; k++) {
             const float a = g.u0 + W * float(k) / float(n), c = g.u0 + W * float(k + 1) / float(n);
             m.quad(P(a, g.z0, -d), P(c, g.z0, -d), P(c, g.z1, -d), P(a, g.z1, -d), N, M_SHOP,
-                   Color(int((c - a) / 4 * 255), int(H / 4 * 255), code & 255, fine ? 240 : 255), {0, 0}, {c - a, H});
+                   Color(int((c - a) / 4 * 255), int(H / 4 * 255), code & 255, fine ? 240 : 255), {0, v}, {c - a, v + H});
         }
         if (p.has("slats"))  // a blind behind the glass
             slatted(g.u0, g.u1, g.z0 + (g.z1 - g.z0) * p.num("open", 0), g.z1, -d + .02f, p.num("slat", .035f),
@@ -850,6 +927,301 @@ private:
         for (float u : p.nums("pull", {}))  // long handles of glass doors
             m.tube(P(g.u0 + u, g.z0 + .75f, -d + .09f), P(g.u0 + u, g.z0 + 1.35f, -d + .09f), .014f, .014f, 6, M_STEEL,
                    Color(190, 194, 196));
+    }
+    // ---- a shop one can look into: the glass of its window, the room behind it, and what stands there
+    const bool NEAR = fine && !LIGHT;
+    const bool reads = fine || readable;  // whether words are drawn
+    float glazed = -.12f, lit = 1;        // how deep the last window sits; the lamps of the last room
+    int opens = -1;    // the number of the hours that a line `hours` has told; -1: those of the trade
+    float shut = 0;    // the number of the last room, and .3; .7 if a small lamp burns there when the shop has shut
+    int keeps(const std::string& sells) {
+        const int number = opens >= 0 ? opens : hours::usual(sells, uint32_t(b.seed));
+        shut = float(number) + (sells != "empty" && h01(b.seed, 78, number) < .083f ? .7f : .3f);
+        return number;
+    }
+    std::string trade = "auto";  // what the shops after this word sell: `trade as=books`; auto: by their `kind`
+    Piece tradePiece;            // its colours: `wall=`, `floor=` are those of a room
+    float tradeFloor = .15f, tradeDeep = 3.6f, tradeLight = 0;
+    void open(const Piece& p) {
+        const bool film = p.has("film");  // a white film or a curtain close behind the glass hides the room
+        if (!NEAR && !film) return shop(p);  // from further away, and on phones, the shader paints the room
+        const Gap g = gapOf(p);
+        const float d = p.num("in", .12f);
+        const Face f = face(p, 0, leaf);
+        if (film) {
+            keeps(trade == "auto" ? "office" : trade);
+            const float o = -d - p.num("behind", .05f);
+            m.quad(P(g.u0, g.z0, o), P(g.u1, g.z0, o), P(g.u1, g.z1, o), P(g.u0, g.z1, o), N, M_INSIDE,
+                   named(p, "film", f).c.withA(238), {9, 9}, {9, 9});  // 9: a film, see OBJ_FS
+        }
+        glazed = -d;
+        surround(p, g, false);
+        reveal(g, d,
+               p.num("trim", 0) > 0 ? named(p, "stone", stone) : named(p, "side", {M_PLASTER, {226, 224, 218}, 1, 1}));
+        if (NEAR) glass(p, g, d, f);
+        else if (p.num("fw", .05f) > .004f) sheet(joinery(p, g, p.num("fw", .05f)), -d - .02f, -d + .03f, f);
+    }
+    void glass(const Piece& p, const Gap& g, float d, const Face& f) {  // one sheet, its frames and its handles
+        m.quad(P(g.u0, g.z0, -d), P(g.u1, g.z0, -d), P(g.u1, g.z1, -d), P(g.u0, g.z1, -d), N, M_CARGLASS,
+               Color(210, 222, 220, clampv(int(255 * p.num("tint", .1f)), 0, 255)), {0, 0}, {g.u1 - g.u0, g.z1 - g.z0});
+        if (p.num("fw", .05f) > .004f) sheet(joinery(p, g, p.num("fw", .05f)), -d - .02f, -d + .03f, f);
+        for (float u : p.nums("pull", {}))  // long handles of glass doors
+            m.tube(P(g.u0 + u, g.z0 + .75f, -d + .09f), P(g.u0 + u, g.z0 + 1.35f, -d + .09f), .014f, .014f, 6, M_STEEL,
+                   Color(190, 194, 196));
+    }
+    // The hill goes on under a house. A room is no deeper than to where the ground comes through its floor, which may
+    // rise as far as the sill of the window.
+    void aboveGround(Room& r, float sill) const {
+        float top = -9, deep = 0;
+        const float want = r.glass - r.back;
+        for (float d = 0; d <= want + .01f; d += .4f) {
+            float here = -9;
+            for (int k = 0; k <= 4; k++)
+                here =
+                    std::max(here, w.ter.at(toMap(r.P(lerp(r.u0, r.u1, float(k) / 4), 0, r.glass - d))) + .145f - foot);
+            if (std::max(top, here) > sill && d > 1.3f) break;
+            top = std::max(top, here), deep = d;
+        }
+        r.back = r.glass - deep;
+        r.z0 = std::max(r.z0, std::min(top, sill));
+    }
+    Room space(const Piece& p) const {
+        Room r{m, P(0, 0, 0), D * s, N};
+        r.glass = glazed;
+        r.light = lit;
+        r.seed = uint32_t(b.seed) + uint32_t(count) * 131;
+        r.wall = named(p, "wall", {M_PLAIN, r.wall, 1, 1}).c;
+        r.floor = named(p, "floor", {M_PLAIN, r.floor, 1, 1}).c;
+        r.ceiling = named(p, "ceiling", {M_PLAIN, r.ceiling, 1, 1}).c;
+        r.back = glazed - 3.5f;
+        return r;
+    }
+    bool interior(const Piece& p) {  // draws a room or one of the things in it; false if it is something else
+        const std::string& k = p.kind;
+        if (k == "neon") {
+            if (fine)
+                m.tube(P(p.at(0), p.at(1), p.at(4, glazed - .3f)), P(p.at(2), p.at(3), p.at(4, glazed - .3f)),
+                       p.num("r", .012f), p.num("r", .012f), 6, M_INSIDELAMP,
+                       face(p, 0, {M_PLAIN, {255, 120, 190}, 1, 1}).c, true);
+            return true;
+        }
+        if (k == "bill" && !(LIGHT ? reads : fine)) {
+            const float o = p.at(4, glazed + .012f);
+            box(p.at(0), p.at(1), p.at(2), p.at(3), o - .004f, o, {M_PLAIN, face(p, 0, stone).c, 1, 1});
+            return true;
+        }
+        const bool known = k == "room" || k == "gown" || k == "suit" || k == "frock" || k == "seat" || k == "board" ||
+                           k == "glow" || k == "plant" || k == "photo" || k == "drape" || k == "rack" || k == "desk" ||
+                           k == "cask" || k == "bill" || k == "balls";
+        if (!known) return false;
+        if (!NEAR && k != "bill") return true;
+        Room r = space(p);
+        const float u = p.at(0), o = p.at(1), z = p.at(2);
+        const Color c = face(p, 0, {M_PLAIN, {236, 232, 222}, 1, 1}).c;
+        if (k == "room") {
+            if (p.has("at")) glazed = -p.num("at", .12f), r.glass = glazed;
+            if (!p.has("wall") && p.has("as")) r.wall = usualWall(p.str("as"));
+            r.u0 = p.at(0), r.u1 = p.at(1), r.z0 = p.at(2), r.z1 = p.at(3), r.back = r.glass - p.at(4, 3.5f);
+            const std::string without = p.str("open");
+            r.left = without.find('l') == std::string::npos, r.right = without.find('r') == std::string::npos;
+            r.level = !p.has("half");
+            r.light = lit = p.num("light", usualLight(p.str("as")));
+            keeps(p.str("as"));
+            aboveGround(r, r.z0 + p.num("rise", .12f));
+            bare(r);
+            if (p.has("as")) furnish(r, p.str("as"));
+        } else if (k == "gown") gown(r, u, o, z, p.num("h", 1.62f), c, p.num("train", 0));
+        else if (k == "suit")
+            suit(r, u, o, z, p.num("h", 1.74f), c, named(p, "shirt", {M_PLAIN, {238, 238, 236}, 1, 1}).c,
+                 p.num("turn", 0));
+        else if (k == "frock") frock(r, u, o, z, p.num("h", 1.6f), c, named(p, "skirt", {M_PLAIN, c, 1, 1}).c);
+        else if (k == "seat") chair(r, u, o, z, p.num("turn", 0) * PI / 180, c);
+        else if (k == "board") table(r, u, o, z, c, p.has("round"), p.has("laid"));
+        else if (k == "glow") r.z1 = p.num("from", 3.2f), pendant(r, u, o, z, c, p.num("big", .17f));
+        else if (k == "plant") greenery(r, u, o, z, p.num("h", 1), c);
+        else if (k == "cask") cask(r, u, o, z, p.num("big", .3f), c);
+        else if (k == "bill")
+            bill(r, p.at(0), p.at(1), p.at(2), p.at(3), p.at(4, glazed - .02f), c,
+                 named(p, "ink", {M_PLAIN, {250, 250, 248}, 1, 1}).c,
+                 p.has("tag") ? named(p, "tag", {M_PLAIN, c, 1, 1}).c : Color(0, 0, 0, 0),
+                 int(p.num("look", float(count % 6))));
+        else if (k == "balls")
+            balls(r, p.at(0), p.at(1), p.at(2), p.at(3), p.num("big", .12f), int(p.num("rows", 2)), c);
+        else if (k == "photo")
+            picture(r, p.at(0), p.at(1), p.at(2), p.at(3), p.at(4, glazed - .3f), c,
+                    int(p.num("what", float(count % 4))));
+        else if (k == "drape") drape(r, p.at(0), p.at(1), p.at(2), p.at(3), p.at(4, glazed - .1f), c, p.num("tied", 0));
+        else if (k == "rack")
+            shelves(r, p.at(0), p.at(1), p.at(2), p.at(3), p.at(4, glazed - 1), p.str("of", "goods"), c);
+        else counter(r, p.at(0), p.at(1), p.at(2), p.at(3), p.at(4, 1), c, named(p, "top", {M_PLAIN, c, 1, 1}).c);
+        return true;
+    }
+    // A flat board of any outline, square to the wall: its points are how far out, and how high.
+    void fin(const Piece& p) {
+        const float u = p.at(0), t = p.num("thick", .1f) / 2;
+        const Face f = face(p, 0, {M_PLAIN, {238, 238, 234}, 1, 1}), edge = named(p, "rim", f);
+        for (const Poly& q : toPolys(Paths{toPath(p.line)})) {
+            Ring v;
+            std::vector<uint32_t> ix;
+            triangulate(q, v, ix);
+            for (float side : {-1.f, 1.f}) {
+                const uint32_t k = uint32_t(m.v.size());
+                for (vec2 a : v) m.vert(P(u + side * t, a.y, a.x), D * side, f.mat, a.x * f.su, a.y * f.sv, tone(f));
+                for (size_t i = 0; i + 2 < ix.size(); i += 3) {
+                    const bool turn = (cross(v[ix[i + 1]] - v[ix[i]], v[ix[i + 2]] - v[ix[i]]) > 0) == (side > 0);
+                    m.tri(k + ix[i], k + ix[turn ? i + 2 : i + 1], k + ix[turn ? i + 1 : i + 2]);
+                }
+            }
+            for (size_t i = 0; i < q.outer.size(); i++) {
+                const vec2 a = q.outer[i], b = q.outer[(i + 1) % q.outer.size()], n = normalize(perpR(b - a));
+                m.quad(P(u - t, a.y, a.x), P(u - t, b.y, b.x), P(u + t, b.y, b.x), P(u + t, a.y, a.x),
+                       N * n.x + vec3(0, n.y, 0), edge.mat, tone(edge), {0, 0}, {1, 1});
+                m.quad(P(u - t, b.y, b.x), P(u - t, a.y, a.x), P(u + t, a.y, a.x), P(u + t, b.y, b.x),
+                       N * n.x + vec3(0, n.y, 0), edge.mat, tone(edge), {0, 0}, {1, 1});
+            }
+        }
+    }
+    // What an ironmonger puts before his door: a wheelbarrow that stands on its nose against the wall, a row of brooms
+    // and rakes.
+    void barrow(const Piece& p) {
+        if (!fine) return;
+        const float u = p.at(0), o = p.at(1, .3f), z = p.num("on", 0);
+        const Color c = face(p, 0, {M_PLAIN, {196, 48, 44}, 1, 1}).c, bar(60, 62, 64), rubber(34, 34, 36);
+        // the tray: narrow at its floor, open towards the street
+        const float w0 = .17f, w1 = .29f, h0 = .34f, h1 = .98f;
+        const vec3 a[4] = {P(u - w0, z + h0 + .08f, o + .02f), P(u + w0, z + h0 + .08f, o + .02f),
+                           P(u + w0 + .03f, z + h1 - .1f, o + .02f), P(u - w0 - .03f, z + h1 - .1f, o + .02f)},
+                   b[4] = {P(u - w1, z + h0 - .04f, o + .2f), P(u + w1, z + h0 - .04f, o + .2f),
+                           P(u + w1, z + h1, o + .26f), P(u - w1, z + h1, o + .26f)};
+        m.quad(a[0], a[1], a[2], a[3], N, M_PLAIN, c.scale(.82f), {0, 0}, {1, 1});
+        for (int k = 0; k < 4; k++) {
+            const int l = (k + 1) % 4;
+            const vec3 n = normalize(cross(a[l] - a[k], b[k] - a[k]));
+            m.quad(a[k], a[l], b[l], b[k], n, M_PLAIN, c, {0, 0}, {1, 1});
+            m.quad(a[l], a[k], b[k], b[l], -n, M_PLAIN, c.scale(.9f), {0, 0}, {1, 1});
+            m.tube(b[k], b[l], .012f, .012f, 5, M_PLAIN, c.scale(.9f));
+        }
+        m.tube(P(u - .035f, z + .17f, o + .12f), P(u + .035f, z + .17f, o + .12f), .17f, .17f, 16, M_PLAIN, rubber,
+               true);
+        m.tube(P(u - .04f, z + .17f, o + .12f), P(u + .04f, z + .17f, o + .12f), .07f, .07f, 10, M_STEEL, bar, true);
+        for (float s : {-1.f, 1.f}) {
+            m.tube(P(u + s * .06f, z + .17f, o + .12f), P(u + s * .2f, z + .6f, o), .014f, .014f, 5, M_STEEL, bar);
+            m.tube(P(u + s * .2f, z + .6f, o), P(u + s * .27f, z + 1.42f, o - .12f), .014f, .014f, 5, M_STEEL, bar);
+            m.tube(P(u + s * .27f, z + 1.32f, o - .1f), P(u + s * .275f, z + 1.45f, o - .125f), .02f, .02f, 6, M_PLAIN,
+                   rubber, true);
+        }
+    }
+    void broom(const Piece& p) {  // along the wall, `n` of them, leaning on it
+        if (!fine) return;
+        const int n = int(p.num("n", 1));
+        const float step = p.num("step", .16f), z = p.num("on", 0);
+        static const Color HEADS[] = {{196, 60, 48}, {60, 116, 70}, {214, 178, 60}, {58, 92, 150}, {120, 88, 56}};
+        for (int k = 0; k < n; k++) {
+            const float d = h01(b.seed, 311 + k, count), u = p.at(0) + step * float(k), o = p.at(1, .3f) + .1f * d,
+                        h = 1.25f + .35f * h01(b.seed, 312, k), lean = .03f * (d - .5f);
+            const vec3 low = P(u, z + .1f, o + .1f), top = P(u + lean, z + h, o - .16f);
+            m.tube(low, top, .013f, .012f, 5, M_PLAIN, d < .5f ? Color(188, 150, 104) : Color(176, 120, 74));
+            const Color c = HEADS[int(h01(b.seed, 313, k) * 4.99f)];
+            if (d < .62f) {  // a broom: a block and its bristles
+                box(u - .12f, u + .12f, z + .08f, z + .12f, o + .08f, o + .13f, {M_PLAIN, c, 1, 1});
+                box(u - .125f, u + .125f, z, z + .08f, o + .07f, o + .14f, {M_PLAIN, Color(150, 120, 76), 1, 1});
+            } else {  // a rake: a bar with teeth
+                box(u - .15f, u + .15f, z + .09f, z + .105f, o + .09f, o + .11f, {M_STEEL, c, 1, 1});
+                for (int j = 0; j < 9; j++)
+                    box(u - .148f + .036f * float(j), u - .142f + .036f * float(j), z + .02f, z + .09f, o + .095f,
+                        o + .105f, {M_STEEL, c, 1, 1});
+            }
+        }
+    }
+    // A sign that stands out from the wall and reads from both sides: where, from which height to which, from how far
+    // out to how far; `round` makes it a disc or an oval. Its text may have two lines, parted by a bar.
+    void blade(const Piece& p) {
+        const float u = p.at(0), z0 = p.at(1), z1 = p.at(2), o0 = p.at(3, .1f), o1 = p.at(4, .6f),
+                    t = p.num("thick", .08f) / 2;
+        const Face f = face(p, 0, {M_PLAIN, {238, 238, 234}, 1, 1}), edge = named(p, "rim", f);
+        const bool bare = p.has("bare");  // only the words, on a board that is there already
+        if (bare) {
+        } else if (p.has("round")) {
+            const int n = fine ? 28 : 10;
+            const vec2 c((o0 + o1) / 2, (z0 + z1) / 2), h((o1 - o0) / 2, (z1 - z0) / 2);
+            auto at = [&](int k, float grow) {
+                const float a = 2 * PI * float(k) / float(n);
+                return c + vec2(std::cos(a) * (h.x + grow), std::sin(a) * (h.y + grow));
+            };
+            for (int k = 0; k < n; k++) {
+                const vec2 a = at(k, 0), b = at(k + 1, 0), i = at(k, -.02f), j = at(k + 1, -.02f);
+                const vec3 out = normalize(N * (a.x + b.x - 2 * c.x) / (h.x * h.x) +
+                                           vec3(0, (a.y + b.y - 2 * c.y) / (h.y * h.y), 0));
+                m.quad(P(u - t, a.y, a.x), P(u + t, a.y, a.x), P(u + t, b.y, b.x), P(u - t, b.y, b.x), out, edge.mat,
+                       tone(edge), {0, 0}, {1, 1});
+                for (float side : {-1.f, 1.f}) {
+                    auto tri = [&](vec2 p0, vec2 p1, vec2 p2, const Face& g, float more) {
+                        const uint32_t v =
+                            m.vert(P(u + side * (t + more), p0.y, p0.x), D * side, g.mat, p0.x, p0.y, tone(g));
+                        m.vert(P(u + side * (t + more), p1.y, p1.x), D * side, g.mat, p1.x, p1.y, tone(g));
+                        m.vert(P(u + side * (t + more), p2.y, p2.x), D * side, g.mat, p2.x, p2.y, tone(g));
+                        side < 0 ? m.tri(v, v + 1, v + 2) : m.tri(v, v + 2, v + 1);
+                    };
+                    tri(a, b, j, edge, 0), tri(a, j, i, edge, 0), tri(c, i, j, f, 0);
+                }
+            }
+        } else {
+            box(u - t, u + t, z0, z1, o0, o1, edge);
+            for (float side : {-1.f, 1.f})
+                box(u + side * (t + .001f) - .0015f, u + side * (t + .001f) + .0015f, z0 + .02f, z1 - .02f, o0 + .02f,
+                    o1 - .02f, f);
+        }
+        if (!reads) return;
+        const Color hold = named(p, "arm", {M_STEEL, {70, 72, 74}, 1, 1}).c;
+        if (!bare && fine)
+            for (float z : {lerp(z0, z1, .2f), lerp(z0, z1, .8f)})
+                m.tube(P(u, z, 0), P(u, z, p.has("round") ? (o0 + o1) / 2 : o0 + .02f), .012f, .012f, 5, M_STEEL, hold);
+        if (p.text.empty()) return;
+        const std::string type = p.has("font") ? "signs/" + p.str("font") + ".ttf" : "Inter-SemiBold-latin.ttf";
+        const Color ink = named(p, "ink", {M_PLAIN, {40, 42, 44}, 1, 1}).c;
+        const auto rows = words(p.text, '|');
+        const float high = p.num("h", (z1 - z0) / (float(rows.size()) * 1.5f + .6f)),
+                    most = (o1 - o0) * (p.has("round") ? .74f : .84f);
+        for (size_t i = 0; i < rows.size(); i++) {
+            Mesh none;
+            const float own =
+                            plainLetters(none, rows[i], {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, high, ink, 0, 0, type.c_str()),
+                        k = std::min(1.f, most / std::max(own, .01f)),
+                        z = p.num("at", (z0 + z1) / 2) +
+                            high * k * (1.5f * (float(rows.size() - 1) / 2 - float(i)) - .5f),
+                        mid = (o0 + o1) / 2;
+            if (const float arc = p.num("arc", 0); arc != 0) {  // the line of the letters sags, or rises, in the middle
+                const float half = (o1 - o0) / 2;
+                std::string done;
+                for (size_t c = 0; c < rows[i].size();) {
+                    const uint8_t b = uint8_t(rows[i][c]);
+                    const size_t n = b < 0x80 ? 1 : b < 0xe0 ? 2 : b < 0xf0 ? 3 : 4;
+                    const std::string one = rows[i].substr(c, n);
+                    auto width = [&](const std::string& w) {
+                        return w.empty() ? 0.f
+                                         : plainLetters(none, w, {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, high * k, ink, 0, 0,
+                                                        type.c_str());
+                    };
+                    const float x1 = width(done + one), x0 = x1 - width(one), x = (x0 + x1) / 2 - own * k / 2,
+                                y = arc * (x / half) * (x / half);
+                    const vec3 lean = vec3(0, 1, 0), slope(0, 2 * arc * x / (half * half), 0);
+                    if (one != " ") {
+                        plainLetters(m, one,
+                                     P(u + t + .006f, z + y - slope.y * (x1 - x0) / 2, mid - (x0 - own * k / 2)),
+                                     N * -1.f + slope, lean, high * k, ink, 0, 0, type.c_str());
+                        plainLetters(m, one,
+                                     P(u - t - .006f, z + y - slope.y * (x1 - x0) / 2, mid + (x0 - own * k / 2)),
+                                     N + slope, lean, high * k, ink, 0, 0, type.c_str());
+                    }
+                    done += one, c += n;
+                }
+                continue;
+            }
+            plainLetters(m, rows[i], P(u + t + .006f, z, mid + own * k / 2), N * -1.f, {0, 1, 0}, high * k, ink, 0, 0,
+                         type.c_str());
+            plainLetters(m, rows[i], P(u - t - .006f, z, mid - own * k / 2), N, {0, 1, 0}, high * k, ink, 0, 0,
+                         type.c_str());
+        }
     }
     void vent(const Piece& p) {
         const Gap g = gapOf(p);
@@ -1082,7 +1454,17 @@ private:
         else if (k == "door") doorway(p);
         else if (k == "shutter") shutter(p);
         else if (k == "shop") shop(p);
-        else if (k == "vent") vent(p);
+        else if (k == "pane") open(p);
+        else if (k == "hours") opens = int(p.at(0, -1));
+        else if (k == "trade") {
+            trade = p.str("as"), tradePiece = p;
+            tradeFloor = p.num("floor", .15f), tradeDeep = p.num("deep", 3.6f), tradeLight = p.num("light", 0);
+        } else if (interior(p)) return;
+        else if (k == "shrub") {  // one in a box or a bed before the wall
+            Rng g(mix64(uint64_t(b.seed) + uint64_t(count) * 977));
+            bush(m, g, P(p.at(0), p.at(2), p.at(1)), p.num("r", .3f), p.num("h", .45f), int(p.num("tint", 15)),
+                 fine ? 70 : 8, fine ? .13f : .32f);
+        } else if (k == "vent") vent(p);
         else if (k == "void") hollow(p);
         else if (k == "grime") soiled(p);
         else if (k == "box") {
@@ -1133,19 +1515,57 @@ private:
             ironwork(P(p.at(0), p.at(2), p.num("o", .06f)), P(p.at(1), p.at(2), p.num("o", .06f)), p.at(3, 1),
                      p.str("kind", "bars"), face(p, 0, {M_STEEL, iron, 1, 1}).c);
         else if (k == "letters") {
-            if (!fine) return;
-            const float h = p.at(2, .3f);
+            if (!reads) return;
+            const float h = p.at(2, .3f),
+                        tilt = p.num("tilt", 0) * PI / 180;  // tilt: laid back on the cloth of an awning
             Mesh none;
-            const float own = plainLetters(none, p.text, {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, h, iron);
-            const size_t n = letterShapes(p.text, "Inter-SemiBold-latin.ttf").size();
+            const std::string type = p.has("font") ? "signs/" + p.str("font") + ".ttf" : "Inter-SemiBold-latin.ttf";
+            const vec3 up = vec3(0, std::cos(tilt), 0) - N * std::sin(tilt) + D * p.num("slant", 0);
+            const Color c = face(p, 0, {M_PLAIN, iron, 1, 1}).c;
+            const float thick =
+                LIGHT || p.num("thick", .02f) < .011f ? 0 : p.num("thick", .02f);  // foil and paint have a front only
+            auto width = [&](const std::string& t) {
+                return plainLetters(none, t, {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, h, iron, .05f, 0, type.c_str());
+            };
+            if (p.has("stack")) {  // one under the other, each in the middle; u, z: the middle of the first
+                float z = p.at(1);
+                for (size_t i = 0; i < p.text.size();) {
+                    const uint8_t b = uint8_t(p.text[i]);
+                    const size_t n = b < 0x80 ? 1 : b < 0xe0 ? 2 : b < 0xf0 ? 3 : 4;
+                    const std::string one = p.text.substr(i, n);
+                    if (one != " ")
+                        plainLetters(m, one, P(p.at(0), z, p.num("o", .06f)) - D * (width(one) / 2), D, up, h, c, thick,
+                                     0, type.c_str());
+                    z -= h * p.num("stack", 1.28f), i += n;
+                }
+                return;
+            }
+            const float own = width(p.text);
+            const size_t n = letterShapes(p.text, type).size();
             const float wide = p.num("wide", own), slim = std::min(1.f, wide / std::max(own, .01f)),
                         gap = n > 1 ? (wide - own * slim) / float(n - 1) : 0;
-            plainLetters(m, p.text, P(p.at(0), p.at(1), p.num("o", .06f)), D * slim, {0, 1, 0}, h,
-                         face(p, 0, {M_PLAIN, iron, 1, 1}).c, p.num("thick", .02f), gap);
-        } else if (k == "awning") awning(p);
+            // four millimetres more than told keep the letters clear of their board, seen from afar
+            plainLetters(m, p.text, P(p.at(0), p.at(1), p.num("o", .06f) + .004f), D * slim, up, h, c, thick, gap,
+                         type.c_str());
+        } else if (k == "blade") blade(p);
+        else if (k == "wing") {  // another front of the book on a wall that leads away: from u0, o0 to u1, o1
+            const auto f = book().fronts.find(p.str("of"));
+            if (f != book().fronts.end() && &f->second != &e)
+                Draft(w, b, m, Wall(q.at(p.at(0) * s, plane + p.at(1)), q.at(p.at(2) * s, plane + p.at(3))), f->second,
+                      fine, foot)
+                    .draw();
+        } else if (k == "fin") fin(p);
+        else if (k == "barrow") barrow(p);
+        else if (k == "broom") broom(p);
+        else if (k == "awning") awning(p);
         else if (k == "lamp") {
             const Color c = face(p, 0, {M_STEEL, {30, 32, 34}, 1, 1}).c;
-            if (p.has("hangs")) wallLantern(m, q, p.at(0) * s, foot + p.at(1), c);
+            if (p.has("spot")) {  // a small one under a ceiling, turned back to the wall
+                const vec3 way = normalize(vec3(0, -1, 0) - N * .8f), a = P(p.at(0), p.at(1) - .07f, p.num("o", .9f));
+                m.tube(a - way * .06f, a + way * .06f, .04f, .046f, fine ? 9 : 4, M_STEEL, c, true);
+                m.tube(a + way * .06f, a + way * .064f, .038f, .038f, fine ? 9 : 4, M_LAMP, {255, 246, 228}, true);
+                if (fine) m.tube(P(p.at(0), p.at(1), p.num("o", .9f)), a, .012f, .012f, 4, M_STEEL, c);
+            } else if (p.has("hangs")) wallLantern(m, q, p.at(0) * s, foot + p.at(1), c);
             else lantern(p.at(0), p.at(1), p.at(2, .5f), p.num("o", .5f), c);
         } else if (k == "pipe") {
             const float r = p.num("r", .045f), o = p.num("o", .07f);
@@ -1170,8 +1590,9 @@ private:
         } else if (k ==
                    "tube") {  // a straight one, such as the handrail of a stair; `to` is how far its end stands out
             const float r = p.num("r", .02f), o = p.num("o", .05f);
-            m.tube(P(p.at(0), p.at(1), o), P(p.at(2), p.at(3), p.num("to", o)), r, r, fine ? 6 : 3, M_STEEL,
-                   face(p, 0, {M_STEEL, iron, 1, 1}).c);
+            m.tube(P(p.at(0), p.at(1), o), P(p.at(2), p.at(3), p.num("to", o)), r, r,
+                   r > .1f ? (fine ? 24 : 8) : (fine ? 6 : 3), M_STEEL, face(p, 0, {M_STEEL, iron, 1, 1}).c,
+                   p.has("cap"));
         } else if (k == "wire" && fine) {
             const float sag = p.num("sag", .08f), o = p.num("o", .05f);
             vec3 last = P(p.at(0), p.at(1), o);
@@ -1186,6 +1607,7 @@ private:
 };
 }  // namespace
 
+thread_local bool readable = false;
 const Elevation* elevationOf(const Building& b, int side) { return elevationOf(b, std::to_string(side)); }
 // A railing between two points, of one of the patterns in data/fronts.txt.
 bool isIron(const std::string& kind) { return book().irons.count(kind) > 0; }
@@ -1261,11 +1683,11 @@ void elevationLights(const World& w, std::vector<vec4>& out) {
                 const Wall q(b.fp[i], b.fp[(i + 1) % b.fp.size()]);
                 for (auto& p : e->pieces)
                     if (p.kind == "lamp") {
-                        const bool hangs = p.has("hangs");
+                        const bool hangs = p.has("hangs"), spot = p.has("spot");
                         const vec3 a =
-                            q.P(p.at(0) * q.L / e->length, Draft::footOf(w, b, q, *e) + p.at(1) + (hangs ? -.2f : .3f),
-                                p.num("o", .5f) + .3f);
-                        out.push_back({a.x, a.y, a.z, 7.f});
+                            q.P(p.at(0) * q.L / e->length, Draft::footOf(w, b, q, *e) + p.at(1) + (hangs ? -.2f : spot ? -.12f : .3f),
+                                p.num("o", .5f) + (spot ? 0.f : .3f));
+                        out.push_back({a.x, a.y, a.z, spot ? 2.4f : 7.f});
                     }
             }
 }

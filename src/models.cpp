@@ -178,7 +178,7 @@ static const Plan& planOf(IT t) {
         plane{2.9f, .24f, 3.8f, 2.5f, 10.4f, 14, 7, 9, 980, .9f, -.1f, LF_PLANE, Color(196, 188, 166), 8, 0, .1f, .6f},
         lime{2.9f, .19f, 3.2f, 2.6f, 9.9f, 14, 7, 9, 960, .78f, -.2f, LF_LIME, Color(140, 128, 112),
              21,   .25f, -.1f, .35f},
-        orange{1.35f, .08f, 1.45f, 1.3f, 3.8f, 9, 5, 6, 520, .44f, 0, LF_SHRUB, Color(128, 118, 104), 31, 0, 0, .2f},
+        orange{1.3f, .098f, 1.45f, 1.2f, 3.75f, 9, 5, 6, 520, .44f, 0, LF_SHRUB, Color(104, 94, 82), 31, 0, .1f, .75f, 6},
         avenue{4.2f, .38f, 5.4f, 4.2f, 12.6f, 0, 0, 0, 0, .86f, -.1f, LF_PLANE, Color(206, 200, 178, 90), 8, 0, 0, 0},
         ginkgo{2.f, .13f, 2.f, 1.9f, 9.8f, 24, 6, 6, 40, .86f, .3f, LF_GINKGO, Color(150, 140, 124), 41, .62f, 0, .8f},
         olive{1.2f, .17f, 2.25f, 1.f, 4.6f, 12, 6, 7, 620, .62f, .1f, LF_OLIVE, Color(150, 136, 116), 13, 0, .1f, .9f},
@@ -215,7 +215,8 @@ static const Plan& planOf(IT t) {
               1.5f,
               15,
               Color(116, 100, 90)},
-        pollard{1.8f, .17f, 1.6f, 1.9f, 4.4f, 3, 6, 7, 0, .4f, .1f, LF_LIME, Color(112, 104, 92), 51, 0, .3f, .9f};
+        pollard{1.8f, .17f, 1.6f, 1.9f, 4.4f, 3, 6, 7, 0, .4f, .1f, LF_LIME, Color(112, 104, 92), 51, 0, .3f, .9f},
+        crape{1.15f, .042f, 1.3f, 1.55f, 3.35f, 8, 4, 4, 46, .3f, .25f, LF_SHRUB, Color(126, 110, 94), 29, 0, .2f, 1.4f};
     switch (t) {
         case I_PLANE: return plane;
         case I_LIME: return lime;
@@ -233,6 +234,7 @@ static const Plan& planOf(IT t) {
         case I_PLUM: return plum;
         case I_POLLARD: return pollard;
         case I_BIRCH: return birch;
+        case I_CRAPE: return crape;
         default: return oak;
     }
 }
@@ -580,6 +582,7 @@ Mesh propMesh(IT t, int lod) {
         case I_SAPLING:
         case I_PLUM:
         case I_BIRCH:
+        case I_CRAPE:
         case I_SHRUB: return grow(planOf(t), lod);
         case I_AVENUE: return avenueTree(lod);
         case I_POLLARD: return pollardTree(lod);

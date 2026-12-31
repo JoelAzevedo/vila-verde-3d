@@ -25,7 +25,7 @@ struct Camera {
     }
 };  // yaw clockwise from north, radians; so is roll, seen from behind
 struct Env {
-    int month = 6, day = 13;
+    int month = 6, day = 12;  // the day of the pictures; the 13th is the holiday of Vila Verde, and the shops are shut
     float hours = 10.6f;
     float clouds = .42f;
     bool streetNames = true, source = false, traffic = true;
@@ -323,6 +323,7 @@ private:
     Surround surround;
     Sunlight light;
     float night = 0;
+    uint32_t shopLamps[12] = {};       // which shops have their lamps on, see hours.h
     std::vector<vec4> beamAt, beamTo;  // head lamps of the cars nearby: place and strength, direction
     mat4 was;                          // the view of the picture before, and its time
     float timeWas = 0;

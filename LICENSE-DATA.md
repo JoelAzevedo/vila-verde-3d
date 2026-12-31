@@ -23,6 +23,7 @@ pictures and films made with it has to keep the credits of this list.
 | `data/start.txt` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | The map in it: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The words follow [Playwrite Portugal](https://github.com/TypeTogether/Playwrite) by TypeTogether, SIL Open Font License 1.1; the letters themselves are not in the file |
 | `data/figures.bin` | MIT, like the program | The bodies come from [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0 |
 | `data/fonts/`, `data/linen/` | SIL Open Font License 1.1 | Inter, and subsets of Playfair Display and of Lora under names of their own; the licences lie beside them |
+| `data/fonts/signs/` | SIL Open Font License 1.1 | The letters of the shop signs: subsets of Montserrat, Barlow Condensed, Oswald, Playfair Display, Josefin Sans, Quicksand, Lobster Two and Dancing Script under names of their own; the licence with the notices of all eight lies beside them |
 | `third_party/` | Boost, ISC, MIT and public domain | Clipper2, Earcut, stb, glad; the licences lie beside them |
 
 The tone curve in `src/shaders_post.h` is AgX by Troy Sobotka, in the short form published by Benjamin Wrensch, MIT licence.

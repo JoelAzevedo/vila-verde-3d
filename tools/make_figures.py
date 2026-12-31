@@ -4,7 +4,7 @@ and dollback_c.jpg, the paint of the doll in the playground.
 
     git clone --depth 1 https://github.com/makehumancommunity/makehuman
     pip install numpy scipy scikit-image matplotlib opencv-python-headless cairocffi libigl fast-simplification
-    python3 tools/make_figures.py makehuman [--look]
+    python3 tools/make_figures.py makehuman [--look] [--only=justice]
 
 They are figures of our own: of the real ones only the place, the size, the material and the subject were taken over. The bodies
 are the basic shapes of MakeHuman (CC0), bent into a pose with its skeleton. Robes, capes, hair and whatever they hold are
@@ -518,112 +518,159 @@ def sleeve(F, b, s, seed, r=(0.075, 0.078, 0.085), length=0.95, drop=0.1):
     return cut(arm, np.maximum(inner, (0.84 - u2) * 0.2), 0.006)
 
 
+def stone_robe(F, b, man, seed, belt, half, deep, foot, n, amp, neck=1.44, wide=0.27):
+    """a long robe that hangs straight: loose over a girdle, a few deep folds below, as cut in hard stone"""
+    X, Y, Z = F.x - b.dx, F.y, F.z
+    y = F.y[0, :, 0]
+    col = lambda v: v[None, :, None]
+    t = np.arctan2(X, Z)
+    ax = col(ramp(y, (0.0, half + 0.03), (belt * 0.5, half + 0.012), (belt - 0.05, half - 0.012), (belt, half - 0.03), (belt + 0.06, half - 0.005), (1.28, half - 0.02), (1.46, 0.13)))
+    az = col(ramp(y, (0.0, deep + 0.035), (belt * 0.5, deep + 0.015), (belt - 0.05, deep), (belt, deep - 0.02), (belt + 0.06, deep + 0.012), (1.28, deep), (1.46, 0.09)))
+    am = col(ramp(y, (0.0, amp * 1.1), (belt * 0.7, amp), (belt - 0.05, amp * 0.55), (belt, amp * 0.2), (belt + 0.08, amp * 0.25), (1.3, amp * 0.2), (1.5, 0.0)))
+    g = np.random.RandomState(seed)
+    f = np.zeros(np.broadcast_shapes(t.shape, Y.shape), 'f4') - 0.55
+    at = np.linspace(-1.45, 1.45, n) + g.uniform(-0.12, 0.12, n)
+    for k in range(n):  # each comes out of the cloth at a height of its own, steep on one side and long on the other
+        top = belt * g.uniform(0.62, 1.0)
+        lean, w, high = g.uniform(-0.10, 0.10), g.uniform(0.10, 0.19), g.uniform(0.55, 1.45)
+        grow = np.clip((top - Y) / 0.28, 0, 1)
+        side = t - at[k] - lean * (belt - Y)
+        ridge = np.where(side * (1 if k % 2 else -1) > 0, np.exp(-((side / (w * 0.55)) ** 2)), np.exp(-((side / (w * 1.5)) ** 2)))
+        f = np.maximum(f, -0.55 + high * ridge * grow * grow * (3 - 2 * grow))
+    d = np.maximum(skirt(F, ax, az, 0.01, f, am, b.dx), Y - 1.34)
+    body = np.where(np.abs(X) + 0.55 * np.clip(1.3 - Y, 0, 1) < wide, man, 0.09)
+    d = join(d, np.maximum(gaussian_filter(body, 2.0) - 0.022, belt + 0.1 - Y), 0.06)
+    hem = foot + 0.008 * np.sin(t * 7 + seed) + 0.006 * np.sin(X * 90 + seed)
+    d = np.maximum(d, np.maximum(hem - Y, Y - neck + 0.25 * np.clip(Z, 0, 0.2) + 0.3 * np.clip(np.abs(X) - 0.08, 0, 1)))
+    cord = np.sqrt(np.maximum(np.abs(skirt(F, ax, az, 0.01, 0, 0, b.dx)) - 0.012, 0) ** 2 + np.maximum(np.abs(Y - belt) - 0.012, 0) ** 2) - 0.012
+    return join(d, cord, 0.004)
+
+
+def moved(b, off):
+    """a bent body stands somewhere else"""
+    at, tip = b.at, b.tip
+    b.at, b.tip, b.dx = (lambda j: at(j) + off), (lambda j: tip(j) + off), off[0]
+    V, T = b.mesh()
+    return V + off, T
+
+
 @figure
 def justice():
-    """two robed figures side by side for the wall of the courthouse: a woman who holds out a balance, a bearded man with a wheel of stone"""
-    F = Field((-0.74, -0.15, -0.02), (0.66, 1.84, 0.46), 0.0072)
+    """two robed figures shoulder to shoulder for the wall of the courthouse: a veiled woman with the balance and the book of laws, a young man with a round shield and a scroll"""
+    F = Field((-0.66, -0.05, -0.02), (0.86, 1.88, 0.42), 0.0066)
     X, Y, Z = F.x, F.y, F.z
     # ---- the woman, on the left of whoever looks at them
-    b = Body(WOMAN, 1.70)
+    b = Body(WOMAN, 1.72)
     pose = {
-        'upperarm01.R': (-0.36, -0.9, 0.22),
-        'lowerarm01.R': ((-0.2, 0.5, 0.84), 20),
-        'wrist.R': ((-0.1, 0.35, 0.93), 0),
-        'upperarm01.L': (0.2, -0.97, 0.05),
-        'lowerarm01.L': ((-0.7, 0.02, 0.62), -30),
-        'wrist.L': ((-0.85, 0.05, 0.3), -20),
-        'head': ('turn', (0, 1, 0), 12),
-        'neck01': ('turn', (0, 1, 0), 6),
+        'upperarm01.R': (-0.24, -0.95, 0.12),
+        'lowerarm01.R': ((0.16, 0.06, 0.98), 10),
+        'wrist.R': ((0.2, -0.02, 0.95), 0),
+        'upperarm01.L': (0.2, -0.97, 0.06),
+        'lowerarm01.L': ((-0.62, 0.42, 0.62), -30),
+        'wrist.L': ((-0.85, 0.25, 0.28), -20),
+        'neck01': ('turn', (0, 1, 0), -9),
+        'head': ('turn', (-0.25, 1, 0), -12),
     }
-    pose.update(curl('L', 14)), pose.update(curl('R', 42))
+    pose.update(curl('L', 10)), pose.update(curl('R', 46))
     b.bend(pose)
-    b.dx = 0.0
-    V, T = b.mesh()
-    b.P = b.P + [-0.21, 0, 0.0]
-    V = V + [-0.21, 0, 0.0]
-    at0, tip0 = b.at, b.tip
-    b.at, b.tip = (lambda j: at0(j) + [-0.21, 0, 0]), (lambda j: tip0(j) + [-0.21, 0, 0])
-    b.dx = -0.21
+    V, T = moved(b, np.array([-0.24, 0, -0.02]))
     she = F.body(V, T, (Y > 0.8) & (X < 0.12))
-    robe = tunic(F, b, she, 21, 1.04, 0.205, 0.17, 0.03)
+    robe = stone_robe(F, b, she, 21, 1.09, 0.205, 0.165, 0.02, 9, 0.034)
     for s in 'LR':
         robe = join(robe, sleeve(F, b, s, 31), 0.03)
     h = b.at('head')
-    head = np.where((Y > 1.36), lips(F, b, she), 0.09)
-    head = hair(F, b, head, 8, 0.016, 46)
-    knot = np.sqrt((X - h[0] + 0.0) ** 2 + ((Y - h[1] - 0.15) * 1.25) ** 2 + (Z - h[2] + 0.035) ** 2) - 0.056 - 0.004 * np.sin(np.arctan2(X - h[0], Z - h[2]) * 9 + (Y - h[1]) * 60)
-    plait = (
-        np.sqrt((np.sqrt((X - h[0]) ** 2 + (Z - h[2] - 0.005) ** 2) - 0.083) ** 2 + (Y - h[1] - 0.088 - 0.5 * (Z - h[2])) ** 2)
-        - 0.0165
-        - 0.0028 * np.sin(np.arctan2(X - h[0], Z - h[2]) * 20 + (Y - h[1]) * 130)
-    )
-    head = join(join(head, knot, 0.01), plait, 0.006)
-    hands = np.where((Y > 0.85) & (Y < 1.5) & (Z > 0.08) & ((X < -0.36) | (Y < 1.2)), she, 0.09)
-    a = join(join(robe, head, 0.004), hands, 0.003)
-    # her balance: a beam, two pans on three threads each, drawn close to the ground of the relief
+    crown = np.array([h[0], h[1] + 0.052, h[2] - 0.012])
+    skull = np.sqrt(((X - crown[0]) / 0.088) ** 2 + ((Y - crown[1]) / 0.122) ** 2 + ((Z - crown[2]) / 0.108) ** 2)
+    fall, _ = segment(F, crown + [0, -0.03, -0.03], (h[0], 1.30, -0.045), 0.088, 0.150)
+    t = np.arctan2(X - h[0], Z - h[2])
+    veil = join((skull - 1) * 0.1 - 0.013, fall, 0.05) - 0.007 * pleats(t, Y * 1.2, 19, 9) * np.clip((crown[1] + 0.02 - Y) / 0.12, 0, 1)
+    rim = np.sqrt(((X - crown[0]) / (0.070 + 0.12 * np.clip(crown[1] - 0.10 - Y, 0, 0.3))) ** 2 + (np.maximum(Y - crown[1] + 0.012, 0) / 0.092) ** 2) - 1
+    veil = cut(veil, np.maximum(np.maximum(rim, 0) * 0.07, crown[2] + 0.02 - Z), 0.008)
+    veil = np.maximum(veil, 1.27 + 0.02 * np.sin(t * 5) - Y)
+    face = np.maximum(np.sqrt(((X - crown[0]) / 0.058) ** 2 + ((Y - crown[1] + 0.034) / 0.084) ** 2) - 1, 0) * 0.06
+    waves = (skull - 1) * 0.092 + 0.004 - 0.003 * np.sin((Y + 0.9 * np.abs(X - crown[0])) * 200)
+    waves = np.maximum(waves, 0.012 - face - 0.4 * np.clip(crown[2] + 0.02 - Z, 0, 1))
+    head = lids(F, b, lips(F, b, np.where(Y > 1.34, she, 0.09)), 0.002)
+    head = join(join(head, waves, 0.004), veil, 0.003)
+    hands = np.where((Y > 0.85) & (Y < 1.5) & (Z > 0.08), she, 0.09)
+    a = join(robe, head, 0.004)
+    # the book of laws, closed, held against her breast
+    g = b.tip('finger3-1.L')
+    c, w = np.array([g[0] - 0.005, g[1] - 0.055, g[2] - 0.035]), math.radians(-14)
+    u, v, q = (X - c[0]) * math.cos(w) + (Y - c[1]) * math.sin(w), (Y - c[1]) * math.cos(w) - (X - c[0]) * math.sin(w), np.abs(Z - c[2])
+    covers = np.maximum(np.maximum(np.abs(u) - 0.082, np.abs(v) - 0.115), q - 0.026)
+    pages = np.maximum(np.maximum(np.abs(u - 0.004) - 0.082, np.abs(v) - 0.108), q - 0.016)
+    book = np.minimum(cut(covers, np.maximum(q - 0.017, 0.076 - u), 0.001), pages)
+    a = join(join(a, book - 0.003, 0.003), hands, 0.003)
+    # the balance hangs from her other hand before the folds; what is free of the robe is backed by stone
     g = b.tip('finger3-1.R')
-    g = np.array([g[0], g[1], min(g[2], 0.36)])
-    beam, u = segment(F, g + [-0.15, 0.028, 0], g + [0.15, 0.028, 0], 0.011, 0.011)
-    post, _ = segment(F, g + [0, -0.06, 0], g + [0, 0.075, 0], 0.013, 0.013)
-    a = join(a, join(beam, post, 0.008), 0.003)
+    g = np.array([g[0] + 0.01, g[1] - 0.045, min(g[2], 0.33)])
+    ring = np.sqrt((np.sqrt((X - g[0]) ** 2 + (Y - g[1]) ** 2) - 0.018) ** 2 + (Z - g[2]) ** 2) - 0.006
+    beam, _ = segment(F, g + [-0.165, -0.05, 0], g + [0.165, -0.05, 0], 0.010, 0.010)
+    post, _ = segment(F, g + [0, -0.02, 0], g + [0, -0.10, 0], 0.012, 0.007)
+    scales = join(join(ring, beam, 0.004), post, 0.006)
     for e in (-1, 1):
-        q = g + [0.145 * e, 0.028, 0]
-        c = q + [0, -0.27, 0]
-        for w in (-0.062, 0.062, 0.0):
-            thr, _ = segment(F, q, c + [w, 0, 0.03 * (w == 0)], 0.0062, 0.0062)
-            a = join(a, thr, 0.002)
-        pan = np.maximum(np.sqrt((X - c[0]) ** 2 + ((Y - c[1] - 0.055) * 1.0) ** 2 + (Z - c[2]) ** 2) - 0.089, Y - c[1] - 0.006)
-        a = join(a, pan, 0.003)
-    # ---- the man with a wheel of stone that he holds by its rim
-    b = Body(MAN, 1.76)
+        q = g + [0.16 * e, -0.05, 0]
+        c = q + [0, -0.30, 0]
+        for w in (-0.066, 0.066, 0.0):
+            scales = join(scales, segment(F, q, c + [w, 0, 0.03 * (w == 0)], 0.0058, 0.0058)[0], 0.002)
+        pan = np.maximum(np.sqrt((X - c[0]) ** 2 + (Y - c[1] - 0.06) ** 2 + (Z - c[2]) ** 2) - 0.094, Y - c[1] - 0.006)
+        scales = join(scales, pan, 0.003)
+    behind = np.minimum.accumulate(scales[:, :, ::-1], axis=2)[:, :, ::-1]
+    a = join(a, np.maximum(behind + 0.0015, 0.05 - Z), 0.002)
+    # ---- the young man
+    b = Body([('caucasian-male-young', 1), ('universal-male-young-averagemuscle-averageweight', 1)], 1.79)
     pose = {
-        'upperarm01.L': (0.27, -0.95, 0.12),
-        'lowerarm01.L': ((0.04, -0.48, 0.87), -20),
-        'wrist.L': ((-0.05, -0.62, 0.78), -40),
-        'upperarm01.R': (-0.12, -0.96, 0.2),
-        'lowerarm01.R': ((0.5, 0.42, 0.72), 40),
-        'wrist.R': ((0.55, 0.6, 0.4), 60),
-        'head': ('turn', (0, 1, 0), -10),
-        'neck01': ('turn', (0, 1, 0), -5),
+        'upperarm01.L': (0.36, -0.92, 0.05),
+        'lowerarm01.L': ((0.12, -0.2, 0.9), -20),
+        'wrist.L': ((0.1, 0.1, 0.95), 0),
+        'upperarm01.R': (-0.1, -0.98, 0.1),
+        'lowerarm01.R': ((0.3, -0.5, 0.8), 30),
+        'wrist.R': ((0.45, -0.3, 0.8), 40),
+        'neck01': ('turn', (0, 1, 0), 9),
+        'head': ('turn', (-0.25, 1, 0), 13),
     }
-    pose.update(curl('L', 26)), pose.update(curl('R', 22))
+    pose.update(curl('L', 40)), pose.update(curl('R', 40))
     b.bend(pose)
-    V, T = b.mesh()
-    off = np.array([0.2, 0, -0.035])
-    V = V + off
-    at1, tip1 = b.at, b.tip
-    b.at, b.tip = (lambda j: at1(j) + off), (lambda j: tip1(j) + off)
-    b.dx = 0.2
-    he = F.body(V, T, (Y > 0.8) & (X > -0.16))
-    robe = tunic(F, b, he, 47, 0.99, 0.225, 0.165, 0.03, 15, 0.022, wide=0.3)
+    V, T = moved(b, np.array([0.19, 0, -0.045]))
+    he = F.body(V, T, (Y > 0.8) & (X > -0.2))
+    robe = stone_robe(F, b, he, 47, 1.02, 0.222, 0.165, 0.02, 9, 0.036, 1.47, 0.3)
     for s in 'LR':
         robe = join(robe, sleeve(F, b, s, 53), 0.03)
+    # a mantle thrown over his left shoulder falls slantwise across the breast
+    q = b.at('upperarm01.L')
+    along, across = (X - q[0]) * -0.56 + (Y - q[1]) * -0.83, (X - q[0]) * 0.83 + (Y - q[1]) * -0.56 + 0.055
+    lay = gaussian_filter(np.clip(robe, -0.08, 0.09), 2.0) - 0.020 - 0.008 * np.cos(across * 95 + 1.5 * np.sin(along * 6))
+    strip = np.maximum(np.maximum(np.abs(across + 0.02) - 0.085 - 0.10 * np.clip(along, 0, 0.6), 0.02 - Z), np.maximum(1.0 - Y, Y - 1.475))
+    robe = join(robe, np.maximum(lay, strip), 0.008)
     h = b.at('head')
-    head = np.where((Y > 1.4), lips(F, b, he), 0.09)
-    head = hair(F, b, head, 12, 0.015, 38)
-    chin = np.sqrt(((X - h[0]) / 0.062) ** 2 + ((Y - h[1] + 0.045) / 0.085) ** 2 + ((Z - h[2] - 0.058) / 0.058) ** 2)
-    beard = (chin - 1) * 0.055 - 0.004 * np.sin((X - h[0]) * 240 + 2 * np.sin(Y * 60))
-    beard = np.maximum(beard, Y - h[1] - 0.012 + 0.16 * np.clip(0.035 - np.abs(X - h[0]), 0, 1))
-    head = join(head, beard, 0.006)
-    g = b.tip('finger3-1.L')
-    c = np.array([g[0] - 0.09, g[1] - 0.262, g[2] - 0.02])
-    scroll, us = segment(F, b.tip('finger3-1.R') + [-0.1, -0.075, -0.004], b.tip('finger3-1.R') + [0.085, 0.1, -0.004], 0.031, 0.031)
-    scroll = np.maximum(scroll, np.maximum(0.004 - us, us - 0.996) * 0.24)
-    r = np.sqrt((X - c[0]) ** 2 + (Y - c[1]) ** 2)
-    q = np.arctan2(X - c[0], Y - c[1])
-    wheel = np.maximum(r - 0.275, np.abs(Z - c[2]) - 0.026)
-    wheel = join(wheel, np.sqrt((r - 0.258) ** 2 + (Z - c[2] - 0.022) ** 2) - 0.019, 0.004)
-    wheel = join(wheel, np.sqrt((r - 0.088) ** 2 + (Z - c[2] - 0.022) ** 2) - 0.012, 0.004)
-    rays = np.maximum(np.abs(np.sin(q * 5)) * r / 5 - 0.006 - 0.012 * (r / 0.25), np.maximum(np.maximum(0.092 - r, r - 0.24), np.abs(Z - c[2]) - 0.034))
-    wheel = join(wheel, rays, 0.004)
-    hands = np.where((Y > 0.8) & (Y < 1.42) & (Z > 0.1), he, 0.09)
-    m = join(join(join(robe, head, 0.004), wheel, 0.003), scroll, 0.003)
+    collar = np.abs(np.sqrt((X - h[0]) ** 2 + (Y - 1.51) ** 2) - 0.105) - 0.012
+    robe = join(robe, np.maximum(collar, np.maximum(gaussian_filter(np.clip(robe, -0.08, 0.09), 1.5) - 0.012, -Z)), 0.004)
+    top = h + [0, 0.062, -0.012]
+    locks = np.sqrt(((X - top[0]) / 0.98) ** 2 + (Y - top[1]) ** 2 + (Z - top[2]) ** 2) - 0.103
+    locks = locks - 0.0075 * np.sin((X - top[0]) * 150 + 2 * np.sin(Y * 70)) * np.sin(Y * 140 + 1) * np.sin(Z * 150)
+    locks = np.maximum(locks, Z - top[2] - 0.045 - 1.1 * np.clip(Y - top[1] - 0.028, -0.06, 0.12))
+    head = join(lids(F, b, lips(F, b, np.where(Y > 1.42, he, 0.09)), 0.002), locks, 0.006)
+    hands = np.where((Y > 0.75) & (Y < 1.45) & (Z > 0.06) & (X < 0.24), he, 0.09)
+    g = b.tip('finger3-1.R')
+    scroll, u = segment(F, g + [-0.03, -0.13, 0.0], g + [0.035, 0.15, 0.0], 0.026, 0.026)
+    m = join(join(robe, head, 0.004), np.maximum(scroll, np.maximum(0.004 - u, u - 0.996) * 0.24), 0.003)
     m = join(m, hands, 0.003)
-    out = join(a, m, 0.004)
-    ledge = np.maximum(np.maximum(np.abs(X + 0.04) - 0.66, Y - 0.028), np.maximum(-0.14 - Y, Z - 0.3 - 0.03 * np.clip(-Y * 20, 0, 1)))
-    out = join(out, ledge - 0.006, 0.006)
-    out = np.maximum(out, 0.0 - Z)
-    return F, out, 24000, []
+    # the shield on his arm: a wreath between two rings, a boss in the middle; it curves back towards its rim
+    c = np.array([0.52, 1.10, 0.335])
+    r, q = np.sqrt((X - c[0]) ** 2 + (Y - c[1]) ** 2), np.arctan2(X - c[0], Y - c[1])
+    face = lambda r: c[2] - 0.05 * (r / 0.31) ** 2
+    shield = np.maximum(r - 0.31, np.abs(Z - face(r)) - 0.02)
+    for at, w in ((0.294, 0.017), (0.176, 0.010)):
+        shield = join(shield, np.sqrt((r - at) ** 2 + (Z - face(at) - 0.017) ** 2) - w, 0.004)
+    shield = join(shield, np.sqrt(r**2 + (Z - c[2] + 0.045) ** 2) - 0.085, 0.006)
+    n = 14
+    s = ((q * n / (2 * math.pi)) % 1.0 - 0.5) * 2 * math.pi / n * 0.235
+    leaf = np.sqrt((s / 0.045) ** 2 + ((r - 0.235 - 0.45 * s) / 0.021) ** 2 + ((Z - face(0.235) - 0.012) / 0.02) ** 2)
+    shield = join(shield, (leaf - 1) * 0.018, 0.003)
+    solid = np.maximum(r - 0.30, np.maximum(0.06 - Z, Z - c[2] + 0.03))  # stone behind it as far as his side
+    m = join(m, join(shield, solid, 0.004), 0.003)
+    return F, np.maximum(join(a, m, 0.004), -Z), 26000, []
 
 
 @figure
@@ -1811,9 +1858,34 @@ def pack(name, F, d, faces):
     return out
 
 
+def unpack(path):
+    """the figures that are in the file already: name and bytes of each"""
+    s = open(path, 'rb').read()
+    out, p = [], 8
+    for _ in range(struct.unpack_from('<I', s, 4)[0]):
+        start, name = p, s[p : p + 16].rstrip(b'\0').decode()
+        p += 40
+        for _ in range(2):
+            v, t, uv = struct.unpack_from('<3I', s, p)
+            p += 12 + v * (6 + 3 + 1 + 4 * uv) + t * 6
+        out.append((name, s[start:p]))
+    assert p == len(s)
+    return out
+
+
 if __name__ == '__main__':
     data = os.path.join(HERE, '..', 'data')
     parts = []
+    only = [a[7:] for a in sys.argv if a.startswith('--only=')]
+    if only:  # the others stay as they are
+        F, d, faces, *_ = FIGURES[only[0]]()
+        if '--look' in sys.argv:
+            picture(only[0], F, d)
+        path = os.path.join(data, 'figures.bin')
+        parts = [pack(n, F, np.asarray(d, 'f4'), faces) if n == only[0] else q for n, q in unpack(path)]
+        with open(path, 'wb') as o:
+            o.write(b'VVF2' + struct.pack('<I', len(parts)) + b''.join(parts))
+        sys.exit('%d bytes' % os.path.getsize(path))
     for name, f in FIGURES.items():
         F, d, faces, *more = f()
         for part, F, d, faces in [('', F, d, faces)] + [('.' + p[0], *p[1:]) for p in (more[0] if more else [])]:

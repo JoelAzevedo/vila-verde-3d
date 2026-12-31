@@ -13,7 +13,7 @@ namespace glsl {
 inline const char* const COMMON = R"GLSL(
 #define PI 3.14159265
     uniform vec3 uEye, uSun, uSunCol, uSH[9], uWallE, uProbeC;
-    uniform float uTime, uNight, uHours, uFrame, uProbeOn, uProbeFine;
+    uniform float uTime, uNight, uFrame, uProbeOn, uProbeFine;
     uniform mat4 uShM[5];
     uniform float uMove;  // 1 while cars drive nearby
     uniform vec4 uShTexel;
@@ -32,6 +32,7 @@ inline const char* const COMMON = R"GLSL(
     float gSky, gDirect;                       // shares of sky light and of sunlight in the result
     float gSunlit;                             // how much of the sun reaches the point
     vec3 gLight;                               // sky light arriving there
+    float gLamps = 1.;                         // how much of the light of the street lamps gets there
     float gMetal = 0., gCoat = 0., gFar = 0.;  // share of bare metal, clear varnish on top, distance to the eye
     bool gLeaf = false;                        // leaves lie over each other many times: they get by with fewer samples
     float gThrough = 1.;                       // of a leaf: the share of the light that others over it let through
@@ -388,7 +389,7 @@ inline const char* const COMMON = R"GLSL(
         if (gCoat > 0.)
             M += mirrored(P, reflect(-V, gCoat > .99 ? N : gFace), .03) * (.04 + .96 * pow(1. - nv, 5.)) * gCoat *
                  mix(1., ao, .6);
-        vec3 shine, X = dif * lampLight(P, N, V, a, step(.01, trans), shine) * (.4 + .6 * ao);
+        vec3 shine, X = dif * lampLight(P, N, V, a, step(.01, trans), shine) * (.4 + .6 * ao) * gLamps;
         X += shine * (E + gCoat * .06) * ao;
         vec3 c = S + A + M + X;
         float t = max(lum(c), 1e-5);
@@ -517,7 +518,7 @@ inline const char* const OBJ_VS = R"GLSL(
         vec3 p = aP, n = max(vec3(ivec3(aN.xyz << 24) >> 24) / 127., -1.);
         vUV = aUV;
         vC = aC;
-        vMat = aM > 65u ? 53 : int(aM);  // what turns inside a car is trim like the rest of it
+        vMat = aM > 65u && aM < 69u ? 53 : int(aM);  // what turns inside a car is trim like the rest of it
 #ifdef INST
         float c = cos(iB.x), s = sin(iB.x), size = iA.w;
         vec3 X = vec3(c, 0, -s), Z = vec3(s, 0, c);
@@ -552,7 +553,7 @@ inline const char* const OBJ_VS = R"GLSL(
             } else {
                 if (aM == 68u) {
                     if (mine) p.xz += uLever * clamp((p.y - uMine.w) / .13 + 1., 0., 1.2);
-                } else if (aM > 65u) {  // the steering wheel, and the needles of the two dials behind it: see cabin.cpp
+                } else if (aM > 65u && aM < 69u) {  // the steering wheel, and the needles of the two dials behind it: see cabin.cpp
                     bool wheel = aM == 66u;
                     vec3 up = wheel ? vec3(.4232, .906, 0) : vec3(.3192, .9477, 0),
                          q = p - uColumn - (wheel ? vec3(0) : vec3(.258, .02, p.z < uColumn.z ? -.083 : .083));
@@ -612,6 +613,10 @@ inline const char* const OBJ_FS = R"GLSL(
     flat in int vMat;
     int vM;  // the material; tiles with dark joints are glazed tiles with something added
     bool gGrid;
+    // One bit for each kind of shop front and, from the 256th on, for each number of opening hours: whether the lamps are on.
+    uniform uvec4 uOpen[3];
+    uniform float uHome;  // in how many homes somebody is up and has the lamps on
+    bool lampsOn(int k) { return (uOpen[k >> 7][(k >> 5) & 3] >> uint(k & 31) & 1u) != 0u; }
 #ifdef INST
     flat in vec4 vI;
     uniform int uKind;
@@ -645,7 +650,7 @@ inline const char* const OBJ_FS = R"GLSL(
     void main() {
         gGrid = vMat == 51;
         bool slabs = vMat == 52, dotted = vMat == 60, pointed = vMat == 63 || vMat == 64, crazy = vMat == 65;
-        vM = vMat == 63 ? 31 : vMat == 64 ? 24 : slabs || crazy ? 2 : gGrid || vMat >= 60 ? 23 : vMat;
+        vM = vMat == 63 ? 31 : vMat == 64 ? 24 : slabs || crazy ? 2 : gGrid || (vMat >= 60 && vMat < 66) ? 23 : vMat;
         vec3 P = vP, N = normalize(vN), V = normalize(uEye - P);
         vec3 dp1 = dFdx(P), dp2 = dFdy(P);
         vec2 st = vUV;
@@ -998,7 +1003,7 @@ inline const char* const OBJ_FS = R"GLSL(
         blur = .02 + .1 * film * film;
         inSky = room * .6 + vec3(.05, .048, .042) * film;
         inSun = room * .1 + vec3(.03, .028, .024) * film;
-        if (fract(rnd * 7.31) < .4 * uNight) {  // somebody is at home: a room with a lamp under the ceiling
+        if (fract(rnd * 7.31) < uHome * uNight) {  // somebody is at home: a room with a lamp under the ceiling
             vec3 Tx = normalize((dp1 * d2.y - dp2 * d1.y) * (d1.x * d2.y - d1.y * d2.x < 0. ? -1. : 1.)),
                  O = vec3(p.x - sz.x * (.2 + .6 * fract(rnd * 5.3)), p.y + (sz.y > 1.7 ? .05 : .95), 0.),
                  D = vec3(-dot(V, Tx), -V.y, max(dot(V, N), .05));
@@ -1032,19 +1037,21 @@ inline const char* const OBJ_FS = R"GLSL(
     }
     else if (vM == 34) {  // shop fronts: the view ray is followed into a room behind the glass
         float bw = max(vC.r * 4., 1.), hh = max(vC.g * 4., 1.), w = max(fw.x, .004), code = floor(vC.b * 255. + .5),
-              kind = floor(code / 32.), rr = fract(code * .217 + .13), rs = fract(code * .631 + .4);
-        float x = mod(vUV.x, bw), e = min(x, bw - x);
+              kind = floor(code / 32.), rr = fract(code * .217 + .13), rs = fract(code * .631 + .4),
+              own = max(floor(vUV.y / 16.), 0.);  // the number of its own opening hours, 0: those of its kind
+        vec2 uv = own > 0. ? vUV - vec2(0., 16. * own + 4.) : vUV;
+        float x = mod(uv.x, bw), e = min(x, bw - x);
         float fr = 1. - ss(.045 - w, .045 + w, e);
-        if (a8 > 200.) fr = max(fr, 1. - ss(.05 - w, .05 + w, min(vUV.y, hh - vUV.y)));
+        if (a8 > 200.) fr = max(fr, 1. - ss(.05 - w, .05 + w, min(uv.y, hh - uv.y)));
         float part_ = bw > 1.9 ? (rr < .45 ? bw * .5 : bw - 1.) : -9.;  // a mullion, or a glass door beside the window
         fr = max(fr, 1. - ss(.026 - w, .026 + w, abs(x - part_)));
-        if (bw > 1.9 && rr >= .45 && x > part_) fr = max(fr, 1. - ss(.026 - w, .026 + w, abs(vUV.y - min(2.15, hh - .3))));
+        if (bw > 1.9 && rr >= .45 && x > part_) fr = max(fr, 1. - ss(.026 - w, .026 + w, abs(uv.y - min(2.15, hh - .3))));
         if (abs(a8 - 240.) < 2.) fr = 0.;  // its frames are there as real bars
         vec3 Tx = normalize((dp1 * d2.y - dp2 * d1.y) * (d1.x * d2.y - d1.y * d2.x < 0. ? -1. : 1.));
-        vec3 O = vec3(vUV, 0.), D = vec3(-dot(V, Tx), -V.y, max(dot(V, N), .04));
+        vec3 O = vec3(uv, 0.), D = vec3(-dot(V, Tx), -V.y, max(dot(V, N), .04));
         if (abs(D.x) < 1e-3) D.x = 1e-3;
         if (abs(D.y) < 1e-3) D.y = 1e-3;
-        float left = floor(vUV.x / 6.5) * 6.5, deep_ = 3. + 3. * rs;
+        float left = floor(uv.x / 6.5) * 6.5, deep_ = 3. + 3. * rs;
         vec3 hit = (vec3(D.x > 0. ? left + 6.5 : left, D.y > 0. ? hh + .3 : -.12, deep_) - O) / D;
         float t = min(hit.x, min(hit.y, hit.z)), away = sat(w * 16.);
         vec3 q = O + D * t, room, lamp = rs < .3 ? vec3(1., .8, .56) : vec3(1., .94, .85);
@@ -1107,18 +1114,18 @@ inline const char* const OBJ_FS = R"GLSL(
                   ? (rr < .5   ? vec3(.09, .095, .1)
                      : rr < .8 ? vec3(.44, .45, .46)
                                : vec3(.62))
-                  : vec3(.46, .47, .48) * mix(.87, .74 + .26 * ss(0., .4, fract(vUV.y / .11)), sat(1.4 - fw.y * 18.));
+                  : vec3(.46, .47, .48) * mix(.87, .74 + .26 * ss(0., .4, fract(uv.y / .11)), sat(1.4 - fw.y * 18.));
         gloss = .4;
         // foil and posters on the glass
         float foil = 0.;
         vec3 foilC = vec3(.62, .64, .62);
-        if (kind == 5.) foil = ss(hh * (.62 + .3 * rs) + w, hh * (.62 + .3 * rs) - w, vUV.y) * .86;
+        if (kind == 5.) foil = ss(hh * (.62 + .3 * rs) + w, hh * (.62 + .3 * rs) - w, uv.y) * .86;
         if (kind == 6. || kind == 1.) {
-            vec2 c = vec2(floor(vUV.x / .9), floor((vUV.y - .5) / 1.1)),
-                 g = vec2(fract(vUV.x / .9) * .9, fract((vUV.y - .5) / 1.1) * 1.1);
+            vec2 c = vec2(floor(uv.x / .9), floor((uv.y - .5) / 1.1)),
+                 g = vec2(fract(uv.x / .9) * .9, fract((uv.y - .5) / 1.1) * 1.1);
             float r1 = h21(c + code * .7), r2 = h21(c.yx + code);
             vec2 sz = vec2(.42 + .2 * r1, .55 + .25 * r2);
-            if (r1 > (kind == 6. ? .58 : .84) && vUV.y > .5) {
+            if (r1 > (kind == 6. ? .58 : .84) && uv.y > .5) {
                 vec2 d = abs(g - vec2(.45, .55)) - sz * .5;
                 float in_ = ss(w, -w, max(d.x, d.y));
                 vec3 a = r2 < .14   ? vec3(.4, .1, .09)
@@ -1134,20 +1141,17 @@ inline const char* const OBJ_FS = R"GLSL(
         }
         alb = mix(alb, foilC, foil * (1. - fr) * open);
         pane = (1. - max(fr, 1. - open)) * (1. - foil * .92);
-        float film = textureLod(uNoise, vUV * .27 + rr * 5., 0.).g;
+        float film = textureLod(uNoise, uv * .27 + rr * 5., 0.).g;
         blur = .015 + .06 * film * film * film;
         if (framed)
-            G = normalize(N + (T * (textureLod(uNoise, vUV * .07 + rs, 0.).r - .5) +
-                               B * (textureLod(uNoise, vUV * .07 + rr, 0.).g - .5)) *
+            G = normalize(N + (T * (textureLod(uNoise, uv * .07 + rs, 0.).r - .5) +
+                               B * (textureLod(uNoise, uv * .07 + rr, 0.).g - .5)) *
                                   inv * .016);
         inSky = room * .26 * exp(-q.z * .6) + vec3(.014) * film;
-        // Most shops shut between seven and eight in the evening, some of those with a counter shortly before midnight.
-        // One in eight leaves a light in the window.
-        bool late = kind == 4. && rs > .45;
-        float from = kind == 4. ? 7. + rr : 8.7 + .8 * rr, till = late ? 22.4 + 1.4 * rr : 18.9 + 1.2 * rr,
-              busy = step(from, uHours) * step(uHours, till);
+        // one in twelve leaves a small light in the window
+        bool busy = lampsOn(own > 0. ? 255 + int(own) : int(code));
         inLamp = (room * lamp * on + lamp * strip * (.3 + .1 * uNight * step(.3, rr))) *
-                 max(busy, fract(code * .377) < .125 ? .3 : .02);
+                 (busy ? 1. : fract(code * .377) < .083 ? .14 : .02);
     }
     else if (vM == 35) {  // distant facade, windows painted on
         vec2 c = fract(vUV), id = floor(vUV);
@@ -1177,7 +1181,7 @@ inline const char* const OBJ_FS = R"GLSL(
         pane = win * (1. - shut);
         blur = .2;
         inSky = vec3(.02);
-        inLamp = vec3(1., .6, .28) * step(fract(r * 7.3), .4 * uNight) * .1;
+        inLamp = vec3(1., .6, .28) * step(fract(r * 7.3), uHome * uNight) * .1;
     }
     else if (vM == 36) {  // doors; alpha is the kind
         vec2 p = vUV;
@@ -1337,6 +1341,17 @@ inline const char* const OBJ_FS = R"GLSL(
         gloss = vC.a * .95;
         gMetal = 1.;
     }
+    else if (vM == 69) {  // in the room behind a shop window: what daylight comes through it, and the lamps of the shop
+        bool film = vUV.y > 8.;  // a white film right behind the glass: by night the lamps shine through it
+        float on = lampsOn(256 + int(vUV.x)) ? 1. : fract(vUV.x) > .5 ? .14 : .02;  // some leave a small light when they shut
+        if (film) P += N * .6;   // it gets the light of the street, not that of the room
+        else gLamps = .5 * vC.a * sqrt(vC.a);  // a lamp stands high: its light falls through the glass on the floor just behind it
+        gloss = .12;
+        ao = film ? .95 : .72 * vC.a;
+        emi = alb * vec3(1., .9, .76) *
+              (film ? .01 + .2 * uNight * on : (.01 + (.025 + .085 * uNight) * on) * (.5 + .5 * vC.a) * (.75 + .25 * N.y));
+    }
+    else if (vM == 70) emi = alb * (.8 + .5 * uNight) * (lampsOn(256 + int(vUV.x)) ? 1. : .02);
     else if (vM == 57) {  // rims: silver paint, with the dust of the brakes in the corners
         gloss = vC.a * .8;
         gMetal = .55;
@@ -1346,8 +1361,10 @@ inline const char* const OBJ_FS = R"GLSL(
         vec3 q = P * .8;
         float open = vC.a, n1 = textureLod(uNoise, q.xz + q.y * vec2(.31, .47), 0.).r,
               n2 = textureLod(uNoise, vec2((P.x + P.z) * 1.3, P.y * .4), 0.).g;
-        float green = sat(.1 + ss(.34, .8, n1 * .6 + n2 * .4 + N.y * .15) * (1.05 - .45 * open) + ss(.55, .15, open) * .4);
-        alb = mix(col * mix(.5, 1.25, ss(.4, 1., open)), vec3(.12, .18, .145) * (.85 + .3 * n1), green * .72);
+        float green = sat(.1 + ss(.34, .8, n1 * .6 + n2 * .4 + N.y * .15) * (1.05 - .45 * open) + ss(.55, .15, open) * .4),
+              old = sat((col.g - col.r) * 24.);  // one given a green colour has turned green all over
+        green = mix(green, 1., old * .8);
+        alb = mix(col * mix(.5, 1.25, ss(.4, 1., open)), mix(vec3(.12, .18, .145), vec3(.26, .315, .27) * mix(.5, 1.12, ss(.3, 1., open)), old) * (.85 + .3 * n1), green * mix(.72, .94, old));
         gMetal = .55 * (1. - green);
         gloss = mix(.42, .2, green);
         ao = mix(.35, 1., open);
@@ -1356,6 +1373,7 @@ inline const char* const OBJ_FS = R"GLSL(
         float open = vC.a, n1 = textureLod(uNoise, vUV * 3.1, 0.).r, n2 = textureLod(uNoise, vUV * vec2(1.9, .16), 0.).g;
         alb = col * (.88 + .24 * n1) * mix(vec3(.42, .41, .385), vec3(1.03), ss(.12, .92, open)) *
               mix(1., .8, ss(.55, .8, n2) * (.35 + .65 * sat(1. - N.y)));
+        alb *= mix(1., .87 + .26 * texture(uNoise, vUV * 37.).r, ss(.5, .36, lum(col)));  // the grain of grey granite
         gloss = .14;
         ao = mix(.3, 1., open);
     }
@@ -1493,8 +1511,9 @@ inline const char* const PANE_FS = R"GLSL(
         bool inside = dot(N, V) < 0.;
         if (inside) N = -N;
         gFace = N;
-        bool sheet = vMat == 37;  // both faces of a free-standing sheet mirror, and it is a little smoky
-        float nv = max(dot(N, V), 1e-3), f0 = sheet ? .1 : .04, a = sheet ? .36 : vC.a,
+        bool sheet = vMat == 37;  // both faces of a free-standing sheet mirror, and it is a little smoky; the double
+                                  // panes of a shop window mirror more than those of a car
+        float nv = max(dot(N, V), 1e-3), f0 = sheet ? .1 : vC.r < .9 ? .07 : .04, a = sheet ? .36 : vC.a,
               fr = (f0 + (1. - f0) * pow(1. - nv, 5.)) * (inside && !sheet ? .35 : 1.);
         vec3 m = vec3(0);  // from the inside a window shows the dark things in the car, that is nothing
         if (!inside || sheet) m = mirrored(vP, reflect(-V, N), .02) * fr;

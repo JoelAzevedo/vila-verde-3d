@@ -88,4 +88,7 @@ add_test(NAME scale_is_one_to_one COMMAND vila_verde --check WORKING_DIRECTORY $
 if(NOT VV_STANDALONE)
   add_executable(pace_test tests/pace.cpp src/pace.cpp)
   add_test(NAME pictures_keep_their_pace COMMAND pace_test)
+  add_executable(hours_test tests/hours.cpp src/hours.cpp src/today.cpp src/sun.cpp)
+  target_include_directories(hours_test PRIVATE $<TARGET_PROPERTY:vila_verde,INCLUDE_DIRECTORIES>)
+  add_test(NAME shops_keep_their_hours COMMAND hours_test)
 endif()

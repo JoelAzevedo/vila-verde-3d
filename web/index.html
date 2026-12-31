@@ -723,7 +723,7 @@ const seat=()=>{const b=$('bar'),k=touch?1:Math.min(3,Math.max(1,innerHeight/100
     if(!touch&&over()>1.002)root.classList.add('tight');if(!touch&&over()>1.002)root.style.setProperty('--k',scale=Math.max(1,k/over()))}
   const wide=b.offsetWidth*scale,map=touch||innerWidth<620?0:224*k;b.style.left=(innerWidth+wide)/2>innerWidth-map&&wide+map+12*k<innerWidth?innerWidth-map-wide/2+'px':'';
   const r=b.getBoundingClientRect(),top=Math.round(innerHeight-r.top);if(top!==stands)root.style.setProperty('--bar',(stands=top)+'px');
-  Module._vv_bar((innerHeight-r.top)/k,r.right/innerWidth)};let sat='',scale=1,stands=0;
+  Module._vv_bar((innerHeight-r.top)/k,r.left/innerWidth,r.right/innerWidth)};let sat='',scale=1,stands=0;
 // The search. The program knows the names of the town and says what fits the letters, see vv_find() in main.cpp. Without a letter
 // the list has the places that everybody goes to; the light edition does not reach all of them.
 const TOWN=[[1,'Library','Biblioteca'],[2,'Town square','Praça do Município'],[3,'New parish church','Igreja nova'],[4,'Chapel of Santo António','Capela de Santo António'],[5,'Praça da República','Praça da República'],[6,'Fairground','Campo da Feira'],[7,'Fire station','Quartel dos Bombeiros'],[8,'Hospital','Hospital da Misericórdia'],[9,'Alívio sanctuary','Santuário do Alívio'],[10,'Secondary school','Escola Secundária'],[0,'Overview','Vista geral']].filter(p=>!(light?spare?[6,8,9,10]:[9]:[]).includes(p[0])).map((p,k)=>[p[0]&&k+1,p[1],p[2]]);

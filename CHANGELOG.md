@@ -9,6 +9,54 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.9.0
+
+2026-12-31 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.9.0/vila-verde-3.9.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.9.0/vila-verde-3.9.0-windows.exe)
+
+**Português**
+
+- Mais de 50 lojas, cafés, restaurantes, bancos e farmácias do centro têm agora a sua própria fachada: o nome no letreiro com uma letra parecida com a
+  verdadeira, as cores, os toldos e o que está à porta. Entre elas estão O Palácio, a Letraria, a Livraria Rainha, a Casa Morais, a Casa da Eira, a Caixa
+  Geral de Depósitos e a Casa Santos, com o letreiro antigo no telhado.
+- A casa do Damabrigo e da Flor de Lis tinha uma fachada que não era a dela. Foi medida em quatro imagens da rua e feita de novo, com a esplanada. A Foto
+  Felicidade, a academia Smart e a porta do Camada também foram refeitas, com a ajuda de fotografias recentes.
+- As lojas acendem e apagam as luzes conforme a hora, o dia da semana e os feriados. Trinta seguem o horário que publicam, as outras o habitual no seu ramo.
+  Nas casas, as luzes vão-se apagando pela noite dentro.
+- Atrás das montras vê-se uma loja: vestidos de noiva, livros, óculos, carne no balcão, mesas postas. O recheio é inventado conforme o ramo. Nos telemóveis,
+  as montras continuam pintadas.
+- Há dois locais novos com história: o posto da GNR e a antiga escola primária da Rua dos Bombeiros. As fachadas dos dois foram medidas em imagens da rua, e
+  à volta da escola estão os relvados, o banco, as árvores e a ciclovia.
+- O relevo do tribunal é agora de granito, com figuras mais cuidadas, e já lá estão as letras CASA DA JUSTIÇA. O telhado é escuro, como hoje.
+- A Rua 25 de Abril foi refeita do lado poente, casa a casa, com as esplanadas, a pérgula e os canteiros. A Avenida Prof. Machado Vilela também, do número 17
+  ao 79.
+- A norte do centro, mais 33 edifícios têm a fachada que se vê da rua, em vez de uma típica da região: os da Rua da Misericórdia e os da Avenida Dr. António
+  Ribeiro Guimarães.
+- As tílias, as ameixeiras, as bétulas e mais dois tipos de árvore desapareciam a cerca de 200 metros. Já se veem ao longe.
+- Os créditos do mapa já não ficam atrás da barra em janelas largas, e os nomes dos ribeiros já não aparecem por cima das casas.
+
+**English**
+
+- More than 50 shops, cafés, restaurants, banks and pharmacies of the centre now have a front of their own: the name on the board in letters close to the
+  real ones, the colours, the awnings and what stands at the door. Among them are O Palácio, Letraria, Livraria Rainha, Casa Morais, Casa da Eira, Caixa
+  Geral de Depósitos and Casa Santos, with its old sign on the roof.
+- The house of Damabrigo and Flor de Lis had a front that was not its own. It was measured on four street pictures and made anew, with the terrace. Foto
+  Felicidade, the academy Smart and the door of Camada were made again as well, with the help of recent photos.
+- Shops switch their lights on and off by the hour, the day of the week and the public holidays. Thirty follow the hours they publish, the others those that
+  are usual in their trade. In homes the lights go out one by one as the night goes on.
+- Behind the windows there is a shop to be seen: wedding dresses, books, glasses, meat on the counter, tables laid. What is in them is made up after the
+  trade. On phones the windows are still painted.
+- Two more places have a story: the GNR station and the former primary school in Rua dos Bombeiros. The fronts of both were measured on street pictures, and
+  round the school there are its lawns, the bench, the trees and the cycle path.
+- The relief of the courthouse is of granite now, with finer figures, and the letters CASA DA JUSTIÇA are in their place. The roof is dark, as it is today.
+- The west side of Rua 25 de Abril was made anew, house by house, with its terraces, the pergola and the beds. So was Avenida Prof. Machado Vilela from
+  number 17 to 79.
+- North of the centre, another 33 buildings have the front that is seen from the street, instead of one that is usual in the region: those of Rua da
+  Misericórdia and Avenida Dr. António Ribeiro Guimarães.
+- Limes, plums, birches and two more kinds of tree used to vanish about 200 metres away. They can now be seen from afar.
+- The credit of the map no longer lies behind the bar in wide windows, and the names of brooks no longer appear on top of houses.
+
 ## 3.8.4
 
 2026-12-31 ·

@@ -555,6 +555,51 @@
     ]
   },
   {
+    "id": "antiga-escola-primaria",
+    "name": {"en": "Former primary school", "pt": "Antiga escola primária"},
+    "line": {"en": "The old school inside a new shell", "pt": "A escola antiga dentro de uma casca nova"},
+    "at": [-153.2, 66.3], "up": 3.6,
+    "view": [-157.4, 57.4, 2, -148.5, 75, 3.3],
+    "events": [
+      {
+        "when": "2010",
+        "en": "Street pictures still show the school: walls of granite blocks and, all round it, a fence on a granite wall.",
+        "pt": "As imagens de rua ainda mostram a escola: paredes de blocos de granito e, à volta, uma vedação sobre um muro de granito.",
+        "source": "Street pictures 2010|Imagens de rua de 2010"
+      },
+      {
+        "when": "2020",
+        "en": "The council wanted a centre for gastronomy here. The building was to stay, the walls round the playground were to go, and the square was to be open to everyone.",
+        "pt": "A Câmara queria aqui um centro de gastronomia. O edifício ficava, os muros do recreio vinham abaixo e o largo abria-se a toda a gente.",
+        "source": "Municipality 2020|Município 2020"
+      },
+      {
+        "when": {"en": "8 January 2021", "pt": "8 de janeiro de 2021"},
+        "en": "The Minister of Territorial Cohesion laid the first stone.",
+        "pt": "A ministra da Coesão Territorial lançou a primeira pedra.",
+        "source": "Municipality 2021|Município 2021"
+      },
+      {
+        "when": "2022",
+        "en": "The work was done to a design by the architect Luís Peixoto. He kept both floors of the school and set white steel frames round it; the same frames mark the edges of the square.",
+        "pt": "A obra seguiu o projeto do arquiteto Luís Peixoto. Manteve os dois pisos da escola e pôs-lhe à volta pórticos brancos de aço; os mesmos pórticos marcam os limites do largo.",
+        "source": "ArchDaily 2022"
+      },
+      {
+        "when": {"en": "24 October 2026", "pt": "24 de outubro de 2026"},
+        "en": "On the day the municipality turned 171, the building opened as Espaço Jovem, a place for young people. About ten of them had helped to plan it.",
+        "pt": "No dia em que o concelho fez 171 anos, o edifício abriu como Espaço Jovem. Cerca de dez jovens ajudaram a pensá-lo.",
+        "source": "Semanário VOX 2026"
+      },
+      {
+        "when": {"en": "Look closer", "pt": "Veja de perto"},
+        "en": "The wall by the cycle path carries the full name of the centre: Centro de Promoção de Gastronomia e Ciências Gastronómicas.",
+        "pt": "O muro junto à ciclovia tem o nome completo do centro: Centro de Promoção de Gastronomia e Ciências Gastronómicas.",
+        "source": "Street pictures 2024|Imagens de rua de 2024"
+      }
+    ]
+  },
+  {
     "id": "hospital",
     "name": {"en": "Hospital", "pt": "Hospital"},
     "line": {"en": "The Misericórdia of Vila Verde", "pt": "A Misericórdia de Vila Verde"},
@@ -740,6 +785,39 @@
         "en": "A bronze fireman stands a short way to the south, with the words “Ao bombeiro voluntário”: to the volunteer fireman.",
         "pt": "Um pouco a sul há um bombeiro em bronze, com as palavras “Ao bombeiro voluntário”.",
         "source": "Municipality|Município; Street pictures 2024|Imagens de rua de 2024"
+      }
+    ]
+  },
+  {
+    "id": "gnr",
+    "name": {"en": "GNR station", "pt": "Posto da GNR"},
+    "line": {"en": "An old station made new", "pt": "Um posto antigo feito de novo"},
+    "at": [-159.4, 130.2], "up": 3.4,
+    "view": [-146.6, 131.6, 1.9, -160, 131.2, 2.9],
+    "events": [
+      {
+        "when": "2016",
+        "en": "The old station of the Guarda Nacional Republicana was being rebuilt and enlarged, with a reception, a room to receive victims, offices and a gym. Its yard was to become a car park and a garden.",
+        "pt": "O antigo posto da Guarda Nacional Republicana estava a ser refeito e ampliado, com receção, uma sala para atender vítimas, gabinetes e ginásio. O pátio ia passar a estacionamento e jardim.",
+        "source": "Municipality 2016|Município 2016"
+      },
+      {
+        "when": "2017",
+        "en": "The council handed over the key in August, after works of more than a million euros. The guards moved in at the end of September.",
+        "pt": "A Câmara entregou a chave em agosto, depois de obras de mais de um milhão de euros. Os militares mudaram-se no fim de setembro.",
+        "source": "O Minho 2017; O Vilaverdense 2018"
+      },
+      {
+        "when": {"en": "22 June 2018", "pt": "22 de junho de 2018"},
+        "en": "The official opening, by the Minister of Internal Affairs, was set for this day.",
+        "pt": "Para este dia estava marcada a inauguração, pelo ministro da Administração Interna.",
+        "source": "O Vilaverdense 2018"
+      },
+      {
+        "when": {"en": "Look closer", "pt": "Veja de perto"},
+        "en": "Rows of brick, laid flat on steel, shade the windows.",
+        "pt": "Fiadas de tijolo, deitadas sobre aço, fazem sombra às janelas.",
+        "source": "Street pictures 2024|Imagens de rua de 2024"
       }
     ]
   },

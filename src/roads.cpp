@@ -1491,6 +1491,17 @@ void World::surfaces(const Tile& tile, Laid& out) const {
         }
         drapeAll(intersect(intersect(beside, paved), circle), cSurf, M_GRANITE, Color(214, 211, 203), KERB + .008f);
     }
+    // Strips of grass too narrow for the picture of the ground, whose squares measure a metre, are cut out one by one.
+    if (Paths strips; true) {
+        for (const Drawn& d : drawn)
+            if (d.kind == "lawn" && d.f->is("edge", "sharp")) strips.push_back(toPath(d.r));
+        if (!strips.empty()) {
+            strips = unite(strips);
+            const Paths* over[] = {&walk, &own, &hard, &cycle, &foot, &slabs, &trail, &dirt, &cinder};
+            for (const Paths* p : over) strips = subtract(strips, *p);
+            drapeAll(intersect(strips, circle), cSurf, M_GRASS, Color(142, 160, 104), .1f);
+        }
+    }
     const Paths rim = verge.empty() ? verge : intersect(inflate(kerbside, .24f), verge);
     drapeAll(rim, cSurf, M_GRANITE, Color(214, 211, 203), KERB);
     drapeAll(pIsland, cSurf, M_GRASS, Color(142, 160, 104), .22f);
@@ -1688,6 +1699,12 @@ void World::surfaces(const Tile& tile, Laid& out) const {
         float s;
         if (const int i = nearestRoad(d.c, 24, &s); i >= 0) roadPoint(this->roads[size_t(i)], s, &u);
         const float R = inBay ? 1.f : .62f, z = inBay ? .1f : KERB;
+        if (d.f->is("pit", "grass")) {  // a round patch of grass, without a rim
+            Poly c;
+            for (int k = 0; k < 20; k++) c.outer.push_back(d.c + vec2(std::cos(2 * PI * float(k) / 20), std::sin(2 * PI * float(k) / 20)) * (1.05f + .12f * float(k % 3)));
+            ter.drape(c, cOver[size_t(chunkOf(d.c))], M_GRASS, Color(142, 160, 104), z + .01f);
+            continue;
+        }
         const Paths in{toPath(rectRing(d.c, u, R, R))},
             rimOf = subtract({toPath(rectRing(d.c, u, R + .16f, R + .16f))}, in);
         std::vector<Mesh>& o = cOver;

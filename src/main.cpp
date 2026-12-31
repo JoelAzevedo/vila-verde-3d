@@ -527,7 +527,7 @@ struct App {
     Pace pace;
     Toolbar tools;
     float barHigh = 72;                    // from the lower edge to the top of the bar, in the units of the interface
-    float barRight = 0;                    // how much of the width of the page lies left of the bar's right end
+    float barLeft = 0, barRight = 0;       // how much of the width of the page lies left of either end of the bar
     bool sliding = false, posing = false;  // the hours follow the mouse; a picture is being saved, without the bar unless something of it is open
     std::string paceText() const {
         return pace.limit ? fmt(tr("Max %d FPS", "Máx. %d FPS"), pace.limit) : tr("No FPS limit", "Sem limite de FPS");
@@ -1040,7 +1040,15 @@ struct App {
                     s[i] = ',';
         return s;
     }
-    static constexpr float WIDE = 1920;  // from here on the credit of the map fits beside the bar
+    static std::string credit() {  // what the licences of the map and the ground ask for
+        return tr("Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU Copernicus",
+                  "Mapa © colaboradores do OpenStreetMap, Overture Maps, Microsoft; terreno e uso do solo © DGT, serras © UE "
+                  "Copernicus");
+    }
+    bool creditLow(bool bar) const {  // it fits at the lower edge, to the left of the bar
+        const float from = page > 0 ? barLeft * float(fbW) : tools.left;
+        return !bar || 34 * ui + r.text.width(credit(), 11.5f * ui, 1) < from;
+    }
     bool nearTheGround() const { return !fly && cam.eye.y - world.land(toMap(cam.eye)) < 9; }  // where one passes by places
     float credited = 0;  // seconds that a phone has shown whose the maps are; later that stands behind "More"
     void hud(float dt) {
@@ -1051,7 +1059,7 @@ struct App {
         bool narrow = W / S < 620;
         const bool bar = page > 0 || !posing || tools.open != Toolbar::NONE,  // the tools at the bottom
             low = H / S < 520 && !narrow,             // a phone held sideways: the card takes the whole height
-            above_ = bar && W / S < WIDE && !narrow;  // the credit of the map stands under the first panel
+            foot_ = creditLow(bar), above_ = !foot_ && !narrow;  // the credit of the map stands under the first panel
         const float under = touch ? 50 : 78;          // the lower edge of what stands there: with fingers only the name
         const Stories::View v{world,
                               r.text,
@@ -1298,19 +1306,15 @@ struct App {
         }
         climber(u, look, S, W, edge - 12 * S, cam.eye.y - g, under * S + 90 * S);
         if (!low || !stories.reading()) {  // the credit the map's licence asks for, wherever there is room
-            const std::string credit = tr(
-                "Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU "
-                "Copernicus",
-                "Mapa © colaboradores do OpenStreetMap, Overture Maps, Microsoft; terreno e uso do solo © DGT, serras "
-                "© UE Copernicus");
+            const std::string whose = credit();
             const float size = 11.5f * S;
-            const size_t cut = r.text.width(credit, size, 1) > W - 30 * S ? credit.find("; ") : credit.size();
-            float y = !bar || W / S >= WIDE ? H - 18 * S : (under + (narrow && env.source ? 116 : touch ? 8 : 6)) * S;
+            const size_t cut = r.text.width(whose, size, 1) > W - 30 * S ? whose.find("; ") : whose.size();
+            float y = foot_ ? H - 18 * S : (under + (narrow && env.source ? 116 : touch ? 8 : 6)) * S;
             credited += touch && page > 0 ? dt : 0;
             const float seen = .86f * clampv((15 - credited) / 1.5f, 0.f, 1.f);
-            if (seen > 0) onPicture(u, left, y, size, credit.substr(0, cut), 1, seen);
-            if (seen > 0 && cut < credit.size())
-                onPicture(u, left, y + (bar && W / S < WIDE ? 15 : -15) * S, size, credit.substr(cut + 2), 1, seen);
+            if (seen > 0) onPicture(u, left, y, size, whose.substr(0, cut), 1, seen);
+            if (seen > 0 && cut < whose.size())
+                onPicture(u, left, y + (foot_ ? -15 : 15) * S, size, whose.substr(cut + 2), 1, seen);
         }
         if (held) {  // what a click or E is meant for
             u.ring(W / 2, H / 2, 3.4f * S, 3.4f * S, Color(12, 18, 20, 120));
@@ -1494,7 +1498,7 @@ struct App {
             for (auto& q : used) hit |= b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0;
             if (hit) continue;
             // On a house in front of it, a name would seem to be the name of that house.
-            const bool hidden = l.kind != 3 && d < 900 && !world.sees(cam.eye, l.p);
+            const bool hidden = d < 900 && !world.sees(cam.eye, l.p);
             l.clear = now - l.drawn > .3 ? float(!hidden)
                                          : clampv(l.clear + float(now - l.drawn) * (hidden ? -5 : 5), 0.f, 1.f);
             l.drawn = now;
@@ -2917,8 +2921,8 @@ EMSCRIPTEN_KEEPALIVE void vv_tap(float x, float y) {
 // The most of the resolution that may be drawn, less on small screens with many dots.
 EMSCRIPTEN_KEEPALIVE void vv_sharp(float share) { app.base = clampv(share, .3f, 1.f); }
 EMSCRIPTEN_KEEPALIVE void vv_touch(int on) { app.touch = on; }
-EMSCRIPTEN_KEEPALIVE void vv_bar(float high, float right) {
-    app.barHigh = high, app.barRight = right;
+EMSCRIPTEN_KEEPALIVE void vv_bar(float high, float left, float right) {
+    app.barHigh = high, app.barLeft = left, app.barRight = right;
 }  // it can have two rows
 EMSCRIPTEN_KEEPALIVE void vv_language(int portuguese) {  // the page asked for it, and keeps it
     lang = portuguese ? Lang::Portuguese : Lang::English;

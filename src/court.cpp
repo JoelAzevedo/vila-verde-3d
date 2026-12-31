@@ -23,7 +23,7 @@ const float TERRACE = 81.23f,  // the square and the pavement north of it, level
     LOWER = 89.35f;            // of the gallery and the back
 
 const Color STONE(228, 216, 204), PALE(238, 230, 220), DARK(196, 182, 166), LIME(243, 241, 236), INK(46, 44, 43),
-    ROOF(136, 121, 108), JOINT(132, 120, 106);
+    ROOF(74, 74, 79), EAVE(150, 145, 136), ZINC(168, 170, 172), JOINT(132, 120, 106);
 
 // ---------------------------------------------------------------- the roofs: each block has planes that rise from its
 // eaves, and where blocks run into each other the higher surface shows
@@ -100,11 +100,16 @@ private:
             const float here = s.z(mid), out = top(mid + n * .06f), in = top(mid - n * .06f);
             if (out < here - .3f) {  // an eave: round tiles along it, the gutter board and the soffit behind
                 if (std::fabs(s.z(a) - s.z(c)) > .02f) continue;
-                eaveTiles(m, toWorld(a, here + .01f), toWorld(c, here + .01f), {n.x, 0, -n.y}, ROOF);
+                eaveTiles(m, toWorld(a, here + .01f), toWorld(c, here + .01f), {n.x, 0, -n.y}, EAVE);
                 const Wall w(a, c);
                 w.slab(m, 0, L, here - .16f, here - .02f, -.5f, -.02f, M_PLASTER, PALE.scale(.8f));
             } else if (here > out + .012f && here > in + .012f)  // a ridge or a hip
                 m.tube(toWorld(a, s.z(a) + .02f), toWorld(c, s.z(c) + .02f), .11f, .11f, 6, M_TILE, ROOF.scale(.96f));
+            else if (out > here + .012f && in > here + .012f) {  // a valley: its half of the sheet of zinc
+                const vec2 a1 = a - n * .16f, c1 = c - n * .16f;
+                m.quad(toWorld(a, s.z(a) + .03f), toWorld(a1, s.z(a1) + .03f), toWorld(c1, s.z(c1) + .03f), toWorld(c, s.z(c) + .03f), N,
+                       M_CONCRETE, ZINC, {0, 0}, {.16f, L});
+            }
         }
     }
 };
@@ -267,11 +272,23 @@ void pilaster(Mesh& m, const Wall& q, float u0, float u1, float z0, float z1) {
 }
 // A slim pyramid on a stepped foot, two and three quarter metres high.
 void spire(Mesh& m, vec2 p, float z) {
-    m.box(p, WEST, .3f, .3f, z - .5f, z + .16f, M_GRANITE, STONE);
-    m.box(p, WEST, .36f, .36f, z + .16f, z + .26f, M_GRANITE, PALE);
-    m.box(p, WEST, .2f, .2f, z + .26f, z + .44f, M_GRANITE, STONE);
-    m.box(p, WEST, .31f, .31f, z + .44f, z + .52f, M_GRANITE, PALE);
-    pyramid(m, p, WEST, .27f, z + .52f, 2.25f, M_GRANITE, STONE);
+    const Color old(156, 146, 130);
+    m.box(p, WEST, .3f, .3f, z - .5f, z + .16f, M_GRANITE, STONE.scale(.86f));
+    m.box(p, WEST, .36f, .36f, z + .16f, z + .26f, M_GRANITE, STONE.scale(.9f));
+    m.box(p, WEST, .17f, .17f, z + .26f, z + .46f, M_GRANITE, old);
+    m.box(p, WEST, .36f, .36f, z + .46f, z + .54f, M_GRANITE, STONE.scale(.86f), true, true);
+    const float lo = .33f, hi = .085f, a = z + .54f, b = z + 2.5f;
+    const vec2 u = WEST, v = NORTH, side[4] = {u + v, v - u, -u - v, u - v};
+    for (int k = 0; k < 4; k++) {
+        const vec2 q = side[k], r = side[(k + 1) % 4];
+        const vec2 out = normalize(q + r);
+        m.quad(toWorld(p + q * lo, a), toWorld(p + r * lo, a), toWorld(p + r * hi, b), toWorld(p + q * hi, b),
+               normalize(vec3(out.x, (lo - hi) / (b - a), -out.y)), M_GRANITE, old, {0, 0}, {lo * 2, b - a});
+    }
+    for (int k = 0; k < 6; k++) {  // the ball
+        const float s = PI * float(k) / 6, t = PI * float(k + 1) / 6, R = .1f;
+        m.tube(toWorld(p, b + .07f - R * std::cos(s)), toWorld(p, b + .07f - R * std::cos(t)), R * std::sin(s) + .002f, R * std::sin(t) + .002f, 10, M_GRANITE, old);
+    }
 }
 
 // The arms of the municipality with their crown, held by stone scrolls.
@@ -419,7 +436,7 @@ void gallery(Mesh& m, const Wall& front, float lo) {
            M_PLASTER, LIME, {0, 0}, {b - a, deep});
     for (int k = 0; k < 9; k++) {
         const float u = lerp(a + .3f, b - .3f, float(k) / 8);
-        m.box(q.at(u, -deep / 2), q.n, deep / 2, .07f, top - .1f, top + .1f, M_WOOD, Color(112, 74, 52), false, true);
+        m.box(q.at(u, -deep / 2), q.n, deep / 2, .07f, top - .1f, top + .1f, M_WOOD, Color(166, 140, 112), false, true);
     }
     ledge(m, q, a - .15f, b + .15f, top + .02f, .16f, .12f, STONE);
     for (float s : {a, b})
@@ -488,7 +505,7 @@ void squareFront(const World& w, Mesh& m, const Wall& q, float lo) {
     plinth(m, q, lo, SILL + .05f, U(8.4f), q.L);
     cornice(m, q, HIGH, 0, q.L);
     {  // the name of the house in raised letters
-        const std::vector<Letter> text = letterShapes("CASA DA JUSTI\u00c7A", "TownSignSerif.ttf");
+        const std::vector<Letter> text = letterShapes("CASA DA JUSTI\u00c7A", "signs/hewn.ttf");
         if (!text.empty()) {
             const float cap = .33f, from = U(7.6f), gap = (2.89f - text.back().to * cap) / float(text.size() - 1);
             for (size_t k = 0; k < text.size(); k++)
@@ -498,26 +515,26 @@ void squareFront(const World& w, Mesh& m, const Wall& q, float lo) {
                     triangulate(p, v, ix);
                     const uint32_t i0 = uint32_t(m.v.size());
                     for (vec2 a : v)
-                        m.vert(q.P(from + a.x * cap + gap * float(k), 86.0f + a.y * cap, .07f), q.N(), M_STEEL, a.x,
-                               a.y, Color(150, 144, 136));
+                        m.vert(q.P(from + a.x * cap + gap * float(k), 86.0f + a.y * cap, .07f), q.N(), M_GRANITE, a.x,
+                               a.y, Color(112, 108, 104));
                     for (uint32_t i : ix) m.i.push_back(i0 + i);
                     for (size_t i = 0; i < p.outer.size(); i++) {
                         const vec2 a = p.outer[i] * cap, b = p.outer[(i + 1) % p.outer.size()] * cap;
                         const float o = from + gap * float(k);
                         m.quad(q.P(o + a.x, 86.0f + a.y, .02f), q.P(o + b.x, 86.0f + b.y, .02f),
-                               q.P(o + b.x, 86.0f + b.y, .07f), q.P(o + a.x, 86.0f + a.y, .07f), M_STEEL,
-                               Color(112, 106, 98));
+                               q.P(o + b.x, 86.0f + b.y, .07f), q.P(o + a.x, 86.0f + a.y, .07f), M_GRANITE,
+                               Color(92, 88, 84));
                     }
                 }
         }
     }
-    {  // two robed figures with a balance and a wheel, cut in pale stone: our own composition in the place of the real
-       // one
-        const float wide = 2.87f / 1.366f, deep = 1.05f, mid = U(2.995f);
+    {  // two robed figures with the balance, the book of laws and a shield, cut in grey granite: our own composition in
+       // the place of the real one
+        const float wide = 1.98f, tall = 2.16f, deep = .8f, mid = U(2.995f);
         meshFigure(
-            m, "justice", true, M_CARVED, Color(214, 209, 198),
-            [&](vec3 p) { return q.P(mid + (p.x + .05f) * wide, 84.44f + p.y * wide, p.z * deep - .01f); },
-            [&](vec3 n) { return q.D() * (n.x / wide) + vec3(0, n.y / wide, 0) + q.N() * (n.z / deep); });
+            m, "justice", true, M_CARVED, Color(134, 136, 138),
+            [&](vec3 p) { return q.P(mid + (p.x - .1f) * wide, 84.2f + p.y * tall, p.z * deep - .01f); },
+            [&](vec3 n) { return q.D() * (n.x / wide) + vec3(0, n.y / tall, 0) + q.N() * (n.z / deep); });
     }
     {  // the flag beside the entrance, on a leaning pole
         const float u = U(18.7f);
@@ -753,6 +770,15 @@ void meshCourt(const World& w, const Building& b, Mesh& m) {
     }
     squareFront(w, m, side(9), lo);
     roofs().lay(m);
+    {  // the chimney above the gallery: a whitewashed block under a flat black cap
+        const vec2 p(-22.5f, 61.6f);
+        const float foot = roofs().top(p);
+        m.box(p, WEST, .31f, .31f, foot - .5f, foot + .5f, M_PLASTER, LIME.scale(.9f), true);
+        for (float a : {-.2f, .2f})
+            for (float b : {-.2f, .2f}) m.tube(toWorld(p + WEST * a + NORTH * b, foot + .5f), toWorld(p + WEST * a + NORTH * b, foot + .68f), .02f, .02f, 4, M_STEEL, INK);
+        m.box(p, WEST, .42f, .42f, foot + .68f, foot + .73f, M_STEEL, INK, true, true);
+        m.box(p, WEST, .22f, .22f, foot + .73f, foot + .8f, M_STEEL, INK, true, true);
+    }
     {  // six granite steps lead down to the avenue and to the garden in the west: slabs over dark joints
         for (int k = 5; k >= 0; k--) {
             const float d = TREAD * float(k), z = TERRACE + .034f - RISE * float(k);

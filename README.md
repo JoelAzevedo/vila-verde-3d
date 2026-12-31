@@ -43,6 +43,10 @@ Também em / Also at <https://joelazevedo.github.io/vila-verde-3d/>
 | ![O prédio ocre na curva da Avenida Marechal Humberto Delgado / The ochre building on the bend of Avenida Marechal Humberto Delgado](docs/images/bend.jpg) | ![A casa de lavoura de granito em Cagide / The granite farmhouse in Cagide](docs/images/farm.jpg) |
 | ![As casas em banda da Rua Prof. José Bento de Morais Soares / The terrace in Rua Prof. José Bento de Morais Soares](docs/images/terrace.jpg) | ![As moradias do outro lado da mesma rua / The villas on the other side of the same street](docs/images/villas.jpg) |
 | ![A Aliança Artesanal, onde ainda se bordam os lenços / Aliança Artesanal, where the handkerchiefs are still embroidered](docs/images/artisans.jpg) | ![O cimo da Avenida Dr. Bernardo Brito Ferreira / The upper end of Avenida Dr. Bernardo Brito Ferreira](docs/images/avenue3.jpg) |
+| ![Foto Felicidade, na esquina da Rua 25 de Abril, com os vestidos de noiva na montra / Foto Felicidade on the corner of Rua 25 de Abril, with wedding dresses in its window](docs/images/felicidade.jpg) | ![O restaurante O Palácio e a sua esplanada / The restaurant O Palácio and its terrace](docs/images/palacio.jpg) |
+| ![A Livraria Rainha, na Praça da República, que fechou em abril de 2026 / The bookshop Livraria Rainha on Praça da República, which shut in April 2026](docs/images/rainha.jpg) | ![A Casa Morais e a Casa da Eira, na Praça 5 de Outubro / Casa Morais and Casa da Eira on Praça 5 de Outubro](docs/images/morais.jpg) |
+| ![O Damabrigo e a Flor de Lis, na Rua Luís Vaz de Camões / Damabrigo and Flor de Lis in Rua Luís Vaz de Camões](docs/images/damabrigo.jpg) | ![O relevo do tribunal, de desenho próprio / The relief of the courthouse, of our own design](docs/images/relief.jpg) |
+| ![A antiga escola primária, hoje Espaço Jovem / The former primary school, today a place for young people](docs/images/school.jpg) | ![O posto da GNR, na Rua dos Bombeiros / The GNR station in Rua dos Bombeiros](docs/images/gnr.jpg) |
 | ![A Casa do Brinquedo e da Brincadeira / The House of Toys](docs/images/toys.jpg) | ![Os prédios junto à escola secundária, com a academia de estudos / The flats near the secondary school, with the study academy](docs/images/smart.jpg) |
 | ![O monumento aos mortos da Grande Guerra / The memorial to the dead of the Great War](docs/images/memorial.jpg) | ![A Praça da República à noite / Praça da República at night](docs/images/night.jpg) |
 
@@ -80,6 +84,22 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.9.0**, 31 de dezembro de 2026
+
+- Mais de 50 lojas, cafés, restaurantes, bancos e farmácias do centro têm agora a sua própria fachada: o nome no letreiro com uma letra parecida com a verdadeira, as cores, os toldos e o que está à porta. Entre elas estão O Palácio, a Letraria, a Livraria Rainha, a Casa Morais, a Casa da Eira, a Caixa Geral de Depósitos e a Casa Santos, com o letreiro antigo no telhado.
+- A casa do Damabrigo e da Flor de Lis tinha uma fachada que não era a dela. Foi medida em quatro imagens da rua e feita de novo, com a esplanada. A Foto Felicidade, a academia Smart e a porta do Camada também foram refeitas, com a ajuda de fotografias recentes.
+- As lojas acendem e apagam as luzes conforme a hora, o dia da semana e os feriados. Trinta seguem o horário que publicam, as outras o habitual no seu ramo. Nas casas, as luzes vão-se apagando pela noite dentro.
+- Atrás das montras vê-se uma loja: vestidos de noiva, livros, óculos, carne no balcão, mesas postas. O recheio é inventado conforme o ramo. Nos telemóveis, as montras continuam pintadas.
+- Há dois locais novos com história: o posto da GNR e a antiga escola primária da Rua dos Bombeiros. As fachadas dos dois foram medidas em imagens da rua, e à volta da escola estão os relvados, o banco, as árvores e a ciclovia.
+- O relevo do tribunal é agora de granito, com figuras mais cuidadas, e já lá estão as letras CASA DA JUSTIÇA. O telhado é escuro, como hoje.
+- A Rua 25 de Abril foi refeita do lado poente, casa a casa, com as esplanadas, a pérgula e os canteiros. A Avenida Prof. Machado Vilela também, do número 17 ao 79.
+- A norte do centro, mais 33 edifícios têm a fachada que se vê da rua, em vez de uma típica da região: os da Rua da Misericórdia e os da Avenida Dr. António Ribeiro Guimarães.
+- As tílias, as ameixeiras, as bétulas e mais dois tipos de árvore desapareciam a cerca de 200 metros. Já se veem ao longe.
+- Os créditos do mapa já não ficam atrás da barra em janelas largas, e os nomes dos ribeiros já não aparecem por cima das casas.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.8.4**, 31 de dezembro de 2026
 
 - «Procurar» na barra: escreva umas letras do nome de uma rua, de uma loja, de um edifício ou de um local com história, e o modelo leva-o até lá. Com a tecla `P` abre logo. Também servem palavras do dia a dia: «gasolina», «farmácia» ou «supermercado» mostram os que há, a começar pelos mais próximos.
@@ -93,9 +113,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - Os carros andam e param dentro da faixa. Em algumas ruas passavam com uma roda por cima do lancil.
 - Os painéis solares assentam nos telhados. Em telhados grandes e quase planos, parte deles afundava-se.
 - No programa para Windows, a tecla que guarda uma imagem passou a ser `F12`.
-
-<details>
-<summary>As versões anteriores</summary>
 
 **3.8.3**, 31 de dezembro de 2026
 
@@ -114,15 +131,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - A fonte da rotunda junto à escola profissional está sem água, como hoje na realidade.
 - O lenço da página de entrada tem uma quadra nova, na ortografia antiga dos lenços de namorados.
 - O site conta as visitas, sem cookies e sem reconhecer ninguém. Os ficheiros para descarregar não contam nada.
-
-**3.8.2**, 30 de dezembro de 2026
-
-- As ruas estão livres. Na Praça 5 de Outubro havia árvores no meio da rua, e o mesmo se via noutros sítios: 49 árvores, candeeiros, sinais e outros objetos saíram das faixas, e os carros estacionados estão nos lugares de estacionamento. Todas as ruas foram verificadas por programa, e as que estavam tortas ou estreitas foram corrigidas pela fotografia aérea de 2025.
-- Entre o passeio e o muro já não cresce relva que não existe. O pavimento vai até ao muro ou à casa, em 12 000 m² espalhados por todo o modelo. A fotografia aérea em infravermelho, onde as plantas brilham, disse onde há mesmo verde; aí ficou.
-- A Travessa do Chelo vai de muro a muro. O pátio ao fundo da Rua Fausto Feio é de asfalto, com o muro castanho e o jardim por cima.
-- A água corre nas quatro fontes: a de granito e a de ferro, a da rotunda do Autarca e a do Santuário do Alívio. A cruz que se via na água parada da fonte da Praça da República era um erro e desapareceu.
-- As árvores de folha vermelha têm uma copa a sério, e nos arbustos redondos já não se vê a bola lisa por dentro.
-- Anda mais leve e deixou de prender. Nos telemóveis, cada imagem precisa de metade das ordens à placa gráfica. O chão que se pisa, as casas com mais pormenor e os caminhos de quem passeia são preparados em bocados pequenos. Num teste a correr pelo centro, a 3.8.1 prendia 13 imagens em 555, uma delas durante 0,8 segundos; agora não prende nenhuma em 591.
 
 </details>
 <!-- end -->
@@ -146,7 +154,7 @@ Estes dois links dão sempre a versão mais recente. As versões numeradas, com 
 
 ### Histórias dos sítios
 
-Os corações, 36 ao todo, mostram os sítios com história. Estão numerados do mais importante para o menos: são vermelhos enquanto não os
+Os corações, 38 ao todo, mostram os sítios com história. Estão numerados do mais importante para o menos: são vermelhos enquanto não os
 abrir e de linho depois de lidos. Clique num e um cartão conta o que ali aconteceu, com as datas e as fontes. No fim, propõe o sítio seguinte
 e o que está mais perto: um clique leva-o até lá. A tecla `I` ou o botão «Histórias» mostra a lista completa. A pé, o programa avisa quando
 passa ao lado de um deles. Um coração só aparece quando nenhuma casa o tapa; o minimapa mostra todos. Num telemóvel aparecem os que ficam a
@@ -175,23 +183,25 @@ menos de 900 m da biblioteca.
 17. [**Campo da Feira**](https://vilaverde3d.com/locais/campo-da-feira/) – Feiras desde antes de 1706
 18. [**Tribunal**](https://vilaverde3d.com/locais/tribunal/) – O Palácio da Justiça
 19. [**Academia de Música**](https://vilaverde3d.com/locais/academia-de-musica/) – A antiga cadeia
-20. [**Hospital**](https://vilaverde3d.com/locais/hospital/) – A Misericórdia de Vila Verde
-21. [**Paço de Alvim**](https://vilaverde3d.com/locais/paco-de-alvim/) – A senhora que casou com Nuno Álvares
-22. [**Parla!**](https://vilaverde3d.com/locais/parla/) – Uma pedra com orelha
-23. [**Capela do Senhor do Ribeiro**](https://vilaverde3d.com/locais/capela-do-senhor-do-ribeiro/) – A capela que dá nome ao largo
-24. [**Tradição em Movimento**](https://vilaverde3d.com/locais/tradicao-em-movimento/) – A escultura junto à escola secundária
-25. [**Adega Cultural**](https://vilaverde3d.com/locais/adega-cultural/) – A antiga Adega Cooperativa
-26. [**Bombeiros**](https://vilaverde3d.com/locais/bombeiros/) – Os voluntários de Vila Verde
-27. [**Casa Gomes**](https://vilaverde3d.com/locais/casa-gomes/) – Tecidos atrás de uma fachada antiga de granito
-28. [**Rua de Fáfias**](https://vilaverde3d.com/locais/rua-de-fafias/) – O nome de um cavaleiro
-29. [**Conde do Casal**](https://vilaverde3d.com/locais/conde-do-casal/) – Um general da Patuleia
-30. [**Ao Autarca**](https://vilaverde3d.com/locais/ao-autarca/) – Aço entrançado numa rotunda
-31. [**Abade de Priscos**](https://vilaverde3d.com/locais/abade-de-priscos/) – O padre que cozinhou para um rei
-32. [**Vilaverdense FC**](https://vilaverde3d.com/locais/vilaverdense/) – O clube de futebol
-33. [**Casa do Brinquedo**](https://vilaverde3d.com/locais/casa-do-brinquedo/) – Brinquedos de outras gerações
-34. [**Rio Homem**](https://vilaverde3d.com/locais/rio-homem/) – O riacho que se fez homem
-35. [**Castro de Barbudo**](https://vilaverde3d.com/locais/castro-de-barbudo/) – O monte da moura
-36. [**Santa Engrácia**](https://vilaverde3d.com/locais/santa-engracia/) – Uma capela sobre um castro
+20. [**Antiga escola primária**](https://vilaverde3d.com/locais/antiga-escola-primaria/) – A escola antiga dentro de uma casca nova
+21. [**Hospital**](https://vilaverde3d.com/locais/hospital/) – A Misericórdia de Vila Verde
+22. [**Paço de Alvim**](https://vilaverde3d.com/locais/paco-de-alvim/) – A senhora que casou com Nuno Álvares
+23. [**Parla!**](https://vilaverde3d.com/locais/parla/) – Uma pedra com orelha
+24. [**Capela do Senhor do Ribeiro**](https://vilaverde3d.com/locais/capela-do-senhor-do-ribeiro/) – A capela que dá nome ao largo
+25. [**Tradição em Movimento**](https://vilaverde3d.com/locais/tradicao-em-movimento/) – A escultura junto à escola secundária
+26. [**Adega Cultural**](https://vilaverde3d.com/locais/adega-cultural/) – A antiga Adega Cooperativa
+27. [**Bombeiros**](https://vilaverde3d.com/locais/bombeiros/) – Os voluntários de Vila Verde
+28. [**Posto da GNR**](https://vilaverde3d.com/locais/gnr/) – Um posto antigo feito de novo
+29. [**Casa Gomes**](https://vilaverde3d.com/locais/casa-gomes/) – Tecidos atrás de uma fachada antiga de granito
+30. [**Rua de Fáfias**](https://vilaverde3d.com/locais/rua-de-fafias/) – O nome de um cavaleiro
+31. [**Conde do Casal**](https://vilaverde3d.com/locais/conde-do-casal/) – Um general da Patuleia
+32. [**Ao Autarca**](https://vilaverde3d.com/locais/ao-autarca/) – Aço entrançado numa rotunda
+33. [**Abade de Priscos**](https://vilaverde3d.com/locais/abade-de-priscos/) – O padre que cozinhou para um rei
+34. [**Vilaverdense FC**](https://vilaverde3d.com/locais/vilaverdense/) – O clube de futebol
+35. [**Casa do Brinquedo**](https://vilaverde3d.com/locais/casa-do-brinquedo/) – Brinquedos de outras gerações
+36. [**Rio Homem**](https://vilaverde3d.com/locais/rio-homem/) – O riacho que se fez homem
+37. [**Castro de Barbudo**](https://vilaverde3d.com/locais/castro-de-barbudo/) – O monte da moura
+38. [**Santa Engrácia**](https://vilaverde3d.com/locais/santa-engracia/) – Uma capela sobre um castro
 
 </details>
 <!-- end -->
@@ -210,15 +220,16 @@ juntar um sítio, copie uma entrada em `data/stories.json`, outra em `web/pages/
 | Limite do modelo | Um círculo com 2,75 km de raio à volta da biblioteca, o suficiente para apanhar o Santuário do Alívio. O centro, feito casa a casa, é a «zona central» do programa estratégico de reabilitação urbana de Vila Verde, de novembro de 2022, lida à vista no mapa da câmara à escala 1:5000. |
 | Terreno do círculo | **Medido por laser a partir do ar.** Vem do levantamento LiDAR da Direção-Geral do Território, que deixa só o chão, sem casas nem árvores. O modelo tem um ponto a cada 2,5 m até 900 m da biblioteca e a cada 5 m até à borda. A menos de 400 m da biblioteca, quatro em cada cinco sítios onde se põe o pé ficam a menos de 10 cm do que o laser mediu. Conferido com 787 altitudes de um levantamento topográfico da câmara à escala 1:1000: metade fica a menos de 12 cm e nove em cada dez a menos de 54 cm. As maiores diferenças estão em sítios onde entretanto se construiu. |
 | Serras à volta | **Medidas por satélites.** O modelo europeu EU-DEM, do programa Copernicus, com um ponto a cada 25 m, e mais longe dados da NASA. |
-| Contornos e telhados de 1469 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
-| Contornos dos outros 6426 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap, e postos por programa debaixo dos telhados que a fotografia aérea de 2025 mostra. A forma e a cor dos telhados vêm de lá, e também 439 casas que faltavam. A altura é estimada. |
-| Fachadas de 598 edifícios, no centro e a nascente dele | **Vistas uma a uma no Street View** e apontadas abertura a abertura: pisos e respetivas alturas, janelas, portas, montras, varandas e o tipo de guarda, molduras de granito, azulejos, cores, beirais, toldos, desgaste. Em cerca de 120 deles as fachadas foram medidas em imagens da rua e desenhadas peça a peça: as 24 casas dos dois lados da Praça da República, as 15 do lado nascente da Praça 5 de Outubro e o quarteirão da Rua 24 de Outubro em frente à câmara, com um erro de cerca de 10 cm, e mais de 70 edifícios do bairro a nascente do centro, com um erro de cerca de 30 cm. Nas outras podem faltar pormenores, como esplanadas, varandas ou obras recentes. Uma delas, o Edifício Gomes, é nova: os pisos de cima seguem a imagem que o construtor publicou. Os lados que não se veem da rua são estimados. |
+| Contornos e telhados de 1475 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
+| Contornos dos outros 6420 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap, e postos por programa debaixo dos telhados que a fotografia aérea de 2025 mostra. A forma e a cor dos telhados vêm de lá, e também 439 casas que faltavam. A altura é estimada. |
+| Fachadas de 634 edifícios, no centro e à volta dele | **Vistas uma a uma no Street View** e apontadas abertura a abertura: pisos e respetivas alturas, janelas, portas, montras, varandas e o tipo de guarda, molduras de granito, azulejos, cores, beirais, toldos, desgaste. Em 165 deles as fachadas foram medidas em imagens da rua e desenhadas peça a peça: as 24 casas dos dois lados da Praça da República, as 15 do lado nascente da Praça 5 de Outubro, o quarteirão da Rua 24 de Outubro em frente à câmara, a Foto Felicidade, a casa do Damabrigo, o posto da GNR e a antiga escola primária, com um erro de cerca de 10 cm, e a Rua 25 de Abril, a Avenida Prof. Machado Vilela e mais de 70 edifícios do bairro a nascente do centro, com um erro de cerca de 30 cm. Nas outras podem faltar pormenores, como esplanadas, varandas ou obras recentes. Uma delas, o Edifício Gomes, é nova: os pisos de cima seguem a imagem que o construtor publicou. Os lados que não se veem da rua são estimados. |
+| Lojas, cafés, restaurantes, bancos e farmácias do centro, mais de 50 | **Vistos um a um no Street View**, em imagens de maio de 2024 a junho de 2026, alguns em fotografias de dezembro de 2026, e mostrados como estavam então. Têm o nome no letreiro, com uma letra parecida com a verdadeira, e as suas cores, toldos, montras e o que está à porta. Não têm logótipos, e os cartazes são folhas de cor. **O que se vê atrás do vidro é inventado** conforme o ramo de cada um. As luzes de 30 seguem o horário que publicam, as das outras o habitual no ramo. |
 | Fachadas dos outros edifícios | **Estimadas.** Fora do centro, as janelas, as varandas, as cores e os materiais são os habituais na região e não os de cada casa. No centro, os anexos, armazéns e casas que não se veem de nenhuma rua ficam com as paredes lisas, tal como duas casas que o Street View tem desfocadas. |
 | Biblioteca, câmara municipal, tribunal, solar de granito, igreja matriz, igreja velha, Casa do Conhecimento, academia de música, capelas de Santo António e do Senhor do Ribeiro, portal antigo, café e posto de turismo, posto de combustível, quartel dos bombeiros, os dois prédios em frente ao hospital, Praça do Município, avenida dos plátanos, jardim, monumentos e fontes; no Alívio, a igreja, a capela, o adro, a alameda e o parque | **Modelados um a um** a partir de imagens do Street View de 2024 e 2026. As alturas e os pormenores foram medidos à vista, com um erro de cerca de meio metro junto ao chão e de um ou dois metros nas torres. |
 | Obras de artistas vivos ou recentes: o relevo do tribunal, a estátua do Professor Machado Vilela, o monumento aos Lenços de Namorados, o casal em bronze, a boneca do parque infantil com as suas pinturas, a fonte de aço entrançado da rotunda, as lâminas de aço junto à escola secundária, o bombeiro, a imagem do nicho e as imagens de Nossa Senhora no Alívio | **De desenho próprio.** Estão no sítio certo, com o tamanho, o material e o tema dos verdadeiros, mas não são cópias. |
 | Ruas, caminhos, ribeiros, paragens de autocarro, nomes | **Do mapa.** OpenStreetMap. Os nomes das ruas foram comparados com a lista dos CTT e com as placas, e corrigidos em `data/names.txt`. Até um quilómetro da biblioteca, o traçado e a largura das ruas, as 180 passadeiras e cada traço pintado no asfalto foram medidos na fotografia aérea de 2025. Mais longe, a largura segue o tipo de rua. |
 | Pavimento, passeios, lugares de estacionamento, muros, gradeamentos, sebes, portões e jardins | **Vistos em imagens ao nível da rua** em parte das ruas e colocados sobre a fotografia aérea. Nas outras seguem o que é habitual na região. Os cruzamentos do centro foram desenhados um a um sobre a fotografia aérea, e depois tudo o que há entre as ruas, quadrado a quadrado: quintais, pátios, acessos, anexos. Fora do centro, um programa leu na fotografia aérea, metro a metro, o que cobre o chão; os muros, as sebes e o que há nos jardins são estimados. |
-| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2330 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
+| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2347 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
 | Campos e bosques à volta | **Da carta oficial** de uso do solo de 2025, que diz o que há em cada terreno: pinhal, eucaliptal, vinha, milho, prado. As 177 000 árvores são postas pelo programa. |
 | Materiais das paredes, dos telhados e do chão | **Digitalizações de materiais iguais**, com a cor de cada casa. Não são fotografias das próprias paredes. |
 | Carros, pessoas, candeeiros, bancos, plantas dos jardins privados | **Em parte vistos, em parte estimados.** Na avenida, nas praças e nalgumas ruas do centro, os candeeiros, os bancos, os caixotes, os sinais e as caixas de eletricidade estão onde as imagens da rua os mostram. No resto, é o programa que os coloca. Os carros não são de nenhuma marca e as pessoas não são ninguém em particular. |
@@ -244,7 +255,13 @@ pedra polida, a pintura dos carros e a água refletem o céu e as casas que têm
 suaves com a distância.
 
 Nas árvores, cada folha está virada para o seu lado: umas apanham o sol, outras deixam-no passar, e a luz vai-se perdendo
-para dentro da copa. A relva tem trevo e manchas secas. Ao anoitecer, cada candeeiro ilumina a partir do sítio onde está e
+para dentro da copa. A relva tem trevo e manchas secas.
+
+As lojas do centro têm vidro verdadeiro e uma sala por trás dele, com a luz da rua a entrar e a perder-se para o fundo: vestidos em manequins, livros,
+óculos, carne no balcão, mesas postas. São malhas, como tudo o resto, e não fotografias. Num telemóvel as montras são pintadas, para poupar memória.
+Cada loja apaga as luzes quando fecha.
+
+Ao anoitecer, cada candeeiro ilumina a partir do sítio onde está e
 as casas fazem sombra a essa luz, os faróis dos carros clareiam a rua à frente deles, e atrás das janelas acesas vê-se um
 quarto com paredes, móveis e um candeeiro no teto. Entre as sete e as oito, quase todas as lojas fecham e apagam as luzes.
 
@@ -510,7 +527,8 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/aside.cpp`, `tools/gaps.py`, `data/gaps.bin` | Tiram das faixas o que lá não pode estar; o pavimento que vai até aos muros, conferido com a fotografia aérea |
 | `src/town.cpp`, `src/buildings.cpp` | Decidem o que é cada edifício; pavilhões, edifícios públicos e telhados |
 | `src/front.cpp`, `src/facade.h`, `src/yards.cpp` | Fachadas a partir dos apontamentos feitos na rua; muros, gradeamentos, sebes, portões e árvores talhadas |
-| `src/elevation.cpp`, `data/fronts.txt` | As fachadas das praças da República e 5 de Outubro, da Rua 24 de Outubro e do bairro a nascente do centro, peça a peça, a partir das suas medidas |
+| `src/elevation.cpp`, `data/fronts.txt` | As fachadas das praças da República e 5 de Outubro, das ruas 25 de Abril e 24 de Outubro e do bairro a nascente do centro, peça a peça, a partir das suas medidas |
+| `src/shopfit.cpp`, `src/terraces.cpp`, `data/fonts/signs/`, `tools/cut_signs.py` | O que há dentro das lojas, conforme o ramo; esplanadas, pérgulas e canteiros; as letras dos letreiros, cortadas às que são precisas |
 | `src/library.cpp`, `src/court.cpp`, `src/pavilion.cpp` | Biblioteca; tribunal; café e posto de turismo |
 | `src/townhall.cpp`, `src/civic.cpp`, `src/square.cpp`, `src/bank.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Câmara municipal; academia de música; Praça do Município; o prédio do banco na esquina da praça; igreja matriz e o seu adro; outras igrejas |
 | `src/chapel.cpp`, `src/park.cpp`, `src/gateway.cpp`, `src/fountain.cpp`, `src/station.cpp`, `src/carve.h` | As duas capelas; monumentos, fontes, parque infantil e canteiros do jardim; o portal antigo; a fonte de aço da rotunda; o posto de combustível e o que está à beira da estrada; o que ajuda a talhar pedra e ferro |
@@ -524,7 +542,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/hands.cpp`, `src/reader.h`, `data/driver.bin`, `tools/make_driver.py` | As mãos e os braços de quem conduz, vistos de dentro do carro; como o ficheiro deles é lido e feito |
 | `src/solid.cpp`, `src/outline.cpp` | Tudo em que se pode esbarrar e as escadas que se podem subir; as linhas exatas à volta de cada coisa |
 | `src/onfoot.cpp`, `src/driving.cpp` | Andar, correr, saltar e deslizar ao longo das paredes; conduzir o carro, e a câmara que o segue |
-| `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp`, `src/today.cpp` | Cor do céu, nuvens, posição do sol; o dia e a hora em que o modelo abre |
+| `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp`, `src/today.cpp`, `src/hours.cpp` | Cor do céu, nuvens, posição do sol; o dia e a hora em que o modelo abre; o horário das lojas e os feriados |
 | `src/surround.cpp` | Quanto céu se vê de cada sítio e quanta luz lhe devolve o que está à volta |
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/gl.h`, `src/shaders.h`, `src/shaders_post.h`, `src/shaders_sky.h` | Desenho: sombras, reflexos, neblina, fusão de fotogramas, curva de tons |
 | `src/hidden.cpp` | O que fica escondido atrás das casas e não precisa de ser desenhado |
@@ -575,7 +593,9 @@ dados mantêm as licenças de quem os fez. [LICENSE-DATA.md](LICENSE-DATA.md) di
 - O Google Maps e o Street View serviram apenas para consulta visual. Não há neste repositório nenhuma imagem, nenhum
   mosaico de mapa nem nenhum modelo 3D da Google.
 - O tipo de letra Inter, as letras do letreiro da vila, um subconjunto da Playfair Display, e as da página de entrada, um subconjunto da
-  Lora, da Cyreal, têm a licença SIL Open Font License. As palavras bordadas seguem a Playwrite Portugal, da TypeTogether, a letra que se ensina nas escolas, com a mesma licença. O Clipper2, o Earcut e o stb estão em `third_party/`, com as respetivas licenças. O carregador de OpenGL que lá
+  Lora, da Cyreal, têm a licença SIL Open Font License. As dos letreiros das lojas são cortadas de nove tipos com a mesma licença: Montserrat, Barlow
+  Condensed, Oswald, Playfair Display, Josefin Sans, Fira Sans, Quicksand, Lobster Two e Dancing Script; as do tribunal são da Piedra. Os nomes nos letreiros são os das próprias lojas, que não
+  têm nada a ver com este projeto. As palavras bordadas seguem a Playwrite Portugal, da TypeTogether, a letra que se ensina nas escolas, com a mesma licença. O Clipper2, o Earcut e o stb estão em `third_party/`, com as respetivas licenças. O carregador de OpenGL que lá
   está foi gerado com o [glad](https://github.com/Dav1dde/glad), cujo resultado é do domínio público, com partes da Khronos
   sob a Apache 2.0. A curva de tons é a AgX, na forma publicada por Benjamin Wrensch, licença MIT.
 
@@ -615,6 +635,22 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.9.0**, 31 December 2026
+
+- More than 50 shops, cafés, restaurants, banks and pharmacies of the centre now have a front of their own: the name on the board in letters close to the real ones, the colours, the awnings and what stands at the door. Among them are O Palácio, Letraria, Livraria Rainha, Casa Morais, Casa da Eira, Caixa Geral de Depósitos and Casa Santos, with its old sign on the roof.
+- The house of Damabrigo and Flor de Lis had a front that was not its own. It was measured on four street pictures and made anew, with the terrace. Foto Felicidade, the academy Smart and the door of Camada were made again as well, with the help of recent photos.
+- Shops switch their lights on and off by the hour, the day of the week and the public holidays. Thirty follow the hours they publish, the others those that are usual in their trade. In homes the lights go out one by one as the night goes on.
+- Behind the windows there is a shop to be seen: wedding dresses, books, glasses, meat on the counter, tables laid. What is in them is made up after the trade. On phones the windows are still painted.
+- Two more places have a story: the GNR station and the former primary school in Rua dos Bombeiros. The fronts of both were measured on street pictures, and round the school there are its lawns, the bench, the trees and the cycle path.
+- The relief of the courthouse is of granite now, with finer figures, and the letters CASA DA JUSTIÇA are in their place. The roof is dark, as it is today.
+- The west side of Rua 25 de Abril was made anew, house by house, with its terraces, the pergola and the beds. So was Avenida Prof. Machado Vilela from number 17 to 79.
+- North of the centre, another 33 buildings have the front that is seen from the street, instead of one that is usual in the region: those of Rua da Misericórdia and Avenida Dr. António Ribeiro Guimarães.
+- Limes, plums, birches and two more kinds of tree used to vanish about 200 metres away. They can now be seen from afar.
+- The credit of the map no longer lies behind the bar in wide windows, and the names of brooks no longer appear on top of houses.
+
+<details>
+<summary>The versions before</summary>
+
 **3.8.4**, 31 December 2026
 
 - "Search" in the bar: type a few letters of the name of a street, a shop, a building or a place with a story, and the model takes you there. The key `P` opens it at once. Everyday words work too: "petrol", "pharmacy" or "supermarket" show what there is, the nearest first.
@@ -628,9 +664,6 @@ library. Beside them you read how much is done and facts from the history of the
 - Cars drive and stop within the carriageway. In some streets a wheel went over the kerb.
 - Solar panels lie on their roofs. On large, nearly flat roofs some of them used to sink in.
 - In the Windows program the key that saves a picture is now `F12`.
-
-<details>
-<summary>The versions before</summary>
 
 **3.8.3**, 31 December 2026
 
@@ -649,15 +682,6 @@ library. Beside them you read how much is done and facts from the history of the
 - The fountain on the roundabout by the professional school is without water, as it is in reality today.
 - The handkerchief of the opening page has a new verse, in the old spelling of the lovers' handkerchiefs.
 - The site counts its visits, without cookies and without recognising anybody. The files to download count nothing.
-
-**3.8.2**, 30 December 2026
-
-- The streets are clear. On Praça 5 de Outubro trees stood in the middle of the street, and the same was to be seen elsewhere: 49 trees, lamps, signs and other things are off the carriageways, and parked cars stand in their bays. A program checked every street, and those that were crooked or too narrow were corrected with the aerial photo of 2025.
-- Between the pavement and the wall there is no more grass that does not exist. The paving goes up to the wall or the house, on 12,000 m² all over the model. The aerial photo in infrared, where plants shine, told where something really grows; there it stayed green.
-- Travessa do Chelo reaches from wall to wall. The yard at the end of Rua Fausto Feio is of asphalt, with the brown wall and the garden above it.
-- Water runs in the four fountains: the granite one and the iron one, that of the Autarca roundabout and that of the sanctuary of Alívio. The cross on the still water of the fountain on Praça da República was a mistake and is gone.
-- The trees with red leaves have a proper crown, and in the round bushes the smooth ball inside no longer shows.
-- It runs lighter and no longer gets stuck. On phones, each picture needs half as many orders to the graphics card. The ground that is walked on, the houses with most detail and the ways of the people in the streets are prepared in small pieces. In a test run through the centre, 3.8.1 got stuck for 13 pictures in 555, one of them for 0.8 seconds; now it does for none in 591.
 
 </details>
 <!-- end -->
@@ -681,7 +705,7 @@ These two links always give the newest version. The numbered versions, each with
 
 ### Stories of the places
 
-The hearts, 36 in all, show the places that have a story. They are numbered from the most important to the least: red until you open them,
+The hearts, 38 in all, show the places that have a story. They are numbered from the most important to the least: red until you open them,
 of linen once you have read them. Click one and a card tells what happened there, with dates and sources. At the end it suggests the next
 place and the closest one: a click takes you there. The `I` key or the button "Stories" shows the whole list. On foot, the program tells you
 when you pass by one of them. A heart only shows while no house stands before it; the minimap shows them all. A phone shows those within
@@ -710,23 +734,25 @@ when you pass by one of them. A heart only shows while no house stands before it
 17. [**Fairground**](https://vilaverde3d.com/places/fairground/) – Fairs since before 1706
 18. [**Court**](https://vilaverde3d.com/places/courthouse/) – The Palácio da Justiça
 19. [**Music academy**](https://vilaverde3d.com/places/music-academy/) – The old jail
-20. [**Hospital**](https://vilaverde3d.com/places/hospital/) – The Misericórdia of Vila Verde
-21. [**Paço de Alvim**](https://vilaverde3d.com/places/paco-de-alvim/) – The lady who married Nuno Álvares
-22. [**Parla!**](https://vilaverde3d.com/places/parla/) – A stone with an ear
-23. [**Chapel of Senhor do Ribeiro**](https://vilaverde3d.com/places/chapel-of-senhor-do-ribeiro/) – The Lord of the Brook
-24. [**Tradição em Movimento**](https://vilaverde3d.com/places/tradicao-em-movimento/) – The sculpture by the secondary school
-25. [**Adega Cultural**](https://vilaverde3d.com/places/adega-cultural/) – The old wine cellar
-26. [**Fire station**](https://vilaverde3d.com/places/fire-station/) – The volunteers of Vila Verde
-27. [**Casa Gomes**](https://vilaverde3d.com/places/casa-gomes/) – Cloth behind an old granite front
-28. [**Rua de Fáfias**](https://vilaverde3d.com/places/rua-de-fafias/) – The name of a knight
-29. [**Conde do Casal**](https://vilaverde3d.com/places/conde-do-casal/) – A general of the civil war of 1846
-30. [**Ao Autarca**](https://vilaverde3d.com/places/ao-autarca/) – Woven steel on a roundabout
-31. [**Abbot of Priscos**](https://vilaverde3d.com/places/abbot-of-priscos/) – The priest who cooked for a king
-32. [**Vilaverdense FC**](https://vilaverde3d.com/places/vilaverdense-fc/) – The football club
-33. [**House of Toys**](https://vilaverde3d.com/places/house-of-toys/) – Casa do Brinquedo e da Brincadeira
-34. [**River Homem**](https://vilaverde3d.com/places/river-homem/) – The brook that became a man
-35. [**Castro de Barbudo**](https://vilaverde3d.com/places/castro-de-barbudo/) – The hill of the Moorish woman
-36. [**Santa Engrácia**](https://vilaverde3d.com/places/santa-engracia/) – A chapel on a hill fort
+20. [**Former primary school**](https://vilaverde3d.com/places/former-primary-school/) – The old school inside a new shell
+21. [**Hospital**](https://vilaverde3d.com/places/hospital/) – The Misericórdia of Vila Verde
+22. [**Paço de Alvim**](https://vilaverde3d.com/places/paco-de-alvim/) – The lady who married Nuno Álvares
+23. [**Parla!**](https://vilaverde3d.com/places/parla/) – A stone with an ear
+24. [**Chapel of Senhor do Ribeiro**](https://vilaverde3d.com/places/chapel-of-senhor-do-ribeiro/) – The Lord of the Brook
+25. [**Tradição em Movimento**](https://vilaverde3d.com/places/tradicao-em-movimento/) – The sculpture by the secondary school
+26. [**Adega Cultural**](https://vilaverde3d.com/places/adega-cultural/) – The old wine cellar
+27. [**Fire station**](https://vilaverde3d.com/places/fire-station/) – The volunteers of Vila Verde
+28. [**GNR station**](https://vilaverde3d.com/places/gnr-station/) – An old station made new
+29. [**Casa Gomes**](https://vilaverde3d.com/places/casa-gomes/) – Cloth behind an old granite front
+30. [**Rua de Fáfias**](https://vilaverde3d.com/places/rua-de-fafias/) – The name of a knight
+31. [**Conde do Casal**](https://vilaverde3d.com/places/conde-do-casal/) – A general of the civil war of 1846
+32. [**Ao Autarca**](https://vilaverde3d.com/places/ao-autarca/) – Woven steel on a roundabout
+33. [**Abbot of Priscos**](https://vilaverde3d.com/places/abbot-of-priscos/) – The priest who cooked for a king
+34. [**Vilaverdense FC**](https://vilaverde3d.com/places/vilaverdense-fc/) – The football club
+35. [**House of Toys**](https://vilaverde3d.com/places/house-of-toys/) – Casa do Brinquedo e da Brincadeira
+36. [**River Homem**](https://vilaverde3d.com/places/river-homem/) – The brook that became a man
+37. [**Castro de Barbudo**](https://vilaverde3d.com/places/castro-de-barbudo/) – The hill of the Moorish woman
+38. [**Santa Engrácia**](https://vilaverde3d.com/places/santa-engracia/) – A chapel on a hill fort
 
 </details>
 <!-- end -->
@@ -745,15 +771,16 @@ add a place, copy an entry in `data/stories.json`, another in `web/pages/places.
 | Edge of the model | A circle, 2.75 km around the library, just wide enough to take in the sanctuary of Alívio. The centre, which was made house by house, is the "zona central" of the strategic programme for the urban renewal of Vila Verde, November 2022, read by eye from the council's map at 1:5,000. |
 | Ground of the circle | **Measured by laser from the air.** It comes from the LiDAR survey of the Direção-Geral do Território, which leaves only the bare earth, without houses or trees. The model has a point every 2.5 m up to 900 m from the library and every 5 m up to its edge. Within 400 m of the library, four in five of the places one sets foot on are within 10 cm of what the laser saw. Checked with 787 heights from a survey of the council at 1:1,000: half of them are met within 12 cm and nine in ten within 54 cm. The largest differences are where something has been built since. |
 | Hills around it | **Measured by satellites.** The European model EU-DEM of the Copernicus programme, with a point every 25 m, and further away data of NASA. |
-| Outlines and roofs of 1,469 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
-| Outlines of the other 6,426 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap, and put by a program below the roofs that the aerial photo of 2025 shows. The shape and colour of the roofs come from there, and so do 439 houses that were missing. The height is estimated. |
-| Fronts of 598 buildings, in the centre and east of it | **Looked at one by one in Street View** and noted opening by opening: floors and their heights, windows, doors, shop windows, balconies and the kind of railing, granite frames, tiles, colours, eaves, awnings, wear. The fronts of about 120 of them were measured on street pictures and drawn piece by piece: the 24 houses on both sides of Praça da República, the 15 on the east side of Praça 5 de Outubro and the block on Rua 24 de Outubro opposite the town hall, to about 10 cm, and more than 70 buildings of the quarter east of the centre, to about 30 cm. On the others details can be missing, such as terraces, balconies or recent works. One of them, Edifício Gomes, is new: its upper storeys follow the picture that its builder published. Sides that cannot be seen from a street are estimated. |
+| Outlines and roofs of 1,475 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
+| Outlines of the other 6,420 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap, and put by a program below the roofs that the aerial photo of 2025 shows. The shape and colour of the roofs come from there, and so do 439 houses that were missing. The height is estimated. |
+| Fronts of 634 buildings, in and around the centre | **Looked at one by one in Street View** and noted opening by opening: floors and their heights, windows, doors, shop windows, balconies and the kind of railing, granite frames, tiles, colours, eaves, awnings, wear. The fronts of 165 of them were measured on street pictures and drawn piece by piece: the 24 houses on both sides of Praça da República, the 15 on the east side of Praça 5 de Outubro, the block on Rua 24 de Outubro opposite the town hall, Foto Felicidade, the house of Damabrigo, the GNR station and the former primary school, to about 10 cm, and Rua 25 de Abril, Avenida Prof. Machado Vilela and more than 70 buildings of the quarter east of the centre, to about 30 cm. On the others details can be missing, such as terraces, balconies or recent works. One of them, Edifício Gomes, is new: its upper storeys follow the picture that its builder published. Sides that cannot be seen from a street are estimated. |
+| Shops, cafés, restaurants, banks and pharmacies of the centre, more than 50 | **Looked at one by one in Street View**, on pictures from May 2024 to June 2026, some on photos of December 2026, and shown as they were then. They have their name on the board, in letters close to the real ones, and their colours, awnings, windows and what stands at the door. There are no logos, and posters are sheets of colour. **What one sees behind the glass is made up**, after the trade of each. The lights of 30 follow the hours they publish, those of the others the usual ones of their trade. |
 | Fronts of the other buildings | **Estimated.** Outside the centre, the windows, balconies, colours and materials are those usual in the region, not those of each house. In the centre, the annexes, sheds and houses that no street has a view of keep plain walls, like two houses that are blurred in Street View. |
 | Library, town hall, court, granite manor, parish church, old church, House of Knowledge, music academy, chapels of Santo António and Senhor do Ribeiro, old gateway, café and tourist office, filling station, fire station, the two buildings opposite the hospital, Praça do Município, plane avenue, park, monuments and fountains; at Alívio the church, the chapel, the yard, the avenue and the park | **Modelled one by one** after Street View pictures of 2024 and 2026. Heights and details were measured by eye, good to about half a metre near the ground and one or two metres on the towers. |
 | Works of living or recent artists: the relief on the courthouse, the statue of Professor Machado Vilela, the memorial to the lovers' handkerchiefs, the bronze couple, the doll in the playground with her paintings, the woven steel fountain of the roundabout, the steel blades by the secondary school, the fireman, the picture in the shrine and the images of Our Lady at Alívio | **Of our own design.** They stand in the right place, with the size, material and subject of the real ones, but they are not copies. |
 | Streets, paths, streams, bus stops, names | **Mapped.** OpenStreetMap. The names of the streets were compared with the list of the postal service and with the name plates, and put right in `data/names.txt`. Within a kilometre of the library, the course and width of the streets, the 180 crossings and each line painted on the asphalt were measured on the aerial photo of 2025. Further away the width follows the type of street. |
 | Road surfaces, pavements, parking bays, walls, railings, hedges, gates and gardens | **Seen on street pictures** in part of the streets and placed on the aerial photo. In the others they follow what is usual in the region. The junctions of the centre were drawn one by one on the aerial photo, and then everything between the streets, square by square: gardens, yards, drives, annexes. Outside the centre a program read on the aerial photo, metre by metre, what covers the ground; walls, hedges and what stands in the gardens are estimated. |
-| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,330 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
+| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,347 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
 | Fields and woods around | **From the official map** of land use of 2025, which tells what is on each piece of land: pines, eucalyptus, vines, maize, meadow. The 177,000 trees are placed by the program. |
 | Materials of walls, roofs and ground | **Scans of the same kind of material**, in the colour of each house. They are not photos of the walls themselves. |
 | Cars, people, lamps, benches, plants in private gardens | **Partly seen, partly estimated.** On the avenue, on the squares and in some streets of the centre, lamps, benches, bins, signs and electricity boxes stand where street pictures show them. Elsewhere the program places them. The cars are of no make and the people are nobody in particular. |
@@ -778,7 +805,13 @@ tiles, polished stone, car paint and water mirror the sky and the very houses th
 with distance.
 
 In the trees every leaf faces its own way: some catch the sun, others let it through, and the light fades towards the inside
-of the crown. Lawns have clover and dry patches. At dusk every street lamp shines from where it stands and houses block its
+of the crown. Lawns have clover and dry patches.
+
+The shops of the centre have real glass and a room behind it, where the light of the street comes in and fades towards the back: dresses on dummies,
+books, glasses, meat on the counter, tables laid. They are meshes like everything else, not photos. On a phone the windows are painted, to save
+memory. Every shop switches its lights off when it shuts.
+
+At dusk every street lamp shines from where it stands and houses block its
 light, the headlights of cars brighten the road ahead, and behind a lit window one sees a room with walls, furniture and a
 lamp under the ceiling. Between seven and eight nearly all shops close and put out their lights.
 
@@ -1044,7 +1077,8 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/aside.cpp`, `tools/gaps.py`, `data/gaps.bin` | Keep the carriageways free of what cannot stand there; the paving that goes up to the walls, checked with the aerial photo |
 | `src/town.cpp`, `src/buildings.cpp` | Decide what each building is; halls, public buildings and roofs |
 | `src/front.cpp`, `src/facade.h`, `src/yards.cpp` | House fronts from the notes taken in the street; walls, railings, hedges, gates and clipped trees |
-| `src/elevation.cpp`, `data/fronts.txt` | The fronts of Praça da República, Praça 5 de Outubro, Rua 24 de Outubro and the quarter east of the centre, piece by piece, from their measurements |
+| `src/elevation.cpp`, `data/fronts.txt` | The fronts of Praça da República, Praça 5 de Outubro, Rua 25 de Abril, Rua 24 de Outubro and the quarter east of the centre, piece by piece, from their measurements |
+| `src/shopfit.cpp`, `src/terraces.cpp`, `data/fonts/signs/`, `tools/cut_signs.py` | What is inside the shops, by their trade; terraces, pergolas and beds; the letters of the shop signs, cut down to those that are needed |
 | `src/library.cpp`, `src/court.cpp`, `src/pavilion.cpp` | Library; courthouse; café and tourist office |
 | `src/townhall.cpp`, `src/civic.cpp`, `src/square.cpp`, `src/bank.cpp`, `src/parish.cpp`, `src/landmarks.cpp` | Town hall; music academy; Praça do Município; the bank building at the corner of the square; the parish church with its terrace; other churches |
 | `src/chapel.cpp`, `src/park.cpp`, `src/gateway.cpp`, `src/fountain.cpp`, `src/station.cpp`, `src/carve.h` | The two chapels; monuments, fountains, playground and beds of the park; the old gateway; the steel fountain of the roundabout; the filling station and what stands beside the road; tools for carving stone and iron |
@@ -1058,7 +1092,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/hands.cpp`, `src/reader.h`, `data/driver.bin`, `tools/make_driver.py` | The hands and arms of whoever drives, seen from inside the car; how their file is read and made |
 | `src/solid.cpp`, `src/outline.cpp` | Everything one can bump into and the stairs one can climb; the exact lines round each thing |
 | `src/onfoot.cpp`, `src/driving.cpp` | Walking, running, jumping and gliding along walls; driving the car, and the camera that follows it |
-| `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp`, `src/today.cpp` | Colour of the sky, clouds, position of the sun; the day and hour at which the model opens |
+| `src/air.cpp`, `src/sky.cpp`, `src/sun.cpp`, `src/today.cpp`, `src/hours.cpp` | Colour of the sky, clouds, position of the sun; the day and hour at which the model opens; the hours of the shops and the public holidays |
 | `src/surround.cpp` | How much sky each place sees and how much light its surroundings throw back |
 | `src/renderer.cpp`, `src/post.cpp`, `src/gpu.cpp`, `src/gl.h`, `src/shaders.h`, `src/shaders_post.h`, `src/shaders_sky.h` | Drawing: shadows, mirror images, haze, frame blending, tone curve |
 | `src/hidden.cpp` | What is hidden behind houses and need not be drawn |
@@ -1108,7 +1142,9 @@ that list with `--licences`, and the browser version brings it along as `licence
 - This is a personal project and not an official page of the municipality.
 - Google Maps and Street View were only looked at. No Google image, map tile or 3D model is in this repository.
 - The Inter typeface, the letters of the town sign, a subset of Playfair Display, and those of the start page, a subset of Lora by
-  Cyreal, are under the SIL Open Font License. The
+  Cyreal, are under the SIL Open Font License. Those of the shop signs are cut from nine typefaces under the same licence: Montserrat, Barlow Condensed,
+  Oswald, Playfair Display, Josefin Sans, Fira Sans, Quicksand, Lobster Two and Dancing Script; those of the courthouse are from Piedra. The names on the boards are those of the shops themselves, which
+  have nothing to do with this project. The
   embroidered words follow Playwrite Portugal by TypeTogether, the handwriting taught in schools, under the same licence.
   Clipper2, Earcut and stb are included in `third_party/` with their licences. The OpenGL loader there was generated with
   [glad](https://github.com/Dav1dde/glad), whose output is in the public domain, with parts from Khronos under Apache 2.0.

@@ -31,6 +31,25 @@ void yucca(const Site& s, float x, float y, float up, float r) {
         s.m.quad(b - side, b + side, c + side * .08f, c - side * .08f, N, M_PLAIN, green, {0, 0}, {1, 1});
     }
 }
+// An old one that has grown into a tree: bare trunks from one root, a head of leaves on each.
+void yuccaTree(const Site& s, int trunks, float h, float r) {
+    Rng g(mix64(uint64_t(int64_t(s.c.x * 50)) << 20 ^ uint64_t(int64_t(s.c.y * 50))));
+    for (int k = 0; k < trunks; k++) {
+        const float a = 2 * PI * (float(k) + g.range(-.2f, .2f)) / float(trunks), lean = trunks > 1 ? g.range(.14f, .34f) * h : 0,
+                    top = h * (k ? g.range(.5f, .92f) : 1);
+        vec2 at(.1f * std::cos(a), .1f * std::sin(a));
+        const vec2 to = at + vec2(std::cos(a), std::sin(a)) * lean;
+        vec3 last = s.P(at.x, at.y, -.1f);
+        for (int i = 1; i <= 4; i++) {
+            const float t = float(i) / 4;
+            const vec2 q = mix(at, to, t * t);
+            const vec3 next = s.P(q.x, q.y, top * t);
+            s.bar(last, next, .07f - .012f * t, .066f - .012f * t, s.fine ? 8 : 4, M_BARK, Color(150, 134, 112));
+            last = next;
+        }
+        yucca(s, to.x, to.y, top - r * .3f, r * g.range(.85f, 1.1f));
+    }
+}
 // A tapering trough of grey concrete with a yucca in it.
 void trough(const Site& s, float x, float y, float up, float half, float h, float r) {
     const Color c(158, 156, 150);
@@ -318,6 +337,24 @@ void latticeMast(const Site& s, float H, float foot, float head, int arms, bool 
         }
 }
 
+// A box of grey boards with loose shrubs in it, `L` long and `D` deep; the shrubs stand `tall` above its rim.
+void shrubBox(const Site& s, float L, float D, float H, float tall) {
+    const Color grey(112, 107, 101), gap(62, 59, 56);
+    const float a = D / 2, b = L / 2;
+    s.box(0, 0, a, b, -.1f, H, M_WOOD, grey, false);
+    for (int k = 1; s.fine && k < 4; k++) s.box(0, 0, a + .002f, b + .002f, H * float(k) / 4 - .006f, H * float(k) / 4 + .006f, M_PLAIN, gap, false);
+    for (float x : {-a + .025f, a - .025f}) s.box(x, 0, .025f, b, H, H + .025f, M_WOOD, grey, true);
+    for (float y : {-b + .025f, b - .025f}) s.box(0, y, a - .05f, .025f, H, H + .025f, M_WOOD, grey, true);
+    s.box(0, 0, a - .05f, b - .05f, H - .06f, H - .05f, M_SOIL, Color(134, 112, 90), true);
+    Rng g(mix64(uint64_t(int64_t(s.c.x * 64)) * 2654435761u ^ uint64_t(int64_t(s.c.y * 64))));
+    const int n = std::max(1, int(L / .42f + .5f));
+    for (int k = 0; k < n; k++) {
+        const float r = std::min(a * 1.15f, tall * .42f) * g.range(.8f, 1.15f);
+        bush(s.m, g, s.P(g.range(-.08f, .08f), n > 1 ? lerp(-b + .24f, b - .24f, float(k) / float(n - 1)) : 0, H - .08f), r,
+             tall * (k ? g.range(.4f, .7f) : 1), k % 3 == 1 ? 14 : 15, s.fine ? 130 : 16, s.fine ? .15f : .4f);
+    }
+}
+
 }  // namespace
 
 bool kerbside(const Site& s, const std::string& model, const GeoFeature* f) {
@@ -331,7 +368,20 @@ bool kerbside(const Site& s, const std::string& model, const GeoFeature* f) {
         latticeMast(s, num("height", 17), num("foot", .95f), num("head", .4f), int(num("arms", 2)),
                     num("aerials", 0) > 0);
     else if (model == "yucca") trough(s, 0, 0, 0, num("width", .5f) / 2, num("height", .5f), num("size", .55f));
-    else if (model == "timber post")
+    else if (model == "board box") shrubBox(s, num("length", 2), num("depth", .6f), num("height", .5f), num("size", .95f));
+    else if (model == "yucca tree") yuccaTree(s, int(num("trunks", 3)), num("height", 2), num("size", .7f));
+    else if (model == "block") {  // a low stone, with a sheet of writing on its face if it has a `sheet`
+        Color c(196, 188, 176), sheet;
+        if (f) isColour(f->get("colour"), c);
+        const float a = num("depth", .3f) / 2, b = num("width", .3f) / 2, h = num("height", .4f);
+        s.box(0, 0, a, b, -.2f, h, M_GRANITE, c, true);
+        if (f && isColour(f->get("sheet"), sheet)) {
+            s.box(a, 0, .008f, b - .05f, h * .28f, h - .08f, M_PLAIN, sheet);
+            for (int k = 0; s.fine && k < 5; k++)
+                s.box(a + .009f, 0, .001f, (b - .1f) * (k ? .95f - .12f * float(k % 3) : .5f), h - .16f - .055f * float(k),
+                      h - .148f - .055f * float(k), M_PLAIN, Color(96, 104, 116));
+        }
+    } else if (model == "timber post")
         s.box(0, 0, .075f, .075f, -.2f, num("height", 1.05f), M_WOOD, Color(142, 120, 96), true);
     else return false;
     return true;

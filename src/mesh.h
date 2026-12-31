@@ -78,7 +78,9 @@ enum Mat : uint8_t {
     M_CRAZY,  // flat stones of every shape and colour set in pale mortar, the facing of the seventies
     M_STEER,  // M_TRIM that turns with the steering wheel of a car
     M_NEEDLE,  // ... with the needles behind it
-    M_LEVER    // ... and with the gear lever, the more the higher up
+    M_LEVER,   // ... and with the gear lever, the more the higher up
+    M_INSIDE,     // what stands in the room behind a shop window; alpha: how much of the daylight gets there
+    M_INSIDELAMP  // and its lamps
 };
 
 struct Vertex {  // 28 bytes
@@ -218,12 +220,12 @@ struct Mesh {
             for (int j = 0; j < sides; j++) tri(c, f + uint32_t(j), f + uint32_t(j) + 1);
         }
     }
-    // Puts what one can see through behind everything else: balustrades of glass. Tells how many corners that is.
+    // Puts what one can see through behind everything else: balustrades of glass, shop windows. Tells how many corners that is.
     uint32_t glassLast() {
         std::vector<uint32_t> clear, rest;
         for (size_t k = 0; k + 2 < i.size(); k += 3) {
             const Vertex& a = v[i[k]];
-            auto& to = a.mat == M_RAIL && a.c.a < 100 ? clear : rest;
+            auto& to = (a.mat == M_RAIL && a.c.a < 100) || a.mat == M_CARGLASS ? clear : rest;
             to.insert(to.end(), {i[k], i[k + 1], i[k + 2]});
         }
         if (!clear.empty()) {

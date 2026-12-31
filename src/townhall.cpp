@@ -5,9 +5,12 @@
 // Places are given along the grid of the square: u northwards along the avenue, v eastwards across it.
 #include "carve.h"
 #include "facade.h"
+#include "hours.h"
 #include "text.h"
 
 namespace vv {
+static const float OFFICE = hours::mark(hours::usual("office", 1));  // its lamps burn as long as people work there
+
 namespace {
 
 const Color STONE(214, 209, 198), PALE(247, 246, 241), JOINT(150, 146, 137), GRIME(92, 86, 84), SHEET(104, 104, 109),
@@ -332,8 +335,8 @@ struct Hall {
                        Color(DARKPANE.r, DARKPANE.g, DARKPANE.b, 255), SEAM);
                 if (!i)
                     m.quad(q.P(u0, z0, -.08f), q.P(u1, z0, -.08f), q.P(u1, z1, -.08f), q.P(u0, z1, -.08f), q.N(),
-                           M_SHOP, Color(int((u1 - u0) / 4 * 255), int((z1 - z0) / 4 * 255), 70 + 60 * k, 255), {0, 0},
-                           {u1 - u0, z1 - z0});
+                           M_SHOP, Color(int((u1 - u0) / 4 * 255), int((z1 - z0) / 4 * 255), 70 + 60 * k, 255),
+                           {0, OFFICE}, {u1 - u0, OFFICE + z1 - z0});
                 for (float v : {z0, z1}) q.slab(m, u0 - .05f, u1 + .05f, v - .04f, v + .04f, 0, .03f, M_PLAIN, SEAM);
                 for (float u : {u0, u1}) q.slab(m, u - .04f, u + .04f, z0, z1, 0, .03f, M_PLAIN, SEAM);
                 at = z1;

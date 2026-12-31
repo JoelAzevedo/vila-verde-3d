@@ -131,7 +131,7 @@ def behind(page, program):
     out += [f"README.md: only one language shows {n}.jpg" for n in sorted(plain[0] ^ plain[1])]
     import pictures  # needs Pillow
     order = lambda number: [int(x) for x in re.findall(r"\d+", number)]
-    town, panels = re.search(r"in version (\S+), the panels in version (\S+)\. ", text("docs/pictures.txt")).groups()
+    town, panels, shops = re.search(r"in version (\S+), the panels in version (\S+), the shops of the centre in version (\S+)\. ", text("docs/pictures.txt")).groups()
     for name in sorted({*re.findall(r"docs/images/([\w-]+)\.jpg", page)} - {*pictures.pictures()}):
         out.append(f"docs/pictures.txt does not say how {name}.jpg is made")
     for s in json.loads(text("data/stories.json")):
@@ -139,7 +139,7 @@ def behind(page, program):
             out.append(f"docs/pictures.txt has no picture of the place {s['id']}")
     for name, (_, _, _, more) in pictures.pictures().items():
         made = pictures.made(name)
-        if order(made) < order(panels if {"pt", "en"} & {*more} else town):
+        if order(made) < max(order(v) for v, shown in [(town, True), (panels, {"pt", "en"} & {*more}), (shops, "shops" in more)] if shown):
             out.append(f"docs/images/{name}.jpg was made with version {made or 'unknown'}: run tools/pictures.py")
     for path in sorted([*ROOT.glob("src/*.cpp"), *ROOT.glob("src/*.h"), *ROOT.glob("tools/*")]):
         stem = re.escape(f"{path.parent.name}/{path.stem}")
