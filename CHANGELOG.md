@@ -9,6 +9,26 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.9.1
+
+2026-12-31 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.9.1/vila-verde-3.9.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.9.1/vila-verde-3.9.1-windows.exe)
+
+**Português**
+
+- Nos telemóveis, um dedo que entra pela margem do ecrã já não faz o navegador voltar à página anterior a meio da visita. Se mesmo
+  assim se voltar atrás, o modelo continua aberto e uma linha diz como sair.
+- A luz do céu, os caminhos das pessoas e os pormenores das casas por perto são agora calculados aos poucos. Antes, de vez em quando,
+  uma imagem demorava várias vezes mais do que as outras, sobretudo com o drone.
+
+**English**
+
+- On phones, a finger that comes in from the edge of the screen no longer makes the browser go back a page in the middle of a visit.
+  If somebody goes back all the same, the model stays open and a line says how to leave.
+- The light of the sky, the ways that people take and the details of the houses near by are now worked out bit by bit. Before, one
+  picture now and then took several times as long as the others, above all with the drone.
+
 ## 3.9.0
 
 2026-12-31 ·

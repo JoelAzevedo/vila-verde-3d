@@ -127,6 +127,13 @@ struct Quality {
     }
 };
 
+// Close-up geometry on its way to the graphics card: what one can see through comes last, the rest is sorted into squares.
+struct Cut {
+    Mesh m;
+    std::vector<Slice> in;
+    uint32_t clear = 0;
+};
+
 class Renderer {
 public:
     Hidden hidden;  // what stands behind houses
@@ -279,8 +286,8 @@ private:
     vec3 middle;                                 // of what is made
     static constexpr int CLOSE = LIGHT ? 2 : 3;  // squares of shadows that show close-up geometry
     bool fits(int chunk, size_t& before) const;
-    Tray<std::pair<int, Mesh>> tray;
-    void keep(int chunk, Mesh& m);
+    Tray<std::pair<int, Cut>> tray;
+    void keep(int chunk, Cut& c);
     std::vector<std::pair<float, int>> around(const World& w, vec3 eye, float reach);  // nearest first
     GLuint bFar = 0;  // the trees of every chunk again, for those that are drawn as pictures
     std::vector<Range> farTrees;

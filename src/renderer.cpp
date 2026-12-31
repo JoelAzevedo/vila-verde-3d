@@ -1210,16 +1210,6 @@ void Renderer::lawn(const World& w, const Camera& c, const Planes& pl, const Vie
     }
 }
 
-static GpuMesh withGlass(Mesh& m) {
-    const uint32_t clear = m.glassLast();
-    std::vector<Slice> in = m.squares(m.i.size() - clear, 16);
-    GpuMesh g = makeMesh(m);
-    g.in = std::move(in);
-    g.count -= GLsizei(clear);
-    g.glass = GLsizei(clear);
-    return g;
-}
-
 std::vector<std::pair<float, int>> Renderer::around(const World& w, vec3 eye, float reach) {
     ordered.resize(w.chunks.size(), 0);
     weight.resize(w.chunks.size(), 0);
@@ -1232,12 +1222,15 @@ std::vector<std::pair<float, int>> Renderer::around(const World& w, vec3 eye, fl
     std::sort(out.begin(), out.end());
     return out;
 }
-void Renderer::keep(int chunk, Mesh& m) {
+void Renderer::keep(int chunk, Cut& c) {
     GpuMesh& g = made[chunk];
     if (g.vao) return;
-    g = withGlass(m);
+    g = makeMesh(c.m);
+    g.in = std::move(c.in);
+    g.count -= GLsizei(c.clear);
+    g.glass = GLsizei(c.clear);
     g.used = frame;
-    g.bytes = m.v.size() * sizeof(Vertex) + m.i.size() * 4;
+    g.bytes = c.m.v.size() * sizeof(Vertex) + c.m.i.size() * 4;
     madeBytes += g.bytes;
     weight[size_t(chunk)] = uint32_t(g.bytes);
 }
@@ -1254,9 +1247,12 @@ size_t Renderer::prepare(const World& w, vec3 eye) {
     while (n < want.size() && fits(want[n].second, sum)) n++;
     want.resize(n);
     want.erase(std::remove_if(want.begin(), want.end(), [&](auto& k) { return made.count(k.second) > 0; }), want.end());
-    std::vector<Mesh> m(want.size());
+    std::vector<Cut> m(want.size());
     parallel(int(want.size()), [&](int k) {
-        for (size_t part = 0; w.detailPart(want[size_t(k)].second, part, m[size_t(k)]); part++) {}
+        Cut& c = m[size_t(k)];
+        for (size_t part = 0; w.detailPart(want[size_t(k)].second, part, c.m); part++) {}
+        c.clear = c.m.glassLast();
+        c.in = c.m.squares(c.m.i.size() - c.clear, 16);
     });
     for (size_t k = 0; k < want.size(); k++) {
         ordered[size_t(want[k].second)] = 1;
@@ -1272,10 +1268,15 @@ Chore Renderer::next(const World& w, vec3 eye) {
     for (auto& [d, c] : around(w, eye, q.detail + (LIGHT ? 30.f : q.level < 1 ? 60.f : 260.f))) {
         if (!fits(c, sum)) return nullptr;
         if (std::exchange(ordered[size_t(c)], 1)) continue;
-        return [this, &w, c = c, part = size_t(0), m = std::make_shared<Mesh>()]() mutable {
-            if (w.detailPart(c, part++, *m)) return true;
-            tray.put({c, std::move(*m)});
-            return false;
+        return [this, &w, c = c, part = size_t(0), last = 0, m = std::make_shared<Cut>()]() mutable {
+            if (!last) last = !w.detailPart(c, part++, m->m);  // and then two steps to sort what has been made
+            else if (last++ == 1) m->clear = m->m.glassLast();
+            else {
+                m->in = m->m.squares(m->m.i.size() - m->clear, 16);
+                tray.put({c, std::move(*m)});
+                return false;
+            }
+            return true;
         };
     }
     return nullptr;
@@ -1284,8 +1285,8 @@ Chore Renderer::next(const World& w, vec3 eye) {
 void Renderer::updateDetail(const World& w, vec3 eye, float ground, bool all) {
     const float R = eye.y - ground > q.detail ? 0 : q.detail;
     if (all) prepare(w, eye);
-    std::pair<int, Mesh> t;
-    for (size_t sent = madeBytes; madeBytes - sent < (6u << 20) && tray.take(t);) keep(t.first, t.second);
+    std::pair<int, Cut> t;
+    for (size_t sent = madeBytes; madeBytes - sent < (LIGHT ? 1u : 6u << 20) && tray.take(t);) keep(t.first, t.second);
     auto changed = [&](float away) {  // the shadows of that place are due again, in the squares that reach so far
         for (int k = 0; k < CLOSE; k++)
             if (away < squares[k].radius * 2 + 80) squares[k].stamp = 0;

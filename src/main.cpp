@@ -1933,7 +1933,13 @@ struct App {
         timeS += dt;
         lookAhead();
         counted++;
-        if (const double since = clockTime() - countFrom; since > .5) {
+        const double moment = clockTime();
+        if (stats && lastAt > 0) {  // the longest time from one picture to the next, over some seconds
+            const double gap = (moment - lastAt) * 1000;
+            if (gap >= longest || moment > longestAt + 5) longest = gap, longestAt = moment;
+        }
+        lastAt = moment;
+        if (const double since = moment - countFrom; since > .5) {
             fps = counted / since;
             countFrom += since;
             counted = 0;
@@ -1979,7 +1985,24 @@ struct App {
                                   double(r.trisDrawn) * 1e-6, r.q.level);
             now += fmt(tr(", processor %.1f ms", ", processador %.1f ms"), workMs);
             if (r.cardMs > 0) now += fmt(tr(", graphics card %.1f ms", ", placa gráfica %.1f ms"), double(r.cardMs));
-            r.ui.text((float(fbW) - r.text.width(now, 13 * ui)) / 2, 26 * ui, 13 * ui, now, Color(255, 255, 255), .35f);
+            now += fmt(tr(", longest wait %.0f ms", ", espera mais longa %.0f ms"), longest);
+            // Lines that are wider than the window go on below, after a comma. On a phone they begin under the name of the street.
+            float below = fbW < fbH ? 104 * ui : 26 * ui;
+            auto tell = [&](std::string rest, float size) {
+                while (!rest.empty()) {
+                    size_t cut = rest.size();
+                    while (r.text.width(rest.substr(0, cut), size) > float(fbW) - 24 * ui) {
+                        const size_t comma = cut > 3 ? rest.rfind(", ", cut - 3) : std::string::npos;
+                        if (comma == std::string::npos) break;
+                        cut = comma + 1;
+                    }
+                    const std::string l = rest.substr(0, cut);
+                    r.ui.text((float(fbW) - r.text.width(l, size)) / 2, below, size, l, Color(255, 255, 255), .35f);
+                    below += size * 1.4f;
+                    rest = cut < rest.size() ? rest.substr(cut + 1) : "";
+                }
+            };
+            tell(now, 13 * ui);
             const std::string head = tr("Start:", "Arranque:");
             std::string l = head;
             const float room = float(fbW) - 640 * ui;  // between the panels in the corners
@@ -1991,8 +2014,7 @@ struct App {
             const std::string end =
                 fmt(tr(" in all %.1f s of work, ready after %.1f s", " ao todo %.1f s de trabalho, pronto em %.1f s"),
                     sum, readyAt - begunAt);
-            l = (r.text.width(l + end, 11 * ui) > room ? head : l) + end;
-            r.ui.text((float(fbW) - r.text.width(l, 11 * ui)) / 2, 44 * ui, 11 * ui, l, Color(255, 255, 255), .35f);
+            tell((r.text.width(l + end, 11 * ui) > room ? head : l) + end, 11 * ui);
             if (r.cardMs > 0) {
                 const char* const PART[Renderer::PARTS] = {tr("Shadows", "Sombras"),
                                                            tr("mirror", "espelho"),
@@ -2009,8 +2031,7 @@ struct App {
                 std::string s;
                 for (int k = 0; k < Renderer::PARTS; k++)
                     s += (k ? ", " : "") + fmt("%s %.1f", PART[k], double(r.partMs[k]));
-                s += " ms";
-                r.ui.text((float(fbW) - r.text.width(s, 11 * ui)) / 2, 60 * ui, 11 * ui, s, Color(255, 255, 255), .35f);
+                tell(s + " ms", 11 * ui);
             }
         }
 #ifndef __EMSCRIPTEN__
@@ -2024,6 +2045,7 @@ struct App {
     }
     double workMs = 0;  // of this program in a frame, without the graphics card
     double fps = 0, countFrom = 0;
+    double lastAt = 0, longest = 0, longestAt = 0;
     int counted = 0;  // pictures since then
     // On a phone moving smoothly comes first: whenever it falls behind the screen the picture gets a little softer,
     // down to half of the dots across, and after a while of keeping up a little sharper again. Phones do not tell how

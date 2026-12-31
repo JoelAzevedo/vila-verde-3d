@@ -84,6 +84,14 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.9.1**, 31 de dezembro de 2026
+
+- Nos telemóveis, um dedo que entra pela margem do ecrã já não faz o navegador voltar à página anterior a meio da visita. Se mesmo assim se voltar atrás, o modelo continua aberto e uma linha diz como sair.
+- A luz do céu, os caminhos das pessoas e os pormenores das casas por perto são agora calculados aos poucos. Antes, de vez em quando, uma imagem demorava várias vezes mais do que as outras, sobretudo com o drone.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.9.0**, 31 de dezembro de 2026
 
 - Mais de 50 lojas, cafés, restaurantes, bancos e farmácias do centro têm agora a sua própria fachada: o nome no letreiro com uma letra parecida com a verdadeira, as cores, os toldos e o que está à porta. Entre elas estão O Palácio, a Letraria, a Livraria Rainha, a Casa Morais, a Casa da Eira, a Caixa Geral de Depósitos e a Casa Santos, com o letreiro antigo no telhado.
@@ -96,9 +104,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - A norte do centro, mais 33 edifícios têm a fachada que se vê da rua, em vez de uma típica da região: os da Rua da Misericórdia e os da Avenida Dr. António Ribeiro Guimarães.
 - As tílias, as ameixeiras, as bétulas e mais dois tipos de árvore desapareciam a cerca de 200 metros. Já se veem ao longe.
 - Os créditos do mapa já não ficam atrás da barra em janelas largas, e os nomes dos ribeiros já não aparecem por cima das casas.
-
-<details>
-<summary>As versões anteriores</summary>
 
 **3.8.4**, 31 de dezembro de 2026
 
@@ -113,24 +118,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - Os carros andam e param dentro da faixa. Em algumas ruas passavam com uma roda por cima do lancil.
 - Os painéis solares assentam nos telhados. Em telhados grandes e quase planos, parte deles afundava-se.
 - No programa para Windows, a tecla que guarda uma imagem passou a ser `F12`.
-
-**3.8.3**, 31 de dezembro de 2026
-
-- O chão é o que a fotografia aérea de 2025 mostra. Entre as ruas e as casas, o programa inventava relva, tufos e bocados de calçada. Agora a calçada, a terra, a relva, os campos e o mato estão onde a fotografia os mostra, metro a metro, e as árvores soltas estão nas copas que lá se veem.
-- As casas fora do centro estão por baixo dos seus telhados, que têm a forma e a cor verdadeiras. Estavam em geral uns dois metros ao lado. Entraram 439 casas que faltavam e saíram 85 que já não existem.
-- 180 passadeiras foram medidas uma a uma: o sítio, a direção, o número de riscas e os quadrados nas rampas. Os lancis chegam até onde chegam as riscas, e as linhas de paragem estão lá.
-- Cada traço pintado nas ruas está onde a fotografia o mostra, até um quilómetro da biblioteca. As ruas que não têm linhas deixaram de as ter.
-- A avenida dos plátanos foi medida outra vez: a rua é mais larga e o passeio mais estreito do que estavam. Tem agora a placa com as setas para Braga, Monção e Amares, a máquina do estacionamento, o banco inteligente e a caixa de eletricidade virada para o lado certo. As outras caixas foram verificadas, e duas que não existem saíram.
-- Na Praça 5 de Outubro, as árvores, os candeeiros, os bancos e os sinais ao longo da estrada estão no seu sítio. Alguns estavam quatro metros ao lado.
-- A Avenida Marechal Humberto Delgado, entre a Praça da República e a Rua Luís Vaz de Camões, tem a largura verdadeira, os lugares de estacionamento, as árvores e os candeeiros. As casas do lado sul estavam até três metros e meio dentro da rua.
-- A Avenida Abade de Priscos, ao lado da igreja matriz, tem o separador com relva, os lugares em espinha e a pista para bicicletas.
-- As palavras cabem nas placas. No sinal de STOP junto ao tribunal, as letras saíam da chapa, e a seta por baixo estava partida. Todos os tipos de sinal foram vistos de frente e corrigidos, e na esquina da farmácia entraram os que faltavam.
-- À noite, quase todas as lojas têm as luzes apagadas. Fecham entre as sete e as oito, e alguns cafés e restaurantes perto da meia-noite.
-- Dentro do carro já não se ouvem o vento nem os pássaros. O que vem da rua chega abafado.
-- A linha de ajuda ao fundo do ecrã já não fica por trás da barra em ecrãs altos.
-- A fonte da rotunda junto à escola profissional está sem água, como hoje na realidade.
-- O lenço da página de entrada tem uma quadra nova, na ortografia antiga dos lenços de namorados.
-- O site conta as visitas, sem cookies e sem reconhecer ninguém. Os ficheiros para descarregar não contam nada.
 
 </details>
 <!-- end -->
@@ -635,6 +622,14 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.9.1**, 31 December 2026
+
+- On phones, a finger that comes in from the edge of the screen no longer makes the browser go back a page in the middle of a visit. If somebody goes back all the same, the model stays open and a line says how to leave.
+- The light of the sky, the ways that people take and the details of the houses near by are now worked out bit by bit. Before, one picture now and then took several times as long as the others, above all with the drone.
+
+<details>
+<summary>The versions before</summary>
+
 **3.9.0**, 31 December 2026
 
 - More than 50 shops, cafés, restaurants, banks and pharmacies of the centre now have a front of their own: the name on the board in letters close to the real ones, the colours, the awnings and what stands at the door. Among them are O Palácio, Letraria, Livraria Rainha, Casa Morais, Casa da Eira, Caixa Geral de Depósitos and Casa Santos, with its old sign on the roof.
@@ -647,9 +642,6 @@ library. Beside them you read how much is done and facts from the history of the
 - North of the centre, another 33 buildings have the front that is seen from the street, instead of one that is usual in the region: those of Rua da Misericórdia and Avenida Dr. António Ribeiro Guimarães.
 - Limes, plums, birches and two more kinds of tree used to vanish about 200 metres away. They can now be seen from afar.
 - The credit of the map no longer lies behind the bar in wide windows, and the names of brooks no longer appear on top of houses.
-
-<details>
-<summary>The versions before</summary>
 
 **3.8.4**, 31 December 2026
 
@@ -664,24 +656,6 @@ library. Beside them you read how much is done and facts from the history of the
 - Cars drive and stop within the carriageway. In some streets a wheel went over the kerb.
 - Solar panels lie on their roofs. On large, nearly flat roofs some of them used to sink in.
 - In the Windows program the key that saves a picture is now `F12`.
-
-**3.8.3**, 31 December 2026
-
-- The ground is what the aerial photo of 2025 shows. Between the streets and the houses the program used to make up grass, tufts and pieces of paving. Now paving, earth, grass, fields and scrub lie where the photo shows them, metre by metre, and single trees stand where their crowns are seen.
-- The houses outside the centre stand below their roofs, which have their true shape and colour. Most of them had stood some two metres off. 439 houses that were missing came in, and 85 that no longer exist went.
-- 180 pedestrian crossings were measured one by one: place, direction, number of stripes, and the squares on the ramps. The kerbs reach as far as the stripes do, and the stop lines are there.
-- Each line painted on the streets lies where the photo shows it, up to a kilometre from the library. Streets that have no lines no longer have any.
-- The plane avenue was measured again: the road is wider and the path narrower than they were. It has the signpost to Braga, Monção and Amares, the parking machine, the smart bench, and the electricity box turned the right way. The other boxes were checked, and two that do not exist went.
-- On Praça 5 de Outubro the trees, lamps, benches and signs along the main road stand in their places. Some had been four metres off.
-- Avenida Marechal Humberto Delgado, between Praça da República and Rua Luís Vaz de Camões, has its true width, its parking bays, trees and lamps. The houses on its south side had stood up to three and a half metres inside the street.
-- Avenida Abade de Priscos, beside the parish church, has its strip of grass in the middle, the slanted parking bays and the cycle path.
-- Words fit on their signs. On the STOP sign by the courthouse the letters stood out over the plate, and the arrow below it was broken. Every kind of sign was looked at from the front and corrected, and the missing ones came in at the corner by the pharmacy.
-- At night nearly all shops have their lights off. They close between seven and eight, some cafés and restaurants shortly before midnight.
-- Inside the car one no longer hears wind or birds. What comes from the street is muffled.
-- The line of help at the foot of the screen no longer stands behind the bar on tall screens.
-- The fountain on the roundabout by the professional school is without water, as it is in reality today.
-- The handkerchief of the opening page has a new verse, in the old spelling of the lovers' handkerchiefs.
-- The site counts its visits, without cookies and without recognising anybody. The files to download count nothing.
 
 </details>
 <!-- end -->

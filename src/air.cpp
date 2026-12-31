@@ -129,14 +129,12 @@ vec3 Air::look(vec3 d, vec3 sd) const {
     return mix(mix(T(i, j), T(i + 1, j), u), mix(T(i, j + 1), T(i + 1, j + 1), u), v);
 }
 
-void Air::update(vec3 sd, float clouds, float night) {
-    if (through.empty()) init();
-    sky.resize(size_t(W) * H * 4);
+void Air::rows(std::vector<float>& to, vec3 sd, float night, int begin, int end) const {
     const vec3 flat = vec3(sd.x, 0, sd.z), fwd = length(flat) > 1e-4f ? normalize(flat) : vec3(1, 0, 0),
                side = cross(fwd, {0, 1, 0});
     const vec3 dark(.0021f, .0034f, .0088f),
         town(.0105f, .0082f, .0062f);  // night sky, and the glow of the lamps on it
-    for (int j = 0; j < H; j++) {
+    for (int j = begin; j < end; j++) {
         const float y = float(j) / (H - 1) * 2 - 1, el = y * std::fabs(y) * PI / 2;
         for (int i = 0; i < W; i++) {
             const float x = float(i) / (W - 1), az = x * x * PI;
@@ -144,13 +142,34 @@ void Air::update(vec3 sd, float clouds, float night) {
             vec3 L = march(.12f, d, sd, 26, false, nullptr) *
                      (SOLAR * 1.7f);  // more than physics: eyes and cameras lift the sky and the shade
             L += (dark + town * std::exp(-std::max(0.f, el) * 5.f)) * night;
-            float* s = &sky[(size_t(j) * W + size_t(i)) * 4];
+            float* s = &to[(size_t(j) * W + size_t(i)) * 4];
             s[0] = L.x;
             s[1] = L.y;
             s[2] = L.z;
             s[3] = 1;
         }
     }
+}
+void Air::update(vec3 sd, float clouds, float night) {
+    if (through.empty()) init();
+    made = 0;
+    sky.resize(size_t(W) * H * 4);
+    rows(sky, sd, night, 0, H);
+    gather(sd, clouds, night);
+}
+bool Air::step(vec3 sd, float clouds, float night, int count) {
+    if (!made) nextSun = sd, nextClouds = clouds, nextNight = night, next.resize(sky.size());
+    const int end = std::min(H, made + count);
+    rows(next, nextSun, nextNight, made, end);
+    made = end < H ? end : 0;
+    if (made) return false;
+    sky.swap(next);
+    gather(nextSun, nextClouds, nextNight);
+    return true;
+}
+void Air::gather(vec3 sd, float clouds, float night) {
+    from = sd;
+    under = clouds;
     sun = transmittance(.12f, sd.y) * (SOLAR / PI) * vec3(1.04f, 1, .93f);
     // the sky as a light: sum over directions, clouds as a brighter, greyer part of it
     for (vec3& c : sh) c = {0, 0, 0};

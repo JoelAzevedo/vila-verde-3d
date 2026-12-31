@@ -20,6 +20,12 @@ public:
     void init();  // tables that do not depend on the sun
     // Everything above for a sun direction. `clouds` 0..1 mixes in the light of a partly covered sky.
     void update(vec3 sunDir, float clouds, float night);
+    // The same for a sun that has gone on a little, some rows of the table with each picture. All of the above stays as
+    // it is until the last of them is done: then this is true.
+    bool step(vec3 sunDir, float clouds, float night, int rows);
+    bool busy() const { return made > 0; }
+    vec3 from;  // the sun and the clouds that the table is for
+    float under = -1;
     vec3 look(vec3 dir, vec3 sunDir) const;  // sky colour in a direction, from the table
 
 private:
@@ -28,6 +34,12 @@ private:
     vec3 transmittance(float h, float mu) const;
     vec3 multiple(float h, float mu) const;
     vec3 march(float h, vec3 dir, vec3 sunDir, int steps, bool single, vec3* fms) const;
+    void rows(std::vector<float>& to, vec3 sunDir, float night, int begin, int end) const;
+    void gather(vec3 sunDir, float clouds, float night);  // the light, from the finished table
+    std::vector<float> next;  // the table that is being made, and how many of its rows there are
+    int made = 0;
+    vec3 nextSun;
+    float nextClouds = 0, nextNight = 0;
 };
 
 }  // namespace vv

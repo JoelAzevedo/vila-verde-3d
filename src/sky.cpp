@@ -150,12 +150,15 @@ void Sky::update(vec3 sd, float cloudiness, float nightness, float t, bool atOnc
     clouds = cloudiness;
     night = nightness;
     time = t;
-    const bool first = lutClouds < 0;
-    bool redraw = false;
-    if (first || dot(sd, lutSun) < .999998f || cloudiness != lutClouds) {  // a tenth of a degree
-        air.update(sd, cloudiness, nightness);
-        lutSun = sd;
-        lutClouds = cloudiness;
+    const bool first = air.under < 0;
+    bool redraw = false,
+         fresh = first || atOnce || dot(sd, air.from) < .9998f || std::fabs(cloudiness - air.under) > .05f;
+    // Each tenth of a degree that the sun goes on. It takes as long as several pictures, so each of them does a little
+    // of it, unless somebody has moved the hour.
+    const bool due = air.busy() || dot(sd, air.from) < .999998f || cloudiness != air.under;
+    if (due && fresh) air.update(sd, cloudiness, nightness);
+    else if (due) fresh = air.step(sd, cloudiness, nightness, 3);
+    if (due && fresh) {
         glActiveTexture(GL_TEXTURE0);
         if (!lut) lut = tex2D({GL_RGBA16F, GL_RGBA, GL_FLOAT}, Air::W, Air::H);
         glBindTexture(GL_TEXTURE_2D, lut);
@@ -224,6 +227,7 @@ void Sky::draw(const mat4& inv) const {
 }
 
 void Sky::drop() {
+    air.under = -1;
     for (Program* p : programs()) p->drop();
     for (GLuint* t : {&env, &shadow, &vol, &lut, pano, pano + 1, pano + 2}) dropTex(*t);
     for (GLuint* f : {fPano, fPano + 1, fPano + 2, &fEnv, &fShade}) glDeleteFramebuffers(1, f), *f = 0;

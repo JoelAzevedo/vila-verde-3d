@@ -17,7 +17,7 @@
 :root.night{color-scheme:dark;--cloth:#2b211b;--words:#faf6f0;--faint:#d8ccb9;--mark:#f0a9a0;--seam:rgba(250,246,240,.36);--weave:rgba(255,240,220,.03);--rule:rgba(250,246,240,.24);
 --caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23d8ccb9' stroke-width='1.6'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#131a1b;color:#fff;font:500 15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#131a1b;color:#fff;font:500 15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
 button,select,input{font:inherit;color:inherit}
 /* the bar with the tools, and everything else that lies over the town: linen with a seam */
@@ -106,7 +106,8 @@ html.touch:not(.held,.more) .bar{flex-wrap:nowrap}   /* never a second row, whic
 #tipGo{left:calc(18px + env(safe-area-inset-left))}
 #tipSee{right:calc(18px + env(safe-area-inset-right));text-align:right}
 @media(max-height:480.98px){#tipSee{bottom:calc(var(--over) + 72px)}.drone #tipSee{bottom:calc(var(--over) + 143px)}}   /* the hour stands above it */
-.touch.on.tips:not(.reading,.more) .tip{opacity:1;visibility:visible;transition:opacity .5s}
+.touch.on.tips:not(.reading,.more) .tip:not(#tipOut){opacity:1;visibility:visible;transition:opacity .5s}
+#tipOut{left:50%;top:calc(84px + env(safe-area-inset-top));bottom:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 36px)}.on.out #tipOut{opacity:1;visibility:visible;transition:opacity .25s}
 .touch.on.went #tipGo,.touch.on.saw #tipSee{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
 #tale{position:relative;opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .3s,transform .3s,visibility 0s .3s}
 #tale.near{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s}
@@ -274,7 +275,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
 </div>
 <div class="stick" id="stick" aria-hidden="true"><i></i></div>
 <div class="lift"><button id="tale" aria-label="Read the story of this place" data-pt-label="Ler a história deste local"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 39.500C12.500 32 3 24.700 3 14.900 3 8.800 7.500 4.500 13 4.500c3.900 0 7.200 2.200 9 5.600 1.800-3.400 5.100-5.600 9-5.600 5.500 0 10 4.300 10 10.400 0 9.800-9.500 17.100-19 24.600z"/><path d="M22 35.200C14 28.800 6.300 22.600 6.300 14.900 6.300 10.600 9.300 7.800 13 7.800c3.200 0 5.900 2.300 7.300 5.600.6 1.500 2.800 1.500 3.400 0 1.400-3.300 4.100-5.600 7.300-5.600 3.700 0 6.700 2.800 6.700 7.100 0 7.700-7.700 13.900-15.700 20.300z"/></svg><b></b></button><button id="up" aria-label="Go up, jump, or change the view" data-pt-label="Subir, saltar, ou mudar a vista"><i>↑</i><span class="f" data-pt="Saltar">Jump</span><span class="c" data-pt="Vista">View</span></button><button id="down" aria-label="Go down" data-pt-label="Descer"><i>↓</i></button></div>
-<p class="tip" id="tipGo" data-pt="Mova o círculo para andar">Move the circle to walk</p><p class="tip" id="tipSee" data-pt="Deslize o dedo para olhar em volta">Swipe to look around</p>
+<p class="tip" id="tipGo" data-pt="Mova o círculo para andar">Move the circle to walk</p><p class="tip" id="tipSee" data-pt="Deslize o dedo para olhar em volta">Swipe to look around</p><p class="tip" id="tipOut" role="status" data-pt="Volte atrás outra vez para sair">Go back once more to leave</p>
 <div class="bar" id="bar" role="toolbar" aria-label="Controls" data-pt-label="Controlos">
   <button id="find" aria-expanded="false" aria-controls="finder" aria-label="Search" data-pt-label="Procurar" title="P"><svg viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.2"/><path d="M15.2 15.2l4.6 4.6"/></svg><span data-pt="Procurar">Search</span></button>
   <button id="stories" aria-pressed="false"><kbd aria-hidden="true">I</kbd><span data-pt="Histórias">Stories</span></button>
@@ -583,8 +584,20 @@ const tell=()=>{const f=facts[fact%facts.length],a=document.createElement('artic
   toldAt=performance.now();a.time=1600+f[l].length*50;try{localStorage.fact=++fact%facts.length}catch(e){}};
 const turn=()=>{say();if(facts.length&&root.classList.contains('load')&&performance.now()-toldAt>$('facts').lastElementChild.time&&left()>4)tell()};
 const painted=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
+// Whoever goes one page back all the same, with a finger or a button of the mouse, stays in the model the first time, and a line says how
+// to leave. For that the model has an entry of its own in the history of the browser. A browser counts it only after a touch.
+let fenced=false,stayed=-1e9;
+const fence=()=>{const a=navigator.userActivation;if(fenced||self!==top||a&&!a.hasBeenActive||performance.now()-stayed<4e3)return;try{history.pushState({model:1},'');fenced=true}catch(e){}};
+try{fenced=!!(history.state&&history.state.model)}catch(e){}
+addEventListener('popstate',()=>{
+  if(!fenced)return;
+  fenced=false;
+  if(!root.classList.contains('on'))return history.back();   // nothing is lost yet
+  stayed=performance.now();root.classList.add('out');setTimeout(()=>root.classList.remove('out'),4e3);
+});
+for(const t of['pointerup','keyup'])addEventListener(t,()=>root.classList.contains('on')&&fence());
 const begin=async(l,quick)=>{
-  begun=performance.now();speak(l);
+  begun=performance.now();speak(l);fence();
   const t=$('town');for(const n of['href','aria-label','aria-describedby'])t.removeAttribute(n);
   for(const[n,v]of[['role','progressbar'],['aria-labelledby','note'],['aria-valuemin',0],['aria-valuemax',100]])t.setAttribute(n,v);
   if(portuguese)for(const e of document.querySelectorAll('[data-pt],[data-pt-label],[data-pt-title]')){const d=e.dataset;if(d.pt)e.textContent=d.pt;if(d.ptLabel)e.setAttribute('aria-label',d.ptLabel);if(d.ptTitle)e.title=d.ptTitle}
@@ -772,6 +785,10 @@ if(root.requestFullscreen){
   $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
   document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;root.classList.toggle('filled',on);$('full').setAttribute('aria-label',on?tr('Leave full screen','Sair do ecrã inteiro'):tr('Full screen','Ecrã inteiro'));sat=''});
 }
+// A phone takes a finger that comes in from the edge of the screen for "one page back", and one that pulls downwards for "reload" or
+// "close this tab". In the model both are ways to look round and to fly: the page keeps them to itself.
+document.addEventListener('touchmove',e=>{if(e.cancelable&&root.classList.contains('on')&&!e.target.closest('input,select,#finder'))e.preventDefault()},{passive:false});
+for(const b of[cv,$('stick'),$('up'),$('down')])b.addEventListener('touchstart',e=>{const x=e.changedTouches[0].clientX;if(e.cancelable&&(b!==cv||Math.min(x,innerWidth-x)<40))e.preventDefault()},{passive:false});
 {                                            // one finger looks or taps, two fingers pinch, the stick moves
   const P=new Map();let gap=0,went=0,seen=0;const ax=(i,v)=>up&&Module._vv_axis(i,v),mine=e=>touch&&e.pointerType!=='mouse';
   cv.addEventListener('pointerdown',e=>{if(!mine(e))return;more(false);went=P.size?99:0;P.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);gap=0});

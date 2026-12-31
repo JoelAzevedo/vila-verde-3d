@@ -223,7 +223,7 @@ bool Walkers::ask(size_t who, const One& o, bool fresh) {
 }
 void Walkers::answer(const World& w) {
     if (quest.who < 0) return;
-    const int found = ways.search(2600);
+    const int found = ways.search(LIGHT ? 900 : 2600);  // what one picture has time for
     if (!found) return;
     One& o = all[size_t(std::min(quest.who, int(all.size()) - 1))];
     const bool wanted = quest.fresh ? !o.on && o.lead < 0 : o.on && o.way.empty();
@@ -372,9 +372,9 @@ void Walkers::walk(const World& w, size_t k, float dt, const std::vector<Traffic
                 o.wait += dt;
             }
             if (zebra) crossing.push_back({o.p + o.d * .5f, 1.6f});
-            if (o.wait > 16) {  // some other way, then
+            if (o.wait > 16) {  // some other way, then: it is looked for while the next pictures are drawn
                 o.wait = 0;
-                if (!onward(o)) o.on = false;
+                o.way.clear();
                 return;
             }
         } else o.wait = 0;
@@ -391,7 +391,7 @@ void Walkers::walk(const World& w, size_t k, float dt, const std::vector<Traffic
     o.p = q;
     if (o.stuck > 1.2f) {
         o.stuck = 0;
-        if (!onward(o)) o.on = false;
+        o.way.clear();
     }
 }
 
