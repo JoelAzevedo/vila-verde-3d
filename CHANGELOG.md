@@ -9,6 +9,30 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.10.2
+
+2026-12-31 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.10.2/vila-verde-3.10.2-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.10.2/vila-verde-3.10.2-windows.exe)
+
+**Português**
+
+- A página da [história de Vila Verde](https://vilaverde3d.com/historia/) começa agora por contá-la de seguida, dos primeiros povoados até
+  hoje e aos planos para depois, ao lado de um desenho da vila em 1887. Só então vêm as datas, com as suas fontes.
+- Ao lado das datas, uma agulha vai cosendo um fio à medida que se lê, com o ano junto dela. Quem a arrastar, ou tocar no fio, vai ter a
+  essa altura da história. No telemóvel, o fio fica junto à margem direita.
+- A página do Espaço Jovem, a antiga escola primária, tem um endereço com esse nome: [locais/espaco-jovem](https://vilaverde3d.com/locais/espaco-jovem/).
+  O endereço de antes leva lá.
+
+**English**
+
+- The page with the [history of Vila Verde](https://vilaverde3d.com/history/) now begins by telling it in one piece, from the first
+  settlements to today and the plans for later, beside a drawing of the town in 1887. Then come the dates, with their sources.
+- Beside the dates a needle sews a thread while one reads, with the year next to it. Whoever drags it, or touches the thread, comes to that
+  part of the history. On a phone the thread runs along the right edge.
+- The page of Espaço Jovem, the former primary school, has an address with that name:
+  [places/espaco-jovem](https://vilaverde3d.com/places/espaco-jovem/). The address it had before leads there.
+
 ## 3.10.1
 
 2026-12-31 ·

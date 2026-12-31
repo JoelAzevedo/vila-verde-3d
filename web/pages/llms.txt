@@ -23,7 +23,7 @@ A page for each, with dates, sources, coordinates, a picture from the model and 
 ## Links
 
 - [Open the 3D model](@ADDRESS@): the model itself, in the browser
-- [History of Vila Verde in dates](@ADDRESS@history/): a timeline with sources ([em português](@ADDRESS@historia/))
+- [History of Vila Verde](@ADDRESS@history/): from the first settlements to today and the plans for later, told in one piece, then a timeline with sources ([em português](@ADDRESS@historia/))
 - [What to see in Vila Verde](@ADDRESS@places/): all places, questions and answers about the town ([em português](@ADDRESS@locais/))
 - [All of these texts in one file](@ADDRESS@llms-full.txt): every story in both languages, with sources and coordinates
 - [About the model](@ADDRESS@about/): description, pictures, questions and answers in English

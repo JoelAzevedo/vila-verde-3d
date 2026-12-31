@@ -740,6 +740,13 @@ the text says so.
 `tools/places.py` makes a page of its own out of each story, in both languages, for [vilaverde3d.com](https://vilaverde3d.com/places/), and a
 [list of all dates](https://vilaverde3d.com/history/). `web/pages/places.json` gives it the full names of the places and of the sources.
 
+That list begins with the history told in one piece, from `web/pages/tale.json`: Correia de Azevedo's monograph of 1958, the article on
+[Vila Verde](https://pt.wikipedia.org/wiki/Vila_Verde) in the Portuguese Wikipedia for what came before the first deed, the census of 2021 and the
+number of parishes, and the [plan of the municipality](https://www.cm-vilaverde.pt/vila-verde-contas-certas-geram-mais-9-milhoes-e-para-investir/)
+of 20 November 2026 for what is to come. The drawing beside it, `web/pages/vila-verde-1887.jpg`, is an
+[engraving of Vila Verde](https://commons.wikimedia.org/wiki/File:Gravura_de_Vila_Verde_1887.png) after João de Almeida, from *O Minho Pittoresco*,
+1887, and in the public domain.
+
 ## History on the start screen
 
 `data/history.json` holds the facts that the start screen shows while the town loads, each in English and in Portuguese. Both

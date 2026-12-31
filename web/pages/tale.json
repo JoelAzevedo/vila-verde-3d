@@ -1,0 +1,45 @@
+{
+  "sources": ["Azevedo 1958", "Wikipedia|Wikipédia", "Municipality, November 2026|Município, novembro de 2026"],
+  "print": {
+    "file": "vila-verde-1887.jpg", "size": [1000, 677],
+    "pt": "Vila Verde em 1887. Desenho de João de Almeida para o livro “O Minho Pittoresco”.",
+    "en": "Vila Verde in 1887. Drawing by João de Almeida for the book “O Minho Pittoresco”.",
+    "alt": {
+      "pt": "Gravura antiga: uma fila de casas baixas, uma carruagem parada, um caminho entre árvores e três pessoas a conversar",
+      "en": "Old engraving: a row of low houses, a coach that waits, a path between trees and three people talking"
+    },
+    "from": "https://commons.wikimedia.org/wiki/File:Gravura_de_Vila_Verde_1887.png"
+  },
+  "parts": [
+    {
+      "title": {"pt": "Antes do nome", "en": "Before the name"}, "picture": "castro-de-barbudo",
+      "pt": "Muito antes de haver uma vila, já aqui vivia gente. Nos montes a norte ficaram mamoas, que são sepulturas com milhares de anos, e gravuras nas rochas. Depois vieram os povoados no alto dos montes, como a citânia de São Julião e o [castro de Barbudo](castro-de-barbudo). Os romanos fizeram passar por Prado a estrada de Braga para Lugo. E os suevos deixaram nomes: quase metade das antigas freguesias do concelho tem um nome que vem deles.",
+      "en": "People lived here long before there was a town. In the hills to the north they left burial mounds that are thousands of years old, and carvings in the rock. Later came the settlements on the hilltops, such as the citânia of São Julião and the [castro of Barbudo](castro-de-barbudo). The Romans ran the road from Braga to Lugo through Prado. And the Suebi left names: almost half of the old parishes of the municipality have one that comes from them."
+    },
+    {
+      "title": {"pt": "Uma terra com nome", "en": "A place with a name"}, "picture": "igreja-velha",
+      "pt": "O nome Vila Verde já está numa escritura de 1089, mais antiga do que o reino de Portugal. Em 1258, os inquiridores do rei escreveram “Sancti Pelagii de Vila Verde”: [São Paio de Vila Verde](igreja-velha). Em 1376, a herdeira da [casa de Alvim](paco-de-alvim) casou com Nuno Álvares Pereira.|Mas a terra continuou pequena. Em 1706 tinha 68 fogos, e uma [feira](campo-da-feira) no dia 13 de cada mês.",
+      "en": "The name Vila Verde already stands in a deed of 1089, older than the kingdom of Portugal. In 1258 the king’s inquirers wrote “Sancti Pelagii de Vila Verde”: [São Paio of Vila Verde](igreja-velha). In 1376 the heiress of the [house of Alvim](paco-de-alvim) married Nuno Álvares Pereira, later Constable of Portugal.|But the place stayed small. In 1706 it had 68 households, and a [fair](campo-da-feira) on the 13th of every month."
+    },
+    {
+      "title": {"pt": "Nasce a vila", "en": "A town is made"}, "picture": "print",
+      "pt": "Foi o século XIX que fez a vila. A 24 de outubro de 1855, um decreto extinguiu os concelhos de Prado, Penela e Pico de Regalados e criou um novo, com sede em Vila Verde. À volta do [Campo da Feira](praca-da-republica) havia menos de doze casas, e faltava a água. Os [Paços do Concelho](biblioteca), hoje a biblioteca, levaram onze anos, de 1876 a 1887. Por essa altura, um livro de viagens brincou com o lugar: “Villa Verde ficava ao meio; ahi está a virtude!”",
+      "en": "It was the 19th century that made the town. On 24 October 1855 a decree ended the municipalities of Prado, Penela and Pico de Regalados and created a new one, with its seat in Vila Verde. Round the [fairground](praca-da-republica) stood fewer than twelve houses, and there was not enough water. The [town hall](biblioteca), today the library, took eleven years, from 1876 to 1887. About that time a travel book joked that Vila Verde lay in the middle, and that this is where virtue is."
+    },
+    {
+      "title": {"pt": "A vila cresce", "en": "The town grows"}, "picture": "igreja-nova",
+      "pt": "O século XX foi enchendo a vila: os [bombeiros](bombeiros) em 1915, um mercado novo em 1941, a [igreja nova](igreja-nova), que levou quarenta e cinco anos a ficar pronta, o [Vilaverdense](vilaverdense) em 1953, o [tribunal](tribunal) em 1970. Em 1985 a Câmara mudou-se para o edifício de hoje e, no ano seguinte, os antigos Paços do Concelho abriram como biblioteca. Em 1988 nasceu a [Aliança Artesanal](alianca-artesanal), onde ainda se bordam os [Lenços de Namorados](lencos-de-namorados).",
+      "en": "The 20th century filled the town: the [fire brigade](bombeiros) in 1915, a new market in 1941, the [new church](igreja-nova), which took forty-five years to finish, the football club [Vilaverdense](vilaverdense) in 1953, the [courthouse](tribunal) in 1970. In 1985 the council moved to its present building, and the year after the old town hall opened as a library. [Aliança Artesanal](alianca-artesanal), where [sweetheart handkerchiefs](lencos-de-namorados) are still embroidered, was founded in 1988."
+    },
+    {
+      "title": {"pt": "Hoje", "en": "Today"}, "picture": "lencos-de-namorados",
+      "pt": "Hoje o concelho tem 33 freguesias e 46 444 habitantes, contados em 2021. A [Casa do Conhecimento](casa-do-conhecimento), de Eduardo Souto de Moura, abriu em 2016. A [Adega Cultural](adega-cultural), onde antes se fazia vinho, recebe festas e espetáculos. Em 2026, a antiga escola primária reabriu como [Espaço Jovem](espaco-jovem), e os Lenços de Namorados passaram a ser protegidos em toda a União Europeia.",
+      "en": "Today the municipality has 33 parishes and 46,444 inhabitants, counted in 2021. The [House of Knowledge](casa-do-conhecimento) by Eduardo Souto de Moura opened in 2016. The [Adega Cultural](adega-cultural), where wine used to be made, holds festivals and shows. In 2026 the former primary school opened again as [Espaço Jovem](espaco-jovem), a place for young people, and the sweetheart handkerchiefs came under protection in the whole European Union."
+    },
+    {
+      "title": {"pt": "E a seguir?", "en": "And next?"}, "picture": "overview",
+      "pt": "O plano do município para 2027 a 2031 fala de um parque urbano na vila, de passadiços no Vade, de trilhos no Neiva e de uma ecovia à beira do Cávado. Está também a ser feito o projeto de uma variante à estrada nacional 101, que hoje atravessa a vila. São planos. Quando o parque for obra, há de aparecer também neste modelo.",
+      "en": "The plan of the municipality for 2027 to 2031 speaks of a town park in Vila Verde, of boardwalks on the river Vade, of trails on the Neiva and of a cycle path beside the Cávado. A bypass for national road 101, which runs through the town today, is being designed as well. These are plans. Once the park is built, it is to appear in this model too."
+    }
+  ]
+}

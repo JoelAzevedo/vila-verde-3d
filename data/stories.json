@@ -555,7 +555,7 @@
     ]
   },
   {
-    "id": "antiga-escola-primaria",
+    "id": "espaco-jovem", "was": "antiga-escola-primaria",
     "name": {"en": "Espaço Jovem youth centre", "pt": "Espaço Jovem"},
     "line": {"en": "The former primary school inside a new shell", "pt": "A antiga escola primária dentro de uma casca nova"},
     "at": [-153.2, 66.3], "up": 3.6,

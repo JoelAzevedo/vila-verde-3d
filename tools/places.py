@@ -3,11 +3,13 @@ in Portuguese and in English. They hold what the cards of the model say, so that
 model can read it as well. Besides llms-full.txt, the same in plain text. tools/site.py calls write().
 
 The texts come from data/stories.json and data/history.json; web/pages/places.json adds the full name of each place, a few words on
-where it is, and what every source is called and where it can be read.
+where it is, and what every source is called and where it can be read. web/pages/tale.json tells the history of the town in one piece,
+for the head of the page with the dates; beside these a needle sews a thread while one reads (web/pages/thread.js).
 """
 import json
 import math
 import re
+import unicodedata
 from html import escape
 
 LAT0, LON0, KX, KY = 41.64925280, -8.43605065, 83300.4, 111070.6  # the library, and metres for a degree there, as in src/osm.h
@@ -19,6 +21,8 @@ ROUND = {"pt": "norte nordeste nascente sudeste sul sudoeste poente noroeste".sp
 SINCE = "2026-12-30"  # the day of the first of these pages
 AGES = ((1500, "Idade Média", "Middle Ages"), (1800, "Séculos XVI a XVIII", "16th to 18th century"), (1900, "Século XIX", "19th century"),
         (2000, "Século XX", "20th century"), (9999, "Século XXI", "21st century"))
+NEEDLE = ('<svg class="needle" viewBox="0 0 10 74" width="10" height="74" aria-hidden="true"><path d="M5 73 2.4 14C1.6 5 3 1 5 1s3.4 4 2.6 13z" fill="#8f959b"/>'
+          '<path d="M5 5.5c.9 0 1.2 2 1.1 6.5S5.7 17 5 17s-1-.5-1.1-5S4.1 5.5 5 5.5z" fill="#e9dfc9"/></svg>')
 
 WORDS = {
     "pt": {"places": "Locais", "history": "História", "near": "Aqui perto", "sources": "Fontes", "where": "Onde fica",
@@ -101,6 +105,19 @@ def year(when):
     return None
 
 
+def brief(y, when):
+    """The year that stands beside the needle; the century where nobody knows the year"""
+    if str(y) in when:
+        return str(y)
+    return re.sub(r"^Século (\w+).*", r"séc. \1", re.sub(r"^(\w+).* century$", r"\1 c.", when))
+
+
+def anchor(words):
+    """What an address calls a part of a page"""
+    plain = unicodedata.normalize("NFKD", words.lower()).encode("ascii", "ignore").decode()
+    return re.sub(r"\W+", "-", plain).strip("-")
+
+
 class Places:
     def __init__(self, root, address, repository):
         self.address, self.repository = address, repository
@@ -108,6 +125,7 @@ class Places:
         self.facts = json.loads((root / "data/history.json").read_text(encoding="utf-8"))
         more = json.loads((root / "web/pages/places.json").read_text(encoding="utf-8"))
         self.more, self.names = more["places"], more["sources"]
+        self.tale = json.loads((root / "web/pages/tale.json").read_text(encoding="utf-8"))
         assert [s["id"] for s in self.stories] == list(self.more), "web/pages/places.json has to name the places of data/stories.json, in that order"
         self.of = {s["id"]: s for s in self.stories}
 
@@ -308,29 +326,50 @@ class Places:
         return sorted(out)
 
     def chronicle(self, code):
-        """(title, description, body) of the history of the town in dates"""
-        rows = self.dates(code)
-        first, last, w = rows[0][0], rows[-1][0], WORDS[code]
+        """(title, description, body) of the history of the town: told in one piece, then date by date with a thread that grows as one reads"""
+        rows, w, drawing = self.dates(code), WORDS[code], self.tale["print"]
+        first, n = rows[0][0], len(rows)
         if code == "pt":
-            title, about = f"História de Vila Verde (Braga) em datas, de {first} a {last}", (
-                f"Cronologia de Vila Verde, no distrito de Braga: {len(rows)} datas de {first} a {last}, da primeira menção do nome aos lenços de namorados protegidos na União Europeia, com as fontes.")
-            lead = f"A história de Vila Verde em {len(rows)} datas, de {first} até hoje. Cada data tem a sua fonte e liga ao local onde aconteceu."
+            title, about = "História de Vila Verde (Braga), das origens até hoje", (
+                f"Dos castros e da escritura de {first} à vila de hoje e aos planos para depois: a história de Vila Verde, no distrito de Braga, com {n} datas e as suas fontes.")
+            heading, given, line = f"A história em {n} datas", "Fontes", "Linha do tempo"
         else:
-            title, about = f"History of Vila Verde, Portugal, in dates from {first} to {last}", (
-                f"A timeline of Vila Verde in the district of Braga, Portugal: {len(rows)} dates from {first} to {last}, from the first mention of the name to the protected sweetheart handkerchiefs, with sources.")
-            lead = f"The history of Vila Verde in {len(rows)} dates, from {first} until today. Each date has its source and links to the place where it happened."
-        parts, age = [], None
-        for y, _, when, text, place, by in rows:
-            now = next(a for a in AGES if y <= a[0])
-            if now != age:
-                parts.append(("</dl>\n\n" if age else "") + f'<h2>{now[1 if code == "pt" else 2]}</h2>\n<dl class="dates">')
-                age = now
-            link = f'<a href="../{self.path(place, code)}">{escape(self.of[place]["name"][code])}</a>: ' if place else ""
-            parts.append(f"<div><dt>{escape(when)}</dt><dd>{link}{escape(text)} <small>{w['source']}: {escape(by)}</small></dd></div>")
+            title, about = "History of Vila Verde, Portugal, from its beginnings to today", (
+                f"From hill forts and a deed of {first} to the town of today and the plans for later: the history of Vila Verde near Braga, with {n} dates and their sources.")
+            heading, given, line = f"The history in {n} dates", "Sources", "Line of time"
+        told_so = "\n".join(f"<p>{self.linked(p, code, '../')}</p>" for part in self.tale["parts"] for p in part[code].split("|"))
+        books = "; ".join(f'<a href="{escape(link)}">{escape(name)}</a>' for name, link in (self.source(k, None, code) for k in self.tale["sources"]))
+        wide, high = drawing["size"]
+        lists, marks = [], []
+        for k, (last, *names) in enumerate(AGES):
+            age, since = names[code == "en"], AGES[k - 1][0] if k else 0
+            mine = [r for r in rows if since < r[0] <= last]
+            if not mine:
+                continue
+            marks.append(f'<a href="#{anchor(age)}">{age}</a>')
+            lists.append(f'<h3 id="{anchor(age)}">{age}</h3>\n<dl class="dates">')
+            for y, _, when, text, place, by in mine:
+                link = f'<a href="../{self.path(place, code)}">{escape(self.of[place]["name"][code])}</a>: ' if place else ""
+                lists.append(f'<div data-year="{brief(y, when)}"><dt>{escape(when)}</dt>'
+                             f"<dd>{link}{escape(text)} <small>{w['source']}: {escape(by)}</small></dd></div>")
+            lists.append("</dl>\n")
         return title, about, f"""<nav class="way"><a href="../">Vila Verde 3D</a> › {w["history"]}</nav>
 <h1>{escape(title)}</h1>
-<p class="lead">{escape(lead)}</p>
-""" + "\n".join(parts) + "\n</dl>\n"
+<div class="opening">
+<div>
+{told_so}
+<p class="note">{given}: {books}.</p>
+</div>
+<figure><a href="{escape(drawing["from"])}"><img src="../images/{drawing["file"]}" width="{wide}" height="{high}" fetchpriority="high" alt="{escape(drawing["alt"][code])}"></a><figcaption>{escape(drawing[code])}</figcaption></figure>
+</div>
+
+<h2>{heading}</h2>
+<div class="seam">
+<div>
+""" + "\n".join(lists) + f"""</div>
+<nav class="thread" aria-label="{line}"><div class="track"><i class="holes"></i><i class="sewn"></i><b class="year" aria-hidden="true"></b>{NEEDLE}{"".join(marks)}</div></nav>
+</div>
+"""
 
     def footer(self, code, up, model, small, here=None):
         """The foot of every page of text: first the history of the town with all its pages, then the model, then the small print"""
@@ -379,6 +418,11 @@ class Places:
                 out.append("")
             out.append(f"Coordinates: {lat:.5f}, {lon:.5f}. Sources: " + "; ".join(n + (f" <{u}>" if u else "") for n, u in self.sources(p, "en")) + ".")
             out.append(f"Pages: {self.address}{self.path(p, 'en')} · {self.address}{self.path(p, 'pt')}\n")
+        for code, heading in (("en", "# History of Vila Verde, Portugal"), ("pt", "# História de Vila Verde")):
+            out.append(heading + "\n")
+            out += [bare(p) + "\n" for part in self.tale["parts"] for p in part[code].split("|")]
+            out.append(f"{len(self.dates(code))} dates with their sources: {self.address}{DATES[code]}/\n" if code == "en" else
+                       f"{len(self.dates(code))} datas com as suas fontes: {self.address}{DATES[code]}/\n")
         for code, heading in (("en", "# Questions about Vila Verde"), ("pt", "# Perguntas sobre Vila Verde")):
             out.append(heading + "\n")
             out += [f"**{q}** {bare(a)}\n" for q, a in ASKED[code]]

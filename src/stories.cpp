@@ -34,6 +34,7 @@ void Stories::load() {
     for (auto& s : j.items) {
         Story o;
         o.id = s["id"].text;
+        o.was = s["was"].text;
         both(s["name"], o.name);
         both(s["line"], o.line);
         auto n = [&](const char* key, size_t k) {
@@ -107,7 +108,7 @@ void Stories::open(int k) {
 }
 int Stories::find(const std::string& id) const {
     for (size_t k = 0; k < all.size(); k++)
-        if (all[k].id == id) return int(k);
+        if (all[k].id == id || (!id.empty() && all[k].was == id)) return int(k);
     return -1;
 }
 int Stories::next() const {

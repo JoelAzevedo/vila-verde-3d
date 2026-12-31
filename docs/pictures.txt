@@ -110,7 +110,7 @@ places/casa-do-conhecimento         101,338,1.7,20,6,66                   17.2
 places/campo-da-feira               place campo-da-feira                  11.6
 places/tribunal                     place tribunal                        10.7
 places/academia-de-musica           place academia-de-musica              15.8
-places/antiga-escola-primaria       place antiga-escola-primaria          11.33
+places/espaco-jovem                 place espaco-jovem                    11.33
 places/hospital                     place hospital                        10.9
 places/paco-de-alvim                318,-600,12,175,-14,62                10
 places/parla                        -47,49.5,1.5,200,-6,52                12.5

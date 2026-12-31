@@ -21,7 +21,7 @@ public:
         double since = 0;  // when it arrived
     };
     struct Story {
-        std::string id, name[2], line[2], source[2];  // id: in the address of the page, ?place=
+        std::string id, was, name[2], line[2], source[2];  // id: in the address of the page, ?place=; was: the one before
         std::vector<Photo> photos;
         vec2 at, eye, target;                         // the place; where the camera stands and what it looks at
         float up = 3, h = 2, th = 3;                  // of the three, above the ground there

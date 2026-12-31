@@ -57,6 +57,33 @@ dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3
 .card:hover b{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .side{margin-top:40px}
 @media(max-width:640px){.dates div{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr;gap:18px 14px}header nav{order:3;width:100%}header>a:last-child{order:2}}
+/* the history of the town: told beside a drawing, then the dates with a thread that a needle sews while one reads (thread.js) */
+.opening{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:20px 44px;align-items:start;margin-top:26px}
+.opening p{margin-bottom:17px}
+.opening figure{position:sticky;top:26px}
+.opening img{mix-blend-mode:multiply;border-radius:4px}
+.seam{display:grid;grid-template-columns:minmax(0,820px) minmax(0,1fr)}
+.seam h3{font-size:21px;margin:38px 0 10px;scroll-margin-top:24px}
+.seam h3:first-child{margin-top:14px}
+.thread{position:sticky;top:0;height:100vh;align-self:start;visibility:hidden}
+.ready{visibility:visible}
+.track{position:absolute;left:66%;top:15vh;height:68vh;width:26px;margin-left:-13px;cursor:pointer}
+.holes,.sewn{position:absolute;left:11px;top:0;width:4px;border-radius:2px}
+.holes{height:100%;background:repeating-linear-gradient(#0000 0 4.5px,#a78d63 4.5px 8px,#0000 8px 14px)}
+.sewn{height:0;background:repeating-linear-gradient(var(--red) 0 9px,#0000 9px 14px)}
+.needle{position:absolute;left:-7px;top:0;box-sizing:content-box;padding:0 15px;cursor:grab;touch-action:none;filter:drop-shadow(1px 2px 1.5px rgba(60,40,20,.35))}
+.needle:active{cursor:grabbing}
+.year{position:absolute;right:34px;top:0;font-size:32px;line-height:1;letter-spacing:-.02em;font-weight:600;color:var(--red);white-space:nowrap;pointer-events:none}
+.track a{position:absolute;left:34px;transform:translateY(-50%);font-size:13px;line-height:1.2;padding:4px 0;color:var(--dim);text-decoration:none;white-space:nowrap}
+.track a:hover{color:var(--red);text-decoration:underline}
+.track .on{color:var(--ink);font-weight:600}
+@media(max-width:1240px){.seam{grid-template-columns:minmax(0,1fr) 262px}.track{left:118px}}
+@media(max-width:860px){.opening{grid-template-columns:1fr}.opening figure{position:static;order:-1}
+.seam{grid-template-columns:minmax(0,1fr)}.seam>div{padding-right:30px}
+.thread{position:fixed;right:0;top:0;width:34px;opacity:0;pointer-events:none;transition:opacity .25s}.thread.seen{opacity:1;pointer-events:auto}
+.track{left:auto;right:6px;margin:0;top:16vh;height:62vh}.track a{display:none}
+.year{right:30px;font-size:19px;background:var(--linen);padding:6px 9px;border-radius:8px;box-shadow:0 1px 6px rgba(60,40,20,.28);opacity:0;transition:opacity .3s}.moving .year{opacity:1}}
+@media(prefers-reduced-motion:reduce){.thread,.year{transition:none}}
 /* the foot is another handkerchief: a red edge of crochet, a seam in gold, and the history of the town on it */
 footer{max-width:none;margin:84px 0 0;padding:0 0 34px;background:#faf7ef;font-size:15.5px}
 footer::before{content:"";display:block;height:27px;background:radial-gradient(circle at 9px 0,#c3303b 8.6px,#0000 9.2px) 0 0/18px 10px repeat-x,linear-gradient(90deg,#d9a03a 62%,#0000 0) 0 24px/13px 2px repeat-x}

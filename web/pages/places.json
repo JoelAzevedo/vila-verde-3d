@@ -117,8 +117,8 @@
       "same": ["http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872"],
       "links": {"SIPA, the heritage register|SIPA, registo do património": "http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872", "Municipality|Município": "https://www.cm-vilaverde.pt/visitar/cultura/heraldica/"}
     },
-    "antiga-escola-primaria": {
-      "en-path": "former-primary-school", "type": "LandmarksOrHistoricalBuildings", "street": "Rua dos Bombeiros",
+    "espaco-jovem": {
+      "en-path": "espaco-jovem", "was": {"pt": "antiga-escola-primaria", "en": "former-primary-school"}, "type": "LandmarksOrHistoricalBuildings", "street": "Rua dos Bombeiros",
       "pt": ["Espaço Jovem de Vila Verde, na antiga escola primária", "O Espaço Jovem de Vila Verde fica entre a Rua dos Bombeiros e a Rua Primeiro de Maio, no edifício da antiga escola primária. As obras de 2021 e 2022 fizeram dele o Centro de Promoção de Gastronomia e Ciências Gastronómicas. É Espaço Jovem desde 24 de outubro de 2026."],
       "en": ["Espaço Jovem of Vila Verde, in the former primary school", "Espaço Jovem, a place for young people, stands between Rua dos Bombeiros and Rua Primeiro de Maio, in the former primary school of Vila Verde. Works in 2021 and 2022 made the building the Centro de Promoção de Gastronomia e Ciências Gastronómicas, a centre for gastronomy. It has been Espaço Jovem since 24 October 2026."]
     },
@@ -262,6 +262,7 @@
     "Municipality 2021|Município 2021": ["Município de Vila Verde, janeiro de 2021", "Municipality of Vila Verde, January 2021", "https://www.cm-vilaverde.pt/ministra-da-coesao-territorial-lancou-a-1a-pedra-do-centro-de-promocao-da-gastronomia-e-ciencias-gastronomicas-de-vila-verde/"],
     "Municipality 2023|Município 2023": ["Município de Vila Verde, 7 de junho de 2023", "Municipality of Vila Verde, 7 June 2023", ""],
     "Municipality 2026|Município 2026": ["Município de Vila Verde, 2026", "Municipality of Vila Verde, 2026", ""],
+    "Municipality, November 2026|Município, novembro de 2026": ["Município de Vila Verde, 20 de novembro de 2026", "Municipality of Vila Verde, 20 November 2026", "https://www.cm-vilaverde.pt/vila-verde-contas-certas-geram-mais-9-milhoes-e-para-investir/"],
     "Municipality|Município": ["Município de Vila Verde", "Municipality of Vila Verde", "https://www.cm-vilaverde.pt/"],
     "Music academy|Academia de Música": ["Academia de Música de Vila Verde: projeto educativo 2020–2023", "Music academy of Vila Verde: educational project 2020–2023", "https://acmvv.pt/wp-content/uploads/2022/01/PROJETO-EDUCATIVO-2020-2023-Atualizado-19.01.2022.pdf"],
     "Música Portuguesa": ["Música Portuguesa: Oh Senhora do Alívio", "Música Portuguesa: Oh Senhora do Alívio", "https://www.musica-portuguesa.com/oh-senhora-do-alivio-daniel-cristo-musica-tradicional/"],

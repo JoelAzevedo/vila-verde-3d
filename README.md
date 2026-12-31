@@ -87,6 +87,15 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.10.2**, 31 de dezembro de 2026
+
+- A página da [história de Vila Verde](https://vilaverde3d.com/historia/) começa agora por contá-la de seguida, dos primeiros povoados até hoje e aos planos para depois, ao lado de um desenho da vila em 1887. Só então vêm as datas, com as suas fontes.
+- Ao lado das datas, uma agulha vai cosendo um fio à medida que se lê, com o ano junto dela. Quem a arrastar, ou tocar no fio, vai ter a essa altura da história. No telemóvel, o fio fica junto à margem direita.
+- A página do Espaço Jovem, a antiga escola primária, tem um endereço com esse nome: [locais/espaco-jovem](https://vilaverde3d.com/locais/espaco-jovem/). O endereço de antes leva lá.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.10.1**, 31 de dezembro de 2026
 
 - Nos telemóveis, a imagem já não perde nitidez à medida que se anda. O programa desenhava menos pontos sempre que uma imagem chegava tarde, mesmo que a razão fosse outra, e depois demorava minutos a voltar atrás. Agora mede de vez em quando o tempo que a parte gráfica leva numa imagem e guia-se por ele. Quando há folga, a imagem fica mais nítida do que antes. Quando não há, fica um pouco mais suave e recupera em segundos.
@@ -95,22 +104,12 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - As ajudas do início saem mais depressa: a do círculo assim que se anda, a de olhar em volta assim que se desliza o dedo, a dos corações ao fim de quatro a cinco segundos.
 - O edifício da antiga escola primária, na Rua dos Bombeiros, tem agora o nome do que é hoje: Espaço Jovem. A história começa por dizer que foi a escola primária, e a pesquisa também o encontra pelo que foi.
 
-<details>
-<summary>As versões anteriores</summary>
-
 **3.10.0**, 31 de dezembro de 2026
 
 - Os sítios que toda a gente conhece à entrada da vila foram medidos em imagens da rua e na fotografia aérea, e feitos de novo: o Lidl, o Pingo Doce com o posto de combustível e o segundo parque, o McDonald's, o Burger King, o posto da CEPSA, a loja de tintas CIN e a lavagem de carros. Antes eram caixas lisas. Agora têm as paredes, as coberturas, as esplanadas, os letreiros, os jardins e os parques de estacionamento com as suas marcas.
 - Os nomes estão escritos em letras simples. Os emblemas das marcas não foram copiados.
 - O chão à volta foi medido também: blocos de betão, cubos de granito, passadeiras, setas, lancis e canteiros estão onde se veem do ar.
 - A Rua Paço de Alvim, por trás do Pingo Doce, tem o traçado, o muro e o campo como são hoje.
-
-**3.9.2**, 31 de dezembro de 2026
-
-- Nos telemóveis, o drone voa mais fluido, sobretudo a subir. As sombras da vila eram desenhadas de novo várias vezes por segundo, com todos os pormenores: uma só imagem chegava aos 4 milhões de triângulos. Agora fica por cerca de 1 milhão, e a média em voo é metade.
-- O que visto de cima seria mais estreito do que um ponto do ecrã já não é desenhado: grades, frisos, lancis. Os carros e as vinhas a centenas de metros têm formas mais simples.
-- Quando o telemóvel não acompanha, a imagem perde nitidez logo durante a subida. Antes, o programa concluía por engano que isso não ajudava e ficava meio minuto na nitidez máxima.
-- Num ou noutro minuto do dia, as sombras eram desenhadas de novo em cada imagem, também no computador. Está corrigido.
 
 </details>
 <!-- end -->
@@ -163,7 +162,7 @@ menos de 900 m da biblioteca.
 17. [**Campo da Feira**](https://vilaverde3d.com/locais/campo-da-feira/) – Feiras desde antes de 1706
 18. [**Tribunal**](https://vilaverde3d.com/locais/tribunal/) – O Palácio da Justiça
 19. [**Academia de Música**](https://vilaverde3d.com/locais/academia-de-musica/) – A antiga cadeia
-20. [**Espaço Jovem**](https://vilaverde3d.com/locais/antiga-escola-primaria/) – A antiga escola primária dentro de uma casca nova
+20. [**Espaço Jovem**](https://vilaverde3d.com/locais/espaco-jovem/) – A antiga escola primária dentro de uma casca nova
 21. [**Hospital**](https://vilaverde3d.com/locais/hospital/) – A Misericórdia de Vila Verde
 22. [**Paço de Alvim**](https://vilaverde3d.com/locais/paco-de-alvim/) – A senhora que casou com Nuno Álvares
 23. [**Parla!**](https://vilaverde3d.com/locais/parla/) – Uma pedra com orelha
@@ -619,6 +618,15 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.10.2**, 31 December 2026
+
+- The page with the [history of Vila Verde](https://vilaverde3d.com/history/) now begins by telling it in one piece, from the first settlements to today and the plans for later, beside a drawing of the town in 1887. Then come the dates, with their sources.
+- Beside the dates a needle sews a thread while one reads, with the year next to it. Whoever drags it, or touches the thread, comes to that part of the history. On a phone the thread runs along the right edge.
+- The page of Espaço Jovem, the former primary school, has an address with that name: [places/espaco-jovem](https://vilaverde3d.com/places/espaco-jovem/). The address it had before leads there.
+
+<details>
+<summary>The versions before</summary>
+
 **3.10.1**, 31 December 2026
 
 - On phones the picture no longer gets softer the longer one walks. The program drew fewer dots whenever a picture came late, even when something else was the reason, and then took minutes to go back. Now it measures every now and then how long the graphics take for a picture, and goes by that. Where there is time to spare the picture is sharper than before. Where there is not it gets a little softer, and recovers within seconds.
@@ -627,22 +635,12 @@ library. Beside them you read how much is done and facts from the history of the
 - The first hints go away sooner: the one about the circle as soon as one walks, the one about looking around as soon as a finger slides, the one about the hearts after four to five seconds.
 - The building of the former primary school in Rua dos Bombeiros now has the name of what it is today: Espaço Jovem. Its story begins by saying that it was the primary school, and the search finds it by what it was as well.
 
-<details>
-<summary>The versions before</summary>
-
 **3.10.0**, 31 December 2026
 
 - The places that everybody knows at the way into the town were measured on street pictures and on the aerial photo, and made anew: Lidl, Pingo Doce with its filling station and second car park, McDonald's, Burger King, the CEPSA station, the paint shop CIN and the car wash. They were plain boxes before. Now they have their walls, roofs, terraces, signs and gardens, and their car parks have their markings.
 - The names are written in plain letters. The emblems of the brands were not copied.
 - The ground around them was measured as well: blocks of concrete, granite cubes, crossings, arrows, kerbs and beds lie where one sees them from the air.
 - Rua Paço de Alvim, behind Pingo Doce, has the line, the wall and the field that it has today.
-
-**3.9.2**, 31 December 2026
-
-- On phones the drone flies more smoothly, above all on the way up. The shadows of the town were drawn anew several times a second, with every detail: a single picture could take 4 million triangles. Now it is about 1 million, and half as many as before on average in flight.
-- What from above would be narrower than a point of the screen is no longer drawn: railings, sills, kerbs. Cars and vines hundreds of metres away have simpler shapes.
-- When a phone cannot keep up, the picture gets softer at once during the climb. Before, the program concluded by mistake that this did not help, and kept the full sharpness for half a minute.
-- In a few minutes of the day the shadows were drawn anew for every picture, on computers as well. That is corrected.
 
 </details>
 <!-- end -->
@@ -695,7 +693,7 @@ when you pass by one of them. A heart only shows while no house stands before it
 17. [**Fairground**](https://vilaverde3d.com/places/fairground/) – Fairs since before 1706
 18. [**Court**](https://vilaverde3d.com/places/courthouse/) – The Palácio da Justiça
 19. [**Music academy**](https://vilaverde3d.com/places/music-academy/) – The old jail
-20. [**Espaço Jovem youth centre**](https://vilaverde3d.com/places/former-primary-school/) – The former primary school inside a new shell
+20. [**Espaço Jovem youth centre**](https://vilaverde3d.com/places/espaco-jovem/) – The former primary school inside a new shell
 21. [**Hospital**](https://vilaverde3d.com/places/hospital/) – The Misericórdia of Vila Verde
 22. [**Paço de Alvim**](https://vilaverde3d.com/places/paco-de-alvim/) – The lady who married Nuno Álvares
 23. [**Parla!**](https://vilaverde3d.com/places/parla/) – A stone with an ear

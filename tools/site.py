@@ -283,21 +283,25 @@ def town_pages(root, target, version, day):
         (target / path).mkdir(parents=True)
         (target / path / "index.html").write_text(page, encoding="utf-8")
 
-    seen = []
+    drawing = town.tale["print"]["file"]
+    shutil.copy(root / "web/pages" / drawing, target / "images")
+    seen, old = [], f"{ADDRESS}images/{drawing}"
     for folders, make in ((places.FOLDER, town.listing), (places.DATES, town.chronicle)):
         paths = {code: f"{folders[code]}/" for code in ("pt", "en")}
         for code in paths:
             title, about, body = make(code)
             url, word = ADDRESS + paths[code], places.WORDS[code]["places" if folders is places.FOLDER else "history"]
             facts = [town.crumbs(code, (word, url)), {"@type": "CollectionPage" if folders is places.FOLDER else "Article", "@id": url + "#page", "url": url,
-                                                      **({"name": title} if folders is places.FOLDER else {"headline": title, "image": ADDRESS + PICTURE}),
+                                                      **({"name": title} if folders is places.FOLDER else {"headline": title, "image": [old, ADDRESS + PICTURE]}),
                                                       "description": about, "inLanguage": TONGUE[code], "isPartOf": {"@id": ADDRESS + "#site"}, "about": {"@id": ADDRESS + "#place"},
                                                       "author": {"@id": ADDRESS + "#author"}, "datePublished": places.SINCE, "dateModified": day}]
             if folders is places.FOLDER:
                 facts += [town.faq(code, url), {"@type": "ItemList", "@id": url + "#list", "numberOfItems": len(town.stories), "itemListElement": [
                     {"@type": "ListItem", "position": k, "name": town.title(p, code), "url": ADDRESS + town.path(p, code)} for k, p in enumerate(town.of, 1)]}]
+            else:
+                body += f'<script defer src="../{fresh("thread.js", "web/pages/thread.js")}"></script>\n'
             write(paths, code, title, about, body, facts)
-        seen.append((paths, None))
+        seen.append((paths, None if folders is places.FOLDER else old))
     paths = {code: f"{places.CHANGES[code]}/" for code in ("pt", "en")}
     for code in paths:
         title, about, body = changes(code, version, day)
@@ -319,7 +323,29 @@ def town_pages(root, target, version, day):
             write(paths, code, title, short(about), town.body(place, code), facts,
                   (picture, wide, high, town.shown(place, code)), town.tab(place, code), place)
         seen.append((paths, f"{ADDRESS}images/{place}.jpg"))
+        for code, old in town.more[place].get("was", {}).items():  # the page stood at another address before; those who kept it still find the page
+            folder = target / places.FOLDER[code] / old
+            folder.mkdir()
+            (folder / "index.html").write_text(MOVED.format(
+                tongue=TONGUE[code], name=escape(town.title(place, code)), new=paths[code].split("/")[1], url=ADDRESS + paths[code],
+                said="Esta página mudou de endereço:" if code == "pt" else "This page has a new address:"), encoding="utf-8")
     return town, seen
+
+
+MOVED = """<!DOCTYPE html>
+<html lang="{tongue}">
+<head>
+<meta charset="utf-8">
+<title>{name}</title>
+<link rel="canonical" href="{url}">
+<meta http-equiv="refresh" content="0; url=../{new}/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<p>{said} <a href="../{new}/">{name}</a></p>
+</body>
+</html>
+"""
 
 
 FOOT = {"pt": 'Versão {version}, {day}. Um projeto pessoal de Joel Azevedo, não uma página do município. Programa com licença MIT. Mapa © colaboradores do OpenStreetMap, '
@@ -432,7 +458,8 @@ def main():
 """)
     text_pages(root, target, version, day)
     (target / "index.html").write_text(page, encoding="utf-8")
-    for name in ("docs/images/preview.jpg", "web/tally.js", "web/icon.svg", "web/favicon.ico", "web/apple-touch-icon.png", "web/pages/heart.svg"):
+    for name in ("docs/images/preview.jpg", "web/tally.js", "web/icon.svg", "web/favicon.ico", "web/apple-touch-icon.png", "web/pages/heart.svg",
+                 "web/pages/thread.js"):
         shutil.copy(root / name, target)  # preview.jpg for those who still know the picture by its first name
     shutil.copy(root / "docs/images/preview.jpg", target / PICTURE)
     if (root / "data/photos").is_dir():  # of the inside of some places; the model asks for them once somebody opens the story
