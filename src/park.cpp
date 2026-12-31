@@ -6,6 +6,7 @@
 #include "facade.h"
 #include "front.h"
 #include "models.h"
+#include <sstream>
 
 namespace vv {
 namespace {
@@ -658,27 +659,62 @@ void twoBikes(const Site& s) {  // leant on a bent tube of steel
                      std::atan2(s.f.x, s.f.y) * 180 / PI + (k ? 183.f : 178.f), s.z, s.fine),
                 k ? Color(214, 84, 44) : Color(52, 58, 66));
 }
-void cabinet(const Site& s, float w, float h, Color c) {
-    s.box(0, 0, .22f, w / 2 + .03f, -.1f, .08f, M_CONCRETE, Color(186, 184, 178));
-    s.box(0, 0, .2f, w / 2, .08f, h, M_STEEL, c);
-    s.box(0, 0, .225f, w / 2 + .025f, h, h + .04f, M_STEEL, c.scale(.94f));
+// A cabinet of the electricity or telephone network: a plinth with a joint above it, ribbed doors with a handle at their
+// left edge, a cover that stands out a little. `doors`: how wide each of them is, from the left.
+void cabinet(const Site& s, float w, float h, Color c, const std::string& doors) {
+    const float D = .16f, foot = .27f * h / 1.11f, H = w / 2;
+    s.box(0, 0, D - .006f, H - .006f, -.15f, foot - .008f, M_PLAIN, c.scale(1.03f));
+    s.box(0, 0, D - .02f, H - .02f, foot - .01f, foot + .01f, M_PLAIN, c.scale(.42f), false);
+    s.box(0, 0, D, H, foot + .008f, h - .05f, M_PLAIN, c, false);
+    s.loft(cut(D + .014f, H + .014f, .02f), h - .055f, cut(D + .014f, H + .014f, .02f), h - .03f, M_PLAIN, c, false, true);
+    s.loft(cut(D + .014f, H + .014f, .02f), h - .03f, cut(D - .03f, H - .03f, .02f), h, M_PLAIN, c.scale(1.05f), true);
     if (!s.fine) return;
-    const int n = std::max(1, int(w / .7f + .5f));
-    for (int k = 0; k <= n; k++)
-        s.box(.201f, -w / 2 + w * float(k) / float(n), .003f, .006f, .12f, h - .04f, M_PLAIN, c.scale(.6f));
-    for (int k = 0; k < n; k++)
-        s.box(.205f, -w / 2 + w * (float(k) + .86f) / float(n), .012f, .012f, h * .52f, h * .62f, M_STEEL,
-              c.scale(.5f));
+    std::istringstream list(doors);
+    std::vector<float> wide;
+    for (float q; list >> q;) wide.push_back(q);
+    if (wide.empty()) wide.push_back(w);
+    float y = -H;
+    for (size_t k = 0; k < wide.size(); k++) {
+        const float e = std::min(H, y + wide[k]);
+        if (k) s.box(D, y, .003f, .005f, foot + .01f, h - .056f, M_PLAIN, c.scale(.4f));
+        for (float r = y + .045f; r < e - .03f; r += .055f)
+            s.box(D + .003f, r, .003f, .009f, foot + .06f, h - .11f, M_PLAIN, c.scale(1.02f));
+        s.box(D + .012f, y + .05f, .012f, .017f, h * .56f, h * .7f, M_PLAIN, k ? c.scale(.66f) : Color(58, 64, 62));
+        if (k + 1 == wide.size())  // openings for air in the plinth
+            for (float z : {.3f, .62f})
+                s.box(D - .004f, (y + e) / 2, .004f, (e - y) * .33f, foot * z, foot * (z + .13f), M_PLAIN, c.scale(.5f));
+        y = e;
+    }
 }
-void totem(const Site& s, Color c) {  // box with a rounded head and a dark screen on it
-    s.box(0, 0, .3f, .42f, -.1f, .06f, M_CONCRETE, Color(150, 150, 146));
-    s.box(0, 0, .27f, .4f, .06f, 1.86f, M_PLAIN, c);
-    s.loft(cut(.27f, .4f, .03f), 1.86f, cut(.22f, .35f, .03f), 1.98f, M_PLAIN, c.scale(.5f), true);
+void totem(const Site& s, Color c) {  // a green box with a slanting lid where batteries and lamps are handed in
+    const float X = .17f, Y = .29f;
+    s.box(0, 0, X, Y, -.1f, .2f, M_PLAIN, Color(170, 172, 168));
+    s.loft({{-X, -Y}, {X, -Y}, {X, Y}, {-X, Y}}, .2f, {{-X - .02f, -Y - .03f}, {X + .02f, -Y - .03f}, {X + .02f, Y + .03f}, {-X - .02f, Y + .03f}},
+           1.34f, M_PLAIN, c);
+    const float x = X + .02f, y = Y + .03f;
+    s.loft({{-x, -y}, {x, -y}, {x, y}, {-x, y}}, 1.34f, {{-x + .05f, -y + .03f}, {x - .03f, -y + .03f}, {x - .03f, y - .03f}, {-x + .05f, y - .03f}},
+           1.42f, M_PLAIN, Color(70, 84, 66), true);
+    if (!s.fine) return;
+    const Color pale(214, 226, 206);  // what is written on it, as strokes
+    for (float side : {1.f, -1.f}) {
+        s.box(side * (X + .012f), 0, .002f, .2f, 1.1f, 1.125f, M_PLAIN, pale);
+        s.box(side * (X + .009f), 0, .002f, .07f, .72f, .9f, M_PLAIN, pale);
+        s.box(side * (X + .008f), 0, .002f, .12f, .62f, .635f, M_PLAIN, pale);
+        s.box(side * (X + .004f), 0, .002f, .22f, .34f, .36f, M_PLAIN, pale);
+    }
 }
-void smartBench(const Site& s) {
-    const Color c(52, 60, 74);
-    s.loft(cut(.27f, .95f, .06f), 0, cut(.27f, .95f, .06f), .46f, M_STEEL, c);
-    s.loft(cut(.27f, .95f, .06f), .46f, cut(.24f, .92f, .06f), .5f, M_SOLAR, Color(40, 46, 58), true);
+void smartBench(const Site& s) {  // a dark slab on two closed ends that lean outwards, cells for the sun on top
+    const Color c(50, 58, 72);
+    const float D = .26f, L = 1.f;
+    for (float e : {1.f, -1.f}) {
+        const float a = e * (L - .5f), b = e * (L + .04f), t = e * (L - .06f), u = e * (L - .42f);
+        const Ring lo = {{-D, std::min(a, b)}, {D, std::min(a, b)}, {D, std::max(a, b)}, {-D, std::max(a, b)}},
+                   hi = {{-D, std::min(t, u)}, {D, std::min(t, u)}, {D, std::max(t, u)}, {-D, std::max(t, u)}};
+        s.loft(lo, -.05f, hi, .43f, M_PLAIN, c);
+        if (s.fine) s.box(0, e * (L + .02f), .09f, .004f, .1f, .34f, M_PLAIN, Color(196, 202, 206));
+    }
+    s.box(0, 0, D, L - .05f, .42f, .51f, M_PLAIN, c, false, true);
+    s.box(0, 0, D - .02f, L - .08f, .51f, .518f, M_SOLAR, Color(40, 46, 58));
 }
 
 // ---------------------------------------------------------------- beds
@@ -930,8 +966,8 @@ void placeModel(Mesh& m, const std::string& model, vec2 p, float turn, float z, 
     else if (model == "spinner") spinner(s);
     else if (model == "two bikes") twoBikes(s);
     else if (model == "bikes") bikeRack(s, num("length", 5), int(num("count", 6)));
-    else if (model == "cabinet") cabinet(s, num("width", 1), num("height", 1.1f), Color(176, 180, 178));
-    else if (model == "totem") totem(s, Color(126, 168, 84));
+    else if (model == "cabinet") cabinet(s, num("width", 1), num("height", 1.1f), Color(196, 199, 196), f ? f->get("doors") : "");
+    else if (model == "totem") totem(s, Color(84, 142, 62));
     else if (model == "smart bench") smartBench(s);
 }
 

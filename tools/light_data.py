@@ -152,6 +152,27 @@ def people(old, new):
         f.write(head + b"".join(own[k] for k in PEOPLE))
 
 
+def measured(old, new):
+    """The measured corners, widths and roofs of data/photo.txt, as far as that part of the map is kept"""
+    root = ET.parse(os.path.join(os.path.dirname(old), "vila_verde.osm")).getroot()
+    near = {n.get("id") for n in root.iter("node") if far(float(n.get("lon")), float(n.get("lat"))) < REACH + 200}
+    near_ways = {w.get("id") for w in root.iter("way") if any(r.get("ref") in near for r in w.findall("nd"))}
+    with open(old, encoding="utf-8") as f:
+        lines = [line for line in f if line.split()[1] in (near if line[0] == "n" else near_ways)]
+    with open(new, "w", encoding="utf-8") as f:
+        f.writelines(lines)
+
+
+def seen_ground(old, new):
+    """What the aerial photo shows on the ground, a cell of a metre each: nothing beyond the circle"""
+    from PIL import Image, ImageDraw
+    im = Image.open(old)
+    disc = Image.new("L", im.size, 0)
+    c, r = im.width / 2, REACH
+    ImageDraw.Draw(disc).ellipse((c - r, c - r, c + r, c + r), fill=255)
+    Image.composite(im, Image.new("L", im.size, 0), disc).save(new, optimize=True)
+
+
 def texture(old, new):
     from PIL import Image
     im = Image.open(old)
@@ -191,6 +212,12 @@ def main():
                 ground(old, new)
             elif name == "gaps.bin":
                 gaps(old, new)
+            elif name == "photo.txt":
+                measured(old, new)
+            elif name == "ground_near.png":
+                seen_ground(old, new)
+            elif name == "ground_wide.png" and REACH < 1000:  # the near one reaches as far
+                continue
             elif name == "people.bin":
                 people(old, new)
             elif name.endswith(".jpg"):

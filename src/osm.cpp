@@ -358,6 +358,56 @@ void OsmData::rename(const std::string& list) {
     for (auto& r : relations) put(r.tags, nullptr);
 }
 
+void OsmData::correct(const std::string& list) {
+    const Projection proj;
+    std::istringstream in(list);
+    std::string what;
+    auto put = [&](int64_t id, const char* key, const std::string& value) {
+        const auto at = wayIndex.find(id);
+        if (at == wayIndex.end()) return;
+        auto& kv = ways[at->second].tags.kv;
+        kv.erase(std::remove_if(kv.begin(), kv.end(), [&](auto& t) { return t.first == key; }), kv.end());
+        kv.push_back({key, value});
+    };
+    for (int64_t id = 0; in >> what >> id;) {
+        if (what == "n") {  // a corner, moved by centimetres to the east and to the north
+            float e = 0, n = 0;
+            in >> e >> n;
+            if (const auto at = nodes.find(id); at != nodes.end()) {
+                OsmNode& k = at->second;
+                k.p += vec2(e, n) / 100.f;
+                proj.toGeo(k.p, k.lat, k.lon);
+            }
+        } else if (what == "m") {  // a street that lies where the photo shows it
+            measured.insert(id);
+        } else if (what == "l") {  // a painted line: its width, the first point, the way to each next one, in centimetres
+            Line l{float(id) / 100, {}};
+            std::string rest;
+            std::getline(in, rest);
+            std::istringstream row(rest);
+            vec2 at;
+            for (float e, n; row >> e >> n;) l.p.push_back(at += vec2(e, n) / 100.f);
+            if (l.p.size() > 1) lines.push_back(std::move(l));
+        } else if (what == "b") {
+            vec2 lo(float(id), 0), hi;
+            if (in >> lo.y >> hi.x >> hi.y) unseen.emplace_back(lo, hi);
+        } else if (what == "z") {
+            surveyed = float(id);
+        } else if (what == "x") {
+            bare.insert(id);
+        } else if (what == "w") {  // a street and its width in decimetres
+            float w = 0;
+            in >> w;
+            measured.insert(id);
+            put(id, "width", std::to_string(w / 10));
+        } else {  // a house and its roof
+            std::string kind, colour;
+            in >> kind >> colour;
+            put(id, "roof:look", kind + " " + colour);
+        }
+    }
+}
+
 static constexpr double WGS_A = 6378137.0, WGS_F = 1 / 298.257223563;
 Projection::Projection() {
     double e2 = WGS_F * (2 - WGS_F), r = 3.14159265358979323846 / 180, s = std::sin(lat0 * r), w = 1 - e2 * s * s;

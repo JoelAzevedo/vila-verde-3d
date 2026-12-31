@@ -272,6 +272,7 @@ enum IT : int {
     I_TERRACE,  // table, chairs and a parasol outside a café
     I_LITTER,   // small bin
     I_GLOBE,    // slim post with a globe of glass, silvered above
+    I_ZEBRALAMP,  // dark post at a crossing with a lamp and the sign
     I_COUNT
 };
 inline bool isCar(IT t) { return t >= I_CARS && t < I_CARS + CAR_TYPES; }
@@ -332,7 +333,34 @@ enum GroundClass : uint8_t {
     G_MAIZE,
     G_STUBBLE,
     G_ORCHARD,
+    G_ASPHALT,
+    G_SLABS,  // concrete, flags, pale paving
     G_CLASSES
+};
+inline bool isPaved(int c) { return c == G_PAVED || c == G_ASPHALT || c == G_SLABS; }
+// What the aerial photo shows on the ground, a byte for each cell: data/ground_near.png and data/ground_wide.png, see
+// docs/DATA.md. The kind is in the low four bits (0: nobody knows), how lush or how pale it is in the next three; the
+// highest bit is set where the crown of a tree hides it.
+struct SeenGround {
+    struct Map {
+        int n = 0;
+        float cell = 1;
+        std::string file;
+        std::vector<uint8_t> d;
+    };
+    std::array<Map, 2> maps;  // of the town, and of everything
+    void unpack();
+    void forget() {
+        for (Map& m : maps) m.d = {};
+    }
+    uint8_t at(vec2 p) const {
+        for (const Map& m : maps) {
+            const float half = float(m.n) * m.cell / 2;
+            if (m.d.empty() || std::fabs(p.x) >= half || std::fabs(p.y) >= half) continue;
+            return m.d[size_t((half - p.y) / m.cell) * size_t(m.n) + size_t((p.x + half) / m.cell)];
+        }
+        return 0;
+    }
 };
 // Land use from the official map (COS2025), grouped by how it is drawn.
 enum LandUse : uint8_t {
@@ -503,6 +531,7 @@ public:
         explicit Ground(const Sheet& s) : use(s.n, s.cell, 0, s.mid), field(s.n, s.cell, 0, s.mid) {}
     };
     std::vector<Ground> grounds{std::begin(SHEETS), std::end(SHEETS)};
+    SeenGround seenGround;
     const Ground& groundOf(vec2 p) const { return grounds[size_t(sheetAt(p))]; }
     struct Mini {  // the small map: of the town, and of everything
         int n;
@@ -634,6 +663,7 @@ private:
     void divideLand();      // landuse.cpp
     void farLand();
     void landCover();
+    void crowns(const std::function<void(IT, vec2, float)>& plant, const std::function<bool(vec2)>& taken);
     void cover(Ground& g);
     void vegetation();
     void props();

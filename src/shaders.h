@@ -13,7 +13,7 @@ namespace glsl {
 inline const char* const COMMON = R"GLSL(
 #define PI 3.14159265
     uniform vec3 uEye, uSun, uSunCol, uSH[9], uWallE, uProbeC;
-    uniform float uTime, uNight, uFrame, uProbeOn, uProbeFine;
+    uniform float uTime, uNight, uHours, uFrame, uProbeOn, uProbeFine;
     uniform mat4 uShM[5];
     uniform float uMove;  // 1 while cars drive nearby
     uniform vec4 uShTexel;
@@ -1141,7 +1141,13 @@ inline const char* const OBJ_FS = R"GLSL(
                                B * (textureLod(uNoise, vUV * .07 + rr, 0.).g - .5)) *
                                   inv * .016);
         inSky = room * .26 * exp(-q.z * .6) + vec3(.014) * film;
-        inLamp = room * lamp * on + lamp * strip * (.3 + .1 * uNight * step(.3, rr));
+        // Most shops shut between seven and eight in the evening, some of those with a counter shortly before midnight.
+        // One in eight leaves a light in the window.
+        bool late = kind == 4. && rs > .45;
+        float from = kind == 4. ? 7. + rr : 8.7 + .8 * rr, till = late ? 22.4 + 1.4 * rr : 18.9 + 1.2 * rr,
+              busy = step(from, uHours) * step(uHours, till);
+        inLamp = (room * lamp * on + lamp * strip * (.3 + .1 * uNight * step(.3, rr))) *
+                 max(busy, fract(code * .377) < .125 ? .3 : .02);
     }
     else if (vM == 35) {  // distant facade, windows painted on
         vec2 c = fract(vUV), id = floor(vUV);
@@ -1715,25 +1721,33 @@ inline const char* const TER_FS = R"GLSL(
         // Paving ends in a clean line, drawn from a soft mask.
         vec2 q0 = here.xy - .5, f0 = floor(q0), t0 = q0 - f0;
         ivec3 i0 = ivec3(clamp(ivec2(f0), ivec2(0), ivec2(int(SHEET_N) - 2)), int(here.z));
-        float mask =
-            mix(mix(texelFetch(uClass, i0, 0).b, texelFetch(uClass, i0 + ivec3(1, 0, 0), 0).b, t0.x),
-                mix(texelFetch(uClass, i0 + ivec3(0, 1, 0), 0).b, texelFetch(uClass, i0 + ivec3(1, 1, 0), 0).b, t0.x),
-                t0.y) +
-            (a.b + b.b * .5) * .03;
+        vec4 at4 = vec4((1. - t0.x) * (1. - t0.y), t0.x * (1. - t0.y), (1. - t0.x) * t0.y, t0.x * t0.y);
+        vec3 which = vec3(0);  // setts, asphalt or slabs, and how pale they are, from the four cells round the spot
+        float mask = (a.b + b.b * .5) * .03, pale = 0.;
+        for (int i = 0; i < 4; i++) {
+            vec2 t = texelFetch(uClass, i0 + ivec3(i & 1, i >> 1, 0), 0).rb;
+            int k = int(t.r * 255. + .5) >> 4;
+            mask += t.g * at4[i];
+            which[min(k & 3, 2)] += at4[i];
+            pale += float(k >> 2) * at4[i] / 3.;
+        }
         float soft = max(fwidth(mask), .02), paved = ss(.47 - soft, .47 + soft, mask);
         bool hard = paved > .5;
-        base.rgb = mix(base.rgb, vec3(.325, .272, .212) * (.9 + .5 * a.r + .3 * b.g), paved);  // small setts
+        int laid = which.y > max(which.x, which.z) ? 1 : which.z > which.x ? 2 : 0;
+        vec3 stone = laid == 1 ? mix(vec3(.125, .125, .128), vec3(.25, .247, .24), pale)
+                     : laid == 2 ? mix(vec3(.44, .425, .395), vec3(.68, .665, .63), pale)
+                                 : mix(vec3(.29, .26, .22), vec3(.46, .42, .355), pale);
+        base.rgb = mix(base.rgb, stone * (.9 + .5 * a.r + .3 * b.g), paved);
         for (int i = 0; i < 2; i++) {
             vec2 j = i == 0 ? a.rg * 5. + b.gr * 1.6 : a.gr * 4.2 - b.rg * 2.4;
             vec2 cl = texelFetch(uClass, ivec3(clamp(here.xy + j / here.w, 0., SHEET_N - 1.), here.z), 0).rg;
-            int c = hard ? 7 : int(cl.r * 255. + .5);
-            if (c > 127) c -= 128;
+            int c = hard ? 7 : int(cl.r * 255. + .5) & 15;
             int l = c == 1              ? 21
                     : c == 3 || c == 10 ? 15
                     : c == 4 || c == 12 ? 16
                     : c == 5 || c == 11 ? 18
                     : c == 6            ? 17
-                    : c == 7            ? 5
+                    : c == 7            ? (laid == 1 ? 4 : laid == 2 ? 13 : 5)
                                         : 14;
             bool rows = c == 4 || c == 5 || c == 8 || c == 11 || c == 12 || c == 13;
             float an = rows ? cl.g * PI : hard ? 0. : (h21(vec2(float(c), 3.)) * 6.), s = (hard ? 1.45 : 1.) / uTexM[l];
@@ -1862,7 +1876,7 @@ inline const char* const GRA_VS = R"GLSL(
             o2.y);
         if (off0.x > .44 || off0.y > .46) return;
         vec4 k = texelFetch(uClassV, ivec3(clamp(map.xy, 0., SHEET_N - 1.), map.z), 0);
-        int cl = int(k.r * 255. + .5);
+        int cl = int(k.r * 255. + .5) & 15;
         float clump = textureLod(uNoiseV, g * .043, 0.).g, dry = textureLod(uNoiseV, g * .017 + .4, 0.).r;
         float h = cl == 0               ? .1 + .5 * clump
                   : cl == 1             ? .05 + .03 * clump

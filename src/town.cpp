@@ -32,6 +32,7 @@ bool World::load(std::string& err) {
         err = "could not read data/names.txt";
         return false;
     }
+    if (const std::string q = findData("photo.txt"); !q.empty()) osm.correct(readFile(q, &ok));
     for (size_t k = 0; k < relief.size(); k++)
         if (!relief[k].parse(readFile(q[k], &ok)) || !ok) {
             err = "could not read " + q[k];
@@ -57,6 +58,11 @@ bool World::load(std::string& err) {
         return false;
     }
     if (o = findData("gaps.bin"); !o.empty() && !seeking) readGaps(readFile(o, &ok));
+    for (size_t k = 0; k < 2; k++)
+        if (o = findData(k ? "ground_wide.png" : "ground_near.png"); !o.empty()) {
+            seenGround.maps[k].cell = k ? 2.75f : 1;
+            seenGround.maps[k].file = readFile(o, &ok);
+        }
     o = findData("heights.csv");
     if (!o.empty()) surveyed = readFile(o, &ok);
     for (size_t k = 0; k < 2; k++)
@@ -298,6 +304,12 @@ void World::parseBuildings() {
             b.levelH = 6.2f;
             b.roof = RK::Gable;
         }
+        if (const std::string& look = t.get("roof:look"); !look.empty() && !b.landmark && b.roof != RK::None) {
+            const size_t at = look.find('#');  // as the aerial photo shows it: "hip #a05040"
+            b.roofCol = Color::hex(uint32_t(std::strtoul(look.c_str() + at + 1, nullptr, 16)));
+            b.roofSet = true;
+            if (b.kind != BK::Canopy) b.roof = look[0] == 'f' ? RK::Flat : look[0] == 'g' ? RK::Gable : RK::Hip;
+        }
         b.c = c;
         for (vec2 p : r) b.rad = std::max(b.rad, length(p - c));
         buildings.push_back(std::move(b));
@@ -339,15 +351,12 @@ void World::parseBuildings() {
     const size_t mapped = buildings.size();
     int64_t serial = 0;
     for (auto& f : outlines) {
-        // The outlines traced from aerial images sit about 3.5 m south-east of the map here. The shift was found by
-        // sliding them until they overlapped the mapped streets least; all four quarters of the town agree on it.
-        const vec2 shift = f.osm ? vec2() : vec2(-3, 1.7f);
         Ring r;
-        for (auto& q : f.outline) r.push_back(proj.toMap(q.second, q.first) + shift);
+        for (auto& q : f.outline) r.push_back(proj.toMap(q.second, q.first));
         r = squareUp(r);
         vec2 c = centroid(r);
         serial--;
-        if (!in(c)) continue;
+        if (f.gone || !in(c)) continue;
         bool known = false;
         for (size_t i = 0; i < mapped && !known; i++) {
             const Building& b = buildings[i];
@@ -358,6 +367,7 @@ void World::parseBuildings() {
         int levels = f.floors > 0 ? f.floors : f.height > 0 ? std::max(1, int(std::lround(f.height / 3.1f))) : 0;
         t.kv = {{"building", f.use.empty() ? "yes" : f.use}, {"name", f.name}};
         if (levels) t.kv.push_back({"building:levels", std::to_string(std::min(levels, 12))});
+        if (!f.roof.empty()) t.kv.push_back({"roof:look", f.roof});
         take(serial, t, r);
     }
     // terraces: small houses that touch a neighbour
@@ -384,7 +394,7 @@ void World::parseBuildings() {
         if (b.kind == BK::House && areaOf(b.fp) < 150 && touches(b)) {
             b.kind = BK::Row;
             b.levels = 2;
-            b.roof = RK::Gable;
+            if (b.roof != RK::Flat || !b.roofSet) b.roof = RK::Gable;
         }
     drawnBuildings();
 }
@@ -466,6 +476,7 @@ void World::occupancy() {
 // Where the notes of a house say what its wall looks like, there is one for certain: it begins behind the pavement, how
 // wide that may be, and the ways that people have mapped on the plot do not matter.
 void World::gardens() {
+    seenGround.unpack();
     for (size_t i = 0; i < buildings.size(); i++) {
         const Building& b = buildings[i];
         if (b.landmark || !in(b.c, 4)) continue;
@@ -535,7 +546,19 @@ void World::gardens() {
         l.drive = dot(gp - l.o, n);
         l.r = {l.o - t * (l.w / 2), l.o + t * (l.w / 2), l.o + t * (l.w / 2) + n * l.d, l.o - t * (l.w / 2) + n * l.d};
         makeCCW(l.r);
-        if (dot(go, n) < -.5f) {  // the door looks at the street: a drive leads to it
+        const bool photo = (seenGround.at(l.o + n) & 15) != 0;
+        if (photo && !noted) {  // the gate stands where the photo shows a paved way in
+            float best = .55f;
+            for (float u = -l.w / 2 + 2; u <= l.w / 2 - 2; u += .5f) {
+                float laid = 0, all = 0;
+                for (float v = .6f; v < std::max(3.f, v0 - edge + 2); v += .7f, all++) {
+                    const int k = seenGround.at(l.o + t * u + n * v) & 15;  // 1 to 3: paved, 4: trodden
+                    laid += k == 4 ? .7f : k > 0 && k < 4 ? 1.f : 0.f;
+                }
+                if (const float good = laid / all - .01f * std::fabs(u); good > best) best = good, l.gate = u;
+            }
+        }
+        if (dot(go, n) < -.5f && !photo) {  // the door looks at the street: a drive leads to it
             vec2 p = l.o + t * l.gate - n * .4f, e = gp + go * .02f;
             Ring q = {p - t * 1.45f, p + t * 1.45f, e + t * 1.45f, e - t * 1.45f};
             makeCCW(q);
@@ -1088,6 +1111,7 @@ std::vector<World::Step> World::steps() {
              power();
              sports();
              cemeteries();
+             seenGround.forget();
          }},
         {tr("Raising walls", "A levantar as paredes"), .32f,
          [this] {

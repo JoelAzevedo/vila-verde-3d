@@ -531,6 +531,37 @@ static void block(Mesh& m, vec3 lo, vec3 hi, Mat mt, Color c) {
     m.box({(lo.x + hi.x) / 2, -(lo.z + hi.z) / 2}, {1, 0}, (hi.x - lo.x) / 2, (hi.z - lo.z) / 2, lo.y, hi.y, mt, c);
 }
 
+// The blue plate of a pedestrian crossing. `P` puts a point of it in its place: how far out of the plate, how high, how
+// far to its left.
+template <class F> static void crossingPlate(Mesh& m, F P) {
+    const Color blue(22, 72, 156), ink(18, 18, 20), white(240, 240, 238);
+    const vec3 n = normalize(P(1, 0, 0) - P(0, 0, 0));
+    auto plate = [&](float x0, float x1, Mat mat, Color c) {
+        const vec3 a = P(x0, 2.18f, -.33f), b = P(x1, 2.84f, .33f);
+        block(m, {std::min(a.x, b.x), a.y, std::min(a.z, b.z)}, {std::max(a.x, b.x), b.y, std::max(a.z, b.z)}, mat, c);
+    };
+    plate(.03f, .05f, M_PLAIN, blue);
+    plate(.02f, .03f, M_STEEL, Color(140, 144, 146));
+    const uint32_t f = m.vert(P(.053f, 2.25f, .27f), n, M_PLAIN, 0, 0, white);
+    m.vert(P(.053f, 2.25f, -.27f), n, M_PLAIN, 1, 0, white);
+    m.vert(P(.053f, 2.77f, 0), n, M_PLAIN, .5f, 1, white);
+    m.tri(f, f + 1, f + 2);
+    // somebody walking
+    auto limb = [&](float y0, float z0, float y1, float z1, float r) {
+        const vec2 d = normalize(vec2(y1 - y0, z1 - z0)), e(-d.y, d.x);
+        const float x = .056f;
+        m.quad(P(x, y0 + e.x * r, z0 + e.y * r), P(x, y0 - e.x * r, z0 - e.y * r), P(x, y1 - e.x * r, z1 - e.y * r),
+               P(x, y1 + e.x * r, z1 + e.y * r), n, M_PLAIN, ink, {0, 0}, {1, 1});
+    };
+    limb(2.6f, 0, 2.56f, 0, .024f);
+    limb(2.53f, .005f, 2.42f, -.005f, .026f);
+    limb(2.42f, -.005f, 2.29f, .07f, .014f);
+    limb(2.42f, -.005f, 2.29f, -.07f, .014f);
+    limb(2.51f, 0, 2.42f, .075f, .011f);
+    limb(2.51f, 0, 2.43f, -.07f, .011f);
+    for (int k = -2; k <= 2; k++) limb(2.265f, k * .09f - .022f, 2.265f, k * .09f + .022f, .009f);
+}
+
 Mesh propMesh(IT t, int lod) {
     Mesh m;
     const Color steel(92, 98, 100), conc(196, 192, 182), white(238, 238, 234);
@@ -748,34 +779,20 @@ Mesh propMesh(IT t, int lod) {
             block(m, {.9f, 1.4f, -.18f}, {.95f, 1.47f, .18f}, M_GRANITE, white);
             return m;
         }
-        case I_ZEBRA: {  // the plate faces along +x
+        case I_ZEBRA:  // the plate faces along +x
             m.tube({0, -.3f, 0}, {0, 2.85f, 0}, .03f, .03f, 8, M_STEEL, Color(176, 180, 182));
-            const Color blue(22, 72, 156), ink(18, 18, 20);
-            block(m, {.03f, 2.18f, -.33f}, {.05f, 2.84f, .33f}, M_PLAIN, blue);
-            block(m, {.02f, 2.18f, -.33f}, {.03f, 2.84f, .33f}, M_STEEL, Color(140, 144, 146));
-            const vec3 n(1, 0, 0);
-            auto tri = [&](vec3 a, vec3 b, vec3 c, Color k) {
-                const uint32_t f = m.vert(a, n, M_PLAIN, 0, 0, k);
-                m.vert(b, n, M_PLAIN, 1, 0, k);
-                m.vert(c, n, M_PLAIN, .5f, 1, k);
-                m.tri(f, f + 1, f + 2);
-            };
-            tri({.053f, 2.25f, .27f}, {.053f, 2.25f, -.27f}, {.053f, 2.77f, 0}, white);
-            // somebody walking
-            const float x = .056f;
-            auto limb = [&](float y0, float z0, float y1, float z1, float r) {
-                const vec2 d = normalize(vec2(y1 - y0, z1 - z0)), e(-d.y, d.x);
-                m.quad({x, y0 + e.x * r, z0 + e.y * r}, {x, y0 - e.x * r, z0 - e.y * r},
-                       {x, y1 - e.x * r, z1 - e.y * r}, {x, y1 + e.x * r, z1 + e.y * r}, n, M_PLAIN, ink, {0, 0},
-                       {1, 1});
-            };
-            limb(2.6f, 0, 2.56f, 0, .024f);
-            limb(2.53f, .005f, 2.42f, -.005f, .026f);
-            limb(2.42f, -.005f, 2.29f, .07f, .014f);
-            limb(2.42f, -.005f, 2.29f, -.07f, .014f);
-            limb(2.51f, 0, 2.42f, .075f, .011f);
-            limb(2.51f, 0, 2.43f, -.07f, .011f);
-            for (int k = -2; k <= 2; k++) limb(2.265f, k * .09f - .022f, 2.265f, k * .09f + .022f, .009f);
+            crossingPlate(m, [](float out, float y, float to) { return vec3(out, y, to); });
+            return m;
+        case I_ZEBRALAMP: {  // dark post beside a crossing: a lamp over the street, along +x, and the plate, facing -z
+            const Color ir(62, 65, 68);
+            m.box({0, 0}, {1, 0}, .06f, .06f, -.2f, 4.62f, M_PLAIN, ir);
+            m.box({0, 0}, {1, 0}, .15f, .15f, -.2f, .02f, M_PLAIN, Color(150, 152, 150));
+            block(m, {-.06f, 4.62f, -.05f}, {.42f, 4.7f, .05f}, M_PLAIN, ir);
+            block(m, {.24f, 4.7f, -.1f}, {.9f, 4.78f, .1f}, M_PLAIN, ir);
+            m.quad({.34f, 4.695f, -.08f}, {.86f, 4.695f, -.08f}, {.86f, 4.695f, .08f}, {.34f, 4.695f, .08f}, {0, -1, 0},
+                   M_LAMP, white, {0, 0}, {1, 1});
+            for (float y : {2.45f, 2.78f}) block(m, {.05f, y, -.03f}, {.62f, y + .03f, 0}, M_STEEL, Color(140, 144, 146));
+            crossingPlate(m, [](float out, float y, float to) { return vec3(.4f + to, y + .1f, -out - .01f); });
             return m;
         }
         case I_YIELD: {
@@ -869,6 +886,7 @@ float propRange(IT t) {
         case I_TOMB: return 420;
         case I_ZEBRA:
         case I_YIELD: return 260;
+        case I_ZEBRALAMP: return 420;
         case I_TERRACE: return 240;
         case I_LITTER: return 150;
         case I_SHRUB: return 320;

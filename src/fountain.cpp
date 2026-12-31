@@ -136,21 +136,23 @@ void wovenFountain(const Site& s) {
              n, M_GRANITE, STONE);
     for (int j = 0; j < POSTS; j++) post(s, j);
     bands(s);
-    Poly basin{Site::round({}, 4.51f, n), {}};
-    const Color green(70, 82, 74);
-    for (int j = 0; j < 18; j++) {  // the jets: thin pipes that stand in the water
+    // It has been switched off: the pipes of the jets stand in an empty basin with a little dust and a few dry leaves.
+    s.level(0, 0, 0, 4.52f, .58f, n, M_CONCRETE, Color(176, 172, 162));
+    for (int j = 0; j < 18; j++) {
         const float a = 2 * PI * (float(j) + .3f) / 18, r = j % 3 ? 3.85f : 2.9f;
         const vec2 p(r * std::cos(a), r * std::sin(a));
         if (std::fabs(p.x) < .6f) continue;
         s.bar(s.P(p.x, p.y, .5f), s.P(p.x, p.y, 1.34f), .014f, .014f, s.fine ? 7 : 4, M_STEEL, PIPE, true);
-        const vec2 to = p * (-1 / r);  // it leaps up and comes down a step nearer to the middle
-        s.falls({p.x, p.y, 1.345f}, {to.x * .55f, to.y * .55f, 2.9f}, WATER, .011f);
-        const vec2 in = p + to * (.55f * (2.9f + std::sqrt(2.9f * 2.9f + 19.62f * (1.345f - WATER))) / 9.81f);
-        Ring disc = Site::round(in, .58f, s.fine ? 18 : 8);
-        s.pond(Poly{disc, {}}, in, WATER, green, true);
-        basin.holes.emplace_back(disc.rbegin(), disc.rend());
+        s.level(p.x, p.y, 0, .07f, .585f, 10, M_PLAIN, Color(120, 118, 110));
     }
-    s.pond(basin, {40, 40}, WATER, green);
+    for (int k = 0; k < (s.fine ? 90 : 0); k++) {  // the wind leaves them along the wall
+        const float a = g.f() * 2 * PI, r = 4.42f - 1.1f * g.f() * g.f(), q = g.f() * 6.28f, l = g.range(.03f, .055f);
+        const vec2 at(r * std::cos(a), r * std::sin(a)), u(l * std::cos(q), l * std::sin(q)), v(-u.y * .7f, u.x * .7f);
+        const float z = .588f + .004f * g.f();
+        auto P = [&](vec2 o, float up) { return s.P(at.x + o.x, at.y + o.y, z + up); };
+        m.quad(P(u * -1.f, 0), P(v * -1.f, .012f), P(u, .004f), P(v, .015f), {0, 1, 0}, M_PLAIN,
+               mix(Color(142, 98, 58), Color(186, 150, 92), g.f()), {0, 0}, {1, 1});
+    }
 }
 
 }  // namespace vv

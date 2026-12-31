@@ -11,6 +11,8 @@ struct Footprint {
     int floors = 0;                                  // 0 when unknown
     std::string use, name;
     bool osm = false;  // already comes from OpenStreetMap
+    std::string roof;  // read from the aerial photo: "hip #a05040"
+    bool gone = false;  // the photo shows none there
 };
 std::vector<Footprint> readFootprints(const std::string& geojson);
 

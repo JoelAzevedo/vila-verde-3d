@@ -49,13 +49,18 @@ QUESTIONS = {
          "Na barra em baixo, abra «Definições» e escolha gráficos médios ou baixos. Em automático, o modelo ajusta-se sozinho ao fim de alguns "
          "segundos. Veja também se o navegador tem a aceleração gráfica ligada, porque sem ela é o processador que desenha tudo."),
         ("As casas são iguais às verdadeiras?",
-         "No centro, no bairro a nascente dele e no Santuário do Alívio, os edifícios foram copiados um a um. Nas outras zonas, só a "
-         "posição e o contorno são reais. No próprio modelo, o botão «O que é real» mostra a diferença."),
+         "Em parte. Das 598 fachadas feitas a partir de imagens da rua, no centro, no bairro a nascente dele e no Santuário do Alívio, "
+         "155 foram medidas e desenhadas peça a peça. As outras foram apontadas à vista, com os pisos, as janelas, as portas e as cores, e podem "
+         "faltar pormenores ou obras recentes. Nas outras zonas, só a posição e o telhado são reais. No próprio modelo, o botão «O que é real» mostra a diferença."),
         ("Posso usar o modelo, ou imagens dele, num trabalho ou num vídeo?",
          f'Sim. O programa tem licença MIT e os dados têm licenças abertas. Mantenha os créditos da '
          f'<a href="{REPOSITORY}/blob/main/LICENSE-DATA.md">lista de licenças</a>.'),
         ("É um projeto oficial do município?",
          "Não. É um projeto pessoal de Joel Azevedo e não uma página do Município de Vila Verde."),
+        ("O site guarda dados de quem o visita?",
+         'Conta as visitas com o <a href="https://www.goatcounter.com/">GoatCounter</a>, sem cookies e sem reconhecer ninguém: a página, o país, o '
+         "navegador, a largura do ecrã, o site de onde se vem, e quantas vezes o modelo abre ou para. O programa para Windows e a página que se "
+         "descarrega não contam nada."),
     ],
     "en": [
         ("Is there a 3D model of Vila Verde, Braga?",
@@ -68,13 +73,18 @@ QUESTIONS = {
          "Open “Settings” in the bar at the bottom and choose medium or low graphics. On automatic, the model adapts by itself after some seconds. "
          "See as well whether graphics acceleration is switched on in the browser, because without it the processor has to draw everything."),
         ("Do the houses look like the real ones?",
-         "In the centre, in the quarter east of it and at the sanctuary of Alívio, the buildings were copied one by one. Elsewhere only "
-         "their position and outline are real. In the model itself, the button “What is real” shows the difference."),
+         "In part. Of the 598 fronts made after street pictures, in the centre, in the quarter east of it and at the sanctuary of Alívio, 155 "
+         "were measured and drawn piece by piece. The others were noted by eye, with their floors, windows, doors and colours, and details or recent "
+         "works can be missing. Elsewhere only the position and the roof are real. In the model itself, the button “What is real” shows the difference."),
         ("May I use the model, or pictures of it, in my own work or a video?",
          f'Yes. The program is under the MIT licence and the data are under open licences. Keep the credits of the '
          f'<a href="{REPOSITORY}/blob/main/LICENSE-DATA.md">list of licences</a>.'),
         ("Is it an official project of the municipality?",
          "No. It is a personal project of Joel Azevedo and not a page of the municipality of Vila Verde."),
+        ("Does the site keep data about its visitors?",
+         'It counts visits with <a href="https://www.goatcounter.com/">GoatCounter</a>, without cookies and without recognising anybody: the page, the '
+         "country, the browser, the width of the screen, the site one comes from, and how often the model opens or stops. The program for Windows and "
+         "the page to download count nothing."),
     ],
 }
 
@@ -146,10 +156,11 @@ def head(address, title, about, locale, facts, picture=None):
 
 
 def icons(up=""):
-    """The heart of the handkerchief in the tab: as a drawing, as dots for whoever does not read those, and in thread for the start of an iPhone."""
+    """The heart of the handkerchief in the tab: as a drawing, as dots for whoever does not read those, and in thread for the start of an iPhone.
+    And the small program that counts visits."""
     dots, lines, thread = (up + fresh(name, "web/" + name) for name in ("favicon.ico", "icon.svg", "apple-touch-icon.png"))
     return (f'<link rel="icon" href="{dots}" sizes="48x48">\n<link rel="icon" href="{lines}" type="image/svg+xml">\n'
-            f'<link rel="apple-touch-icon" href="{thread}">\n')
+            f'<link rel="apple-touch-icon" href="{thread}">\n<script defer src="{up}{fresh("tally.js", "web/tally.js")}"></script>\n')
 
 
 def marked(line):
@@ -404,7 +415,7 @@ def main():
 """)
     text_pages(root, target, version, day)
     (target / "index.html").write_text(page, encoding="utf-8")
-    for name in ("docs/images/preview.jpg", "web/icon.svg", "web/favicon.ico", "web/apple-touch-icon.png", "web/pages/heart.svg"):
+    for name in ("docs/images/preview.jpg", "web/tally.js", "web/icon.svg", "web/favicon.ico", "web/apple-touch-icon.png", "web/pages/heart.svg"):
         shutil.copy(root / name, target)  # preview.jpg for those who still know the picture by its first name
     shutil.copy(root / "docs/images/preview.jpg", target / PICTURE)
     for name in ("fonts/Inter-LICENSE.txt", "linen/LinenSerif-LICENSE.txt"):

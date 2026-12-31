@@ -249,10 +249,11 @@ EM_JS(int, soundOpen, (int rate), {
     if (!C) return 0;
     let c;
     try { c = new C({latencyHint: 'playback'}); } catch (e) { return 0; }
-    const all = c.createGain();
+    const all = c.createGain(), glass = c.createBiquadFilter();  // what stands between the ears and the street
     all.gain.value = 0;
-    all.connect(c.destination);
-    const s = Module.sound = {c, all, rate, loops: [], calls: {}, wake: () => { if (c.state !== 'running' && !document.hidden) c.resume().catch(() => {}); }, seen: () => { (document.hidden ? c.suspend() : c.resume()).catch(() => {}); }};
+    glass.type = 'lowpass', glass.frequency.value = 15000, glass.Q.value = .5;
+    all.connect(glass).connect(c.destination);
+    const s = Module.sound = {c, all, glass, rate, loops: [], calls: {}, wake: () => { if (c.state !== 'running' && !document.hidden) c.resume().catch(() => {}); }, seen: () => { (document.hidden ? c.suspend() : c.resume()).catch(() => {}); }};
     try { navigator.audioSession.type = 'playback'; } catch (e) {}  // whoever turns it on wants to hear it, also on an iPhone that is set to silent
     s.buffer = (at, n) => { const b = c.createBuffer(1, n, rate); b.getChannelData(0).set(HEAPF32.subarray(at >> 2, (at >> 2) + n)); return b; };
     for (const e of ['pointerup', 'keydown', 'touchend']) addEventListener(e, s.wake);  // some browsers wait for the next touch
@@ -288,6 +289,11 @@ EM_JS(void, soundCall, (int id, const float* at, int n, float left, float right,
     from.onended = () => join.disconnect();
     from.start();
 });
+EM_JS(void, soundGlass, (int on), {
+    const s = Module.sound, f = s.glass.frequency;
+    f.cancelScheduledValues(s.c.currentTime);
+    f.setTargetAtTime(on ? 300 : 15000, s.c.currentTime, .12);
+});
 EM_JS(int, soundKnows, (int id), { return Module.sound.calls[id] ? 1 : 0; });
 EM_JS(void, soundClose, (), {
     const s = Module.sound;
@@ -322,6 +328,10 @@ struct Sound::Player {
         soundCall(id, v.data(), int(v.size()), left, right, pitch);
     }
     void hush(bool) {}  // the page sees to that itself
+    bool shut = false;
+    void glass(bool on) {
+        if (on != shut) soundGlass(shut = on);
+    }
 };
 #elif defined(_WIN32)
 struct Sound::Player {
@@ -329,7 +339,7 @@ struct Sound::Player {
     std::vector<float> loops[LOOPS];
     std::vector<std::vector<float>> songs{size_t(CALLS) * 8};
     std::atomic<float> want[LOOPS][2] = {};
-    std::atomic<bool> quiet{false}, over{false};
+    std::atomic<bool> quiet{false}, over{false}, shut{false};
     struct Voice {
         const std::vector<float>* v;
         double at, step;
@@ -377,7 +387,7 @@ struct Sound::Player {
         return true;
     }
     void run() {
-        float now[LOOPS][2] = {}, all = 0;
+        float now[LOOPS][2] = {}, all = 0, dull = 0, slow[2][2] = {};
         size_t at[LOOPS][2] = {};
         for (int k = 0; k < LOOPS; k++) at[k][1] = size_t(float(loops[k].size()) * .43f);
         std::vector<float> mix(FRAMES * 2);
@@ -407,8 +417,13 @@ struct Sound::Player {
                                  voices.end());
                 }
                 for (int i = 0; i < FRAMES * 2; i++) {
-                    if (!(i & 1)) all += ((quiet ? 0.f : 1.f) - all) * 6 / RATE;
-                    data[p][size_t(i)] = int16_t(std::tanh(mix[size_t(i)] * all) * 32000);
+                    if (!(i & 1)) {
+                        all += ((quiet ? 0.f : 1.f) - all) * 6 / RATE;
+                        dull += ((shut ? 1.f : 0.f) - dull) * 8 / RATE;
+                    }
+                    float &a = slow[i & 1][0], &b = slow[i & 1][1], x = mix[size_t(i)];
+                    a += (x - a) * .057f, b += (a - b) * .057f;  // nothing much above 300 Hz comes through the glass
+                    data[p][size_t(i)] = int16_t(std::tanh(lerp(x, b, dull) * all) * 32000);
                 }
                 waveOutWrite(out, &head[p], sizeof head[p]);
             }
@@ -423,6 +438,7 @@ struct Sound::Player {
         voices.push_back({&v, 0, double(pitch), left, right});
     }
     void hush(bool q) { quiet = q; }
+    void glass(bool on) { shut = on; }
     void more() {}
 };
 #else
@@ -431,6 +447,7 @@ struct Sound::Player {  // elsewhere one would need a library for it
     void gain(int, float, float) {}
     void call(Call, int, float, float, float) {}
     void hush(bool) {}
+    void glass(bool) {}
     void more() {}
 };
 #endif
@@ -478,7 +495,7 @@ void Sound::survey(const World& w) {
     for (auto& d : w.drawn)
         if (d.kind == "monument")
             if (const std::string m = d.f->get("model");
-                m == "fountain" || m == "woven fountain" || m == "lady fountain")
+                m == "fountain" || m == "lady fountain")
                 water.push_back({d.c, 1});
     for (auto& s : w.streams)
         if (!s.culvert)
@@ -496,9 +513,11 @@ float Sound::trees(vec2 p) const {
     return clampv(s / 9, 0.f, 1.f);
 }
 
-void Sound::listen(const World& w, const Traffic& cars, const Env& e, vec2 at, float high, float yaw, float dt) {
+void Sound::listen(const World& w, const Traffic& cars, const Env& e, vec2 at, float high, float yaw, bool inside,
+                   float dt) {
     if (!player) return;
     player->more();
+    player->glass(inside);
     if (green.empty()) survey(w);
     // a gust now and then; between them there is hardly any wind
     since += dt;
@@ -557,8 +576,15 @@ void Sound::listen(const World& w, const Traffic& cars, const Env& e, vec2 at, f
             const float v = .5f * std::min(c.v / 12, 1.2f) / (1 + d * d / 50);
             loud[PASSING][0] = std::max(loud[PASSING][0], v * l), loud[PASSING][1] = std::max(loud[PASSING][1], v * r);
         }
+        if (inside) {  // the hush of a closed car, and of the street only what comes through
+            for (int k : {WIND, LEAVES, CRICKETS})
+                for (float& v : loud[k]) v = 0;
+            for (float& v : loud[WATER]) v *= .3f;
+            for (float& v : loud[ROAD]) v = .09f + .8f * v;
+        }
         for (int k = 0; k < LOOPS; k++) player->gain(k, loud[k][0], loud[k][1]);
     }
+    if (inside) bird = std::max(bird, 1.5f);
     if (bird > 0) return;
     // birds: most in the first hours of the day and in spring, and none far above the roofs
     const bool light = e.hours > rise - .6f && e.hours < down + .2f;

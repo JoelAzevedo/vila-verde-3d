@@ -556,13 +556,14 @@ void Renderer::bakeImpostors() {
     }
 }
 
-static constexpr int LAMPS[] = {I_LAMP, I_LAMP2, I_LAMP3, I_POSTLAMP, I_GLOBE};
+static constexpr int LAMPS[] = {I_LAMP, I_LAMP2, I_LAMP3, I_POSTLAMP, I_GLOBE, I_ZEBRALAMP};
 static vec3 lampHead(int t) {
     switch (t) {
         case I_LAMP: return {1.78f, 8.2f, 0};
         case I_LAMP3: return {.33f, 7.2f, 0};
         case I_POSTLAMP: return {1.6f, 8.25f, 0};
         case I_GLOBE: return {0, 4.1f, 0};
+        case I_ZEBRALAMP: return {.6f, 4.7f, 0};
         default: return {.57f, 4.7f, 0};
     }
 }
@@ -577,7 +578,7 @@ void Renderer::placeLamps(const World& w) {
                 const Inst& o = w.inst[i];
                 const vec3 h = lampHead(t) * o.s;
                 at.push_back({o.p.x + std::cos(o.yaw) * h.x, o.p.y + h.y - .1f, o.p.z - std::sin(o.yaw) * h.x,
-                              t == I_LAMP2 || t == I_GLOBE ? 7.5f : 15.f});
+                              t == I_LAMP2 || t == I_GLOBE || t == I_ZEBRALAMP ? 7.5f : 15.f});
             }
     for (auto& d : w.drawn)
         if (isStation(d)) stationLights(w, d, at);
@@ -848,7 +849,8 @@ void Renderer::layGround(World& w) {
                                      false, true, true, true, true,  false, true};
         for (size_t k = 0; k < can.size(); k++) {
             const uint8_t* g = &gr.kind[k * 4];
-            can[k] = g[0] < std::size(GREEN) && GREEN[g[0]] && g[2] < 235 && g[3] < 235;
+            const size_t c = g[0] & 15;
+            can[k] = c < std::size(GREEN) && GREEN[c] && g[2] < 235 && g[3] < 235;
         }
         for (int j = 1; j + 1 < N; j++)
             for (int i = 1; i + 1 < N; i++) {
@@ -967,6 +969,7 @@ void Renderer::common(const Program& p, const mat4& vp, vec3 eye, const Env& e, 
     p.set("uWas", was);
     p.set("uTimeWas", timeWas);
     p.set("uNight", night);
+    p.set("uHours", e.hours);
     p.set("uFrame", number);
     p.set("uMode", e.source ? 1 : 0);
     p.set("uProbeOn", q.probe && cubeDone >= 6 ? 1.f : 0.f);

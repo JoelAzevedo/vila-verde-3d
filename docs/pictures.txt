@@ -1,6 +1,6 @@
 # The pictures of the README, of the pages about the model and of docs/DATA.md, 1600 x 900. tools/pictures.py makes them.
 #
-# The town last changed its looks in version 3.6.0, the panels in version 3.8.0. Pictures from before that have to be made again: those
+# The town last changed its looks in version 3.8.3, the panels in version 3.8.0. Pictures from before that have to be made again: those
 # with panels in them are the ones that have a language at the end.
 #
 #   name            where from                                     hour    more

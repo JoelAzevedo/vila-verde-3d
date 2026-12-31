@@ -54,8 +54,8 @@ std::vector<vec2> World::settle() {
     std::vector<int> fill = first;
     for (size_t k = 0; k < dots.size(); k++) list[size_t(fill[cell(dots[k].p)]++)] = int(k);
 
-    // What stays: streets drawn along the photo, junctions drawn by hand, bridges and roundabouts.
-    std::set<int64_t> laid;
+    // What stays: streets drawn or measured on the photo, junctions drawn by hand, bridges and roundabouts.
+    std::set<int64_t> laid(osm.measured.begin(), osm.measured.end());
     for (auto& d : drawn)
         if (d.kind == "street" && d.f->is("moved", "1")) laid.insert(std::atoll(d.f->get("way").c_str()));
     std::vector<char> fixed(rv.size(), 0);
@@ -1728,10 +1728,19 @@ void World::markings() {
             stopR.push_back(q.maxHw + 3.5f);
         }
     std::vector<std::tuple<vec2, vec2, float>> zebra;
+    std::vector<vec2> seen;  // crossings drawn as the photo shows them: the lines of the street break there as well
+    for (auto& q : drawn)
+        if (q.kind == "zebra" && q.r.size() > 1 && !q.f->is("part", "1")) {
+            seen.push_back(mix(q.r.front(), q.r.back(), .5f));
+            stops.push_back(seen.back());
+            stopR.push_back(q.f->num("length", 3.8f) / 2 + 2);
+        }
     std::unordered_map<int64_t, vec2> xing;
     for (auto& [id, n] : osm.nodes)
         if (n.tags.is("highway", "crossing") && !n.tags.is("crossing", "unmarked") &&
-            !n.tags.is("crossing:markings", "no") && in(n.p, 3) && !redrawn(n.p))
+            !n.tags.is("crossing:markings", "no") && in(n.p, 3) && !redrawn(n.p) && !osm.bare.count(id) &&
+            !osm.seen(n.p) &&
+            std::none_of(seen.begin(), seen.end(), [p = n.p](vec2 q) { return length(q - p) < 8; }))
             xing[id] = n.p;
     for (auto& w : osm.ways) {
         if (!w.tags.has("highway")) continue;
@@ -1783,16 +1792,10 @@ void World::markings() {
             float o = (i - (k - 1) / 2.f) * (2 * hw - .3f) / k;
             paint(rectRing(c + n * o, d, 1.9f, .24f));
         }
-        // raised crossings by the town hall and the library have ramps in a chequered pattern
-        for (vec2 p : {vec2(-11.7f, -116.9f), vec2(8, -106.5f), vec2(5.6f, -113.8f), vec2(20.7f, -9.9f)})
-            if (length(p - c) < 2.5f)
-                for (int s = -1; s <= 1; s += 2)
-                    for (int j = 0; j < 3; j++)
-                        for (int i = (j + (s > 0 ? 1 : 0)) & 1; i < int(2 * hw / .5f); i += 2)
-                            paint(rectRing(
-                                c + n * (-hw + .3f + .5f * float(i)) + d * (float(s) * (2.35f + .5f * float(j))), d,
-                                .25f, .25f));
     }
+    const float KERBED = .13f;
+    auto level = [&](vec2 p) { return raised.at(p) ? KERBED : 0.f; };  // of the ground that a line is painted on
+    auto chequer = [&](vec2 p, vec2 d) { paint(rectRing(p, d, .25f, .25f), level(p)); };
     crossings.clear();
     for (auto& [c, d, hw] : zebra) crossings.push_back({c, d, hw});
     for (auto& q : drawn) {  // seen in pictures: a line over the street from kerb to kerb
@@ -1805,18 +1808,30 @@ void World::markings() {
         }
         const float L = length(b - a), half = q.f->num("length", 3.8f) / 2, step = q.f->num("step", .95f),
                     wide = q.f->num("stripe", .48f) / 2;
-        const int k = std::max(2, int((L - .2f + step - 2 * wide) / step));
+        const int k = q.f->get("count").empty() ? std::max(2, int((L - .2f + step - 2 * wide) / step))
+                                                : int(q.f->num("count", 2));
         const vec2 m = mix(a, b, .5f);
         for (int i = 0; i < k && !q.f->is("paint", "0"); i++) {
             const vec2 c = m + n * ((float(i) - float(k - 1) / 2) * step), w = perpL(d) * wide;
-            paint({c - d * half - w, c + d * half - w, c + d * half + w, c - d * half + w});
+            const int high = int(raised.at(c - d * (half * .8f))) + int(raised.at(c)) + int(raised.at(c + d * (half * .8f)));
+            const int parts = high % 3 ? std::max(2, int(half * 2)) : 1;  // a stripe may run on over a cycle path
+            for (int j = 0; j < parts; j++) {
+                const vec2 e = c + d * (half * (2 * float(j) / float(parts) - 1)), f = e + d * (2 * half / float(parts));
+                paint({e - w, f - w, f + w, e + w}, high % 3 ? level(mix(e, f, .5f)) : high ? KERBED : 0.f);
+            }
         }
-        if (q.f->is("chequered", "1"))
-            for (int s = -1; s <= 1; s += 2)  // the ramps of a raised crossing
-                for (int j = 0; j < 3; j++)
-                    for (int i = (j + (s > 0 ? 1 : 0)) & 1; i < int(L / .5f); i += 2)
-                        paint(rectRing(a + n * (.3f + .5f * float(i)) + d * (float(s) * (half + .45f + .5f * float(j))),
-                                       d, .25f, .25f));
+        // Two rows of chequers mark the ramps of a raised crossing. For the side behind d and the side ahead of it: how
+        // far from the middle the nearer row begins (0: no ramp), where block 0 lies along the row of stripes, and the
+        // first and last block; even ones lie in the nearer row
+        float r[8] = {};
+        std::istringstream in(q.f->get("ramps"));
+        for (float& x : r) in >> x;
+        for (int s = 0; s < 2; s++)
+            for (int j = int(r[4 * s + 2]); r[4 * s] > 0 && j <= int(r[4 * s + 3]); j++)
+                chequer(m + n * (r[4 * s + 1] + .5f * float(j)) +
+                            d * ((s ? 1.f : -1.f) * (r[4 * s] + (j & 1 ? .75f : .25f))),
+                        d);
+        if (q.f->is("part", "1")) continue;  // belongs to a crossing that is counted already
         crossings.push_back({m, d, L / 2});
     }
     stats.crossings = int(crossings.size());
@@ -1858,16 +1873,30 @@ void World::markings() {
         for (size_t i = 0; i + 1 < d.r.size(); i++) {
             const vec2 a = d.r[i], b = d.r[i + 1], u = normalize(b - a);
             for (float s = 0, L = length(b - a); s < L - .01f;) {
-                const float e = std::min(L, s + std::min(left, 4.f));
+                float e = std::min(L, s + std::min(left, 4.f));
+                while (e - s > .6f && raised.at(a + u * (s + .1f)) != raised.at(a + u * (e - .1f))) e = (s + e) / 2;
+                const vec2 c = a + u * ((s + e) / 2);
                 if (wet)
-                    paint(rectRing(a + u * ((s + e) / 2), u, (e - s) / 2 + (on > 100 ? .02f : 0.f), hw),
-                          up(d)                  ? .146f
-                          : over(mix(a, b, .5f)) ? .014f
-                                                 : 0.f);
+                    paint(rectRing(c, u, (e - s) / 2 + (on > 100 ? .02f : 0.f), hw), d.f->is("up", "2") ? .236f
+                                                                                     : raised.at(c)     ? .146f
+                                                                                     : over(c)          ? .014f
+                                                                                                        : 0.f);
                 left -= e - s;
                 if (left < .005f) wet = off > 0 ? !wet : true, left = wet ? on : off;
                 s = e;
             }
+        }
+    }
+    for (auto& l : osm.lines) {  // the lines of the streets as they lie on the photo
+        const size_t n = l.p.size();
+        auto across = [&](size_t i) {  // half the width, square to the line at a corner
+            const vec2 a = i ? normalize(l.p[i] - l.p[i - 1]) : normalize(l.p[1] - l.p[0]),
+                       b = i + 1 < n ? normalize(l.p[i + 1] - l.p[i]) : a;
+            return perpL(normalize(a + b)) * (l.width / 2);
+        };
+        for (size_t i = 0; i + 1 < n; i++) {
+            const vec2 a = l.p[i], b = l.p[i + 1], na = across(i), nb = across(i + 1);
+            paint({a - na, b - nb, b + nb, a + na}, level(mix(a, b, .5f)));
         }
     }
     for (auto& r : roads) {
@@ -1877,7 +1906,7 @@ void World::markings() {
         for (float s = 2; s + 3 < r.len; s += main ? 7.f : 9.f) {
             vec2 d;
             vec2 p = roadPoint(r, s + 1.5f, &d);
-            if (r.oneway || blockedAt(p) || redrawn(p)) continue;
+            if (r.oneway || osm.seen(p) || blockedAt(p) || redrawn(p)) continue;
             paint(rectRing(p, d, r.solid ? 3.52f : 1.5f, .06f));
         }
         if (r.cls <= RC::Secondary && !r.oneway)
@@ -1887,7 +1916,7 @@ void World::markings() {
                     float wa, wb;
                     vec2 a = roadPoint(r, s, &d0, nullptr, &wa), b = roadPoint(r, s + 4.02f, &d1, nullptr, &wb);
                     vec2 na = perpL(d0) * float(side), nb = perpL(d1) * float(side);
-                    if (blockedAt(mix(a, b, .5f)) || redrawn(mix(a, b, .5f))) continue;
+                    if (osm.seen(a) || blockedAt(mix(a, b, .5f)) || redrawn(mix(a, b, .5f))) continue;
                     wa -= .28f;
                     wb -= .28f;
                     paint({a + na * (wa - .06f), b + nb * (wb - .06f), b + nb * (wb + .06f), a + na * (wa + .06f)});

@@ -71,17 +71,22 @@ overturemaps download --bbox=-8.4703,41.6236,-8.4018,41.6749 -f geojson --type=b
 
 This route was tested with a small file written by the same tool, not with the full download.
 
-The program changes the outlines in two ways when it loads them; the file keeps the original positions.
+For version 3.8.3 the outlines were laid on the aerial photo of 2025. As published they sat about three metres south-east of the
+streets, and each one a little differently. A program slid every outline over the photo until its edges met the edges of a roof; half of
+them moved more than 5.1 m from the published place, one in ten more than 6.8 m. What the photo shows without a house any more was marked
+`gone` (85), 439 houses that were missing were added from their roofs and marked `new`, and 6,286 outlines carry the shape and colour of
+their roof in `roof`. Twelve outlines that still reached into a street were set on their roofs by hand.
 
-- It moves them 3.0 m west and 1.7 m north. As published they sit a little south-east of the streets in OpenStreetMap. The
-  shift was found by sliding them until they overlapped the streets least, and all four quarters of the town agree on it.
-  The overlap fell from 1.46 % to 0.49 % of their area.
-- It squares them up. Walls that are nearly parallel become parallel. No corner moves more than 1.7 m, and an outline that
-  cannot be squared within that limit stays as it is.
+The outlines drawn by hand were compared with the photo as well. On 27 of them the shadow on the north side had been taken for a piece of the
+roof, or they stood askew or a little off; their corners lie on the roof now, less the lean of the photo, in which roofs appear about 9 cm further south for
+each metre of their height.
+
+The program squares the outlines when it loads them. Walls that are nearly parallel become parallel. No corner moves more than 1.7 m, and
+an outline that cannot be squared within that limit stays as it is.
 
 Without the file, the program places estimated houses along the streets instead.
 
-Outlines that the aerial photo of 2025 shows differently were replaced. `data/traced.geojson` marks the area in which only
+In the centre outlines drawn by hand take their place. `data/traced.geojson` marks the area in which only
 traced and OpenStreetMap buildings count. The whole official centre lies in it, so none of these machine-traced outlines is
 used there.
 
@@ -96,10 +101,25 @@ What one sees beyond the circle comes from OpenStreetMap: woods, scrub, fields, 
 pictures of 1024 by 1024 cells, `data/cover_near.png` 8 km and `data/cover_far.png` 72 km across. `tools/clip_region.py cover` makes
 them, and its list `COVER` tells what the numbers mean. Where nobody has mapped anything yet, the land is drawn as a mixture of fields.
 
+## What covers the ground
+
+Until version 3.8.2 the program made up the ground between the streets and the houses from the land-use map: here a lawn, there tufts of
+grass, a piece of paving. Now the aerial photo of 2025 decides. A program looked at each square metre of the photo in colour and in
+infrared, in which plants shine, and said what lies there: paving in three shades, bare earth, dry grass, lawn, meadow, crops, maize or
+wood. It had learned that from the ground drawn by hand in the centre. Tried on blocks of 75 m that it had not seen while learning, it
+named the right kind, out of seven, for about three square metres in four. It hardly ever takes paving for plants or plants for paving;
+its mistakes are mostly between lawn, crops and wood, and between bare earth and dry grass. Where a crown or a shadow hides the ground,
+the nearest ground that can be seen counts.
+
+The result is two grey pictures, `data/ground_near.png` with cells of 1 m for the 2 km round the library and `data/ground_wide.png` with
+cells of 2.75 m for the rest. A byte holds the kind (`SeenGround` in `src/world.h`), how lush or how pale it is, and whether a crown
+hides it; single trees outside the woods stand where such crowns are. What is drawn by hand always counts more. The photo itself is not
+in the repository.
+
 ## Traced by eye on the aerial photo of 2025
 
-`data/traced.geojson` has 9,505 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
-Direção-Geral do Território publishes under CC BY 4.0: 1,478 building outlines with their roofs, 2,325 single trees, car
+`data/traced.geojson` has 10,022 points, lines and areas drawn by eye over the orthophoto of 2025 (25 cm per pixel) that the
+Direção-Geral do Território publishes under CC BY 4.0: 1,478 building outlines with their roofs, 2,330 single trees, car
 parks, lawns, fields, vineyards, pools, solar panels, garden walls, and the beds, walls and paving strips of Praça do
 Município. The photo itself was not copied into the repository.
 
@@ -118,7 +138,7 @@ the changes at the next start. Useful properties of a building:
 Between a street and the wall beside it a strip of ground is left over that nobody drew. `data/gaps.bin` fills it: the program looks for
 such strips up to 2.5 m wide in the town and up to 1.2 m elsewhere (`World::leftOver` in `src/roads.cpp`), and `tools/gaps.py` compares
 each with the aerial photo of 2025 in true colours and in infrared, in which plants shine. Where something really grows, the strip stays
-green; the other 12,000 m² are paved like the street or the pavement beside them. Run the tool again after streets, walls or houses have changed.
+green; the other 13,700 m² are paved like the street or the pavement beside them. Run the tool again after streets, walls or houses have changed.
 
 ### House fronts
 
@@ -252,14 +272,14 @@ courses.
 | `street` | Changes an OpenStreetMap way: `width` of the carriageway, `walk` of the pavement, `bays` such as `left 5 18 144` (side, depth, from and to in metres along the way; `5.4/33` lets the bays slant by 33 degrees, `@2.8` sets the distance from one to the next), `surface`, `laid` for the direction of the setts, `moved` if the line itself, with all its corners, replaces the mapped one, `posts` = `0` if the program puts no lamps there, `a` behind the depth of a bay for bays of asphalt with painted lines, `middle` = `solid` for an unbroken line in the middle |
 | `cubes` | Shade of the granite cubes on the pavements inside it |
 | `paved`, `bed`, `island`, `mark` | Yards of concrete, tiles, setts or asphalt; small lawns with an edge, with `rim` one of granite as wide as it says, and with `look` = `soil` bare earth; traffic islands; painted lines with a `dash` |
-| `inset`, `sign` | Cubes of another colour let into a street, for crossings, or other paving: `look` is `white`, `concrete`, `slabs`, `asphalt` or `cubes`; the sign beside a crossing |
+| `inset`, `sign` | Cubes of another colour let into a street, for crossings, or other paving: `look` is `white`, `concrete`, `slabs`, `asphalt` or `cubes`; the sign beside a crossing, with `look` = `zebra lamp` on a post with a lamp |
 | `redo`, `noarea` | Nothing that follows from the map is drawn here: a junction that is drawn by hand instead; the car park or pitch of the map that holds this point is left out |
 | `court` | Playing field with the lines of its game: `sport` is `soccer`, `handball`, `basketball`, `tennis` or `none`; `colour` |
 | `lane`, `pavement` | The carriageway and the raised pavements of such a junction |
 | `terrace`, `pit` | Ground raised or sunk to the height `level`, with its walls. `tilt` lets it slope: by how many per cent it rises towards the east and towards the north, such as `-8 -14.2` for the way down to the car park under Praça do Município; `level` is then the height in its middle, and the walls of a `pit` hold the ground beside it. `kerb` is how thick the paving on a `terrace` is, `look` what its walls are made of, such as `rubble #857f74` |
 | `ground` | A yard between a bank, a wall and a house, where the laser survey runs from one to the other. `heights` gives the height above the sea at each corner of the outline, one after the other; between them the ground goes on evenly |
 | `steps` | Broad steps along the edge of a `terrace`, which is the line, with the terrace on its left. `top` is the height above the sea of the first, `count` how many there are, each `rise` metres lower and `tread` metres further out than the one before; `look` is their stone |
-| `zebra` | A crossing from kerb to kerb: `length` along the street, `step` from stripe to stripe, `stripe` its width, `turn` its heading; `paint` = `0` if the stripes are of white cubes, drawn as `inset` |
+| `zebra` | A crossing from kerb to kerb: `length` along the street, `step` from stripe to stripe, `stripe` its width, `turn` its heading; `count` how many there are; `ramps` the two rows of squares before and behind a raised crossing, for each side the distance of the nearer row from the middle, the place of the first square, and the numbers of the first and the last; `part` = `1` for a piece of a crossing that is drawn already; `paint` = `0` if the stripes are of white cubes, drawn as `inset` |
 | `fence` | A garden wall, railing or clipped hedge with its gates, or `chain`: posts of rough granite with a chain between them. The railing may be one of those in `data/fronts.txt`; `over` lets brambles or vines lean over the wall; `top`, such as `84.8 83.9`, gives the heights above the sea of the upper edge at the two ends, where it does not follow the ground. `src/yards.cpp` lists the words |
 | `litter` | Trodden earth under old trees, with leaves on it |
 | `tree` | `species` and `crown` in metres; `cedar` is a true cedar; `umbrella`, `ball` and `cone` are clipped trees; `ginkgo` may have a trunk clad in ivy up to `ivy` metres and a `hedge` round its foot; `plum` has purple leaves; `pollard` is cut back to its stumps every year; `birch` has a white stem and hanging twigs |
@@ -267,7 +287,7 @@ courses.
 | `lawn`, `verge` | Grass, with an edge of granite where a pavement meets it; a strip of it beside a carriageway. `look` = `worn` lets bare soil show |
 | `platform` | A raised floor at `top` metres above the sea, on a wall of `look`; `rail` lists the edges that have a railing |
 | `roofbox`, `solar`, `roofwall`, `pool`, `canopy` | What stands on a roof; solar panels, which lie flat on a sloping roof; walls between the terraces on a roof, with their `height` and `colour`; swimming pools, with `up` = `1` on such a terrace; roofs on posts |
-| `monument` | Something with a model of its own, `model`, that looks to the compass heading `turn`: `war memorial`, `fountain`, `doll`, `woven fountain`, `old gateway`, `fireman`, `post box`, `flight` (an outside stair, `turn` is the way up, `up` the height at which it begins, `wall` the side with a wall), `glass terrace`, `rope terrace`, `corner awning` (sheets on a frame that goes round the corner of a house, with the tables below it), `zone sign`, `name board`, `way signs`, `arrow sign`, `crossing light`, `twin lamp`, `phone box`, `waste drum`, `no entry`, `stairwell` (steps down along `line` to `depth`, with a railing), `tables` (café tables with their chairs), `drum bin`, `granite table`, `notice pillar`, `old steps`, `lady fountain`, `plate` (a sign, or letters on a wall if its `colour` is `none`), `lattice mast`, `granite post` and others at the end of `src/park.cpp`, `src/street.cpp`, `src/kerbside.cpp`, `src/station.cpp` and `src/alivio.cpp` |
+| `monument` | Something with a model of its own, `model`, that looks to the compass heading `turn`: `war memorial`, `fountain`, `doll`, `woven fountain`, `old gateway`, `fireman`, `post box`, `flight` (an outside stair, `turn` is the way up, `up` the height at which it begins, `wall` the side with a wall), `glass terrace`, `rope terrace`, `corner awning` (sheets on a frame that goes round the corner of a house, with the tables below it), `zone sign`, `name board`, `way signs`, `finger post` (boards that point their own way: `text` holds heading, height and words of each), `arrow sign`, `cabinet` (an electricity box, `width` by `height`, with the widths of its `doors`), `crossing light`, `twin lamp`, `phone box`, `waste drum`, `no entry`, `stairwell` (steps down along `line` to `depth`, with a railing), `tables` (café tables with their chairs), `drum bin`, `granite table`, `notice pillar`, `old steps`, `lady fountain`, `plate` (a sign, or letters on a wall if its `colour` is `none`), `lattice mast`, `granite post` and others at the end of `src/park.cpp`, `src/street.cpp`, `src/kerbside.cpp`, `src/station.cpp` and `src/alivio.cpp` |
 | `hedge`, `shrubs`, `lilies`, `flowers` | Clipped hedges, along a line or over a whole area; loose bushes, with `bloom` = `spikes` acanthus; beds of flowers |
 | `path` | A path `width` metres wide along a line; with a `look` it is paved so, and `raised` = `1` lays it as high as a kerb |
 | `lamp`, `bench`, `bin`, `cable` | Single lamps, benches and bins; slim posts with a wire between them. A lamp's `look` is `tall`, `flat`, `globe` (a ball of glass, silvered above) or, without the word, the one with two discs |
@@ -306,8 +326,8 @@ aerial photo. Sizes agree to about 20 cm.
 
 No photo from the air shows the ground of the avenue, because the crowns close over it. It was measured on eleven street
 pictures of June 2026, whose places are known. Their camera stands 1.8 m above the road; the width of cars, the stripes of the
-crossings and the distance between two pictures agree on that. The carriageway is 7.6 m wide, the grass strip in the west 4.2 m,
-the promenade behind it 6.5 m. The trunks of the 61 planes, the crossings, lamps, benches, hedges and the slim posts over the road
+crossings and the distance between two pictures agree on that. The carriageway is 8.2 m wide, the grass strip in the west 3.9 m,
+the promenade behind it 5.3 to 5.8 m; versions before 3.8.3 had 7.6, 4.2 and 6.5 m. The trunks of the 61 planes, the crossings, lamps, benches, hedges and the slim posts over the road
 were read from the same pictures, to about half a metre.
 
 The crowns and the trees beside the promenade come from close-ups of the aerial photo, one by one. The two agree: three
@@ -331,6 +351,11 @@ are off by a metre and a half to the north-west there. The N101 is 7.3 m wide. S
 and the two buildings of Avenida Dr. Bernardo Brito Ferreira 1.8 m south-east. Kerbs, posts and signs are within about 20 cm near
 the road and half a metre further away.
 
+In version 3.8.3 the trees of both rows, the lamps, benches, bins, signs and the electricity box along the main road were measured once
+more, on thirteen street pictures of June 2026 from seven places. The lines of sight from two to five of these places cross within 1 to
+10 cm. The phone box, the shadows of a lamp and the paint of the crossing on the aerial photo say that the pictures place themselves 35 cm too
+far east and 60 cm too far north, as they do on Praça do Município. Some things had stood up to 4 m off.
+
 ### Junctions
 
 The map gives a street as a line. Where two lines meet, the program rounds the corners, and that is often not what is there. The
@@ -339,6 +364,32 @@ were the N101 from the southern crossroads to the town hall and the streets behi
 hide the ground, street pictures of 2024 and 2026 were used. The place where such a picture says it was taken is off by one or
 two metres; it was corrected with kerbs and stripes that the photo from the air shows as well. What is hidden on both was
 continued in line with what can be seen. The error is about 30 cm in the open and up to a metre under the trees.
+
+### Streets, crossings and painted lines on the photo
+
+For version 3.8.3 everything within a kilometre of the library that lies on a street was compared with the aerial photo of 2025, by a program and
+then by eye. `data/photo.txt` holds what came out of it, one row for each:
+
+| Row | Meaning |
+|---|---|
+| `n` point east north | A point of the map and how far it was moved, in centimetres |
+| `w` street width | The width of a street in decimetres |
+| `m` street | A street whose course was compared with the photo, so that nothing else moves it |
+| `l` width east north ... | A painted line: its width, its first point, and from there the way to each next one, in centimetres |
+| `x` point | A crossing of the map that is not painted on the ground |
+| `z` distance, `b` rectangle | So far from the library, in metres, no crossing and no line is painted by rule; two corners that the photo does not reach are left out |
+
+180 pedestrian crossings were measured one by one: place, direction, number of stripes, and the squares on the ramps of the raised ones.
+The kerbs beside them reach as far as the stripes do. For the lines along the streets a program straightened each street on the photo
+and looked for narrow bright lines that keep their place across it. Each dash lies where it lies on the photo; those that a parked car
+or a tree hides were filled in, in the measure of their neighbours. The stop lines before the crossings were found in the same way, and each was
+looked at. Streets without lines on the photo have none.
+
+Avenida Marechal Humberto Delgado between Praça da República and Rua Luís Vaz de Camões was drawn again from five street pictures of May 2024
+and the photo: a carriageway of 3.75 m, a strip of granite, parking bays 2.35 m deep, and pavements of 2.7 m in the south and 2.1 m in the north.
+
+Junctions that had been drawn by hand on an aerial viewer turned out to be turned by 0.2 degrees about the library, because the north of the
+national map grid was taken for true north. At 500 m that is 1.75 m. 4,820 points, lines and areas were turned back.
 
 ### Between the streets
 
@@ -553,7 +604,7 @@ metres on the towers.
 | Fifteen houses on the east side of Praça 5 de Outubro | Every opening, frame, balcony, railing, sign and awning, measured on street pictures of June 2022 and June 2026 to about 10 cm, from the white corner house to the one with the metal letters and its side in Beco da Oliveira, among them the pink house with the dark attic, the ochre one, the pharmacy, the restored house in green tiles, the house whose plaster falls off, the granite house beside the stair, the bazaar and the house in dotted tiles with its arches; the stair and the porch at its top; phone box, signs, ticket machines, containers | What stands behind the glass; the backs, which are known only from the air |
 | Block on Rua 24 de Outubro opposite the town hall | All four sides, measured on street pictures of May 2024 and June 2026 to about 10 cm: the building with glazed bricks and small tiles at the eastern corner, the three white houses with their long balconies, the recesses between them, the end walls, the backs with their balconies, doors and gates; the tiled roof and the flat lids over the stairs; the street before it with bays, beds, crossing, café tables, lamps and the stair to the basement | What stands behind the glass; the yard behind, seen only in part |
 | More than 70 buildings of the quarter east of the centre | Every opening, frame, balcony, railing, roof edge and gate that the pictures show, measured on street pictures of May 2024 to about 30 cm: the flats and terraces of Rua Fausto Feio and Rua António Augusto Costa, the ochre building on the bend of the avenue, the health centre and the parish council, the rows of brick houses, the houses of Cachada and Cagide, the terrace and the villas of Rua Prof. José Bento de Morais Soares; poles, lamps, garden walls and gates | Rear sides, and what hedges and trees hide; the lettering behind glass |
-| Plane avenue | Two rows of old plane trees on grass verges, carriageway of setts 7.6 m wide, crossings of red and light cubes, promenade of slabs, hedges, lamps, benches | Shape of each single tree |
+| Plane avenue | Two rows of old plane trees on grass verges, carriageway of setts 8.2 m wide, crossings of red and light cubes, promenade of slabs, hedges, lamps, benches | Shape of each single tree |
 | Old church of São Paio | Front of big irregular blocks under a gable edged with round tiles, green panelled door, window with a flat arch, tower with corner piers, belfry with its bell and yoke, stone spire with a weathercock, low chancel, sacristy; the terrace with its wall, lamps and setts; from pictures of May 2024 taken from two places in the lane | The sides that no picture shows; the inside |
 | House of Knowledge | Long skin of dark green glass, zinc band that rises towards the east, vines on wires, doors, courtyard with its tree, from two pictures of May 2024 and the aerial photo | The rear; what stands behind the glass |
 | Fire station | Four parts, measured on thirty pictures of May 2024 taken from fourteen places: old hall with seven gates between fins of concrete, keyhole windows and a heavy edge with seven arches; white and ochre block with the entrance, its balcony and the letters; training tower with its open stair; new hall with a skin of red, orange and wine-coloured panels. Backs from the aerial photo | The crest on the balcony, which is left as a plain ring; what stands behind the gates |

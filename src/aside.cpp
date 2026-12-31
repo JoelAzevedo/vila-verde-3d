@@ -17,6 +17,7 @@ static float girth(IT t, float s) {
         case I_LAMP3:
         case I_GLOBE:
         case I_ZEBRA:
+        case I_ZEBRALAMP:
         case I_YIELD: return .12f;
         case I_POLE:
         case I_POST:

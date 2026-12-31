@@ -54,6 +54,22 @@ struct OsmData {
     std::unordered_map<int64_t, size_t> wayIndex;
     bool parse(const std::string& xml);
     void rename(const std::string& list);  // data/names.txt: names that the map has wrong, old or not at all
+    // data/photo.txt: where the aerial photo shows corners of streets and houses, how wide a street is, what a roof is like
+    void correct(const std::string& list);
+    std::unordered_set<int64_t> measured;  // the streets of that list
+    std::unordered_set<int64_t> bare;      // points of the map where no crossing is painted
+    float surveyed = 0;                    // so far from the library every crossing and every line is as the photo shows it
+    struct Line {
+        float width;
+        std::vector<vec2> p;
+    };
+    std::vector<Line> lines;                      // white lines of the streets, dash by dash
+    std::vector<std::pair<vec2, vec2>> unseen;    // rectangles that the photo does not reach
+    bool seen(vec2 p) const {                     // whether the ground there was compared with the photo
+        for (auto& [lo, hi] : unseen)
+            if (p.x > lo.x && p.x < hi.x && p.y > lo.y && p.y < hi.y) return false;
+        return std::max(std::fabs(p.x), std::fabs(p.y)) < surveyed;
+    }
 };
 
 // Local tangent-plane projection on the WGS84 ellipsoid. At the edge of the model, 2.75 km from the library, it is

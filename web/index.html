@@ -237,8 +237,8 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
     <main>
       <figure>
         <a id="town" class="cloth" href="?lang=pt" aria-label="Explorar o modelo 3D" aria-describedby="scarf"><canvas></canvas><canvas id="sewn"></canvas><canvas id="next"></canvas><span id="needle"><canvas></canvas></span><span id="badge" aria-hidden="true"><span class="pt">Clica no mapa para explorar</span><span class="en">Click the map to explore</span></span></a>
-        <p id="scarf" class="said" lang="pt">Lenço dos namorados com o mapa de Vila Verde bordado e a quadra: Em ruas de linha e cor / bordei a vila inteirinha / leva-a no peito meu bem / que é tão tua como é minha</p>
-        <figcaption class="en" lang="en">“In streets of thread and color, I stitched the whole town; wear it close to your heart, my love, for it is as much yours as mine.”</figcaption>
+        <p id="scarf" class="said" lang="pt">Lenço dos namorados com o mapa de Vila Verde bordado e a quadra: Em ruas de linha e cor / bordei a vila inteirinha / leva-a no teu coração / que é tão tua como é minha</p>
+        <figcaption class="en" lang="en">“In streets of thread and color, I stitched the whole town; carry it in your heart, for it is as much yours as mine.” <span>(Spelling mistakes are part of the tradition.)</span></figcaption>
       </figure>
       <div id="enter">
         <div id="doves" aria-hidden="true"><span><canvas></canvas></span><span><canvas></canvas></span></div>
@@ -349,12 +349,14 @@ const speak=(l,chosen)=>{                     // turns the page to a language; `
   try{localStorage.lang=root.lang}catch(e){}
   needlework.place();
 };
-const fail=(en,pt)=>{$('note').textContent=tr(en,pt);$('anew').textContent=tr('Reload','Recarregar');$('anew').onclick=()=>location.reload();root.classList.remove('load','on');root.classList.add('fail');clearInterval(diary.on);diary.wipe();root.classList.add('still');needlework.place()};
+const report=what=>window.tally&&tally(what);   // the site counts how often the model opens and stops, web/tally.js; no other edition does
+const fail=(en,pt)=>{report('model could not go on: '+en.slice(0,70));$('note').textContent=tr(en,pt);$('anew').textContent=tr('Reload','Recarregar');$('anew').onclick=()=>location.reload();root.classList.remove('load','on');root.classList.add('fail');clearInterval(diary.on);diary.wipe();root.classList.add('still');needlework.place()};
 // The graphics card can be taken away from a page, and an error can end the program. Then the page begins again and goes back to where one
 // was; the third time in a row it says so instead.
 const stop=(why,en,pt)=>{
   if(leaving||root.classList.contains('fail'))return;
   if(document.hidden)return later=()=>stop(why,en,pt);   // once somebody looks again
+  report('model stopped: '+why);
   diary.n=(stopped&&performance.now()<6e5?last.n:0)+1;diary.put(diary.now(),1,why);
   if(diary.n>2||!(diary.read()||{}).why)return fail(en,pt);
   const q=new URLSearchParams(location.search);q.delete('place');leaving=true;q.toString()===location.search.slice(1)?location.reload():location.replace('?'+q);
@@ -677,7 +679,7 @@ const rates=()=>{const e=$('fps'),all=[];for(let k=0,v;(v=Module._vv_choice(k))>
   const few=Module._vv_quality()<1;if(few!==low){low=few;focus()}};   // another level has been taken over
 if($('level'))$('level').onchange=e=>{if(up)Module._vv_level(+e.target.value);cv.focus()};
 $('fps').onchange=e=>{if(up)Module._vv_fps(+e.target.value);cv.focus()};
-const poll=setInterval(()=>{if(!up||leaving||root.classList.contains('fail'))return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();seat();{const n=touch?Module._vv_near():0,k=n<256?n:0;if(k!==tale){tale=k;$('tale').classList.toggle('near',k>0);if(k)$('tale').lastChild.textContent=k}}root.classList.toggle('night',Module._vv_night()>.5);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on',again?'back':'tips');if(ask('speed'))key(292);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(diary.now(),1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);press($('sound'),!!(s&1024));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
+const poll=setInterval(()=>{if(!up||leaving||root.classList.contains('fail'))return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();seat();{const n=touch?Module._vv_near():0,k=n<256?n:0;if(k!==tale){tale=k;$('tale').classList.toggle('near',k>0);if(k)$('tale').lastChild.textContent=k}}root.classList.toggle('night',Module._vv_night()>.5);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;report((again?'model came back, ':'model opened, ')+(light?'light edition':'full edition'));setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on',again?'back':'tips');if(ask('speed'))key(292);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(diary.now(),1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);press($('sound'),!!(s&1024));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
 let tale=0;$('tale').onclick=()=>{if(up&&tale)Module._vv_read(tale)};   // the story beside which one stands, unread
 const key=k=>up&&Module._vv_key(k,0);
 $('stories').onclick=()=>key(K.I);['foot','drone','car'].forEach((w,k)=>$(w).onclick=()=>up&&Module._vv_way(k));$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);$('sound').onclick=()=>key(K.O);

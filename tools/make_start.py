@@ -705,9 +705,10 @@ def needle(piece):
 
 
 # -------------------------------------------------------------------------------------------------------------- all pieces
-# In many colours, as on the old handkerchiefs: words that belong together have the same one
+# In many colours, as on the old handkerchiefs: words that belong together have the same one. It is spelled as it is spoken, as
+# the verses on the old ones often are
 VERSE = ((("Em ruas", RED), ("de linha", GREEN), ("e cor", BLUE)), (("bordei", ORANGE), ("a vila inteirinha", PURPLE)),
-         (("leva-a", GREEN), ("no peito", BLUE), ("meu bem", RED)), (("que é tão tua", PURPLE), ("como é minha", GREEN)))
+         (("leba-a", GREEN), ("nu teu", BLUE), ("curação", RED)), (("qué tão tua", PURPLE), ("cumo é minha", GREEN)))
 FIRE = (MIST, ORANGE, GOLD, RED, MIST, ORANGE, YELLOW, GOLD)
 SEA = (INDIGO, LAGOON, MIST, BLUSH, YELLOW, INDIGO, MIST, ORANGE)
 

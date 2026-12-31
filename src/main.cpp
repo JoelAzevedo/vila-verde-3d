@@ -1720,7 +1720,8 @@ struct App {
         }
         int ww, wh;
         windowSize(win, ww, wh);
-        if (page > 0) ui = page;
+        if (page > 0)  // as large as the page makes its bar, seat() in web/index.html
+            ui = page * (touch ? 1.f : clampv(float(fbH) / page / 1000, 1.f, 3.f));
         else {
             float sx = 1, sy = 1;
 #ifndef __EMSCRIPTEN__
@@ -1768,7 +1769,8 @@ struct App {
         accompany();
         if (sound.on()) {
             const vec2 ear = toMap(cam.eye);
-            sound.listen(world, r.cars(), env, ear, cam.eye.y - world.land(ear), cam.yaw, dt);
+            sound.listen(world, r.cars(), env, ear, cam.eye.y - world.land(ear), cam.yaw,
+                         rides() && chase.inside, dt);
         }
         const double begun = clockTime();
         r.perPart = stats;

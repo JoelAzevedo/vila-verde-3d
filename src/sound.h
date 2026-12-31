@@ -20,8 +20,9 @@ public:
     ~Sound();
     bool on() const { return bool(player); }
     bool turn(bool on);  // false when there is nothing here to play it with
-    // With every picture. `at` in metres of the map, `high` above the ground, `yaw` where one looks.
-    void listen(const World& w, const Traffic& cars, const Env& e, vec2 at, float high, float yaw, float dt);
+    // With every picture. `at` in metres of the map, `high` above the ground, `yaw` where one looks. `inside` a car one
+    // hears neither wind nor birds, and the streets only through the glass.
+    void listen(const World& w, const Traffic& cars, const Env& e, vec2 at, float high, float yaw, bool inside, float dt);
     void hush(bool quiet);  // the window is not to be seen
 
     // What it is made of, 32000 numbers a second from -1 to 1. A loop goes on from its end to its beginning.

@@ -190,6 +190,18 @@ void World::divideLand() {
         });
 }
 
+void SeenGround::unpack() {
+    for (Map& m : maps) {
+        int w = 0, h = 0, k = 0;
+        stbi_uc* px = m.file.empty() ? nullptr
+                                     : stbi_load_from_memory(reinterpret_cast<const stbi_uc*>(m.file.data()),
+                                                             int(m.file.size()), &w, &h, &k, 1);
+        if (px && w == h) m.n = w, m.d.assign(px, px + size_t(w) * size_t(h));
+        stbi_image_free(px);
+        m.file = {};
+    }
+}
+
 // Beyond the official map there are no houses and no trees, only the lie of the land in its colours: as OpenStreetMap
 // has it, and where nobody has drawn anything there, as such land usually looks.
 namespace {

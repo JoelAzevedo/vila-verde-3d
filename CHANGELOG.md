@@ -9,6 +9,61 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.8.3
+
+2026-12-31 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.3/vila-verde-3.8.3-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.3/vila-verde-3.8.3-windows.exe)
+
+**Português**
+
+- O chão é o que a fotografia aérea de 2025 mostra. Entre as ruas e as casas, o programa inventava relva, tufos e bocados de calçada. Agora a calçada, a
+  terra, a relva, os campos e o mato estão onde a fotografia os mostra, metro a metro, e as árvores soltas estão nas copas que lá se veem.
+- As casas fora do centro estão por baixo dos seus telhados, que têm a forma e a cor verdadeiras. Estavam em geral uns dois metros ao lado. Entraram 439
+  casas que faltavam e saíram 85 que já não existem.
+- 180 passadeiras foram medidas uma a uma: o sítio, a direção, o número de riscas e os quadrados nas rampas. Os lancis chegam até onde chegam as
+  riscas, e as linhas de paragem estão lá.
+- Cada traço pintado nas ruas está onde a fotografia o mostra, até um quilómetro da biblioteca. As ruas que não têm linhas deixaram de as ter.
+- A avenida dos plátanos foi medida outra vez: a rua é mais larga e o passeio mais estreito do que estavam. Tem agora a placa com as setas para Braga, Monção
+  e Amares, a máquina do estacionamento, o banco inteligente e a caixa de eletricidade virada para o lado certo. As outras caixas foram verificadas, e
+  duas que não existem saíram.
+- Na Praça 5 de Outubro, as árvores, os candeeiros, os bancos e os sinais ao longo da estrada estão no seu sítio. Alguns estavam quatro metros ao lado.
+- A Avenida Marechal Humberto Delgado, entre a Praça da República e a Rua Luís Vaz de Camões, tem a largura verdadeira, os lugares de estacionamento, as
+  árvores e os candeeiros. As casas do lado sul estavam até três metros e meio dentro da rua.
+- A Avenida Abade de Priscos, ao lado da igreja matriz, tem o separador com relva, os lugares em espinha e a pista para bicicletas.
+- As palavras cabem nas placas. No sinal de STOP junto ao tribunal, as letras saíam da chapa, e a seta por baixo estava partida. Todos os tipos de sinal foram
+  vistos de frente e corrigidos, e na esquina da farmácia entraram os que faltavam.
+- À noite, quase todas as lojas têm as luzes apagadas. Fecham entre as sete e as oito, e alguns cafés e restaurantes perto da meia-noite.
+- Dentro do carro já não se ouvem o vento nem os pássaros. O que vem da rua chega abafado.
+- A linha de ajuda ao fundo do ecrã já não fica por trás da barra em ecrãs altos.
+- A fonte da rotunda junto à escola profissional está sem água, como hoje na realidade.
+- O lenço da página de entrada tem uma quadra nova, na ortografia antiga dos lenços de namorados.
+- O site conta as visitas, sem cookies e sem reconhecer ninguém. Os ficheiros para descarregar não contam nada.
+
+**English**
+
+- The ground is what the aerial photo of 2025 shows. Between the streets and the houses the program used to make up grass, tufts and pieces of paving. Now
+  paving, earth, grass, fields and scrub lie where the photo shows them, metre by metre, and single trees stand where their crowns are seen.
+- The houses outside the centre stand below their roofs, which have their true shape and colour. Most of them had stood some two metres off. 439 houses
+  that were missing came in, and 85 that no longer exist went.
+- 180 pedestrian crossings were measured one by one: place, direction, number of stripes, and the squares on the ramps. The kerbs reach as far as the
+  stripes do, and the stop lines are there.
+- Each line painted on the streets lies where the photo shows it, up to a kilometre from the library. Streets that have no lines no longer have any.
+- The plane avenue was measured again: the road is wider and the path narrower than they were. It has the signpost to Braga, Monção and Amares, the
+  parking machine, the smart bench, and the electricity box turned the right way. The other boxes were checked, and two that do not exist went.
+- On Praça 5 de Outubro the trees, lamps, benches and signs along the main road stand in their places. Some had been four metres off.
+- Avenida Marechal Humberto Delgado, between Praça da República and Rua Luís Vaz de Camões, has its true width, its parking bays, trees and lamps. The
+  houses on its south side had stood up to three and a half metres inside the street.
+- Avenida Abade de Priscos, beside the parish church, has its strip of grass in the middle, the slanted parking bays and the cycle path.
+- Words fit on their signs. On the STOP sign by the courthouse the letters stood out over the plate, and the arrow below it was broken. Every kind of sign
+  was looked at from the front and corrected, and the missing ones came in at the corner by the pharmacy.
+- At night nearly all shops have their lights off. They close between seven and eight, some cafés and restaurants shortly before midnight.
+- Inside the car one no longer hears wind or birds. What comes from the street is muffled.
+- The line of help at the foot of the screen no longer stands behind the bar on tall screens.
+- The fountain on the roundabout by the professional school is without water, as it is in reality today.
+- The handkerchief of the opening page has a new verse, in the old spelling of the lovers' handkerchiefs.
+- The site counts its visits, without cookies and without recognising anybody. The files to download count nothing.
+
 ## 3.8.2
 
 2026-12-30 ·
