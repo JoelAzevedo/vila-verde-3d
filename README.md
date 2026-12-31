@@ -1,8 +1,8 @@
 # Descarregar / Download
 
 Versões prontas a usar do [Vila Verde 3D](https://github.com/JoelAzevedo/vila-verde-3d), uma pasta por versão.
-A pasta `latest` tem a mais recente, que é a 3.8.2.<br>
+A pasta `latest` tem a mais recente, que é a 3.8.3.<br>
 Ready-to-use versions of [Vila Verde 3D](https://github.com/JoelAzevedo/vila-verde-3d), one folder each.
-The folder `latest` holds the newest, which is 3.8.2.
+The folder `latest` holds the newest, which is 3.8.3.
 
 [O que mudou em cada versão / What changed in each version](https://github.com/JoelAzevedo/vila-verde-3d/blob/main/CHANGELOG.md)
