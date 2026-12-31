@@ -25,6 +25,8 @@ def main():
         data = (build / f"vila_verde.{kind}").read_bytes()
         text = base64.b64encode(gzip.compress(data, 9, mtime=0)).decode()
         parts += f'<script type="text/plain" id="packed-{kind}">{text}</script>\n'
+    for photo in sorted((Path(__file__).resolve().parent.parent / "data/photos").glob("*.jpg")):  # of the inside of some places
+        parts += f'<script type="text/plain" id="packed-photo-{photo.stem}">{base64.b64encode(photo.read_bytes()).decode()}</script>\n'
     mark, whole = "</script>\n</body>", "const whole=false;"
     assert page.count(mark) == 1 and page.count(whole) == 1 and page.count("</title>\n") == 1, "web/index.html has changed, adapt this script"
     page = re.sub(r"url\(([\w-]+\.ttf)\)", lambda m: f"url(data:font/ttf;base64,{base64.b64encode((build / m[1]).read_bytes()).decode()})", page)

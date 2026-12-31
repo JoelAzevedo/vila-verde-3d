@@ -45,6 +45,9 @@ QUESTIONS = {
         ("É preciso instalar alguma coisa?",
          "Não. O modelo abre no navegador. Num telemóvel ou num tablet abre uma edição mais leve, com a vila até 900 m da biblioteca. "
          "Também há um programa para Windows e uma versão que funciona sem internet."),
+        ("Como encontro uma rua ou uma loja no modelo?",
+         "Carregue em «Procurar», na barra em baixo, e escreva umas letras do nome. O modelo leva-o até lá. Palavras como «farmácia» ou «gasolina» "
+         "mostram o que há mais perto."),
         ("O modelo está lento no meu computador. O que posso fazer?",
          "Na barra em baixo, abra «Definições» e escolha gráficos médios ou baixos. Em automático, o modelo ajusta-se sozinho ao fim de alguns "
          "segundos. Veja também se o navegador tem a aceleração gráfica ligada, porque sem ela é o processador que desenha tudo."),
@@ -69,6 +72,9 @@ QUESTIONS = {
         ("Does anything have to be installed?",
          "No. The model opens in the browser. A phone or a tablet gets a lighter edition with the town up to 900 m from the library. "
          "There is also a program for Windows and a version that works without a network."),
+        ("How do I find a street or a shop in the model?",
+         "Press “Search” in the bar at the bottom and type a few letters of the name. The model takes you there. Words such as “pharmacy” or “petrol” "
+         "show what is nearest."),
         ("The model is slow on my computer. What can I do?",
          "Open “Settings” in the bar at the bottom and choose medium or low graphics. On automatic, the model adapts by itself after some seconds. "
          "See as well whether graphics acceleration is switched on in the browser, because without it the processor has to draw everything."),
@@ -105,7 +111,8 @@ def knowledge(version, day):
            "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "WebGL 2",
            "softwareVersion": version, "datePublished": "2026-12-25", "dateModified": day, "inLanguage": ["pt-PT", "en"],
            "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
-           "featureList": ["Andar a pé, de carro ou com um drone · Walk, drive or fly a drone", "Locais com história, com datas e fontes · Places with a story, with dates and sources",
+           "featureList": ["Andar a pé, de carro ou com um drone · Walk, drive or fly a drone", "Procurar ruas, lojas e locais · Search for streets, shops and places",
+                           "Locais com história, com datas e fontes · Places with a story, with dates and sources",
                            "A luz de qualquer hora e data, a começar pela de agora · The light of any hour and date, beginning with now",
                            "Som ambiente · Sound of the town", "Gráficos de baixos a altos · Graphics from low to high", "Medir distâncias · Measure distances"],
            "image": ADDRESS + PICTURE, "screenshot": ADDRESS + "images/library.jpg", "about": {"@id": place["@id"]},
@@ -418,6 +425,8 @@ def main():
     for name in ("docs/images/preview.jpg", "web/tally.js", "web/icon.svg", "web/favicon.ico", "web/apple-touch-icon.png", "web/pages/heart.svg"):
         shutil.copy(root / name, target)  # preview.jpg for those who still know the picture by its first name
     shutil.copy(root / "docs/images/preview.jpg", target / PICTURE)
+    if (root / "data/photos").is_dir():  # of the inside of some places; the model asks for them once somebody opens the story
+        shutil.copytree(root / "data/photos", target / "photos", ignore=lambda _, names: [n for n in names if not n.endswith(".jpg")])
     for name in ("fonts/Inter-LICENSE.txt", "linen/LinenSerif-LICENSE.txt"):
         shutil.copy(root / "data" / name, target)
     (target / "licences.txt").write_text("\n\n".join((root / n).read_text(encoding="utf-8") for n in ("LICENSE", "LICENSE-DATA.md")),

@@ -80,6 +80,23 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.8.4**, 31 de dezembro de 2026
+
+- «Procurar» na barra: escreva umas letras do nome de uma rua, de uma loja, de um edifício ou de um local com história, e o modelo leva-o até lá. Com a tecla `P` abre logo. Também servem palavras do dia a dia: «gasolina», «farmácia» ou «supermercado» mostram os que há, a começar pelos mais próximos.
+- Os locais da antiga lista «Ir para» aparecem no mesmo sítio, enquanto não se escreve nada.
+- O ecrã do carro mostra as ruas verdadeiras à volta, com o nome da rua, e mexe-se com o carro. Na vista de dentro, o outro mapa esconde-se.
+- Botão de ecrã inteiro na barra. Em telemóveis e tablets é só o sinal. No iPhone o navegador não o permite.
+- Entraram os nomes de 24 lojas que faltavam no mapa, e os supermercados e as bombas de gasolina também têm nome.
+- Na Praça da República, o canteiro e os cubos junto à passadeira da pastelaria chegam ao lancil, e o estacionamento chega ao canteiro. Essa passadeira e a que vai da biblioteca para o estacionamento estão onde a fotografia aérea as mostra.
+- Ao lado da biblioteca já não há uma fenda entre as lajes e a rua.
+- Em cima do nome da rua aparece «Praça do Município» quando se está na praça.
+- Os carros andam e param dentro da faixa. Em algumas ruas passavam com uma roda por cima do lancil.
+- Os painéis solares assentam nos telhados. Em telhados grandes e quase planos, parte deles afundava-se.
+- No programa para Windows, a tecla que guarda uma imagem passou a ser `F12`.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.8.3**, 31 de dezembro de 2026
 
 - O chão é o que a fotografia aérea de 2025 mostra. Entre as ruas e as casas, o programa inventava relva, tufos e bocados de calçada. Agora a calçada, a terra, a relva, os campos e o mato estão onde a fotografia os mostra, metro a metro, e as árvores soltas estão nas copas que lá se veem.
@@ -98,9 +115,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - O lenço da página de entrada tem uma quadra nova, na ortografia antiga dos lenços de namorados.
 - O site conta as visitas, sem cookies e sem reconhecer ninguém. Os ficheiros para descarregar não contam nada.
 
-<details>
-<summary>As versões anteriores</summary>
-
 **3.8.2**, 30 de dezembro de 2026
 
 - As ruas estão livres. Na Praça 5 de Outubro havia árvores no meio da rua, e o mesmo se via noutros sítios: 49 árvores, candeeiros, sinais e outros objetos saíram das faixas, e os carros estacionados estão nos lugares de estacionamento. Todas as ruas foram verificadas por programa, e as que estavam tortas ou estreitas foram corrigidas pela fotografia aérea de 2025.
@@ -109,18 +123,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - A água corre nas quatro fontes: a de granito e a de ferro, a da rotunda do Autarca e a do Santuário do Alívio. A cruz que se via na água parada da fonte da Praça da República era um erro e desapareceu.
 - As árvores de folha vermelha têm uma copa a sério, e nos arbustos redondos já não se vê a bola lisa por dentro.
 - Anda mais leve e deixou de prender. Nos telemóveis, cada imagem precisa de metade das ordens à placa gráfica. O chão que se pisa, as casas com mais pormenor e os caminhos de quem passeia são preparados em bocados pequenos. Num teste a correr pelo centro, a 3.8.1 prendia 13 imagens em 555, uma delas durante 0,8 segundos; agora não prende nenhuma em 591.
-
-**3.8.1**, 30 de dezembro de 2026
-
-- Se o telemóvel ou o computador tirar os gráficos à página, o modelo recomeça sozinho e volta ao mesmo sítio. Antes a imagem ficava preta, e a mensagem que explicava porquê desaparecia logo. Se não voltar, há um botão para recarregar.
-- Nos telemóveis, os materiais ocupam menos 33 MB de memória gráfica.
-- A barra de baixo fica sempre numa só linha nos telemóveis. Em ecrãs como o do iPhone 17 passava para duas e tapava o botão de andar, o de saltar e a seta para descer o drone.
-- Nos telemóveis, ao pé de um sítio com história aparece um pequeno coração à direita, por cima dos botões, em vez de uma faixa a toda a largura.
-- A página de carregamento está centrada nos telemóveis. Estava um pouco para a direita.
-- O som também se ouve num iPhone que esteja no modo silencioso. Liga-se aos poucos, sem prender a imagem.
-- As folhas ouvem-se onde há árvores. Por engano, só se ouviam perto da biblioteca.
-- O coração dos Bombeiros está à frente do quartel, e já não por cima da estrada.
-- Nos telemóveis, a origem dos mapas vê-se nos primeiros segundos e depois em «Mais». Assim a imagem fica mais livre.
 
 </details>
 <!-- end -->
@@ -303,7 +305,10 @@ experimentada com o Wine. Em macOS ainda não foi experimentado.
 
 Há três formas de andar pela vila: **a pé**, em frente à biblioteca, que é como se começa, com um **drone** (tecla `F`) ou de **carro**
 (tecla `G`). A mesma tecla traz de volta ao chão. Um clique na vila prende o rato, que passa a olhar em volta; `Esc` solta-o. Em baixo há uma barra com as
-ferramentas e a tecla de cada uma.
+ferramentas e a tecla de cada uma. Com «Procurar» (tecla `P`) escreve-se o nome de uma rua, de uma loja ou de um local, e o modelo leva até lá.
+Palavras do dia a dia também servem: «gasolina», «farmácia» ou «supermercado» mostram os que há, a começar pelos mais próximos.
+
+![A procura aberta por cima da barra, com os supermercados mais próximos](docs/images/search-pt.jpg)
 
 | A pé | Drone | Carro |
 |---|---|---|
@@ -316,6 +321,7 @@ ferramentas e a tecla de cada uma.
 | `W` `A` `S` `D` ou setas | Andar, voar ou conduzir |
 | Rato | Olhar em volta |
 | Botão direito | Ver mais de perto |
+| `P` | Procurar uma rua, uma loja, um edifício ou um local |
 | `1` a `9`, `0` | Ir para um ponto de interesse; `0` mostra tudo |
 | `T`, `Shift` `T` | Mais tarde ou mais cedo no dia |
 | `Y`, `Shift` `Y` | Uma semana depois ou antes. O sol fica onde está em Vila Verde nessa data |
@@ -325,7 +331,7 @@ ferramentas e a tecla de cada uma.
 | `R` | Medir: clique em dois pontos |
 | `V` | Mostrar o que é real |
 | `M`, `U` | Minimapa; esconder todos os painéis |
-| `P` | Guardar uma imagem |
+| `F12` | Guardar uma imagem (só no programa para Windows e Linux) |
 | `J`, `Shift` `J` | Gráficos: automáticos, baixos, médios ou altos |
 | `O` | Ligar e desligar o som |
 | `X`, `Shift` `X` | Limite de FPS: 60, 90, 120, 144, 240 ou nenhum; também com `--fps 120` ao iniciar o programa |
@@ -358,7 +364,8 @@ Quanto mais alto está, mais depressa vai. Passa por cima dos telhados, mas não
 **O carro** aparece do lado direito da rua mais próxima. Conduz-se como um carro pequeno: demora a ganhar velocidade, precisa de curvas mais
 largas quanto mais depressa vai, inclina-se ao travar e a curvar, e a subir custa-lhe mais. Param-no as paredes, as árvores, os outros carros e
 as pessoas. Os outros condutores contam com ele e esperam atrás. Do lugar do condutor veem-se as próprias mãos no volante, os ponteiros das
-rotações e da velocidade, e nos espelhos a rua que fica para trás.
+rotações e da velocidade, e nos espelhos a rua que fica para trás. O ecrã do carro mostra as ruas verdadeiras à volta e o nome daquela em que se
+está.
 
 | Tecla | Ação |
 |---|---|
@@ -380,12 +387,12 @@ rotações e da velocidade, e nos espelhos a rua que fica para trás.
 | Tocar num coração | Ler a história do sítio. Quando está ao pé de um que ainda não leu, há também um coração por cima dos botões da direita |
 | Botão à direita | A pé, saltar; no drone, subir e descer; no carro, mudar a vista |
 | Dois dedos | Ver mais de perto ou de mais longe |
-| Barra em baixo | Ir para um local, histórias, a pé, drone ou carro; em «Mais» estão a hora e as outras ferramentas |
+| Barra em baixo | Procurar uma rua ou um local, histórias, a pé, drone ou carro; em «Mais» estão a hora e as outras ferramentas |
 | «Agora», por baixo do relógio ou em «Mais» | A data e a hora que são agora em Vila Verde |
 
 Os pontos de interesse são a biblioteca (1), a Praça do Município (2), a igreja matriz (3), a capela de Santo António (4),
 a Praça da República (5), o Campo da Feira (6), o quartel dos bombeiros (7), o hospital (8) e o Santuário do Alívio (9). A escola
-secundária está na lista «Ir para».
+secundária está na lista de «Procurar».
 
 ### Verificar a escala
 
@@ -526,6 +533,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/stories.cpp`, `data/stories.json` | Marcas, cartões e textos das histórias dos sítios, em português e em inglês |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/look.h`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Janela, câmara, controlos e painéis; a barra com as ferramentas; o linho, as cores e os botões dos painéis; as letras; dados e ícone dentro do `.exe` de Windows |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | O trabalho feito à parte enquanto se anda: pormenores, paredes e caminhos do que está à frente; os materiais feitos de antemão; a memória repartida pelos processadores no navegador |
+| `src/search.cpp`, `src/trades.cpp`, `src/gps.cpp` | Procurar ruas, lojas e locais pelo nome; o mapa no ecrã do carro |
 | `src/sound.cpp` | O som ambiente: de que é feito, o que se ouve em cada sítio e quem o toca |
 | `src/film.cpp` | Os passeios para filmar |
 | `src/core.h`, `src/mesh.h`, `src/poly.cpp`, `src/world.h` | O que todos usam: contas, cores, malhas, polígonos; a vila inteira, tal como passa de uns para os outros |
@@ -607,6 +615,23 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.8.4**, 31 December 2026
+
+- "Search" in the bar: type a few letters of the name of a street, a shop, a building or a place with a story, and the model takes you there. The key `P` opens it at once. Everyday words work too: "petrol", "pharmacy" or "supermarket" show what there is, the nearest first.
+- The places of the former list "Go to" appear in the same spot as long as nothing is typed.
+- The screen in the car shows the real streets around it, with the name of the street, and moves with the car. In the view from inside, the other map hides.
+- A button for the full screen in the bar. On phones and tablets it is only the sign. On an iPhone the browser does not allow it.
+- The names of 24 shops that the map lacks came in, and supermarkets and fuel stations have their names as well.
+- On Praça da República, the lawn and the cubes beside the crossing by the pastry shop reach the kerb, and the car park reaches the lawn. That crossing and the one from the library to the car park lie where the aerial photo shows them.
+- Beside the library there is no longer a gap between the slabs and the street.
+- The name at the top says "Praça do Município" when one stands on that square.
+- Cars drive and stop within the carriageway. In some streets a wheel went over the kerb.
+- Solar panels lie on their roofs. On large, nearly flat roofs some of them used to sink in.
+- In the Windows program the key that saves a picture is now `F12`.
+
+<details>
+<summary>The versions before</summary>
+
 **3.8.3**, 31 December 2026
 
 - The ground is what the aerial photo of 2025 shows. Between the streets and the houses the program used to make up grass, tufts and pieces of paving. Now paving, earth, grass, fields and scrub lie where the photo shows them, metre by metre, and single trees stand where their crowns are seen.
@@ -625,9 +650,6 @@ library. Beside them you read how much is done and facts from the history of the
 - The handkerchief of the opening page has a new verse, in the old spelling of the lovers' handkerchiefs.
 - The site counts its visits, without cookies and without recognising anybody. The files to download count nothing.
 
-<details>
-<summary>The versions before</summary>
-
 **3.8.2**, 30 December 2026
 
 - The streets are clear. On Praça 5 de Outubro trees stood in the middle of the street, and the same was to be seen elsewhere: 49 trees, lamps, signs and other things are off the carriageways, and parked cars stand in their bays. A program checked every street, and those that were crooked or too narrow were corrected with the aerial photo of 2025.
@@ -636,18 +658,6 @@ library. Beside them you read how much is done and facts from the history of the
 - Water runs in the four fountains: the granite one and the iron one, that of the Autarca roundabout and that of the sanctuary of Alívio. The cross on the still water of the fountain on Praça da República was a mistake and is gone.
 - The trees with red leaves have a proper crown, and in the round bushes the smooth ball inside no longer shows.
 - It runs lighter and no longer gets stuck. On phones, each picture needs half as many orders to the graphics card. The ground that is walked on, the houses with most detail and the ways of the people in the streets are prepared in small pieces. In a test run through the centre, 3.8.1 got stuck for 13 pictures in 555, one of them for 0.8 seconds; now it does for none in 591.
-
-**3.8.1**, 30 December 2026
-
-- If the phone or the computer takes the graphics away from the page, the model begins again by itself and goes back to the same place. Before, the picture went black, and the message that told why disappeared at once. If it does not come back, there is a button to reload.
-- On phones, the materials take 33 MB less graphics memory.
-- The bar at the bottom always keeps to one row on phones. On screens like that of the iPhone 17 it broke into two and covered the button for walking, the one for jumping and the arrow that takes the drone down.
-- On phones, beside a place with a story, a small heart appears on the right above the buttons, instead of a strip across the whole picture.
-- The loading page is centred on phones. It stood a little to the right.
-- The sound is also heard on an iPhone that is set to silent. It starts bit by bit, without holding up the picture.
-- Leaves are heard where there are trees. By mistake, they were only heard near the library.
-- The heart of the fire station stands before the station, no longer over the street.
-- On phones, whose the maps are is shown for the first seconds and then under "More". That leaves the picture freer.
 
 </details>
 <!-- end -->
@@ -829,7 +839,10 @@ not been tried on macOS.
 
 There are three ways to go about in the town: **on foot**, in front of the library, which is how you begin, with a **drone** (key `F`), or by
 **car** (key `G`). The same key brings you back to the ground. A click into the town takes the mouse, which then looks around; `Esc` frees it. At the bottom
-there is a bar with the tools and the key of each.
+there is a bar with the tools and the key of each. With "Search" (key `P`) you type the name of a street, a shop or a place, and the model takes you there.
+Everyday words work too: "petrol", "pharmacy" or "supermarket" show what there is, the nearest first.
+
+![The search, open above the bar, with the nearest supermarkets](docs/images/search-en.jpg)
 
 | On foot | Drone | Car |
 |---|---|---|
@@ -842,6 +855,7 @@ there is a bar with the tools and the key of each.
 | `W` `A` `S` `D` or arrows | Walk, fly or drive |
 | Mouse | Look around |
 | Right button | Look closer |
+| `P` | Search for a street, a shop, a building or a place |
 | `1` to `9`, `0` | Go to a landmark; `0` is the view of everything |
 | `T`, `Shift` `T` | Later or earlier in the day |
 | `Y`, `Shift` `Y` | A week later or earlier. The sun stands where it does in Vila Verde on that date |
@@ -851,7 +865,7 @@ there is a bar with the tools and the key of each.
 | `R` | Measure: click two points |
 | `V` | Show what is real |
 | `M`, `U` | Minimap; hide all panels |
-| `P` | Save a picture |
+| `F12` | Save a picture (only in the program for Windows and Linux) |
 | `J`, `Shift` `J` | Graphics: automatic, low, medium or high |
 | `O` | Sound on and off |
 | `X`, `Shift` `X` | FPS limit: 60, 90, 120, 144, 240 or none; also with `--fps 120` when starting the program |
@@ -884,7 +898,7 @@ higher it is, the faster it goes. It passes over the roofs, but not through the 
 **The car** appears on the right-hand side of the nearest street. It drives like a small car: it takes time to gather speed, needs wider bends
 the faster it goes, leans when it brakes and turns, and works harder uphill. Walls, trees, other cars and people stop it. The other drivers
 reckon with it and wait behind it. From the driver's seat you see your own hands on the wheel, the needles for revs and speed, and in the
-mirrors the street behind you.
+mirrors the street behind you. The screen in the car shows the real streets around it and the name of the one you are in.
 
 | Key | Action |
 |---|---|
@@ -906,12 +920,12 @@ mirrors the street behind you.
 | Tap a heart | Read the story of the place. When you stand beside one that you have not read, there is a heart above the buttons on the right too |
 | Button on the right | On foot, jump; with the drone, up and down; in the car, change the view |
 | Two fingers | Closer or further away |
-| Bar at the bottom | Go to a place, stories, on foot, drone or car; "More" has the time of day and the other tools |
+| Bar at the bottom | Search for a street or a place, stories, on foot, drone or car; "More" has the time of day and the other tools |
 | "Now", below the clock or in "More" | The date and hour that it is now in Vila Verde |
 
 The landmarks are the library (1), Praça do Município (2), the new parish church (3), the chapel of Santo António (4), Praça da
 República (5), the fairground (6), the fire station (7), the hospital (8) and the sanctuary of Alívio (9). The secondary school is in the
-list "Go to".
+list of "Search".
 
 ### Checking the scale
 
@@ -1053,6 +1067,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/stories.cpp`, `data/stories.json` | Markers, cards and texts of the stories of the places, in English and in Portuguese |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/look.h`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Window, camera, controls and panels; the bar with the tools; the linen, colours and buttons of the panels; the letters; data and icon inside the Windows `.exe` |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | The work that is done on the side while one moves: details, walls and ways of what lies ahead; the materials made ahead; memory shared out among the processors in a browser |
+| `src/search.cpp`, `src/trades.cpp`, `src/gps.cpp` | Finding streets, shops and places by their names; the map on the screen of the car |
 | `src/sound.cpp` | The sound of the town: what it is made of, what is heard at each place and who plays it |
 | `src/film.cpp` | The walks to be filmed |
 | `src/core.h`, `src/mesh.h`, `src/poly.cpp`, `src/world.h` | What all of them use: sums, colours, meshes, polygons; the whole town, as it is handed from one to the next |

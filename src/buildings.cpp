@@ -880,6 +880,7 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
     }
     auto lean = [&](vec2 p) { return rise * (far - dot(p, down)) / (far - near); };
     const std::vector<Slope> slopes = slopesOf(b, rs.foot > -1e8f ? rs.foot : b.base);
+    const size_t under = m.i.size();
     if (!slopes.empty()) {
         slopedRoof(slopes, b, m, detail, ze, rs.thick, rs.soffit, wm == M_METAL ? M_PLASTER : wm);
     } else if (rise > 0) {
@@ -1002,6 +1003,25 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
             }
         }
     }
+    // How high the roof that has just been laid is at a place; what is small on it, like a chimney, does not count.
+    struct Plane {
+        vec2 a, b, c;
+        float za, zb, zc;
+    };
+    std::vector<Plane> planes;
+    if (!b.solar.empty())
+        for (size_t i = under; i + 2 < m.i.size(); i += 3) {
+            const vec3 p = m.v[m.i[i]].p, q = m.v[m.i[i + 1]].p, r = m.v[m.i[i + 2]].p, n = cross(q - p, r - p);
+            if (std::fabs(n.y) > 6 && std::fabs(n.y) > .7f * length(n)) planes.push_back({toMap(p), toMap(q), toMap(r), p.y, q.y, r.y});
+        }
+    auto laid = [&](vec2 p, float other) {
+        float top = -1e9f;
+        for (auto& t : planes) {
+            const float d = cross(t.b - t.a, t.c - t.a), v = cross(p - t.a, t.c - t.a) / d, w = cross(t.b - t.a, p - t.a) / d;
+            if (v > -.01f && w > -.01f && v + w < 1.01f) top = std::max(top, t.za + (t.zb - t.za) * v + (t.zc - t.za) * w);
+        }
+        return top > -1e8f ? top : other;
+    };
     for (auto& r : b.solar) {  // solar panels: on frames that face south, or flat on a pitched roof
         const OBB q = orientedBox(r);
         const bool pitched = b.roof != RK::Flat || rise > 0 || !slopes.empty();
@@ -1015,7 +1035,7 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
                     if (inside(q.r, p)) z = std::max(z, q.z(p) + .1f);
                 return z;
             }
-            return !pitched ? ze + .22f : ze + .24f + std::max(0.f, o.hv - std::fabs(dot(p - o.c, o.v))) * slope;
+            return !pitched ? ze + .22f : laid(p, ze + std::max(0.f, o.hv - std::fabs(dot(p - o.c, o.v))) * slope) + .16f;
         };
         for (float y = -q.hv + .9f; y < q.hv - .7f; y += pitched ? 1.72f : 2.2f) {
             float from = 1e9f;

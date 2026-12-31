@@ -26,6 +26,21 @@ bool Driving::fits(const World& w, vec2 at, vec2 dir, const Others& others) cons
     return true;
 }
 
+// Moves a place for the car sideways, as little as it takes, until all of it is on the carriageway. False without room.
+bool Driving::offKerb(const World& w, vec2& at, vec2 dir) const {
+    const CarFacts& f = carFacts(type);
+    const float a = f.length / 2 - .3f, s = f.width / 2;
+    for (int k = 0; k <= 10; k++)
+        for (float side : {-.2f * float(k), .2f * float(k)}) {
+            const vec2 q = at + perpR(dir) * side;
+            bool all = true;
+            for (float x : {-a, 0.f, a})
+                for (float y : {-s, s}) all = all && w.lanes.at(q + dir * x + perpR(dir) * y);
+            if (all) return at = q, true;
+        }
+    return false;
+}
+
 bool Driving::start(const World& w, vec2 near, float yaw, const Others& others) {
     struct Spot {
         float cost;
@@ -52,19 +67,23 @@ bool Driving::start(const World& w, vec2 near, float yaw, const Others& others) 
         }
     }
     std::sort(spots.begin(), spots.end(), [](const Spot& a, const Spot& b) { return a.cost < b.cost; });
-    for (const Spot& s : spots) {
-        w.solid.prepare(s.p, 6);
-        if (!fits(w, s.p, s.d, others)) continue;
-        p = s.p, d = s.d;
-        pose = {};
-        v = nodding = swaying = turning = way = 0;
-        gear = next = 1;
-        revs = 850;
-        clutch = false;
-        hands.begin();
-        stand(w, 1);
-        return on = true;
-    }
+    for (const bool kerbs : {true, false})  // the second time beside the kerb too, rather than far away
+        for (const Spot& s : spots) {
+            vec2 at = s.p;
+            if (kerbs && s.cost > 70) break;
+            if (kerbs && !offKerb(w, at, s.d)) continue;
+            w.solid.prepare(at, 6);
+            if (!fits(w, at, s.d, others)) continue;
+            p = at, d = s.d;
+            pose = {};
+            v = nodding = swaying = turning = way = 0;
+            gear = next = 1;
+            revs = 850;
+            clutch = false;
+            hands.begin();
+            stand(w, 1);
+            return on = true;
+        }
     return false;
 }
 

@@ -36,6 +36,15 @@ void Traffic::build(const World& w) {
                     if (length(s.c - m) < R && lane.meets(s, 0)) return false;
         return true;
     };
+    // The middle of a street on the map is not always that of its carriageway, which is drawn from the aerial photo.
+    auto onStreet = [&](vec2 a, vec2 b, float side) {
+        const vec2 r = perpR(normalize(b - a));
+        const int n = 1 + int(length(b - a) / 1.5f);
+        for (int k = 0; k <= n; k++)
+            for (float y : {-.85f, .85f})
+                if (!w.lanes.at(mix(a, b, float(k) / float(n)) + r * (side + y))) return false;
+        return true;
+    };
     constexpr float SHUT = 99;
     for (size_t r = 0; r < w.roads.size(); r++) {
         const Road& o = w.roads[r];
@@ -50,45 +59,61 @@ void Traffic::build(const World& w) {
         for (size_t i = 0; i <= n; i++)
             if (w.rv[size_t(o.v[i])].deg > 2) span[size_t(o.v[i])] = std::max(span[size_t(o.v[i])], o.w[i]);
         const int ways = o.oneway ? 1 : 2;
-        std::vector<float> lane[2], moved[2];
+        struct Line {
+            std::vector<float> side, moved;  // of each piece: metres to the right, and how far that is from where it belongs
+        } line[2][2];                        // [whether a wheel may go over the kerb][way]
         auto end = [&](size_t i, int way) { return w.rv[size_t(o.v[i + size_t(way)])].p; };
-        for (int way = 0; way < ways; way++) {
-            lane[way].assign(n, SHUT), moved[way].assign(n, 0);
-            for (size_t i = 0; i < n; i++) {
-                const vec2 a = end(i, way), b = end(i, 1 - way);
-                if (!w.in(a, 4) || !w.in(b, 4) || length(b - a) < .05f) continue;
-                const float half = std::min(o.w[i], o.w[i + 1]),
-                            side = o.oneway ? std::min(.4f, half * .15f) : std::min(half * .5f, 1.75f),
-                            most = std::max(side, half - 1.f), least = std::min(side, 1.f - half);
-                for (int k = 0; k < 40 && lane[way][i] == SHUT; k++)  // the free one nearest to where it belongs
-                    for (float s : {side - .1f * float(k), side + .1f * float(k)})
-                        if (s <= most && s >= least && lane[way][i] == SHUT && free(a, b, s))
-                            lane[way][i] = s, moved[way][i] = std::fabs(s - side);
+        for (const bool over : {false, true})
+            for (int way = 0; way < ways; way++) {
+                Line& l = line[over][way];
+                l.side.assign(n, SHUT), l.moved.assign(n, 0);
+                for (size_t i = 0; i < n; i++) {
+                    const vec2 a = end(i, way), b = end(i, 1 - way);
+                    if (!w.in(a, 4) || !w.in(b, 4) || length(b - a) < .05f) continue;
+                    const float half = std::min(o.w[i], o.w[i + 1]),
+                                side = o.oneway ? std::min(.4f, half * .15f) : std::min(half * .5f, 1.75f),
+                                most = std::max(side, half - 1.f), least = std::min(side, 1.f - half);
+                    for (int kerbs = over ? 0 : 1; kerbs >= 0; kerbs--)  // the free one nearest to where it belongs
+                        for (int k = 0; k < 40 && l.side[i] == SHUT; k++)
+                            for (float s : {side - .1f * float(k), side + .1f * float(k)})
+                                if (s <= most && s >= least && l.side[i] == SHUT && (!kerbs || onStreet(a, b, s)) &&
+                                    free(a, b, s))
+                                    l.side[i] = s, l.moved[i] = std::fabs(s - side);
+                }
+                const Line was = l;
+                for (size_t i = 0; i < n; i++)  // whoever has to move aside does so in good time
+                    for (size_t q : {i ? i - 1 : i, i + 1 < n ? i + 1 : i})
+                        if (was.moved[q] > l.moved[i] && was.side[q] != SHUT && was.side[i] != SHUT &&
+                            free(end(i, way), end(i, 1 - way), was.side[q]) &&
+                            (over || onStreet(end(i, way), end(i, 1 - way), was.side[q]) ||
+                             !onStreet(end(i, way), end(i, 1 - way), was.side[i])))
+                            l.side[i] = was.side[q], l.moved[i] = was.moved[q];
             }
-            const std::vector<float> was = lane[way], far = moved[way];
-            for (size_t i = 0; i < n; i++)  // whoever has to move aside does so in good time
-                for (size_t q : {i ? i - 1 : i, i + 1 < n ? i + 1 : i})
-                    if (far[q] > moved[way][i] && was[q] != SHUT && was[i] != SHUT &&
-                        free(end(i, way), end(i, 1 - way), was[q]))
-                        lane[way][i] = was[q], moved[way][i] = far[q];
-        }
-        // From one junction to the next a way is open or not. Where two cars could not pass each other, the way that
-        // has more in it is not used.
+        // Where two cars could not pass each other they may use the kerbs. If that is not enough either, the way that has
+        // more in it is not used, from one junction to the next.
+        auto narrow = [&](bool over, size_t k) {
+            return ways > 1 && line[over][0].side[k] + line[over][1].side[k] < 2.05f;
+        };
+        for (size_t k = 0; k < n; k++)
+            if (narrow(false, k) && !narrow(true, k))
+                for (int way = 0; way < ways; way++)
+                    line[0][way].side[k] = line[1][way].side[k], line[0][way].moved[k] = line[1][way].moved[k];
         for (size_t i = 0; i < n;) {
             size_t e = i + 1;
             while (e < n && w.rv[size_t(o.v[e])].deg <= 2) e++;
             bool shut[2] = {false, o.oneway}, tight = false;
             float sum[2] = {0, 0};
             for (size_t k = i; k < e; k++) {
-                for (int way = 0; way < ways; way++) shut[way] |= lane[way][k] == SHUT, sum[way] += moved[way][k];
-                tight |= ways > 1 && lane[0][k] + lane[1][k] < 2.05f;
+                for (int way = 0; way < ways; way++)
+                    shut[way] |= line[0][way].side[k] == SHUT, sum[way] += line[0][way].moved[k];
+                tight |= narrow(false, k);
             }
             if (tight && !shut[0] && !shut[1]) shut[sum[0] > sum[1] ? 0 : 1] = true;
             for (size_t k = i; k < e; k++)
                 for (int way = 0; way < ways; way++) {
                     if (shut[way]) continue;
                     const int a = o.v[k + size_t(way)], b = o.v[k + size_t(1 - way)];
-                    out[size_t(a)].push_back({b, int(r), lane[way][k], limit});
+                    out[size_t(a)].push_back({b, int(r), line[0][way].side[k], limit});
                     Patch& here = patches[size_t(w.chunkOf(w.rv[size_t(a)].p))];
                     if (way == 0 || shut[0]) here.pieces++;
                     for (int q = o.cls <= RC::Tertiary ? 3 : 1; q > 0; q--) here.starts.push_back(a);

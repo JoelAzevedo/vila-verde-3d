@@ -22,6 +22,7 @@ public:
         SOURCE,
         MEASURE,
         SETTINGS,
+        FULL,
         LEVEL,
         SOUND,
         LIMIT,
@@ -33,6 +34,16 @@ public:
         float hours = 12;
         std::string clock;
         std::vector<std::string> places;                     // where one can go, the overview last
+        struct Found {
+            int sign;  // 0 heart, 1 house, 2 street, 3 shop, 4 place, as in search.h
+            std::string name, note;
+            int from, to;  // the letters of the name that were asked for
+        };
+        std::string asked;         // what somebody types to find a place
+        std::vector<Found> found;  // and what there is of that name
+        int hit = 0;               // the one that Enter takes
+        bool caret = true;
+        bool full = false;                                   // the program has the whole screen
         std::vector<std::pair<Tool, std::string>> settings;  // how each of them is set at present
         bool held = false;                                   // the mouse belongs to the view, so there is no pointer
         vec2 mouse;
@@ -48,7 +59,7 @@ public:
     Tool click(vec2 p, int& place);
     bool grab(vec2 p);           // the button went down on the scale of the hours
     float hourAt(vec2 p) const;  // where the mouse is on it
-    Tool open = NONE;            // the list that is open: PLACES or SETTINGS
+    Tool open = NONE;            // the list that is open: PLACES, which is the search, or SETTINGS
 
     float left = 0, right = 0, top = 0;  // where the bar is, for what stands beside it and above
 
@@ -64,6 +75,7 @@ private:
 
     const Spot* at(vec2 p) const;
     bool inPanel(vec2 p) const;
+    void finder(Ui& u, const Text& f, const State& s, const struct Look& look, float x, float bottom, float w, float Z);
 };
 
 }  // namespace vv

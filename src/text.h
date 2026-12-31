@@ -59,6 +59,7 @@ public:
               int f = 0);  // y = baseline
     void ring(float x, float y, float r, float thick, Color c);
     void line(vec2 a, vec2 b, float w, Color c);
+    void tri(vec2 a, vec2 b, vec2 d, Color c);
     void minimap(float cx, float cy, float r, vec2 centre, float metres, float heading, float screenH, Color light);
     // What the panels are made of: linen with a seam, a heart sewn on, the ring of an embroidery frame, a button. S is
     // the size of the interface; `lifted`: with a shadow under it.
@@ -74,6 +75,7 @@ public:
     };
     std::vector<Change> changes;
     void picture(GLuint tex, vec2 middle, vec2 half, float turn, float alpha);
+    void noPicture() { changes.push_back({v.size(), 0}); }  // what comes next may need the small map again
     void strand(vec2 a, vec2 b, float w, Color c);                        // a line with round ends
     void shade(vec2 middle, vec2 half, float turn, float soft, Color c);  // the soft shadow of a box
     void shade(vec2 middle, float r, float soft, Color c);                // and of something round

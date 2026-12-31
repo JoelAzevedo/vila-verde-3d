@@ -150,6 +150,9 @@ void Ui::line(vec2 a, vec2 b, float w, Color c) {
     vec2 p[4] = {a - n, b - n, b + n, a + n}, t[4] = {{5, 5}, {5, 5}, {5, 5}, {5, 5}};
     quad(p, t, c, 0, 10, 10, 0);
 }
+void Ui::tri(vec2 a, vec2 b, vec2 d, Color c) {
+    for (vec2 p : {a, b, d}) v.push_back({p.x, p.y, 5, 5, c, {0, 10, 10, 0}});
+}
 static void corners(vec2 m, vec2 half, float turn, vec2 p[4]) {
     const vec2 a = vec2(std::cos(turn), std::sin(turn)) * half.x, b = vec2(-std::sin(turn), std::cos(turn)) * half.y;
     p[0] = m - a - b, p[1] = m + a - b, p[2] = m + a + b, p[3] = m - a + b;

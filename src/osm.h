@@ -45,7 +45,7 @@ struct OsmRelation {
 struct OsmData {
     struct Place {  // that has a name in data/names.txt and none on the map
         vec2 p;
-        std::string name;
+        std::string name, trade;  // what kind of shop it is, see trades.h; empty for other places
     };
     std::unordered_map<int64_t, OsmNode> nodes;
     std::vector<OsmWay> ways;

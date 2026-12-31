@@ -1,5 +1,6 @@
 #pragma once
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <unordered_map>
 
@@ -204,6 +205,8 @@ public:
     // Moves a round body out of the way of cars and people; `driving`: it belongs to the visitor's own car.
     vec2 around(vec2 p, float r, bool driving = false) const;
     void guest(const Traffic::Guest& g) { traffic.guest = g; }
+    // The screen in the visitor's car: `paint` draws what it shows, w x h dots. Nothing at all switches it off.
+    void screen(int w, int h, const std::function<void(Ui&)>& paint);
     const Traffic& cars() const { return traffic; }
     float dark() const { return night; }                  // 0 by day, 1 at night
     float crowns(const World& w, vec2 p, float r) const;  // the top of the highest tree that reaches so close
@@ -245,6 +248,8 @@ private:
     GLuint tAlb = 0, tNrm = 0, tLeaf = 0, tLeafN = 0, tLamps = 0, tFar = 0, tNoise = 0, tAux = 0, tGround = 0,
            tClass = 0, tMini[2] = {}, tImpA = 0, tImpN = 0, tShadow = 0, tHgt = 0, tCube = 0, fShadow = 0, fCube = 0,
            dCube = 0, vEmpty = 0, plainRead = 0;
+    Target pane;  // the screen in the visitor's car
+    bool paneOn = false;
     int texStep = 0, progStart = 0;
     struct Mix {
         std::vector<uint8_t> a, b;  // two pictures: colours, and the other properties of a surface

@@ -22,17 +22,17 @@ ROOT = Path(__file__).resolve().parent.parent
 LIST, FOLDER = ROOT / "docs/pictures.txt", ROOT / "docs/images"
 WIDE, HIGH, SAMPLES, TOGETHER = 1600, 900, "14", 6  # frames that go into one picture; pictures that one run of the program makes
 PLACES = "places/"  # the smaller ones, one for each story
-KIND = {"story": "s", "place": "p"}  # how the program tells a place with its card, or without, from a numbered view
+KIND = {"story": "s", "place": "p", "find": "keys:="}  # how the program tells a place with its card, or without, or the search, from a numbered view
 
 
 def pictures():
-    """name: (kind, place, hour or share, options); the kinds are view, story, place, page and cam"""
+    """name: (kind, place, hour or share, options); the kinds are view, story, place, find, page and cam"""
     out = {}
     for line in LIST.read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         name, *rest = line.split()
-        kind = rest.pop(0) if rest[0] in ("view", "story", "place", "page") else "cam"
+        kind = rest.pop(0) if rest[0] in ("view", "story", "place", "find", "page") else "cam"
         assert name not in out, f"{LIST.name} has {name} twice"
         out[name] = kind, rest[0], rest[1], tuple(rest[2:])
     return out

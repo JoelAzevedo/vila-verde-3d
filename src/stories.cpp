@@ -1,6 +1,12 @@
 #include "stories.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include "geojson.h"
+#include "gpu.h"
 #include "look.h"
+#include "stb_image.h"
 #include "words.h"
 
 namespace vv {
@@ -39,6 +45,14 @@ void Stories::load() {
         o.h = n("view", 2);
         o.target = {n("view", 3), n("view", 4)};
         o.th = n("view", 5);
+        for (auto& p : s["photos"].items) {
+            Photo f;
+            f.file = p["file"].text;
+            f.by = p["by"].text;
+            f.text[0] = p["en"].text;
+            f.text[1] = p["pt"].text;
+            o.photos.push_back(f);
+        }
         std::vector<std::string> from;  // "Library|Biblioteca" where the name depends on the language
         for (auto& e : s["events"].items) {
             Event t;
@@ -65,6 +79,12 @@ void Stories::load() {
     }
 }
 void Stories::show(int what) {
+    if (card >= 0 && card != what)
+        for (Photo& p : all[size_t(card)].photos) {
+            if (p.tex) dropTex(p.tex);
+            p.asked = false;
+        }
+    photo = 0;
     card = what;
     page = 0;
     shown = 0;
@@ -137,6 +157,7 @@ bool Stories::click(vec2 p, int& go) {
         case CLOSE: close(); break;
         case ALL: show(LIST); break;
         case TURN: page = (page + s.which + pages) % pages; break;
+        case PHOTO: photo = s.which; break;
         case MARKER:
             if (card == s.which) {
                 close();
@@ -153,6 +174,57 @@ bool Stories::named(vec3 p) const {
     for (auto& s : spots)
         if (s.what == MARKER && length(toMap(p) - all[size_t(s.which)].at) < 42) return true;
     return false;
+}
+
+#ifdef __EMSCRIPTEN__
+EM_JS(void, pagePhoto, (const char* file, int story, int photo), { Module.photo && Module.photo(UTF8ToString(file), story, photo); });
+#endif
+void Stories::fetch(Story& s) {
+    for (size_t k = 0; k < s.photos.size(); k++) {
+        Photo& p = s.photos[k];
+        if (p.asked) continue;
+        p.asked = true;
+#ifdef __EMSCRIPTEN__
+        pagePhoto(p.file.c_str(), int(&s - all.data()), int(k));
+#else
+        bool ok = false;
+        const std::string d = readFile(findData("photos/" + p.file + ".jpg"), &ok);
+        if (ok) picture(int(&s - all.data()), int(k), d.data(), d.size());
+#endif
+        return;
+    }
+}
+void Stories::picture(int story, int which, const void* file, size_t n) {
+    if (story != card || which < 0 || which >= int(all[size_t(story)].photos.size())) return;  // closed in the meantime
+    Photo& p = all[size_t(story)].photos[size_t(which)];
+    int w, h, c;
+    stbi_uc* px = stbi_load_from_memory(static_cast<const stbi_uc*>(file), int(n), &w, &h, &c, 4);
+    if (!px) return;
+    if (p.tex) dropTex(p.tex);
+    p.tex = tex2D({GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, true, true}, w, h, px);
+    p.since = clockTime();
+    stbi_image_free(px);
+}
+// The photos of the inside: one large, `high` tall, and below it all of them, `small` tall, to choose from.
+void Stories::photos(Ui& u, const View& v, float x, float y, float w, float high, float small) {
+    Story& s = all[size_t(card)];
+    const float S = v.S, gap = 9 * S, one = small * 5 / 3;
+    const Color empty = mix(v.look.cloth.withA(255), v.look.ink.withA(255), .12f);
+    auto lay = [&](const Photo& p, float a, float b, float wide, float tall) {
+        u.box(a, b, wide, tall, 3 * S, empty);
+        if (p.tex) u.picture(p.tex, {a + wide / 2, b + tall / 2}, {wide / 2, tall / 2}, 0, clampv(float(clockTime() - p.since) * 4, 0.f, 1.f));
+    };
+    const int n = int(s.photos.size());
+    lay(s.photos[size_t(photo)], x, y, w, high);
+    spots.push_back({{x, y, x + w, y + high}, PHOTO, (photo + 1) % n, false});
+    if (small > 0)
+        for (int k = 0; k < n; k++) {
+            const float a = x + (one + gap) * float(k), b = y + high + gap;
+            if (k == photo) u.box(a - 2.5f * S, b - 2.5f * S, one + 5 * S, small + 5 * S, 4 * S, v.look.mark);
+            lay(s.photos[size_t(k)], a, b, one, small);
+            spots.push_back({{a, b, a + one, b + small}, PHOTO, k, false});
+        }
+    u.noPicture();
 }
 
 void Stories::heart(Ui& u, const Text& f, float x, float y, float r, int k, float alpha) const {
@@ -385,15 +457,21 @@ void Stories::panel(Ui& u, const View& v, std::vector<Box>& used) {
     const std::vector<std::string> from =
         v.font.lines(std::string(tr("Sources: ", "Fontes: ")) + s.source[l], 12.5f * S, iw, Text::SERIF);
     const int go[2] = {next(), closest()}, ways = (go[0] >= 0) + (go[1] >= 0 && go[1] != go[0]);
-    const float top = 104, sources = 17 * float(from.size()) + 10,
+    // the photos stand above the text, on the first page: as wide as the card, 5 to 3, and lower where there is little room
+    const bool seen_ = !s.photos.empty();
+    const std::string by = !seen_ ? "" : s.photos[size_t(photo)].text[l] + tr(". Photo: ", ". Fotografia: ") + s.photos[size_t(photo)].by;
+    const float tallest = narrow ? room / S * .34f : room / S * .3f, large = seen_ ? std::min(iw / S * .6f, std::max(120.f, tallest)) : 0,
+                small = s.photos.size() > 1 ? (narrow ? 34.f : 50.f) : 0, shown_ = seen_ ? large + (small > 0 ? small + 9 : 0) + 30 : 0;
+    if (seen_) fetch(all[size_t(card)]);
+    const float top = 104 + (page == 0 ? shown_ : 0), sources = 17 * float(from.size()) + 10,
                 rest = sources + (ways ? 10 + 44 * float(ways) : 34);  // what comes after the last piece
     tall.push_back(rest);
     float sum = 0;
     for (float t : tall) sum += t;
     std::vector<size_t> starts = {0};
-    if (top + sum > room / S) {  // as much as fits on one page, the rest behind "More"
-        const float free = room / S - top - 54;
-        float used = 0;
+    if (104 + shown_ + sum > room / S) {  // as much as fits on one page, the rest behind "More"
+        const float free = room / S - 104 - 54;
+        float used = shown_;
         for (size_t k = 0; k < tall.size(); k++) {
             if (used > 0 && used + tall[k] > free) {
                 starts.push_back(k);
@@ -414,6 +492,10 @@ void Stories::panel(Ui& u, const View& v, std::vector<Box>& used) {
     u.text(in, y + 66 * S, title * S, s.name[l], v.look.ink, 0, Text::SERIF_BOLD);
     u.text(in, y + 88 * S, std::min(15.5f * S, iw / v.font.width(s.line[l], 1, Text::ITALIC)), s.line[l], v.look.soft,
            0, Text::ITALIC);
+    if (seen_ && page == 0) {
+        photos(u, v, in, y + 102 * S, iw, large * S, small * S);
+        u.text(in, y + (102 + shown_ - 12) * S, std::min(12.5f * S, iw / v.font.width(by, 1, Text::SERIF)), by, v.look.soft, 0, Text::SERIF);
+    }
     y += top * S;
     for (size_t k = a; k < std::min(b, text.size()); k++) {
         u.text(in, y + 13 * S, WHEN * S, s.events[k].when[l], v.look.mark, 0, Text::SERIF_BOLD);

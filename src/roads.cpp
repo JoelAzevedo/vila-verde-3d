@@ -2145,6 +2145,7 @@ int World::nearestRoad(vec2 p, float maxDist, float* s, bool named) const {
     return best;
 }
 std::string World::streetAt(vec2 p) const {
+    if (inside(plaza, p)) return "Praça do Município";  // where no car drives
     float s = 0;
     int k = nearestRoad(p, 45, &s, true);
     return k < 0 ? std::string() : roads[size_t(k)].nameAt(s);

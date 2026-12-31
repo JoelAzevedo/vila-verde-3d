@@ -1486,6 +1486,8 @@ inline const char* const PANE_FS = R"GLSL(
     in vec2 vUV;
     in vec4 vC;
     flat in int vMat;
+    uniform sampler2D uPane;  // what the screen in the visitor's car shows
+    uniform float uScreen;    // 1 while somebody sits before it
     void main() {
         vec3 V = normalize(uEye - vP), N = normalize(vN);
         bool inside = dot(N, V) < 0.;
@@ -1499,6 +1501,11 @@ inline const char* const PANE_FS = R"GLSL(
         if (uSunCol.g > .0004 && !inside) {
             float nh = max(dot(N, normalize(V + uSun)), 0.), b = nh * nh * (.0004 - 1.) + 1.;
             m += uSunCol * min(.0004 / max(b * b, 1e-8) * .06, 60.) * max(dot(N, uSun), 0.) * sunlit(vP) * cloudShade(vP);
+        }
+        if (vMat != 37 && vC.b < .5) {  // the screen between the seats, dark in every other car
+            vec3 k = texture(uPane, vC.rg).rgb;
+            oC = vec4(min(m, vec3(4.)) * mix(.4, .05, uNight) + (length(vP - uEye) < 1.6 ? k * k * mix(1.05, .1, uNight) * uScreen : vec3(0)) + mix(.002, .0002, uNight), 0.);
+            return;
         }
         oC = vec4(min(m, vec3(4000.)), (1. - fr) * (1. - a));
     })GLSL";

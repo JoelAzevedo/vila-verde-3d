@@ -5,6 +5,7 @@
 #   way NUMBER = A | E,N | B       a street that is called A as far as that place and B from there on; - for no name
 #   node NUMBER = NAME             one shop or place of the map
 #   place E,N = NAME               a name of its own
+#   shop E,N = NAME | KIND         a shop that the map does not have; src/trades.h has the kinds
 #
 # E,N are metres east and north of the library. The names come from the list of streets of the postal service and from the name
 # plates and boards on street pictures of 2024 and 2026, see docs/DATA.md.
@@ -129,6 +130,7 @@ name Novo Banco = novobanco
 name Butcha pizzaria = Pizzaria Butcha
 name O Joao = O João
 name Electro vila = Electro Vila
+name Let´s Go Ginásio = Let's Go Ginásio
 name Basilio = Basílio
 name Elisio = Elísio
 name Cidadela Electrónica -Euronics = Cidadela Electrónica - Euronics
@@ -136,3 +138,36 @@ name Café P4- Passion for Drink = Café P4 - Passion for Drink
 name Cuidar Mais - Cuidados de Saúde e Bem Estar = Cuidar Mais - Cuidados de Saúde e Bem-Estar
 name loja do chinês = Utilidades, calçado, vestuário
 name Café/Restaurante D. Graça = Restaurante D. Graça
+node 1714882701 = Supermercados Galego
+way 136231724 =
+way 783271041 = Posto de Turismo
+way 783271040 =
+node 8439495012 =
+
+# shops that the map does not have, by the boards on their fronts
+shop -48.6,-140.5 = Agência Funerária Vilaverdense | funeral_directors
+shop -49.5,-143.3 = Apostaki | lottery
+shop -59,-133.3 = Primavera | clothes
+shop -63,-132 = Florista da Matriz | florist
+shop -68.6,-126.7 = Café Selva | cafe
+shop 111.5,186 = FamaÓptica | optician
+shop 116,207.8 = Tasca Boa Amizade | restaurant
+shop 117.6,214.4 = MultiOpticas | optician
+shop 130.5,179.5 = Casagomes | clothes
+shop 44.6,208 = Millennium bcp | bank
+shop 5.6,145.8 = Loja da China | variety_store
+shop 51.8,218.1 = Big China | variety_store
+shop 88.1,112.2 = Ourivesaria Dias | jewelry
+shop 93,127.8 = Meireles | butcher
+shop 141,274 = Casa de Pasto Mariquinhas | restaurant
+shop 146,294 = Casa Morais | hardware
+shop 153,327 = Fábrica dos Óculos | optician
+shop 160,340 = Mega Shopping | variety_store
+shop 358,102 = Casa da Música | restaurant
+shop 274,-303.5 = Smart - Academia de Estudo | study
+shop 285,-301.2 = Smart - Academia de Línguas | study
+shop 279.9,-302.3 = Happy Code | study
+shop 224,117 = Damabrigo | restaurant
+shop -200.5,198.5 = Camada | restaurant
+shop 99,729 = ATAHCA | association
+shop -153,-206 = Loja de variedades | variety_store

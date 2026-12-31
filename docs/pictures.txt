@@ -1,11 +1,11 @@
 # The pictures of the README, of the pages about the model and of docs/DATA.md, 1600 x 900. tools/pictures.py makes them.
 #
-# The town last changed its looks in version 3.8.3, the panels in version 3.8.0. Pictures from before that have to be made again: those
+# The town last changed its looks in version 3.8.3, the panels in version 3.8.4. Pictures from before that have to be made again: those
 # with panels in them are the ones that have a language at the end.
 #
 #   name            where from                                     hour    more
 #
-# "view 1" is a place of the list "Go to", "story 7" a place with its card open, "page pt" the opening screen with the share of
+# "view 1" is a place of the list "Go to", "story 7" a place with its card open, "find farmacia" the search with these letters, "page pt" the opening screen with the share of
 # the streets that is sewn instead of the hour. Otherwise: metres east and north of the library, height above the ground, heading,
 # up or down, and angle of view in degrees. "car:" gives the place and the heading of the car, how many seconds it drives, and 1
 # for the driver's seat.
@@ -69,6 +69,8 @@ way-car           car:58,215,180,4                               10.5
 way-seat          car:58,215,180,4,1                             10.5
 real-pt           -10,195,55,339,-28,62                          12      source pt
 real-en           -10,195,55,339,-28,62                          12      source en
+search-pt         find supermercado                               10.5    panels pt
+search-en         find supermarket                               10.5    panels en
 story-pt          story 7                                        17.2    panels pt
 story-en          story 7                                        17.2    panels en
 choice-pt         page pt                                        0

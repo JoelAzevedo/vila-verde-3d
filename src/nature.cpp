@@ -3,6 +3,7 @@
 
 #include "facade.h"
 #include "models.h"
+#include "trades.h"
 
 namespace vv {
 
@@ -1603,25 +1604,32 @@ void World::cemeteries() {
 }
 
 void World::labelsPass() {
-    auto lab = [&](const std::string& t, vec2 p, float lift, int kind, float prio) {
-        if (!t.empty() && in(p)) labels.push_back({t, toWorld(p, ter.at(p) + lift), kind, prio});
+    auto lab = [&](const std::string& t, vec2 p, float lift, int kind, float prio, const Trade* trade = nullptr) {
+        if (t.empty() || !in(p)) return;
+        labels.push_back({t, toWorld(p, ter.at(p) + lift), kind, prio});
+        labels.back().trade = trade;
     };
-    auto fresh = [&](const std::string& t, vec2 p) {  // two chapels may have the same name, but not one twice
-        return std::none_of(labels.begin(), labels.end(),
-                            [&](const Label& l) { return l.text == t && length(toMap(l.p) - p) < 400; });
+    // Two chapels may have the same name, but not one twice; a supermarket and its fuel station do have the same.
+    auto fresh = [&](const std::string& t, vec2 p, const Trade* trade = nullptr) {
+        return std::none_of(labels.begin(), labels.end(), [&](const Label& l) {
+            return l.text == t && length(toMap(l.p) - p) < 400 && (!trade || !l.trade || trade == l.trade);
+        });
     };
-    for (auto& q : osm.places) lab(q.name, q.p, 13, 0, 7);
+    for (auto& q : osm.places)
+        if (q.trade.empty()) lab(q.name, q.p, 13, 0, 7);
+        else lab(q.name, q.p, 6, 2, 2.5f, Trade::of(q.trade));
     for (auto& b : buildings)
         if (!b.name.empty() && (b.real || b.kind == BK::School || b.kind == BK::Public)) {
             std::string n = b.name;
-            if (n == "Assorted goods shop") n = "Loja de variedades";
             float h = b.landmark == LM_NEWCHURCH || b.landmark == LM_ALIVIO ? 39.f
                       : b.landmark                                          ? 15.f
                                                                             : b.levels * b.levelH + 5;
             if (b.landmark == LM_LIBRARY) n = "Biblioteca Municipal Professor Machado Vilela";
             if (b.landmark == LM_NEWCHURCH) n = "Igreja Matriz de Vila Verde (São Paio)";
             if (b.landmark == LM_OLDCHURCH) n = "Igreja Velha de São Paio";
-            if (fresh(n, b.c)) lab(n, b.c, h, 0, b.landmark == LM_LIBRARY ? 10.f : b.landmark ? 8.f : 5.f);
+            const auto way = osm.wayIndex.find(b.id);
+            const Trade* what = way == osm.wayIndex.end() ? nullptr : Trade::of(osm.ways[way->second].tags);
+            if (fresh(n, b.c)) lab(n, b.c, h, 0, b.landmark == LM_LIBRARY ? 10.f : b.landmark ? 8.f : 5.f, what);
         }
     for (auto& b : buildings)
         if (b.landmark == LM_OLDCHURCH && b.name.empty()) lab("Igreja Velha de São Paio", b.c, 15, 0, 8);
@@ -1635,10 +1643,26 @@ void World::labelsPass() {
         if (s.empty()) continue;
         const std::string& pl = n.tags.get("place");
         if (pl == "hamlet" || pl == "village" || pl == "locality" || pl == "neighbourhood") lab(s, n.p, 32, 1, 7);
-        else if ((n.tags.has("shop") || n.tags.has("amenity") || n.tags.has("tourism") || n.tags.has("office")) &&
+        else if ((n.tags.has("shop") || n.tags.has("amenity") || n.tags.has("tourism") || n.tags.has("office") ||
+                  n.tags.is("leisure", "fitness_centre") || n.tags.is("leisure", "sports_hall")) &&
                  !n.tags.is("amenity", "charging_station") && !n.tags.is("amenity", "recycling") &&
-                 !n.tags.is("amenity", "place_of_worship") && fresh(s, n.p))
-            lab(s, n.p, 6, 2, 2);
+                 !n.tags.is("amenity", "place_of_worship") && fresh(s, n.p, Trade::of(n.tags)))
+            lab(s, n.p, 6, 2, 2, Trade::of(n.tags));
+    }
+    for (auto& w : osm.ways) {  // supermarkets and the like, of which the map has the whole house
+        const Trade* what = Trade::of(w.tags);
+        const std::string& s = w.tags.get("name");
+        const std::string &kind = w.tags.get("amenity"), &play = w.tags.get("leisure");
+        if (!what || s.empty() ||
+            !(w.tags.has("shop") || w.tags.has("craft") || w.tags.has("office") || w.tags.has("tourism") || kind == "fuel" ||
+              kind == "bank" || kind == "cafe" || kind == "restaurant" || kind == "fast_food" || kind == "car_wash" ||
+              kind == "bus_station" || play == "sports_hall" || play == "fitness_centre" || play == "pitch"))
+            continue;
+        vec2 mid;
+        float n = 0;
+        for (size_t k = 0; k + 1 < w.refs.size(); k++)
+            if (const auto at = osm.nodes.find(w.refs[k]); at != osm.nodes.end()) mid += at->second.p, n++;
+        if (n > 0 && fresh(s, mid / n, what)) lab(s, mid / n, 8, 2, 3, what);
     }
     std::map<std::string, int> seen;
     for (auto& s : streams)

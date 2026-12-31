@@ -1,10 +1,12 @@
 // Vila Verde 3D - window, input, camera, on-screen information and offscreen screenshots.
 #include "driving.h"
 #include "film.h"
+#include "gps.h"
 #include "look.h"
 #include "onfoot.h"
 #include "pace.h"
 #include "renderer.h"
+#include "search.h"
 #include "settings.h"
 #include "sound.h"
 #include "start.h"
@@ -48,6 +50,9 @@ EM_JS(void, pageStage, (const char* name, float from, float to, double seconds),
 EM_JS(void, pageCursor, (int hand), { Module.canvas.style.cursor = hand ? 'pointer' : 'auto'; });
 EM_JS(void, pageSay, (const char* text), { document.getElementById('said').textContent = UTF8ToString(text); });
 EM_JS(void, pageHold, (int on), { Module.hold(on); });
+EM_JS(void, pageSearch, (), { Module.search(); });
+EM_JS(void, pageFound, (int sign, const char* name, const char* note, int from, int to),
+      { Module.found(sign, UTF8ToString(name), UTF8ToString(note), from, to); });
 EM_JS(double, pageTime, (),
       { return (document.timeline && document.timeline.currentTime || performance.now()) / 1000; });
 #endif
@@ -129,7 +134,8 @@ struct App {
     float speed = 1, timeS = 0, toast = 0, still = 0;
     std::string toastText, street, parish;
     vec2 streetP{1e9f, 0};         // where the name of the street was looked up
-    float streetT = 0, steep = 0;  // how much the way ahead climbs, metres for each metre
+    double streetAsked = -1;
+    float steep = 0;  // how much the way ahead climbs, metres for each metre
     double mx = 0, my = 0;
     vec2 mouse;
     bool fly = false;
@@ -143,6 +149,13 @@ struct App {
     bool clockRun = false;
 
     Stories stories;
+    Gps gps;
+    // What somebody looks for: the letters so far, what they find, and which of that Enter takes.
+    Search search;
+    std::string letters;
+    std::vector<Search::Hit> hits;
+    int hit = 0;
+    static constexpr size_t MOST = 6;
     bool onCard = false;                      // the button went down on a card
     Way way = Way::Drone, then = Way::Drone;  // now, and where the flight ends
     bool walks() const { return way == Way::Foot; }
@@ -228,6 +241,107 @@ struct App {
         if (float(fbW) / ui < 620) c.pitch -= std::atan(.24f * float(fbH) / focal);
         else c.yaw -= std::atan(std::min(209 * ui, .22f * float(fbW)) / focal);
         flyTo(c, as);
+    }
+    // From where in the streets one sees a house or a place well: some way before it, and with no wall in front of one's nose.
+    vec2 before(const Search::Entry& e, vec2& along) const {
+        const bool place = e.kind == Search::HAMLET;
+        const Building* house = e.house;
+        const float size = house ? house->rad : 0, far = place ? 160.f : 75.f,
+                    want = place ? 0.f : house ? clampv(7 + size * .4f, 10.f, 28.f) : e.kind == Search::SHOP ? 11.f : 20.f;
+        const vec3 name = toWorld(e.at, world.land(e.at) + e.up);
+        struct Spot {
+            float cost;
+            vec2 p, d;
+        };
+        std::vector<Spot> spots;
+        for (const Road& r : world.roads) {
+            const float reach = far + size;
+            if (r.cls > RC::Track || e.at.x < r.lo.x - reach || e.at.x > r.hi.x + reach || e.at.y < r.lo.y - reach || e.at.y > r.hi.y + reach) continue;
+            for (float s = 0; s < r.len; s += 3) {
+                vec2 d;
+                const vec2 p = world.roadPoint(r, s, &d);
+                const float middle = length(p - e.at), away = house ? inside(house->fp, p) ? 0 : distToRing(house->fp, p) : middle;
+                if (away < far) spots.push_back({std::fabs(away - want) + middle * .06f, p, d});
+            }
+        }
+        std::sort(spots.begin(), spots.end(), [](const Spot& a, const Spot& b) { return a.cost < b.cost; });
+        if (spots.empty()) return e.at;
+        Spot best = spots[0];
+        best.cost = 1e9f;
+        for (size_t k = 0; k < std::min<size_t>(spots.size(), 40) && !place; k++) {
+            Spot q = spots[k];
+            if (q.cost >= best.cost) break;
+            if (!world.sees(toWorld(q.p, world.land(q.p) + OnFoot::EYES), name)) q.cost += 30;
+            const vec2 to = normalize(e.at - q.p);
+            for (float s = 1; s < 8; s += .5f)
+                if (world.solid.at(q.p + to * s)) {
+                    q.cost += (8 - s) * 4;
+                    break;
+                }
+            if (q.cost < best.cost) best = q;
+        }
+        along = best.d;
+        return best.p;
+    }
+    // The longest view that one has from a place, for a square, a pitch or a graveyard: one stands in it and looks across.
+    vec2 across(vec2 p) const {
+        vec2 best(0, 1);
+        float most = 0;
+        for (int k = 0; k < 16; k++) {
+            const vec2 d(std::sin(PI * float(k) / 8), std::cos(PI * float(k) / 8));
+            float s = 1;
+            while (s < 24 && !world.solid.at(p + d * s)) s += .7f;
+            if (s > most + .5f) most = s, best = d;
+        }
+        return best;
+    }
+    // To what somebody has looked for. A story opens its card; in a street one looks along it; a house or a shop one sees from the
+    // street before it.
+    void seek(const Search::Entry& e) {
+        if (!ready) return;
+        if (e.story >= 0) {
+            stories.open(e.story);
+            return visit(e.story);
+        }
+        if (e.kind == Search::BUILDING)  // the places of the list have a view of their own
+            for (int k = 1; k < NPLACES; k++)
+                if (e.plain.rfind(Search::simple(PLACES[k].pt), 0) == 0 && length(PLACES[k].target - e.at) < 150) return go(k);
+        vec2 at = e.at, to = e.at + e.along * 30.f, along;
+        float up = 1.5f;
+        if (e.kind != Search::STREET) {
+            const bool open = e.kind == Search::BUILDING && !e.house;
+            if (open) at = world.solid.nearest(e.at, ROOM, 60), along = across(at);
+            else at = before(e, along);
+            if (open || e.kind == Search::HAMLET) to = at + along * 30.f;
+            else to = e.at, up = clampv(e.up * .5f, 1.5f, 7.f);
+        }
+        const vec2 d = to - at;
+        const Way as = going();
+        say(e.name);
+        if (as == Way::Car && drive(at, std::atan2(d.x, d.y), 0)) return;
+        if (as == Way::Drone) return flyTo(aim(at - normalize(d) * 36.f, 24, to, up, 62), Way::Drone);
+        const vec2 p = world.solid.nearest(at, ROOM, 60);
+        Camera c = aim(p, world.footAt(p) - world.groundAt(p) + OnFoot::EYES, to, up, LENS);
+        c.pitch = clampv(c.pitch, -.2f, .35f);
+        flyTo(c, Way::Foot);
+    }
+    void ask(const std::string& s) {
+        letters = s;
+        hits = search.find(world, stories, letters, toMap(cam.eye), MOST);
+        hit = 0;
+    }
+    static std::string about(const Search::Hit& h) {
+        return Search::word(*h.what) + tr(", ", ", a ") + Search::far(h.away) + tr(" away", "");
+    }
+    // One of what was found, or without any letters one of the places that are always in the list.
+    void choose(int k) {
+        const bool any = k >= 0 && k < int(hits.size());
+        const Search::Entry* e = any ? hits[size_t(k)].what : nullptr;
+        tools.open = Toolbar::NONE;
+        if (e) seek(*e);
+        else if (letters.empty() && k >= 0 && k < NPLACES) go((k + 1) % NPLACES);
+        letters.clear();
+        hits.clear();
     }
     void flyTo(const Camera& c, Way after) {
         from = cam;
@@ -332,6 +446,11 @@ struct App {
     void play(const std::string& what) {
         std::istringstream in(what);
         for (std::string word; in >> word;) {
+            if (word[0] == '=') {  // the search, with these letters
+                tools.open = Toolbar::PLACES;
+                ask(word.substr(1));
+                continue;
+            }
             const size_t colon = word.find(':');
             const float seconds = colon < word.size() ? float(std::atof(word.c_str() + colon + 1)) : 0;
             const int n = int(seconds * 60);
@@ -409,7 +528,7 @@ struct App {
     Toolbar tools;
     float barHigh = 72;                    // from the lower edge to the top of the bar, in the units of the interface
     float barRight = 0;                    // how much of the width of the page lies left of the bar's right end
-    bool sliding = false, posing = false;  // the hours follow the mouse; a picture is being saved, without the bar
+    bool sliding = false, posing = false;  // the hours follow the mouse; a picture is being saved, without the bar unless something of it is open
     std::string paceText() const {
         return pace.limit ? fmt(tr("Max %d FPS", "Máx. %d FPS"), pace.limit) : tr("No FPS limit", "Sem limite de FPS");
     }
@@ -496,6 +615,19 @@ struct App {
     void key(int k, int mods) {
 #ifndef __EMSCRIPTEN__
         if (k == GLFW_KEY_F11) return fullScreen();
+        if (looking()) {  // the letters themselves come through type()
+            if (k == GLFW_KEY_ESCAPE) tools.open = Toolbar::NONE;
+            else if ((k == GLFW_KEY_ENTER || k == GLFW_KEY_KP_ENTER) && !hits.empty()) choose(hit);
+            else if (k == GLFW_KEY_DOWN) hit = std::min(hit + 1, std::max(0, int(hits.size()) - 1));
+            else if (k == GLFW_KEY_UP) hit = std::max(0, hit - 1);
+            else if (k == GLFW_KEY_BACKSPACE && !letters.empty()) {
+                std::string s = letters;
+                while (s.size() > 1 && (s.back() & 0xC0) == 0x80) s.pop_back();
+                s.pop_back();
+                ask(s);
+            }
+            return;
+        }
         if (k == GLFW_KEY_ESCAPE) {
             if (stories.reading()) stories.close();
             else if (held) hold(false);
@@ -607,8 +739,9 @@ struct App {
                 }
                 break;
             }
+            case GLFW_KEY_P: startSearch(true); break;
 #ifndef __EMSCRIPTEN__
-            case GLFW_KEY_P: {
+            case GLFW_KEY_F12: {
                 char n[64];
                 std::snprintf(n, sizeof n, "vila-verde-%05d.png", int(timeS * 10) % 100000);
                 say(std::string(save(n, fbW, fbH, uiOn) ? tr("Saved ", "Imagem guardada: ")
@@ -620,6 +753,28 @@ struct App {
 #endif
             default: break;
         }
+    }
+    // The search is open in the bar of the program. A page has its own.
+    bool looking() const { return !page && tools.open == Toolbar::PLACES; }
+    bool pageAsks = false;  // the web page has its own search, see web/index.html
+    bool covered() const { return looking() || pageAsks; }
+    bool typedKey = false;  // the letter of the key that opened it is still to come
+    void startSearch(bool byKey) {
+        if (held) hold(false);
+#ifdef __EMSCRIPTEN__
+        pageSearch();
+#endif
+        if (!page) tools.open = Toolbar::PLACES;
+        typedKey = byKey;
+        ask("");
+    }
+    void type(unsigned c) {
+        if (std::exchange(typedKey, false) || c < 32 || letters.size() > 40) return;
+        std::string s = letters;
+        if (c < 0x80) s += char(c);
+        else if (c < 0x800) s += char(0xC0 | c >> 6), s += char(0x80 | (c & 63));
+        else return;
+        ask(s);
     }
     void slide(float h) {  // somebody chooses an hour
         env.hours = h;
@@ -650,7 +805,13 @@ struct App {
             int place;
             switch (tools.click(p, place)) {
                 case Toolbar::PLACES:
-                    if (place >= 0) go(place);
+                    if (place >= 0) choose(place);
+                    else if (looking()) startSearch(false);
+                    return;
+                case Toolbar::FULL:
+#ifndef __EMSCRIPTEN__
+                    fullScreen();
+#endif
                     return;
                 case Toolbar::STORIES: return key(GLFW_KEY_I, 0);
                 case Toolbar::FOOT: return take(Way::Foot);
@@ -724,6 +885,26 @@ struct App {
         leave();
         const bool left = going() != Way::Car;
         r.guest(car.guest(left, rides() && chase.inside));
+        const bool seated = rides() && chase.inside;
+        if (seated) {
+            const vec2 at = car.p;
+            whereabouts(at);
+            // The map in the car: thirty times a second are enough for so small a picture.
+            if (const double now = clockTime(); !wasSeated || now - mapped > .033) {
+                mapped = now;
+                r.screen(Gps::W, Gps::H, [&](Ui& u) { gps.draw(u, r.text, world, stories, at, car.yaw(), street, r.dark()); });
+            }
+        } else if (wasSeated) r.screen(0, 0, nullptr);
+        wasSeated = seated;
+    }
+    bool wasSeated = false;
+    double mapped = 0;
+    void whereabouts(vec2 m) {  // the names of the street and of the parish, a few times a second
+        const double now = clockTime();
+        if (now - streetAsked < .3 && length(m - streetP) < 30) return;
+        streetAsked = now, streetP = m;
+        street = world.in(m) ? world.streetAt(m) : "";
+        parish = world.in(m) ? world.parishAt(m) : "";
     }
     static vec2 beside(const Ring& r, vec2 p, float d) {  // the closest point that lies d outside an outline
         float best = 1e9f;
@@ -753,6 +934,7 @@ struct App {
     }
     void move(float dt) {
         auto K = [&](int k) {
+            if (looking()) return false;  // letters go into the search
             return (win && glfwGetKey(win, k) == GLFW_PRESS) ||
                    std::find(pressed.begin(), pressed.end(), k) != pressed.end();
         };
@@ -867,7 +1049,7 @@ struct App {
         const Color ink(255, 255, 255), red(226, 74, 58);
         const Look look = Look::at(r.dark());
         bool narrow = W / S < 620;
-        const bool bar = page > 0 || !posing,         // the tools at the bottom
+        const bool bar = page > 0 || !posing || tools.open != Toolbar::NONE,  // the tools at the bottom
             low = H / S < 520 && !narrow,             // a phone held sideways: the card takes the whole height
             above_ = bar && W / S < WIDE && !narrow;  // the credit of the map stands under the first panel
         const float under = touch ? 50 : 78;          // the lower edge of what stands there: with fingers only the name
@@ -894,7 +1076,8 @@ struct App {
                               held,
                               touch};
         std::vector<Stories::Box> used = {{0, 0, 330 * S, (under + 12) * S}, {W - 240 * S, 0, W, 80 * S}};
-        if (mini && !touch) used.push_back({W - 228 * S, H - 300 * S, W, H});
+        const bool hooped = mini && !(rides() && chase.inside);  // in the driver's seat the screen of the car has the map
+        if (hooped && !touch) used.push_back({W - 228 * S, H - 300 * S, W, H});
         stories.panel(u, v, used);
         if (labelMode < 2) stories.markers(u, v, used);
         labels(used);
@@ -933,12 +1116,7 @@ struct App {
         vec2 m = toMap(cam.eye);
         double la, lo;
         world.proj.toGeo(m, la, lo);
-        streetT -= dt;
-        if (streetT <= 0 || length(m - streetP) > 30) {
-            streetT = .3f, streetP = m;
-            street = world.in(m) ? world.streetAt(m) : "";
-            parish = world.in(m) ? world.parishAt(m) : "";
-        }
+        whereabouts(m);
         float g = world.land(m);
         std::string slope;
         if (way != Way::Drone) {  // of the way one looks along
@@ -1058,14 +1236,21 @@ struct App {
                  fmt(tr("Mouse speed %.0f %%", "Velocidade do rato: %.0f %%"), double(mouseSpeed) * 100)}};
             for (int k = 1; k <= NPLACES; k++)
                 t.places.push_back(tr(PLACES[k % NPLACES].en, PLACES[k % NPLACES].pt));  // the overview comes last
+            t.asked = letters;
+            for (auto& h : hits) t.found.push_back({int(h.what->kind), h.what->name, about(h), h.from, h.to});
+            t.hit = hit;
+            t.caret = std::fmod(clockTime(), 1.06) < .6;
+#ifndef __EMSCRIPTEN__
+            t.full = win && glfwGetWindowMonitor(win);
+#endif
             t.held = held;
             t.mouse = held || drag ? vec2(-1, -1) : mouse;
-            tools.draw(u, r.text, t, look, W, H, S, mini ? 232 * S : 0);
+            tools.draw(u, r.text, t, look, W, H, S, hooped ? 232 * S : 0);
             barHigh = (H - tools.top) / S;
         } else tools.hide();
         // minimap
         float edge = H - (barHigh + 20) * S;  // where the right side is still free
-        if (mini && !narrow && !touch) {
+        if (hooped && !narrow && !touch) {
             const bool above = (page > 0 ? barRight * W : tools.right) > W - 224 * S;  // the bar would touch it
             const float R = 88 * S, x = W - 118 * S, y = H - 114 * S - (above ? barHigh : 0) * S,
                         span = cam.eye.y - g < 40 ? 260.f : clampv((cam.eye.y - g) * 2.2f, 330.f, EDGE * 1.03f);
@@ -1131,7 +1316,7 @@ struct App {
             u.ring(W / 2, H / 2, 3.4f * S, 3.4f * S, Color(12, 18, 20, 120));
             u.ring(W / 2, H / 2, 2.1f * S, 2.1f * S, stories.links(mouse) ? Color(120, 226, 120) : ink.withA(225));
         }
-        if (bar && !touch && !help) {  // how to move, over the bar that has the keys of the tools
+        if (bar && !touch && !help && !covered()) {  // how to move, over the bar that has the keys of the tools
             std::string k =
                 going() == Way::Foot
                     ? tr("WASD walk, Shift run, Space jump, C crouch, right button closer, E story, F drone, G car, "
@@ -1168,6 +1353,7 @@ struct App {
                 {tr("Wheel", "Roda"), tr("Closer or further away", "Aproximar ou afastar")},
                 {"+  -", tr("Speed of the mouse", "Velocidade do rato")},
                 {"B", tr("Head and drone sway or keep still", "Cabeça e drone balançam ou ficam parados")},
+                {"P", tr("Search for a street, a shop or a place", "Procurar uma rua, uma loja ou um local")},
                 {tr("1 to 9, 0", "1 a 9, 0"),
                  tr("Go to a landmark, 0 for the overview", "Ir para um local, 0 para a vista geral")},
                 {tr("I, Enter", "I, Enter"),
@@ -1186,7 +1372,7 @@ struct App {
                  tr("Graphics: automatic, low, medium, high", "Gráficos: automáticos, baixos, médios, altos")},
                 {"O", tr("Sound on and off", "Ligar e desligar o som")},
                 {"F3", tr("Drawing speed", "Velocidade de desenho")},
-                {"P", tr("Save a picture", "Guardar uma imagem")},
+                {"F12", tr("Save a picture", "Guardar uma imagem")},
                 {"F11", tr("Full screen", "Ecrã inteiro")},
                 {"Esc", tr("Free the mouse, quit", "Libertar o rato, sair")}};
             int n = int(sizeof L / sizeof *L) - (page > 0 ? 3 : 0);
@@ -1207,14 +1393,15 @@ struct App {
             }
         }
         if (stories.reading() || help) toast = std::min(toast, .4f);
-        word(dt, bar);
+        if (!covered()) word(dt, bar);  // it waits while the search stands in its place
     }
     void word(float dt, bool bar = true) {  // a word on what has just been done
         if (toast <= 0) return;
         toast -= dt;
         const float S = ui, W = float(fbW),
-                    up = touch ? (float(fbH) < 520 * S ? barHigh + 52
-                                                       : 326)  // over the hints of the page, or between them
+                    up = touch ? barHigh + (float(fbH) < 520 * S ? 52  // between the hints of the page, or over them
+                                            : way == Way::Drone  ? 341
+                                                                 : 270)
                          : bar ? barHigh + 64
                                : 92;
         const Look look = Look::at(r.dark());
@@ -2024,6 +2211,12 @@ struct App {
         const float ou = std::exchange(ui, std::max(1.f, float(H) / 900.f));
         canvas.begin();
         r.restart();
+        if (wasSeated) {  // the map in the car has to know how dark it is
+            r.draw(world, cam, env, W, H, timeS, 0, !now);
+            mapped = 0;
+            accompany();
+            r.restart();
+        }
         for (int k = 0; k < (live > 0 ? 1 : samples); k++) r.draw(world, cam, env, W, H, timeS, now ? 0 : .016f, !now);
         for (int k = 0; k < int(live * 60); k++) r.draw(world, cam, env, W, H, timeS += 1 / 60.f, 1 / 60.f, false);
         posing = true;
@@ -2201,6 +2394,32 @@ static int facts() {
         "  \"trees_drawn\": %d,\n  \"map_points\": %d,\n  \"heights\": %zu\n}\n",
         w.buildings.size(), outlines, fronts, w.stats.roadKm, w.stats.trees, trees, points, w.measured.size());
     return 0;
+}
+
+// What the search finds for each of some words, parted by commas: for tests, and to look through all the names of the model.
+static int seekWords(const std::string& asked) {
+    World& w = app.world;
+    if (std::string e; !w.load(e)) {
+        logf("%s\n", e.c_str());
+        return 1;
+    }
+    for (auto& s : w.steps()) s.run();
+    app.stories.load();
+    int missed = 0;
+    if (asked == "*")
+        for (auto& e : app.search.every(w, app.stories))
+            logf("%s | %s | %.0f,%.0f%s\n", e.name.c_str(), Search::word(e).c_str(), e.at.x, e.at.y,
+                 e.kind == Search::STORY || e.story < 0 ? "" : (" | " + app.stories.all[size_t(e.story)].name[lang == Lang::Portuguese]).c_str());
+    std::istringstream each(asked == "*" ? "" : asked);
+    for (std::string a; std::getline(each, a, ',');) {
+        const auto hits = app.search.find(w, app.stories, a, {}, 400);
+        logf("%s: %zu\n", a.c_str(), hits.size());
+        for (auto& h : hits)
+            logf("  %s | %s, %s | %.0f,%.0f\n", h.what->name.c_str(), Search::word(*h.what).c_str(), Search::far(h.away).c_str(),
+                 h.what->at.x, h.what->at.y);
+        missed += hits.empty();
+    }
+    return missed ? 1 : 0;
 }
 
 static int check() {
@@ -2484,7 +2703,8 @@ static int check() {
 }
 
 static void onKey(GLFWwindow*, int k, int, int a, int m) {
-    if (a == GLFW_PRESS || (a == GLFW_REPEAT && (k == GLFW_KEY_T || k == GLFW_KEY_Y))) app.key(k, m);
+    const bool again = k == GLFW_KEY_T || k == GLFW_KEY_Y || (app.looking() && (k == GLFW_KEY_BACKSPACE || k == GLFW_KEY_DOWN || k == GLFW_KEY_UP));
+    if (a == GLFW_PRESS || (a == GLFW_REPEAT && again)) app.key(k, m);
 }
 static bool pointing = false;  // the mouse has the shape of a hand
 static void onButton(GLFWwindow* w, int b, int a, int) {
@@ -2589,6 +2809,7 @@ static void onWheel(GLFWwindow*, double, double y) {
 }
 
 static void onChar(GLFWwindow*, unsigned c) {
+    if (app.looking()) return app.type(c);
     if (app.ready && (c == '+' || c == '-')) app.faster(c == '+' ? 1.15f : 1 / 1.15f);
 }
 
@@ -2596,6 +2817,31 @@ static void onChar(GLFWwindow*, unsigned c) {
 extern "C" {  // called by the page around the canvas
 EMSCRIPTEN_KEEPALIVE void vv_go(int k) { app.go(k); }
 EMSCRIPTEN_KEEPALIVE void vv_key(int k, int shift) { app.key(k, shift ? GLFW_MOD_SHIFT : 0); }
+// The search of the page: it hands over what somebody types, one letter after the other, 0 before the first one. Then it asks what
+// there is of that name, and gets it through Module.found(). The last call takes one there.
+static std::string typed;
+EMSCRIPTEN_KEEPALIVE void vv_type(int c) {
+    if (!c) typed.clear();
+    else if (c < 0x80) typed += char(c);
+    else if (c < 0x800) typed += char(0xC0 | c >> 6), typed += char(0x80 | (c & 63));
+}
+EMSCRIPTEN_KEEPALIVE void vv_find() {
+    if (!app.ready) return;
+    app.ask(typed);
+    for (auto& h : app.hits) pageFound(int(h.what->kind), h.what->name.c_str(), app.about(h).c_str(), h.from, h.to);
+}
+EMSCRIPTEN_KEEPALIVE void vv_choose(int k) { app.choose(k); }
+EMSCRIPTEN_KEEPALIVE void vv_asks(int on) { app.pageAsks = on; }
+// A photo of the inside: the page asks for room, writes the file there and hands it over.
+static std::vector<uint8_t> parcel;
+EMSCRIPTEN_KEEPALIVE uint8_t* vv_room(int n) {
+    parcel.resize(size_t(std::max(1, n)));
+    return parcel.data();
+}
+EMSCRIPTEN_KEEPALIVE void vv_photo(int story, int photo) {
+    app.stories.picture(story, photo, parcel.data(), parcel.size());
+    std::vector<uint8_t>().swap(parcel);
+}
 EMSCRIPTEN_KEEPALIVE void vv_hours(float h) { app.slide(h); }
 EMSCRIPTEN_KEEPALIVE void vv_now() { app.present(); }
 EMSCRIPTEN_KEEPALIVE float vv_getHours() { return app.env.hours; }
@@ -2738,13 +2984,14 @@ int main(int argc, char** argv) {
 #endif
     useConsole();
     std::vector<std::string> batch;
-    std::string route, reel;
+    std::string route, reel, finding;
     int every = 1, views = 0;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&] { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
         if (a == "--check") doCheck = true;
         else if (a == "--facts") doFacts = true;
+        else if (a == "--find") finding = next();
 #ifndef __EMSCRIPTEN__
         else if (a == "--gaps") app.world.seeking = true, gapsTo = next();
 #endif
@@ -2785,13 +3032,14 @@ int main(int argc, char** argv) {
             return 0;
         } else {
             logf(
-                "Vila Verde 3D, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --check-hidden N      draw N places with and without what houses hide and compare\n  --facts               the numbers of the model: buildings, fronts, streets, trees\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --cam car:E,N,YAW[,SECONDS[,1]]   behind a car in the street there, after so many seconds of gas; 1: inside\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --place NAME          begin at the place of a story, such as biblioteca or santuario-do-alivio\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --licences            whose work is in here, and under which licences\n  --version\n");
+                "Vila Verde 3D, the town at real size\n  (no arguments)        open the model\n  --check               compare distances and heights with geodesy and survey\n  --check-hidden N      draw N places with and without what houses hide and compare\n  --facts               the numbers of the model: buildings, fronts, streets, trees\n  --find WORDS          what the search finds for some words, parted by commas; * for all its names\n  --shot FILE.png       render one picture and quit, with:\n      --view N          a numbered place, 0 to 9\n      --story N         a story of a place, 1 and up; 0 for the list of all\n      --cam E,N,H,YAW,PITCH[,FOV]   metres east and north of the library, metres above ground, degrees\n      --cam car:E,N,YAW[,SECONDS[,1]]   behind a car in the street there, after so many seconds of gas; 1: inside\n      --size 1920x1080  --time 18:30  --date 6-13  --source  --no-ui\n  --quality 0|1|2       0 for modest hardware, 2 for fast graphics cards; chosen by the card if left out\n  --lang en|pt          language of the screen, without asking\n  --place NAME          begin at the place of a story, such as biblioteca or santuario-do-alivio\n  --samples N           frames averaged into a saved picture (24)\n  --live SECONDS        let the town move for so long before the picture is taken, instead of averaging\n  --film ROUTE.txt OUT  film a walk: raw RGB pictures one after another, 30 a second or as many as --fps says\n      --every N         draw only every Nth of them\n  --fullscreen          fill the screen, like F11\n  --fps 144             the most pictures a second, 60 if left out, 0 for no limit\n  --mouse 1.5           speed of the mouse on foot, 1 if left out\n  --licences            whose work is in here, and under which licences\n  --version\n");
             return a == "--help" || a == "-h" ? 0 : 1;
         }
     }
     if (doCheck) return check();
     if (!gapsTo.empty()) return seekGaps(gapsTo);
     if (doFacts) return facts();
+    if (!finding.empty()) return seekWords(finding);
     glfwSetErrorCallback([](int, const char* m) { std::fprintf(stderr, "window system: %s\n", m); });
     if (!glfwInit()) {
         complain(tr("Could not start the window system.", "Não foi possível abrir uma janela."));
@@ -2876,10 +3124,11 @@ int main(int argc, char** argv) {
         }
         auto one = [&](const std::string& file, const std::string& v, const std::string& c) {
             app.stories.close();
+            app.tools.open = Toolbar::NONE;
             app.way = Way::Drone;
             app.car.on = app.fly = false;
             const bool keys = c.rfind("keys:", 0) == 0;
-            if (keys) app.welcome(), app.play(c.substr(5));
+            if (keys) app.welcome(), app.toast = 0, app.play(c.substr(5));
             else if (c.rfind("car:", 0) == 0) {
                 float q[5] = {0, 0, 0, 0, 0};
                 std::sscanf(c.c_str() + 4, "%f,%f,%f,%f,%f", q, q + 1, q + 2, q + 3, q + 4);
@@ -2899,6 +3148,14 @@ int main(int argc, char** argv) {
                     if (app.fly) app.cam = app.to, app.fly = false;
                     else app.cam.eye = toWorld(app.foot.p, app.foot.feet + OnFoot::EYES);
                 } else complain("There is no place " + v.substr(1));
+            } else if (v[0] == 'f') {  // where the search leads to, on foot, for some words
+                app.fbW = W, app.fbH = H, app.ui = std::max(1.f, float(H) / 900.f);
+                app.cam = app.footCam(1);
+                app.way = Way::Foot;
+                app.ask(v.substr(1));
+                if (app.hits.empty()) complain("Nothing has the name " + v.substr(1));
+                app.choose(0);
+                if (app.fly) app.cam = app.to, app.fly = false;
             } else if (v[0] ==
                        'q') {  // the last one again, after a change of the level of quality while the town is in use
                 app.r.change(Quality::of(clampv(std::atoi(v.c_str() + 1), 0, 2)));

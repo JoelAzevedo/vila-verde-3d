@@ -9,6 +9,44 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.8.4
+
+2026-12-31 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.4/vila-verde-3.8.4-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.8.4/vila-verde-3.8.4-windows.exe)
+
+**Português**
+
+- «Procurar» na barra: escreva umas letras do nome de uma rua, de uma loja, de um edifício ou de um local com história, e o modelo leva-o até lá. Com a tecla
+  `P` abre logo. Também servem palavras do dia a dia: «gasolina», «farmácia» ou «supermercado» mostram os que há, a começar pelos mais próximos.
+- Os locais da antiga lista «Ir para» aparecem no mesmo sítio, enquanto não se escreve nada.
+- O ecrã do carro mostra as ruas verdadeiras à volta, com o nome da rua, e mexe-se com o carro. Na vista de dentro, o outro mapa esconde-se.
+- Botão de ecrã inteiro na barra. Em telemóveis e tablets é só o sinal. No iPhone o navegador não o permite.
+- Entraram os nomes de 24 lojas que faltavam no mapa, e os supermercados e as bombas de gasolina também têm nome.
+- Na Praça da República, o canteiro e os cubos junto à passadeira da pastelaria chegam ao lancil, e o estacionamento chega ao canteiro. Essa passadeira e a que
+  vai da biblioteca para o estacionamento estão onde a fotografia aérea as mostra.
+- Ao lado da biblioteca já não há uma fenda entre as lajes e a rua.
+- Em cima do nome da rua aparece «Praça do Município» quando se está na praça.
+- Os carros andam e param dentro da faixa. Em algumas ruas passavam com uma roda por cima do lancil.
+- Os painéis solares assentam nos telhados. Em telhados grandes e quase planos, parte deles afundava-se.
+- No programa para Windows, a tecla que guarda uma imagem passou a ser `F12`.
+
+**English**
+
+- "Search" in the bar: type a few letters of the name of a street, a shop, a building or a place with a story, and the model takes you there. The key `P`
+  opens it at once. Everyday words work too: "petrol", "pharmacy" or "supermarket" show what there is, the nearest first.
+- The places of the former list "Go to" appear in the same spot as long as nothing is typed.
+- The screen in the car shows the real streets around it, with the name of the street, and moves with the car. In the view from inside, the other map hides.
+- A button for the full screen in the bar. On phones and tablets it is only the sign. On an iPhone the browser does not allow it.
+- The names of 24 shops that the map lacks came in, and supermarkets and fuel stations have their names as well.
+- On Praça da República, the lawn and the cubes beside the crossing by the pastry shop reach the kerb, and the car park reaches the lawn. That crossing and
+  the one from the library to the car park lie where the aerial photo shows them.
+- Beside the library there is no longer a gap between the slabs and the street.
+- The name at the top says "Praça do Município" when one stands on that square.
+- Cars drive and stop within the carriageway. In some streets a wheel went over the kerb.
+- Solar panels lie on their roofs. On large, nearly flat roofs some of them used to sink in.
+- In the Windows program the key that saves a picture is now `F12`.
+
 ## 3.8.3
 
 2026-12-31 ·

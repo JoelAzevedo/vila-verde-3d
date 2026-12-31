@@ -250,6 +250,7 @@ void Renderer::drop() {
     for (Program* p : surround.programs()) p->drop();
     sky.drop();
     post.drop();
+    pane.free();
     for (GLuint* t : {&tAlb, &tNrm, &tLeaf, &tLeafN, &tNoise, &tMini[0], &tImpA, &tImpN, &tShadow, &tCube, &dCube,
                       &tFolk, &tFolkN, &tArms, &tArmsN, &text.atlas})
         dropTex(*t);
@@ -438,7 +439,8 @@ enum {
     T_TOWN,
     T_MOVES,
     T_FOLK,
-    T_FOLKN
+    T_FOLKN,
+    T_PANE
 };
 void Renderer::bindTextures() const {
     holdTex(T_ALB, GL_TEXTURE_2D_ARRAY, tAlb);
@@ -469,6 +471,7 @@ void Renderer::bindTextures() const {
     holdTex(T_MOVES, GL_TEXTURE_2D, tMoves ? tMoves : tNoise);
     holdTex(T_FOLK, GL_TEXTURE_2D_ARRAY, tFolk);
     holdTex(T_FOLKN, GL_TEXTURE_2D_ARRAY, tFolkN ? tFolkN : tLeafN);
+    holdTex(T_PANE, GL_TEXTURE_2D, pane.tex[0] ? pane.tex[0] : tNoise);
 }
 static void samplers(const Program& p) {  // a program remembers them
     if (std::exchange(p.wired, true)) return;
@@ -480,7 +483,7 @@ static void samplers(const Program& p) {  // a program remembers them
         {"uHgt", T_HGT},       {"uShadowZ", T_SHADOWZ}, {"uEnv", T_ENV},       {"uProbe", T_CUBE},
         {"uSeen", T_SEEN},     {"uBounce", T_BOUNCE},   {"uCloudSh", T_CLOUD}, {"uGndH", T_GNDH},
         {"uTown", T_TOWN},     {"uMoves", T_MOVES},     {"uLamps", T_LAMPS},   {"uFar", T_FAR},
-        {"uFolk", T_FOLK},     {"uFolkN", T_FOLKN}};
+        {"uFolk", T_FOLK},     {"uFolkN", T_FOLKN},   {"uPane", T_PANE}};
     for (auto& s : S) p.set(s.first, s.second);
     float metres[TEX_LAYERS], relief[TEX_LAYERS];
     for (int k = 0; k < TEX_LAYERS; k++) {
@@ -1829,6 +1832,7 @@ void Renderer::panes(const World& w, const Camera& c, const Env& e, const View& 
     if (q.carClose <= 0 && !moved[Traffic::OWN][0].count) return;
     common(pPane, v.moved, c.eye, e, time, 0);
     pPane.set("uKind", 1);
+    pPane.set("uScreen", paneOn ? 1.f : 0.f);
     pPane.set("uSway", 0.f);
     pPane.set("uLod", vec2(0, 1e9f));
     exact(pPane, traffic.guest);
@@ -2302,6 +2306,25 @@ void Renderer::watch(bool begin) {
     running = 0;
 }
 
+void Renderer::screen(int w, int h, const std::function<void(Ui&)>& paint) {
+    paneOn = bool(paint);
+    if (!paint) return pane.free();
+    const Easel was = drawnInto();
+    pane.size(w, h, {GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, true, true});
+    std::vector<UiVertex> kept;
+    std::vector<Ui::Change> changes;
+    kept.swap(ui.v);
+    changes.swap(ui.changes);
+    paint(ui);
+    pane.bind();
+    flushUi(w, h);
+    kept.swap(ui.v);
+    changes.swap(ui.changes);
+    goBack(was);
+    bindTex(0, GL_TEXTURE_2D, pane.tex[0]);
+    glGenerateMipmap(GL_TEXTURE_2D);
+}
+
 void Renderer::flushUi(int W, int H) {
     if (ui.v.empty()) return;
     glDisable(GL_DEPTH_TEST);
@@ -2318,7 +2341,7 @@ void Renderer::flushUi(int W, int H) {
     for (size_t i = 0; i <= ui.changes.size(); i++) {
         const size_t to = i < ui.changes.size() ? ui.changes[i].from : ui.v.size();
         if (to > from) glDrawArrays(GL_TRIANGLES, GLint(from), GLsizei(to - from));
-        if (i < ui.changes.size()) bindTex(T_MINI, GL_TEXTURE_2D, ui.changes[i].tex);
+        if (i < ui.changes.size()) bindTex(T_MINI, GL_TEXTURE_2D, ui.changes[i].tex ? ui.changes[i].tex : tMini[tMini[1] ? ui.whole : 0]);
         from = to;
     }
     glBindVertexArray(0);

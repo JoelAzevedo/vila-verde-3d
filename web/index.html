@@ -30,7 +30,6 @@ button,select,input{font:inherit;color:inherit}
 .pick{padding-right:0}
 .tight .bar{gap:1px}.tight .bar kbd{display:none}.tight .bar :is(button,.pick,.time){padding:0 10px;font-size:16px}.tight .bar .pick{padding-right:0}   /* where the letters of the keys find no room */
 .bar select,.panel select{height:42px;border:0;border-radius:7px;padding:0;white-space:nowrap;appearance:none;-webkit-appearance:none;max-width:200px;text-overflow:ellipsis;background:transparent var(--caret) no-repeat right 11px center;padding-right:28px}
-#place{width:84px}
 .bar select option,.panel select option{color:#2e241e;background:#f8f3e8}
 @media(hover:hover){.bar button:hover,.panel button:hover,.pick:hover{background-color:color-mix(in srgb,var(--mark) 13%,transparent)}}
 .bar button[aria-pressed=true],.panel button[aria-pressed=true]{background:var(--red);color:var(--pale);font-weight:600}
@@ -41,8 +40,8 @@ button,select,input{font:inherit;color:inherit}
 .ways,.time,#names{margin-left:11px!important}.ways::after,.time::after,#names::after{content:"";position:absolute;left:-7px;top:9px;bottom:9px;width:1px;background:var(--rule)}
 /* what is set once and then left alone: a list above the bar. On a touch screen it goes in with the other tools */
 .panel{position:fixed;display:none;flex-direction:column;gap:2px;min-width:250px;padding:10px;transform:scale(var(--k,1));transform-origin:100% 100%}
-.listed.on:not(.held) .panel{display:flex}
-.panel>*{height:40px}.panel select{height:40px;flex:1;max-width:none}
+.listed.on:not(.held) #panel,.asks.on #finder{display:flex}
+#panel>*{height:40px}.panel select{height:40px;flex:1;max-width:none}
 #settings::after{content:"";width:6px;height:6px;margin:-4px 3px 0 1px;border:solid var(--faint);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
 :is(.listed #settings,.touch.more #more){background-color:color-mix(in srgb,var(--mark) 16%,transparent)}.listed #settings::after{margin-top:3px;transform:rotate(225deg)}
 .touch #settings,.held #settings{display:none}
@@ -70,7 +69,29 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
 .touch.on:not(.reading,.more) .stick{display:block}.touch.on:not(.reading,.more) .lift{display:flex}
 /* on a touch screen the bar has four buttons, and the rest of the tools behind the last of them */
 #more,#full{display:none}
-.touch #more,.wide #full{display:flex}
+.touch #more,.wide:not(.held) #full{display:flex}
+#find svg,#full svg,#finder svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#full{margin-left:11px!important}#full::after{content:"";position:absolute;left:-7px;top:9px;bottom:9px;width:1px;background:var(--rule)}
+#full .in,.filled #full .out{display:none}.filled #full path.in,.filled:not(.touch) #full span.in{display:inline}
+.asks #find{background:var(--red);color:var(--pale)}
+/* the search: what was found stands above what is typed, close to the bar; with fingers it is the other way round, at the top, for the
+   keys of the screen come up from below */
+#finder{width:min(560px,calc(100vw - 24px));box-sizing:border-box;padding:14px;gap:0;transform-origin:0 100%}
+#found{display:flex;flex-direction:column;overflow:auto}
+#finder #found button{height:auto;min-height:38px;padding:5px 14px;gap:13px;font-size:17px;text-align:left;white-space:normal;line-height:1.3}
+#finder .hits button{min-height:44px;font-size:18px}
+#finder #found small{margin-left:auto;padding-left:16px;font:500 14px/1.2 Inter,system-ui,sans-serif;opacity:.74;white-space:nowrap}
+#finder #found button[aria-selected=true]{background:var(--red);color:var(--pale)}#finder #found button[aria-selected=true] small{opacity:.9}
+#finder b{font-weight:600;text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:3px}[aria-selected=true]>span>b{text-decoration-color:currentColor!important}
+#finder .heart{stroke:none;fill:var(--red)}#finder [aria-selected=true] .heart{fill:currentColor}
+#found p{margin:0;padding:10px 14px;font-size:17px;font-style:italic;color:var(--faint)}
+#finder label{display:flex;align-items:center;gap:13px;margin-top:10px;padding:12px 14px 4px;border-top:1.3px dashed var(--seam)}
+#ask{flex:1;min-width:0;height:34px;border:0;padding:0;background:none;color:inherit;font-size:19px;outline:0;-webkit-user-select:text;user-select:text}#ask::placeholder{color:var(--faint);opacity:1}
+#finder label small{font:500 13.5px/1 Inter,system-ui,sans-serif;opacity:.7;white-space:nowrap}
+#shut{display:none!important}.touch #shut{display:flex!important;height:34px;padding:0 6px}.touch #finder label small{display:none}
+.touch #finder{left:8px!important;right:8px;width:auto;top:calc(8px + env(safe-area-inset-top));bottom:auto!important;transform:none;flex-direction:column-reverse;padding:10px;max-height:calc(100dvh - 90px)}
+.touch #finder label{margin:0 0 8px;padding:4px 10px 10px;border-top:0;border-bottom:1.3px dashed var(--seam)}.touch #finder #found kbd{display:none}
+.touch #find span,.touch #full span{display:none}.touch #full{margin-left:0!important}.touch #full::after{display:none}
 html.touch:not(.held) .bar{flex-wrap:wrap;justify-content:center;overflow:visible;width:max-content;height:auto;padding:8px 9px}
 html.touch:not(.held,.more) .bar{flex-wrap:nowrap}   /* never a second row, which would lie over the stick and the arrows */
 .touch .bar>.rest{order:-1}
@@ -255,9 +276,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
 <div class="lift"><button id="tale" aria-label="Read the story of this place" data-pt-label="Ler a história deste local"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 39.500C12.500 32 3 24.700 3 14.900 3 8.800 7.500 4.500 13 4.500c3.900 0 7.200 2.200 9 5.600 1.800-3.400 5.100-5.600 9-5.600 5.500 0 10 4.300 10 10.400 0 9.800-9.500 17.100-19 24.600z"/><path d="M22 35.200C14 28.800 6.300 22.600 6.300 14.900 6.300 10.600 9.300 7.800 13 7.800c3.200 0 5.900 2.300 7.300 5.600.6 1.500 2.800 1.500 3.400 0 1.400-3.300 4.100-5.600 7.300-5.600 3.700 0 6.700 2.800 6.700 7.100 0 7.700-7.700 13.900-15.700 20.300z"/></svg><b></b></button><button id="up" aria-label="Go up, jump, or change the view" data-pt-label="Subir, saltar, ou mudar a vista"><i>↑</i><span class="f" data-pt="Saltar">Jump</span><span class="c" data-pt="Vista">View</span></button><button id="down" aria-label="Go down" data-pt-label="Descer"><i>↓</i></button></div>
 <p class="tip" id="tipGo" data-pt="Mova o círculo para andar">Move the circle to walk</p><p class="tip" id="tipSee" data-pt="Deslize o dedo para olhar em volta">Swipe to look around</p>
 <div class="bar" id="bar" role="toolbar" aria-label="Controls" data-pt-label="Controlos">
-  <label class="pick"><kbd aria-hidden="true">1-9</kbd><select id="place" aria-label="Go to a place" data-pt-label="Ir para um local">
-    <option value="" data-pt="Ir para">Go to</option><option value="1" data-pt="Biblioteca">Library</option><option value="2" data-pt="Praça do Município">Town square</option><option value="3" data-pt="Igreja nova">New parish church</option><option value="4" data-pt="Capela de Santo António">Chapel of Santo António</option><option value="5">Praça da República</option><option value="6" data-pt="Campo da Feira">Fairground</option><option value="7" data-pt="Quartel dos Bombeiros">Fire station</option><option value="8" data-pt="Hospital da Misericórdia">Hospital</option><option value="9" data-pt="Santuário do Alívio">Alívio sanctuary</option><option value="10" data-pt="Escola Secundária">Secondary school</option><option value="0" data-pt="Vista geral">Overview</option>
-  </select></label>
+  <button id="find" aria-expanded="false" aria-controls="finder" aria-label="Search" data-pt-label="Procurar" title="P"><svg viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.2"/><path d="M15.2 15.2l4.6 4.6"/></svg><span data-pt="Procurar">Search</span></button>
   <button id="stories" aria-pressed="false"><kbd aria-hidden="true">I</kbd><span data-pt="Histórias">Stories</span></button>
   <div class="ways" role="group" aria-label="How to go about" data-pt-label="Como andar"><button id="foot" aria-pressed="true" aria-label="On foot" data-pt-label="A pé"><svg viewBox="0 0 24 24"><circle cx="13" cy="4.2" r="1.9" fill="currentColor" stroke="none"/><path d="M12.6 8.2l-1.4 5.6 3.2 2.9.9 4.6M11 14.2L9.4 17.6l-2 3.6M12.4 8.4L8.8 10.2l-.7 3.2M13 9.2l2.1 2.6 2.7.6"/></svg><span data-pt="A pé">On foot</span></button><button id="drone" aria-pressed="false" aria-label="Drone"><kbd aria-hidden="true">F</kbd><svg viewBox="0 0 24 24"><path d="M2.5 6.5h7M14.5 6.5h7M6 6.5v4.5h12V6.5M8.5 11v2.5a1.5 1.5 0 001.5 1.5h4a1.5 1.5 0 001.5-1.5V11M7 15l-1.5 3.5M17 15l1.5 3.5"/><circle cx="12" cy="17.3" r="1.5"/></svg><span>Drone</span></button><button id="car" aria-pressed="false" aria-label="Car" data-pt-label="Carro"><kbd aria-hidden="true">G</kbd><svg viewBox="0 0 24 24"><path d="M4.8 16.5H2.7v-3.7l2-1.2 2.3-4.3h8l3.3 4.2 3 1.1v3.9h-2M9.2 16.5h5.7M5 11.6h13"/><circle cx="7" cy="16.7" r="2"/><circle cx="17" cy="16.7" r="2"/></svg><span data-pt="Carro">Car</span></button></div>
   <label class="time rest"><kbd aria-hidden="true">T</kbd><input id="hour" type="range" min="0" max="23.95" step="0.05" value="10.6" aria-label="Time of day" data-pt-label="Hora do dia"><output id="clock">10:36</output><button id="now" type="button" title="The hour that it is now in Vila Verde" data-pt-title="A hora que é agora em Vila Verde"><span data-pt="Agora">Now</span></button></label>
@@ -266,6 +285,7 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
   <button id="tape" class="rest" aria-pressed="false"><kbd aria-hidden="true">R</kbd><span data-pt="Medir">Measure</span></button>
   <small id="credit" class="rest" data-pt="Mapa © colaboradores do OpenStreetMap, Overture Maps, Microsoft; terreno e uso do solo © DGT, serras © UE Copernicus">Map © OpenStreetMap contributors, Overture Maps, Microsoft; ground and land use © DGT, hills © EU Copernicus</small>
   <button id="settings" aria-expanded="false" aria-controls="panel"><span data-pt="Definições">Settings</span></button>
+  <button id="full" aria-label="Full screen" data-pt-label="Ecrã inteiro"><svg viewBox="0 0 24 24"><path class="out" d="M4.5 9.2V4.5h4.7M14.8 4.5h4.7v4.7M19.5 14.8v4.7h-4.7M9.2 19.5H4.5v-4.7"/><path class="in" d="M9.2 4.5v4.7H4.5M19.5 9.2h-4.7V4.5M14.8 19.5v-4.7h4.7M4.5 14.8h4.7v4.7"/></svg><span class="out" data-pt="Ecrã inteiro">Full screen</span><span class="in" data-pt="Sair">Leave</span></button>
   <button id="more" aria-expanded="false"><span data-pt="Mais">More</span></button>
   <span class="free"><kbd>Esc</kbd><span data-pt="Usar o rato aqui">Use the mouse here</span></span>
 </div>
@@ -273,7 +293,10 @@ html:not(.held) .bar{gap:2px;overflow-x:auto;justify-content:flex-start}html:not
   <label class="pick rest" id="graphics"><kbd aria-hidden="true">J</kbd><select id="level" aria-label="Graphics" data-pt-label="Gráficos" title="How much detail is drawn. Automatic finds out what suits this computer." data-pt-title="Quanto pormenor é desenhado. Em automático, o programa descobre o que convém a este computador."><option value="-1" data-pt="Gráficos: automáticos">Graphics: automatic</option><option value="0" data-pt="Gráficos: baixos">Graphics: low</option><option value="1" data-pt="Gráficos: médios">Graphics: medium</option><option value="2" data-pt="Gráficos: altos">Graphics: high</option></select></label>
   <label class="pick rest"><kbd aria-hidden="true">X</kbd><select id="fps" aria-label="Most frames per second" data-pt-label="Máximo de imagens por segundo" title="The most pictures a second. With more of them movement looks smoother, and the computer works harder." data-pt-title="O máximo de imagens por segundo. Com mais, o movimento fica mais fluido e o computador trabalha mais."></select></label>
   <button id="sound" class="rest" aria-pressed="false" title="Wind, leaves, birds, water and the cars that pass. Off, it costs nothing." data-pt-title="Vento, folhas, pássaros, água e os carros que passam. Desligado, não gasta nada."><kbd aria-hidden="true">O</kbd><span class="no" data-pt="Som: desligado">Sound: off</span><span class="yes" data-pt="Som: ligado">Sound: on</span></button>
-  <button id="full" class="rest" aria-pressed="false"><span data-pt="Ecrã inteiro">Full screen</span></button>
+</div>
+<div class="panel" id="finder" role="dialog" aria-label="Search" data-pt-label="Procurar">
+  <div id="found" role="listbox" aria-label="Places" data-pt-label="Locais"></div>
+  <label><svg viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.2"/><path d="M15.2 15.2l4.6 4.6"/></svg><input id="ask" type="text" role="combobox" aria-expanded="true" aria-controls="found" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="40"><small data-pt="Enter: ir &nbsp; Esc: fechar">Enter: go &nbsp; Esc: close</small><button id="shut" type="button" aria-label="Close" data-pt-label="Fechar">✕</button></label>
 </div>
 <div id="said" role="status" aria-live="polite"></div>
 <script>
@@ -622,6 +645,9 @@ var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.war
 window.Module=Module;
 const whole=false;                            // true in the one-file version, tools/standalone.py
 const packed=i=>$('packed-'+i);
+// Photos of the inside of a place, once its card opens; nothing of them is loaded before
+Module.photo=(file,story,k)=>(whole?Promise.resolve(packed('photo-'+file)).then(e=>e&&Uint8Array.from(atob(e.textContent),c=>c.charCodeAt(0))):
+  fetch('photos/'+file+'.jpg').then(r=>r.ok?r.arrayBuffer():0).then(b=>b&&new Uint8Array(b))).then(b=>{if(b){const at=Module._vv_room(b.length);Module.HEAPU8.set(b,at);Module._vv_photo(story,k)}}).catch(()=>{});
 const fetchProgram=async()=>{
   const run=x=>{const e=document.createElement('script');Object.assign(e,x);document.body.append(e)},lost=()=>fail('Part of the page did not load. Check the connection and reload.','Uma parte da página não carregou. Verifique a ligação e recarregue.');
   if(!whole){                                 // on a web server: the bar follows what has arrived
@@ -668,7 +694,7 @@ setInterval(()=>{
   if(n!==drew)return drew=n,still=0;
   if(++still>2)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(still>2&&!document.hidden&&Module._vv_drawn()===drew)stop(trouble||'?','The model stopped because of an error. Reload to start again.','O modelo parou devido a um erro. Recarregue a página para começar de novo.')}));
 },1000);
-addEventListener('keydown',e=>{if(e.key==='Tab'||(e.target.closest&&e.target.closest('.bar,.panel')))e.stopImmediatePropagation()},true);   // the toolbar keeps its own keys
+addEventListener('keydown',e=>{if(e.target.id==='ask')typing(e);if(e.key==='Tab'||(e.target.closest&&e.target.closest('.bar,.panel')))e.stopImmediatePropagation()},true);   // the toolbar keeps its own keys
 const press=(b,on)=>b.setAttribute('aria-pressed',on);
 const clock=h=>{const m=Math.round(h*60)%1440;$('clock').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 // The limit of pictures a second: 60, or what somebody chose here or with X. The program adds what this screen shows to the choices.
@@ -683,9 +709,8 @@ const poll=setInterval(()=>{if(!up||leaving||root.classList.contains('fail'))ret
 let tale=0;$('tale').onclick=()=>{if(up&&tale)Module._vv_read(tale)};   // the story beside which one stands, unread
 const key=k=>up&&Module._vv_key(k,0);
 $('stories').onclick=()=>key(K.I);['foot','drone','car'].forEach((w,k)=>$(w).onclick=()=>up&&Module._vv_way(k));$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);$('sound').onclick=()=>key(K.O);
-$('place').onchange=e=>{if(up&&e.target.value!=='')Module._vv_go(+e.target.value);e.target.value='';cv.focus()};
 $('hour').oninput=e=>{if(up)Module._vv_hours(+e.target.value);clock(+e.target.value)};$('hour').onchange=()=>$('hour').blur();$('now').onclick=()=>up&&Module._vv_now();
-for(const b of document.querySelectorAll('.bar button:not(#settings),.panel button'))b.addEventListener('click',()=>cv.focus());
+for(const b of document.querySelectorAll('.bar button:not(#settings,#find),#panel button'))b.addEventListener('click',()=>cv.focus());
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{const on=document.pointerLockElement===cv;root.classList.toggle('held',on);if(on)cv.focus();if(up)Module._vv_held(on)});
 document.addEventListener('mousemove',e=>{if(up&&document.pointerLockElement===cv&&Math.abs(e.movementX)<900)Module._vv_turn(e.movementX,e.movementY,raw)});
@@ -699,11 +724,43 @@ const seat=()=>{const b=$('bar'),k=touch?1:Math.min(3,Math.max(1,innerHeight/100
   const wide=b.offsetWidth*scale,map=touch||innerWidth<620?0:224*k;b.style.left=(innerWidth+wide)/2>innerWidth-map&&wide+map+12*k<innerWidth?innerWidth-map-wide/2+'px':'';
   const r=b.getBoundingClientRect(),top=Math.round(innerHeight-r.top);if(top!==stands)root.style.setProperty('--bar',(stands=top)+'px');
   Module._vv_bar((innerHeight-r.top)/k,r.right/innerWidth)};let sat='',scale=1,stands=0;
+// The search. The program knows the names of the town and says what fits the letters, see vv_find() in main.cpp. Without a letter
+// the list has the places that everybody goes to; the light edition does not reach all of them.
+const TOWN=[[1,'Library','Biblioteca'],[2,'Town square','Praça do Município'],[3,'New parish church','Igreja nova'],[4,'Chapel of Santo António','Capela de Santo António'],[5,'Praça da República','Praça da República'],[6,'Fairground','Campo da Feira'],[7,'Fire station','Quartel dos Bombeiros'],[8,'Hospital','Hospital da Misericórdia'],[9,'Alívio sanctuary','Santuário do Alívio'],[10,'Secondary school','Escola Secundária'],[0,'Overview','Vista geral']].filter(p=>!(light?spare?[6,8,9,10]:[9]:[]).includes(p[0])).map((p,k)=>[p[0]&&k+1,p[1],p[2]]);
+const SIGN=['<path class="heart" d="M12 19.8S4.4 15.4 4.4 9.8A4 4 0 0 1 12 7.9a4 4 0 0 1 7.6 1.9C19.6 15.4 12 19.8 12 19.8z"/>','<path d="M4.5 11 12 5l7.5 6M6.5 10v9.5h11V10M10 19.5v-5h4v5"/>','<path d="M12 4v16M5 5.5h11l3 2.7-3 2.7H5z"/>','<path d="M4.5 9.5 6 5h12l1.5 4.5zM6 10v9h12v-9M10 19v-5h4v5"/>','<path d="M7 20V4.5L18 8 7 12"/>'];
+let finds=[],pick=0;Module.found=(...f)=>finds.push(f);
+const mark=k=>{const all=$('found').children;pick=Math.max(0,Math.min(k,finds.length-1));[...all].forEach((b,i)=>b.setAttribute('aria-selected',finds.length>0&&i===pick));if(all[pick]&&finds.length){all[pick].id='hit';all[pick].scrollIntoView({block:'nearest'})}};
+const look=()=>{
+  const q=$('ask').value.trim(),f=$('found'),row=(html,go)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.innerHTML=html;b.onclick=go;f.append(b);return b};
+  finds=[];f.replaceChildren();f.classList.toggle('hits',!!q);
+  if(!q)for(const[n,en,pt]of TOWN)row('<kbd aria-hidden="true"'+(n>9?' style="visibility:hidden"':'')+'>'+n%10+'</kbd><span></span>',()=>{seek(false);Module._vv_go(n)}).lastChild.textContent=tr(en,pt);
+  else{
+    Module._vv_type(0);for(const c of q)Module._vv_type(c.codePointAt(0));Module._vv_find();
+    const u=new TextEncoder,d=new TextDecoder;
+    finds.forEach(([sign,name,note,from,to],k)=>{const b=row('<svg viewBox="0 0 24 24" aria-hidden="true">'+SIGN[sign]+'</svg><span></span><small></small>',()=>take(k)),[,t,n]=b.children,w=u.encode(name),m=document.createElement('b');
+      m.textContent=d.decode(w.slice(from,to));t.append(d.decode(w.slice(0,from)),m,d.decode(w.slice(to)));n.textContent=note});
+    if(!finds.length){const p=document.createElement('p');p.textContent=tr('Nothing here has that name','Nada aqui tem esse nome');f.append(p)}
+  }
+  mark(0);
+};
+const take=k=>{if(k<finds.length){Module._vv_choose(k);seek(false)}};
+const seek=on=>{
+  if(!up||on===root.classList.contains('asks'))return;
+  root.classList.toggle('asks',on);$('find').setAttribute('aria-expanded',on);Module._vv_asks(on);
+  if(!on)return $('ask').blur(),cv.focus();
+  open(false);more(false);
+  const b=$('find').getBoundingClientRect();Object.assign($('finder').style,{left:Math.max(12,b.left)+'px',bottom:innerHeight-$('bar').getBoundingClientRect().top+8+'px'});
+  $('ask').value='';$('ask').placeholder=tr('Street, shop or place','Rua, loja ou local');look();$('ask').focus();
+};
+Module.search=()=>setTimeout(()=>seek(!root.classList.contains('asks')));   // P: the letter itself is not for the search
+$('find').onclick=()=>seek(!root.classList.contains('asks'));$('shut').onclick=()=>seek(false);$('ask').oninput=look;
+const typing=e=>{const k=e.key;if(k==='Escape')seek(false);else if(k==='Enter')take(pick);else if(k==='ArrowDown'||k==='ArrowUp')mark(pick+(k==='ArrowDown'?1:-1));else return;e.preventDefault()};
+addEventListener('pointerdown',e=>{if(root.classList.contains('asks')&&!e.target.closest('#finder,#find'))seek(false)},true);addEventListener('resize',()=>touch||seek(false));
 // The settings: how much detail, how many pictures a second, sound, the whole screen.
 const panel=$('panel'),settings=[...panel.children],open=on=>{
   if(on){const b=$('settings').getBoundingClientRect();panel.style.right=Math.max(12,innerWidth-b.right)+'px';panel.style.bottom=innerHeight-$('bar').getBoundingClientRect().top+8+'px'}
   root.classList.toggle('listed',on);$('settings').setAttribute('aria-expanded',on)};
-const list=()=>{open(false);if(touch)$('more').before(...settings,$('credit'));else panel.append(...settings)};list();
+const list=()=>{open(false);seek(false);if(touch)$('more').before(...settings,$('credit'));else panel.append(...settings)};list();
 $('settings').onclick=()=>open(!root.classList.contains('listed'));
 addEventListener('pointerdown',e=>{if(root.classList.contains('listed')&&!e.target.closest('#panel,#settings'))open(false)},true);
 addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});addEventListener('resize',()=>open(false));
@@ -713,9 +770,8 @@ $('more').onclick=()=>more(!root.classList.contains('more'));
 if(root.requestFullscreen){
   root.classList.add('wide');
   $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
-  document.addEventListener('fullscreenchange',()=>press($('full'),!!document.fullscreenElement));
+  document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;root.classList.toggle('filled',on);$('full').setAttribute('aria-label',on?tr('Leave full screen','Sair do ecrã inteiro'):tr('Full screen','Ecrã inteiro'));sat=''});
 }
-{const p=$('place');for(const v of light?spare?[6,8,9,10]:[9]:[])p.querySelector(`[value="${v}"]`).remove();[...p.options].filter(o=>+o.value).forEach((o,k)=>o.value=k+1)}   // places that the light edition does not reach
 {                                            // one finger looks or taps, two fingers pinch, the stick moves
   const P=new Map();let gap=0,went=0,seen=0;const ax=(i,v)=>up&&Module._vv_axis(i,v),mine=e=>touch&&e.pointerType!=='mouse';
   cv.addEventListener('pointerdown',e=>{if(!mine(e))return;more(false);went=P.size?99:0;P.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);gap=0});

@@ -38,6 +38,9 @@ first lines tell how. The names were compared one by one with
   place of each postal code, from the [open list of Rosa Félix](https://github.com/temospena/CP7) of November 2022,
 - street pictures of 2024 and 2026: the name plates on walls and posts where one can be read, otherwise the address that is given for the picture.
 
+Shops that the map does not have stand in the same file, by the boards on their fronts, with what they sell. The search and the names in the model
+use them; `src/trades.cpp` has the words by which each kind of shop is found.
+
 The new white plates with the two coats of arms and the postal list agree in every case that was looked at, so that form counts: Rua Abreus de
 Regalados, Rua Doutor Mota Leite, Rua António Augusto Costa. In the parishes round the town, for which the list has no streets, the names are
 those of the map. A street that has no name in any of these sources has none in the model. A shop carries the name of the map, put right where

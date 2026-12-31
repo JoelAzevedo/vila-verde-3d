@@ -102,29 +102,16 @@ void dial(const Board& f, float x, bool speed) {
     f.ring(o, 0, .009f, 0, 2 * PI, .005f, PIANO, 14);
 }
 
-// The town on the screen between the seats: streets round the square, and the way that the car takes.
+// The glass of the screen between the seats. Its colour tells the shader which part of the picture lies where; the picture is
+// drawn by gps.cpp.
 void chart(const Board& f, float w, float h) {
-    f.box(-w, -h, w, h, .0045f, lit(15, 20, 28));
-    f.box(-w, -h, -w + .03f, h, .005f, lit(9, 12, 17));
-    for (int i = 0; i < 5; i++)
-        f.box(-w + .0095f, h - .021f - .026f * float(i), -w + .0205f, h - .010f - .026f * float(i), .0055f,
-              i == 1 ? lit(70, 150, 235) : lit(150, 158, 168));
-    const Look street = lit(78, 86, 98), park = lit(26, 52, 36), way = lit(60, 160, 250);
-    auto P = [&](float x, float y) { return vec2(-w + .034f + x * (2 * w - .038f), -h + .004f + y * (2 * h - .008f)); };
-    f.quad(P(.38f, .5f), P(.6f, .45f), P(.66f, .72f), P(.44f, .78f), .005f, park);
-    f.quad(P(.02f, .08f), P(.2f, .04f), P(.24f, .3f), P(.05f, .33f), .005f, park);
-    const std::vector<std::vector<vec2>> streets = {{P(0, .42f), P(.36f, .47f), P(.64f, .4f), P(1, .46f)},
-                                                    {P(.34f, 0), P(.36f, .47f), P(.45f, 1)},
-                                                    {P(.62f, 0), P(.64f, .4f), P(.7f, .75f), P(.68f, 1)},
-                                                    {P(.45f, .82f), P(.7f, .75f), P(1, .84f)},
-                                                    {P(0, .75f), P(.41f, .8f)},
-                                                    {P(.8f, .43f), P(.86f, 0)}};
-    for (const auto& s : streets)
-        for (size_t i = 0; i + 1 < s.size(); i++) f.line(s[i], s[i + 1], .0042f, .0055f, street);
-    const std::vector<vec2> on = {P(.35f, .02f), P(.36f, .47f), P(.64f, .4f), P(.7f, .75f), P(.98f, .83f)};
-    for (size_t i = 0; i + 1 < on.size(); i++) f.line(on[i], on[i + 1], .005f, .006f, way);
-    f.ring(on[1], 0, .007f, 0, 2 * PI, .007f, lit(245, 248, 252), 14);
-    f.ring(on[1], 0, .0045f, 0, 2 * PI, .0075f, way, 14);
+    auto corner = [&](float x, float y) {
+        return put(f.m, f.at((2 * x - 1) * w, (2 * y - 1) * h, .0062f), f.n, {M_CARGLASS, {uint8_t(255 * x), uint8_t(255 * y), 0, 255}});
+    };
+    const uint32_t q = corner(0, 0);
+    corner(1, 0), corner(1, 1), corner(0, 1);
+    f.m.tri(q, q + 1, q + 2);
+    f.m.tri(q, q + 2, q + 3);
 }
 
 void vent(const Board& f, float w, float h) {
@@ -389,7 +376,7 @@ void cabin(Builder& b, const Design& d) {
         const vec3 v = normalize(vec3(.2f, 1, 0)), n(-v.y, v.x, 0);
         const Board s{m, {front - .03f, top + .035f, 0}, R, v, n};
         blob(m, s.at(0, 0, -.006f), {.011f, .079f, .131f}, .16f, PIANO, 7, -.197f);
-        chart(s, .12f, .068f);
+        chart({b.out.glass, s.c, s.u, s.v, s.n}, .12f, .068f);
     }
     {  // what stands between the seats
         const float x1 = d.console(), x0 = d.seats[0] - .3f, y = d.hip + .05f, w = .105f;

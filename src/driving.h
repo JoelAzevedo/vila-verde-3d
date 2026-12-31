@@ -49,6 +49,7 @@ private:
     void tick(const World& w, const Wish& k, float h, const Others& others);
     void stand(const World& w, float share);
     bool fits(const World& w, vec2 at, vec2 dir, const Others& others) const;
+    bool offKerb(const World& w, vec2& at, vec2 dir) const;
     std::vector<vec2> discs() const;  // ahead and to the right of its middle
 };
 
