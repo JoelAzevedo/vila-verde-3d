@@ -123,6 +123,7 @@ place 626,-144 = Escola Básica de Vila Verde
 place -146,72 = Espaço Jovem
 place 91,1959 = Capela de Santa Engrácia
 place -1233,-1153 = Capela de Santo Amaro
+place 775,199 = Piscinas Municipais de Vila Verde
 
 # shops
 node 1494092138 =

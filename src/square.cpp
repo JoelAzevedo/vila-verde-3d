@@ -279,7 +279,7 @@ static const Plant& plantOf(const std::string& n) {
                                                    {"burgundy", {Color(112, 56, 54), 9, .06f}},
                                                    {"orange", {Color(188, 128, 78), 2, .08f}},
                                                    {"sage", {Color(150, 164, 134), 3, .12f}},
-                                                   {"juniper", {Color(104, 134, 84), 6, .16f}},
+                                                   {"juniper", {Color(92, 122, 88), SCALES | 3, .16f}},
                                                    {"yellow", {Color(182, 176, 78), 1, .1f, 4}},
                                                    {"poppy", {Color(106, 132, 76), 15, .12f, 5}},
                                                    {"marigold", {Color(110, 136, 76), 15, .06f, 5, .2f}},
@@ -299,7 +299,8 @@ void twig(Mesh& m, Rng& g, vec3 p, vec3 out, float size, int tint, float open, v
     const vec3 a = normalize(out * .8f + onUnit(g) * (lies ? .3f : .75f)),
                x = normalize(cross(a, lies ? face + onUnit(g) * .35f : onUnit(g))) * (size * .5f);
     const vec3 n = normalize((lies ? face : out) + vec3(0, .5f, 0));
-    const Color c(int(g.range(170, 255) * open), int(g.range(90, 165)), tint * 16, LF_SHRUB);
+    const Color c(int(g.range(170, 255) * open), int(g.range(90, 165)), (tint & 15) * 16,
+                  tint & SCALES ? LF_CYPRESS : LF_SHRUB);
     const uint32_t k = m.vert(p - x, n, M_LEAF, 0, 0, c);
     m.vert(p + x, n, M_LEAF, 1, 0, c);
     m.vert(p + x + a * size, n, M_LEAF, 1, 1, c);
@@ -420,7 +421,9 @@ void clippedField(Mesh& m, Rng& g, const Ring& ring, float h, const std::string&
 void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count,
           float size) {  // a clipped or loose round bush
     if (LIGHT) count /= 3, size *= 1.9f;
-    constexpr float HEART = LIGHT ? .68f : .76f;
+    const bool sprays = tint & SCALES;  // long ones that reach out and up
+    if (sprays) count = std::max(40, count * 4 / 5), size *= 1.75f;
+    const float HEART = sprays ? .64f : LIGHT ? .68f : .76f;
     static const Color CORE[16] = {{120, 62, 54},  {150, 150, 74}, {150, 104, 62}, {118, 130, 104},
                                    {120, 130, 72}, {90, 110, 66},  {74, 96, 60},   {90, 110, 66},
                                    {110, 52, 48},  {90, 110, 66},  {90, 110, 66},  {90, 110, 66},
@@ -429,15 +432,20 @@ void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count,
     for (int k = 0; k < K; k++) {
         const float a = PI * float(k) / float(K), b = PI * float(k + 1) / float(K);
         m.tube(foot + vec3(0, h * (.5f - .43f * std::cos(a)), 0), foot + vec3(0, h * (.5f - .43f * std::cos(b)), 0),
-               r * HEART * std::sin(a) + .003f, r * HEART * std::sin(b) + .003f, S, M_HEDGE, CORE[clampv(tint, 0, 15)]);
+               r * HEART * std::sin(a) + .003f, r * HEART * std::sin(b) + .003f, S, M_HEDGE, CORE[tint & 15]);
     }
     for (int k = 0; k < count; k++) {
         const float y = 1 - (float(k) + .5f) / float(count) * 1.8f, a = float(k) * 2.39996f,
                     q = std::sqrt(std::max(0.f, 1 - y * y));
         const vec3 d(q * std::cos(a), y, q * std::sin(a));
         const float in = g.range(.78f, .97f);
-        const vec3 p = foot + vec3(d.x * r, h * (.5f + .5f * y), d.z * r) * in;
+        const vec3 p = foot + vec3(d.x * r, h * (.5f + .5f * y), d.z * r) * (sprays ? in * .93f : in);
         const float big = size * g.range(.8f, 1.2f), open = clampv(.66f + .2f * y + (in - .87f) * 1.6f, .4f, 1.f);
+        if (sprays) {
+            const vec3 way = normalize(d + onUnit(g) * .55f + vec3(0, .7f * (1 - std::fabs(y)), 0));
+            twig(m, g, p - way * (big * .5f), way, big, tint, clampv(open + g.range(-.16f, .12f), .35f, 1.f));
+            continue;
+        }
         if (k % 4 == 0) {
             twig(m, g, p, d, big, tint, open);
             continue;

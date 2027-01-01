@@ -47,7 +47,8 @@ static const Trade TRADES[] = {
     {"mall", "arcade", "galeria comercial", "lojas centro comercial shops"},
     {"photo", "photographer", "fotografia", "fotógrafo fotos photos"},
     // services
-    {"fuel", "fuel station", "posto de combustível", "bombas bomba gasolina gasóleo gasolineira abastecer petrol gas station"},
+    {"fuel", "fuel station", "posto de combustível",
+     "bombas bomba gasolina gasóleo gasolineira abastecer petrol gas station"},
     {"car_wash", "car wash", "lavagem de carros", "lavar automóveis"},
     {"bank", "bank", "banco", "multibanco dinheiro caixa automática cash machine atm money"},
     {"atm", "cash machine", "multibanco", "caixa automática dinheiro levantar atm money"},
@@ -78,6 +79,7 @@ static const Trade TRADES[] = {
     {"attraction", "sight", "ponto de interesse", "miradouro turismo"},
     {"fitness_centre", "gym", "ginásio", "fitness desporto"},
     {"beach", "river beach", "praia fluvial", "banhos nadar rio swimming"},
+    {"swimming_pool", "swimming pool", "piscina", "piscinas natação nadar banhos lazer leisure swim"},
     {"pitch", "sports ground", "campo de jogos", "futebol desporto football"},
     {"cemetery", "cemetery", "cemitério", "campas"},
     {"artwork", "work of art", "obra de arte", "estátua escultura statue sculpture"},
@@ -95,14 +97,26 @@ const Trade* Trade::of(const std::string& key) {
     return nullptr;
 }
 const Trade* Trade::named(const std::string& plain) {
-    static const char* const FIRST[][2] = {
-        {"escola ", "school"},        {"centro escolar", "school"},          {"colegio ", "school"},
-        {"jardim de infancia", "kindergarten"}, {"igreja ", "place_of_worship"}, {"capela ", "place_of_worship"},
-        {"santuario ", "place_of_worship"}, {"cemiterio ", "cemetery"},      {"centro de artes", "arts_centre"},
-        {"academia de musica", "music_school"}, {"campo de futebol", "pitch"}, {"campo da cruz", "pitch"},
-        {"parque empresarial", "industrial"}, {"praia fluvial", "beach"}, {"restaurante ", "restaurant"},
-        {"santa casa", "social_facility"}, {"bombeiros ", "fire_station"}, {"hospital ", "hospital"},
-        {"posto de turismo", "information"}};
+    static const char* const FIRST[][2] = {{"escola ", "school"},
+                                           {"centro escolar", "school"},
+                                           {"colegio ", "school"},
+                                           {"jardim de infancia", "kindergarten"},
+                                           {"igreja ", "place_of_worship"},
+                                           {"capela ", "place_of_worship"},
+                                           {"santuario ", "place_of_worship"},
+                                           {"cemiterio ", "cemetery"},
+                                           {"centro de artes", "arts_centre"},
+                                           {"academia de musica", "music_school"},
+                                           {"campo de futebol", "pitch"},
+                                           {"campo da cruz", "pitch"},
+                                           {"parque empresarial", "industrial"},
+                                           {"praia fluvial", "beach"},
+                                           {"piscinas ", "swimming_pool"},
+                                           {"restaurante ", "restaurant"},
+                                           {"santa casa", "social_facility"},
+                                           {"bombeiros ", "fire_station"},
+                                           {"hospital ", "hospital"},
+                                           {"posto de turismo", "information"}};
     for (auto& f : FIRST)
         if (plain.rfind(f[0], 0) == 0) return of(std::string(f[1]));
     return nullptr;

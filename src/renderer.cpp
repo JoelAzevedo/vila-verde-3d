@@ -976,7 +976,12 @@ struct Runs {
 void Renderer::common(const Program& p, const mat4& vp, vec3 eye, const Env& e, float time, float number) const {
     p.use();
     samplers(p);
-    p.set("uVP", vp);
+    // Places are counted from the eye before they are turned: far from the library the numbers of a graphics chip are
+    // too coarse for two coats of paint that lie a finger's breadth apart.
+    mat4 near = vp;
+    for (int i = 0; i < 4; i++) near.m[12 + i] += vp.m[i] * eye.x + vp.m[4 + i] * eye.y + vp.m[8 + i] * eye.z;
+    p.set("uVP", near);
+    p.set("uFrom", eye);
     p.set("uEye", eye);
     p.set("uEyeV", eye);
     p.set("uSun", light.dir);

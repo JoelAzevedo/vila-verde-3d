@@ -620,9 +620,11 @@ void World::finishBuilding(Building& b) const {
     float zf = ter.at(fp);
     b.base = clampv(zf + .18f, lo + .1f, std::max(lo + .2f, hi + .25f));
     if (hi - b.base > 1.6f) b.base = hi - 1.6f;
-    if (const auto told = b.notes.find("ground_floor"); told != b.notes.end())
-        b.base = std::strtof(told->second.c_str(), nullptr);
+    const auto told = b.notes.find("ground_floor");
+    if (told != b.notes.end()) b.base = std::strtof(told->second.c_str(), nullptr);
     if (const auto up = b.notes.find("lift"); up != b.notes.end()) b.base += std::strtof(up->second.c_str(), nullptr);
+    else if (const auto l = b.notes.find("level"); l != b.notes.end() && l->second[0] == '=' && told == b.notes.end())
+        b.base = std::strtof(l->second.c_str() + 1, nullptr);  // it holds for every side, not only for the drawn ones
 }
 int World::addBuilding(Building b) {
     finishBuilding(b);

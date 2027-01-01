@@ -840,8 +840,9 @@ void lilies(const World& w, const Drawn& d, Mesh& m, bool detail) {
 void shrubs(const World& w, const Drawn& d, Mesh& m, bool detail) {  // loose bushes that have grown into each other
     Rng g(mix64(uint64_t(int64_t(d.c.x * 10)) << 21 ^ uint64_t(int64_t(d.c.y * 10))));
     const float r = d.f->num("size", .7f), h = d.f->num("height", .9f), twig = d.f->num("twig", .21f);
-    static const std::map<std::string, int> TINT = {{"red", 0},  {"gold", 1},   {"sage", 3},     {"green", 15},
-                                                    {"dark", 6}, {"mixed", -1}, {"lavender", 3}, {"burgundy", 9}};
+    static const std::map<std::string, int> TINT = {{"red", 0},      {"gold", 1},     {"sage", 3},
+                                                    {"green", 15},   {"dark", 6},     {"mixed", -1},
+                                                    {"lavender", 3}, {"burgundy", 9}, {"juniper", SCALES | 3}};
     const auto t = TINT.find(d.f->get("plant"));
     const bool lavender = d.f->is("plant", "lavender");
     const int tint = t == TINT.end() ? 15 : t->second;

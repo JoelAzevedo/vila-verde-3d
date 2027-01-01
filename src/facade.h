@@ -115,6 +115,7 @@ bool alivioThing(const Site& s, const std::string& model);                    //
 bool kerbside(const Site& s, const std::string& model, const GeoFeature* f);  // kerbside.cpp
 bool terraceThing(const Site& s, const std::string& model, const GeoFeature* f);  // terraces.cpp
 bool carparkThing(const Site& s, const std::string& model, const GeoFeature* f);  // carpark.cpp
+bool schoolThing(const Site& s, const std::string& model, const GeoFeature* f);   // school.cpp
 void dollSlide(const Site& s);                                                // doll.cpp
 void wovenFountain(const Site& s);                                            // fountain.cpp
 void steelBlades(const Site& s);                                              // blades.cpp
@@ -139,6 +140,7 @@ void placeModel(Mesh& m, const std::string& model, vec2 p, float turn, float z, 
 // A loose round bush; tint picks the colour of its leaves (see the leaf shader).
 void bush(Mesh& m, Rng& g, vec3 foot, float r, float h, int tint, int count, float size);  // square.cpp
 void dome(Mesh& m, Rng& g, vec3 foot, float r, float h, float twigs);
+constexpr int SCALES = 16;  // added to the tint of a twig: a spray of a cypress or a juniper, without leaves
 void twig(Mesh& m, Rng& g, vec3 p, vec3 out, float size, int tint, float open = 1, vec3 face = {});
 
 void meshChapel(const World& w, const Building& b, Mesh& m);    // chapel.cpp

@@ -9,6 +9,36 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.13.0
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.13.0/vila-verde-3.13.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.13.0/vila-verde-3.13.0-windows.exe)
+
+**Português**
+
+- A Escola Secundária, medida de novo: os blocos de salas, a entrada com o nome na parede, o pátio, a cantina, o ginásio, as passagens com painéis
+  laranja, o portão e as árvores.
+- O edifício das piscinas municipais, com os painéis solares no telhado, a entrada de cubos claros e cinzentos e a portaria. Encontra-se na pesquisa.
+- O Intermarché, com o posto de combustível, as coberturas de painéis solares e o parque de estacionamento.
+- A Aliança Artesanal foi corrigida por imagens de perto: portas, janelas, muro e letreiros estão agora à altura certa. Atrás dela, o pavilhão
+  Namorar Portugal.
+- Cerca de cem casas medidas tinham as paredes laterais ou o telhado um pouco acima ou abaixo da fachada. Agora batem certo.
+- Longe da biblioteca, as peças finas das fachadas já não tremem quando se anda.
+- Os relvados à beira das estradas têm a cor que se vê na fotografia aérea.
+
+**English**
+
+- The secondary school, measured anew: the blocks of classrooms, the way in with the name on the wall, the court, the canteen, the gym, the passages
+  with orange panels, the gate and the trees.
+- The building of the municipal pools, with solar panels on its roof, the forecourt of pale and grey cubes and the gatehouse. The search finds it.
+- The Intermarché, with its filling station, the roofs of solar panels and the car park.
+- The Aliança Artesanal was put right after close pictures: doors, windows, wall and letters are now at the right height. Behind it stands the
+  pavilion Namorar Portugal.
+- About a hundred measured houses had side walls or a roof a little above or below their front. Now they fit.
+- Far from the library, the thin pieces of the fronts no longer flicker as one walks.
+- The lawns beside the roads have the colour seen in the aerial photo.
+
 ## 3.12.0
 
 2027-01-01 ·

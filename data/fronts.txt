@@ -23,6 +23,10 @@ iron pickets .165 top=.045,.12 low=.24,.035 far=flat
 iron upright .125 top=.045,.035 low=.09,.02 far=bars
   stroke .02 : 0,.02 0,1
 
+# posts far apart with two rails, beside car parks and on walls that hold the ground
+iron rails 2.3 top=.045,.045 low=.5,.04 far=two
+  stroke .045 : 1.15,-.06 1.15,1
+
 # crossed rods with a ring in the middle, rows of rings above and below
 iron crossed .2 top=.045,.016 low=.12,.014 far=lattice
   stroke .014 : 0,.12 .2,.82
@@ -21016,3 +21020,1605 @@ front qlow 13.99 top=3.85 foot=0.6 wear=0
   box 0 13.99 3.78 3.87 0 .05 panel#3a3c3c
 
 # ==== Quinta da Praia Verde, to here
+
+# ==== the building of the municipal pools, from here
+front poolE 45.09 top=8.10 foot=0.8 wear=0.12
+  skin 0 45.09 -.8 8.1 0 plaster#e6e7e5
+  mould 0 45.09 5.8 plaster#e6e7e5 : 0,0 .85,1.05 .85,2.28 0,2.28
+  box 0 45.09 8.06 8.14 -.3 .88 panel#c9cccd
+  window 0.55 5.05 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 0.55 5.05 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  window 5.55 10.05 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 5.55 10.05 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  window 10.55 15.05 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 10.55 15.05 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  window 15.55 20.05 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 15.55 20.05 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  window 20.55 25.05 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 20.55 25.05 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  window 25.55 29.95 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 25.55 29.95 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  mould 0.06 0.54 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 5.06 5.54 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 10.06 10.54 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 15.06 15.54 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 20.06 20.54 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 25.06 25.54 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 29.96 30.44 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+
+front poolW 46.12 top=8.10 foot=0.8 wear=0.12
+  skin 0 46.12 -.8 8.1 0 plaster#e6e7e5
+  mould 0 46.12 5.8 plaster#e6e7e5 : 0,0 .85,1.05 .85,2.28 0,2.28
+  box 0 46.12 8.06 8.14 -.3 .88 panel#c9cccd
+  window 0.55 5.25 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 0.55 5.25 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  lean 0.42 5.38 5.72 6.78 panel#1d2733 o=2.3 to=.95 thick=.05
+  lean 1.59 1.61 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 2.89 2.91 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 4.19 4.21 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  tube 0.30 5.7 5.50 5.7 o=2.3 r=.035 #dfe2e2
+  window 5.75 10.20 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 5.75 10.20 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  lean 5.62 10.33 5.72 6.78 panel#1d2733 o=2.3 to=.95 thick=.05
+  lean 6.73 6.75 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 7.96 7.99 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 9.20 9.22 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  tube 5.50 5.7 10.45 5.7 o=2.3 r=.035 #dfe2e2
+  window 10.70 15.20 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 10.70 15.20 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  lean 10.57 15.33 5.72 6.78 panel#1d2733 o=2.3 to=.95 thick=.05
+  lean 11.69 11.71 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 12.94 12.96 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 14.19 14.21 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  tube 10.45 5.7 15.45 5.7 o=2.3 r=.035 #dfe2e2
+  window 15.70 20.10 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 15.70 20.10 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  lean 15.57 20.23 5.72 6.78 panel#1d2733 o=2.3 to=.95 thick=.05
+  lean 16.66 16.69 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 17.89 17.91 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 19.11 19.14 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  tube 15.45 5.7 20.35 5.7 o=2.3 r=.035 #dfe2e2
+  window 20.60 25.20 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 20.60 25.20 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  lean 20.47 25.33 5.72 6.78 panel#1d2733 o=2.3 to=.95 thick=.05
+  lean 21.61 21.64 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 22.89 22.91 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 24.16 24.19 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  tube 20.35 5.7 25.45 5.7 o=2.3 r=.035 #dfe2e2
+  window 25.70 30.05 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 25.70 30.05 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  lean 25.57 30.18 5.72 6.78 panel#1d2733 o=2.3 to=.95 thick=.05
+  lean 26.65 26.67 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 27.86 27.89 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 29.08 29.10 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  tube 25.45 5.7 30.30 5.7 o=2.3 r=.035 #dfe2e2
+  window 30.55 34.85 2.85 5.72 in=.14 fw=.06 cols=4 rows=2 look=1 #eceeee
+  window 30.55 34.85 .08 2.15 in=.14 fw=.07 cols=4 rows=1 look=1 #eceeee
+  lean 30.42 34.98 5.72 6.78 panel#1d2733 o=2.3 to=.95 thick=.05
+  lean 31.49 31.51 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 32.69 32.71 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  lean 33.89 33.91 5.74 6.8 panel#8f979c o=2.31 to=.96 thick=.055
+  tube 30.30 5.7 35.10 5.7 o=2.3 r=.035 #dfe2e2
+  mould 0.06 0.54 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 0.25 0.35 5.36 panel#e9eae9 : .3,0 2.36,.28 2.36,.4 .9,1.5 .3,1.5
+  mould 5.26 5.74 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 5.45 5.55 5.36 panel#e9eae9 : .3,0 2.36,.28 2.36,.4 .9,1.5 .3,1.5
+  mould 10.21 10.69 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 10.40 10.50 5.36 panel#e9eae9 : .3,0 2.36,.28 2.36,.4 .9,1.5 .3,1.5
+  mould 15.21 15.69 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 15.40 15.50 5.36 panel#e9eae9 : .3,0 2.36,.28 2.36,.4 .9,1.5 .3,1.5
+  mould 20.11 20.59 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 20.30 20.40 5.36 panel#e9eae9 : .3,0 2.36,.28 2.36,.4 .9,1.5 .3,1.5
+  mould 25.21 25.69 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 25.40 25.50 5.36 panel#e9eae9 : .3,0 2.36,.28 2.36,.4 .9,1.5 .3,1.5
+  mould 30.06 30.54 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 30.25 30.35 5.36 panel#e9eae9 : .3,0 2.36,.28 2.36,.4 .9,1.5 .3,1.5
+  mould 34.86 35.34 -.8 plaster#e6e7e5 : 0,0 .34,0 .34,5.4 .84,7.4 0,7.4
+  mould 35.05 35.15 5.36 panel#e9eae9 : .3,0 2.36,.28 2.36,.4 .9,1.5 .3,1.5
+
+front poolS0 25.17 top=7.30 foot=0.5 wear=0.1
+  skin 0 25.17 3.1 7.3 0 plaster#e6e7e5
+  box 0 25.17 3.02 3.1 -1.35 0 plaster#dcddda
+  box -.03 25.20 7.28 7.36 -.3 .05 panel#cfd1d1
+  window 2.4 8.5 4.5 6.35 in=.16 fw=.05 cols=4 look=1 #eceeee
+  window 11.5 23.0 4.5 6.35 in=.16 fw=.05 cols=8 look=1 #eceeee
+  box 2.36 8.54 4.44 4.5 -.1 .05 panel#cfd1d1
+  box 11.46 23.04 4.44 4.5 -.1 .05 panel#cfd1d1
+  plane -1.35
+  skin 0 25.17 -.5 3.05 0 plaster#d2d3cf
+  window 1.0 17.4 .1 2.7 in=.1 fw=.06 cols=11 rows=1 look=1 #6b7274
+  door 18.5 20.3 0 2.35 in=.1 fw=.06 leaves=2 #c9cccc
+  skin 20.9 25.17 -.5 3.03 .05 plaster#c6c6c1
+
+front poolS1 6.25 top=7.30 foot=0.5 wear=0.1
+  skin 0 6.25 3.1 7.3 0 plaster#e6e7e5
+  box -.03 6.25 7.28 7.36 -.3 .05 panel#cfd1d1
+  box 0 6.25 3.02 3.1 -.3 0 plaster#dcddda
+  skin 1.35 6.25 -.5 3.05 -.25 plaster#c6c6c1
+  box 1.33 1.37 -.5 3.05 -2 -.25 plaster#d2d3cf
+
+front poolS3 6.40 top=7.30 foot=0.5 wear=0.1
+  skin 0 6.40 3.1 7.3 0 plaster#e6e7e5
+  box 0 6.43 7.28 7.36 -.3 .05 panel#cfd1d1
+  skin 0 5.05 -.5 3.05 -.02 plaster#d2d3cf
+
+front poolO0 10.87 top=7.20 foot=0.5 wear=0.1
+  skin 0 10.87 -.5 7.2 0 plaster#e6e7e5
+  box -.03 10.87 7.18 7.26 -.3 .05 panel#cfd1d1
+  window 5.1 9.7 4.45 6.25 in=.16 fw=.05 cols=4 look=1 #eceeee
+  window 5.1 9.7 .15 2.55 in=.16 fw=.05 cols=4 look=1 #eceeee
+
+front poolO3 9.40 top=7.20 foot=0.5 wear=0.1
+  skin 0 9.40 -.5 7.2 0 plaster#e6e7e5
+  box -.03 9.40 7.18 7.26 -.3 .05 panel#cfd1d1
+  window 0.70 2.20 0.95 2.55 in=.14 fw=.05 cols=2 look=1 #eceeee
+  window 2.60 4.10 0.95 2.55 in=.14 fw=.05 cols=2 look=1 #eceeee
+  window 5.60 7.10 0.95 2.55 in=.14 fw=.05 cols=2 look=1 #eceeee
+  window 7.50 9.00 0.95 2.55 in=.14 fw=.05 cols=2 look=1 #eceeee
+  window 5.60 7.10 4.40 6.05 in=.14 fw=.05 cols=2 look=1 #eceeee
+  window 7.50 9.00 4.40 6.05 in=.14 fw=.05 cols=2 look=1 #eceeee
+
+front poolN0 20.00 top=4.70 foot=1 wear=0.12
+  skin 0 20.00 -1 4.7 0 plaster#e6e7e5
+  box -.1 20.10 3.85 4.72 -.3 .3 plaster#eceded
+  window 0.40 3.92 .85 3.1 in=.14 fw=.05 cols=3 rows=1 look=1 #eceeee
+  box 0.06 0.34 -1 3.85 0 .26 plaster#eceded
+  window 4.32 7.84 .85 3.1 in=.14 fw=.05 cols=3 rows=1 look=1 #eceeee
+  box 3.98 4.26 -1 3.85 0 .26 plaster#eceded
+  window 8.24 11.76 .85 3.1 in=.14 fw=.05 cols=3 rows=1 look=1 #eceeee
+  box 7.90 8.18 -1 3.85 0 .26 plaster#eceded
+  window 12.16 15.68 .85 3.1 in=.14 fw=.05 cols=3 rows=1 look=1 #eceeee
+  box 11.82 12.10 -1 3.85 0 .26 plaster#eceded
+  window 16.08 19.60 .85 3.1 in=.14 fw=.05 cols=3 rows=1 look=1 #eceeee
+  box 15.74 16.02 -1 3.85 0 .26 plaster#eceded
+  box 19.66 19.94 -1 3.85 0 .26 plaster#eceded
+
+front poolN2 10.18 top=4.70 foot=1 wear=0.12
+  skin 0 10.18 -1 4.7 0 plaster#e6e7e5
+  box -.1 10.28 4.1 4.72 -.3 .2 plaster#eceded
+  door .9 3.9 0 2.9 in=.12 leaves=1 look=roll #c4c8c9
+  window 5.0 9.2 1.0 2.9 in=.14 fw=.05 cols=3 look=1 #eceeee
+
+front poolN6 14.91 top=4.70 foot=1 wear=0.12
+  skin 0 14.91 -1 4.7 0 plaster#e6e7e5
+  box -.1 15.01 3.85 4.72 -.3 .2 plaster#eceded
+  door 1.2 3.0 0 2.3 in=.12 leaves=2 #c4c8c9
+  window 5.0 13.6 1.0 3.0 in=.14 fw=.05 cols=6 look=1 #eceeee
+
+front poolM8 6.14 top=4.60 foot=0.5 wear=0.1
+  skin 0 6.14 -.5 4.6 0 plaster#e6e7e5
+  box 0 6.14 2.95 3.2 0 3.9 plaster#eceded
+  window .4 2.1 .1 2.75 in=.1 fw=.06 cols=1 look=1 #eceeee
+  door 2.3 4.1 0 2.4 in=.1 fw=.06 leaves=2 look=glass #eceeee
+  window 4.3 5.94 .1 2.75 in=.1 fw=.06 cols=1 look=1 #eceeee
+
+front poolM10 11.62 top=4.60 foot=0.9 wear=0.1
+  skin 0 11.62 -.9 4.6 0 plaster#e6e7e5
+  window 1.2 10.2 1.3 3.0 in=.14 fw=.05 cols=6 look=1 #eceeee
+
+front poolBar 16.80 top=2.90 foot=0.9 wear=0.1
+  skin 0 16.80 -.9 2.9 0 plaster#e6e7e5
+  box -.1 16.90 2.7 2.94 0 1.1 plaster#eceded
+  shutter 1.4 5.2 1.05 2.3 in=.08 #b9bec0
+  box 1.3 5.3 .98 1.05 -.05 .35 panel#c9cccc
+  door 6.4 7.3 0 2.1 in=.08 #c4c8c9
+  door 9.2 10.1 0 2.1 in=.08 #6f9ac4
+  door 11.3 12.2 0 2.1 in=.08 #6f9ac4
+  window 13.4 15.6 1.3 2.1 in=.08 fw=.05 cols=3 #eceeee
+
+front pgate0 10.30 top=3.03 foot=0.4 wear=0.15
+  box -.02 10.32 2.5 3.05 -.3 .02 plaster#eff0ee
+  box 0 10.30 2.46 2.5 -5.3 0 plaster#e2e3e0
+  skin 0 1.42 -.4 2.5 0 plaster#eff0ee
+  box 1.3 1.42 -.4 2.5 -1.65 0 plaster#e6e7e4
+  tube 1.72 -.4 1.72 2.5 o=-.42 r=.135 #93b2d8
+  tube 4.15 -.4 4.15 2.5 o=-.42 r=.135 #93b2d8
+  tube 8.95 -.4 8.95 2.5 o=-.42 r=.135 #93b2d8
+  box 9.35 9.95 -.4 2.5 -1.15 -.6 rubble#bda98a
+  plane -1.65
+  skin 1.42 4.95 -.4 2.5 0 plaster#eff0ee
+  skin 1.42 4.95 -.4 1.05 .03 crazy#6b6a66
+  window 4.0 4.72 1.12 1.86 in=.08 fw=.05 #3d4248
+  box 4.87 4.97 -.4 2.5 -3.2 .02 plaster#e6e7e4
+  box 4.97 9.55 .05 1.96 -.72 -.68 metal#3c434f
+  box 7.22 7.26 .05 1.96 -.68 -.66 panel#2b313b
+  box 4.97 5.07 -.4 2.05 -.76 -.64 panel#2b313b
+  box 9.45 9.55 -.4 2.05 -.76 -.64 panel#2b313b
+
+front pgate1 5.92 top=3.03 foot=0.4 wear=0.15
+  box 0 5.92 2.5 3.05 -.3 .02 plaster#eff0ee
+
+front pgate2 6.89 top=3.03 foot=0.4 wear=0.15
+  box 0 6.89 2.5 3.05 -.3 .02 plaster#eff0ee
+  skin 4.89 6.89 -.4 2.5 0 plaster#eff0ee
+
+front pgate3 2.16 top=3.03 foot=0.4 wear=0.15
+  skin 0 2.16 -.4 3.05 0 plaster#eff0ee
+
+front pgate4 3.58 top=3.03 foot=0.4 wear=0.15
+  skin 0 3.58 -.4 3.05 0 plaster#eff0ee
+
+front pgate5 8.00 top=3.03 foot=0.4 wear=0.15
+  skin 0 8.00 -.4 3.05 0 plaster#eff0ee
+
+# ==== the building of the municipal pools, to here
+
+# ==== the Intermarché, from here
+front interw 40.15 top=7.10 foot=1.2 wear=0.12
+  skin 0 40.15 -1.2 3.5 0 roughcast#b3a68c
+  skin 7.75 31.2 3.5 7.1 0 panel#8f9498
+  box 7.75 31.2 7.02 7.14 -.25 .05 panel#a6abae
+  again 11 du=2.15 {
+    box 9.88 9.9 3.5 7.02 0 .008 panel#777c80
+  }
+  skin 0 7.75 3.5 7.1 0 plaster#dcd8cc
+  box 0 7.75 3.5 7.55 -.25 .04 plaster#dcd8cc
+  box 31.2 40.15 3.5 7.62 -.25 .05 panel#ecebe6
+  box 31.15 40.18 7.6 7.68 -.3 .08 panel#9a9fa2
+  box -.03 7.8 7.53 7.6 -.3 .07 panel#9a9fa2
+  letters 12.95 6.42 1.52 "Inter" font=heavy wide=4.95 slant=.1 o=.2 thick=.16 #55505a
+  letters 18.05 6.42 1.52 "marché" font=heavy wide=7.75 slant=.1 o=.2 thick=.16 #d8392f
+  plate .16 .05 panel#57525c : 18.9,5.72 25.45,5.72 25.75,6.34 18.35,6.34
+  letters 19.75 5.86 .38 "SUPER" font=bold wide=4.9 o=.24 thick=.02 #f2f1ee
+  pane .6 3.1 .6 2.7 in=.12 cols=2 fw=.06 kind=0 #b9bdbf
+  box 36.9 38.6 .0 2.35 0 .05 panel#55595d
+  box 27.0 27.7 1.9 2.5 0 .05 panel#3f6fae
+  box 8.6 9.7 .05 2.15 0 .05 panel#8a7f6d
+  trade as=supermarket
+
+front inters 52.57 top=7.10 foot=1.4 wear=0.12
+  skin 0 52.57 -1.4 3.5 0 roughcast#b3a68c
+  skin 8.3 52.57 3.5 7.1 0 panel#8f9498
+  box 8.3 52.57 7.02 7.14 -.25 .05 panel#a6abae
+  box 0 8.3 3.5 7.62 -.25 .05 panel#ecebe6
+  box -.03 8.35 7.6 7.68 -.3 .08 panel#9a9fa2
+  again 12 du=2.15 {
+    box 10.43 10.45 3.5 7.02 0 .008 panel#777c80
+  }
+  letters 2.1 5.9 .55 "Inter" font=heavy wide=1.75 slant=.1 o=.07 thick=.03 #55505a
+  letters 3.9 5.9 .55 "marché" font=heavy wide=2.75 slant=.1 o=.07 thick=.03 #d8392f
+  box 1.9 7.2 5.45 5.68 .05 .09 panel#b9b2a2
+  pane 2.4 6.1 .5 2.1 in=.12 cols=3 fw=.06 kind=0 #b9bdbf
+  window 10.6 11.4 1.5 2.2 in=.1 fw=.05 cols=1 #b9bdbf
+  box 15.5 16.9 0 2.35 0 .05 panel#4a4f55
+  box 18.9 20.4 0 2.35 0 .05 panel#4a4f55
+  box 24.4 26.0 0 2.35 0 .05 panel#dedfdd
+  box 1.0 6.6 -.1 .62 2.2 2.3 panel#d23a30
+
+front interp 5.65 top=3.05 foot=0.3 wear=0.1
+  skin 0 5.65 -.3 3.05 0 panel#c2c6c8
+  pane .1 2.9 .08 2.8 in=.04 cols=2 fw=.05 kind=0 #d3d6d8
+  pane 2.95 5.55 .02 2.8 in=.04 cols=2 fw=.06 kind=0 #4a4f55
+
+front interp2 1.48 top=3.05 foot=0.3 wear=0.1
+  skin 0 1.48 -.3 3.05 0 panel#c2c6c8
+  pane .1 1.38 .08 2.8 in=.04 cols=1 fw=.05 kind=0 #d3d6d8
+
+front interp3 5.65 top=3.05 foot=0.3 wear=0.1
+  skin 0 5.65 -.3 3.05 0 roughcast#b3a68c
+
+front interd 7.56 top=6.60 foot=1.5 wear=0.1
+  skin 0 7.56 -1.5 6.6 0 panel#c9cccc
+  box .3 7.26 3.6 4.25 0 .03 panel#4d5256
+  again 22 du=.32 {
+    box .42 .52 3.6 4.25 .03 .05 panel#c9cccc
+  }
+
+front intera 9.42 top=3.90 foot=0.6 wear=0.15
+  skin 0 9.42 -.6 2.85 0 plaster#6a6c72
+  box -.2 9.52 2.8 3.92 -.25 .2 plaster#505258
+  box .3 5.3 3.9 5.0 -.5 -.4 ribs#454a52
+  skin .85 2.95 .02 2.62 .03 plaster#ecebe7
+  pane 1.0 2.8 .05 2.5 in=.06 cols=2 fw=.07 kind=0 #ecebe7
+  skin 3.1 6.5 .95 2.62 .03 plaster#ecebe7
+  pane 3.25 6.35 1.1 2.5 in=.06 cols=3 fw=.06 kind=0 #ecebe7
+  window 6.9 8.3 1.9 2.65 in=.1 fw=.05 cols=2 #ecebe7
+  again 9 du=.15 {
+    box 6.98 7.01 1.9 2.65 .0 .03 panel#ecebe7
+  }
+
+front interb 6.88 top=3.90 foot=0.9 wear=0.15
+  skin 0 6.88 -.9 2.85 0 plaster#6a6c72
+  box -.2 7.08 2.8 3.92 -.25 .2 plaster#505258
+  skin .9 6.55 -.85 2.72 .03 plaster#ecebe7
+  pane 1.45 6.0 .62 2.6 in=.08 cols=5 fw=.06 kind=0 #ecebe7
+  box 1.45 6.0 1.66 1.72 -.06 .0 panel#ecebe7
+
+front interc 6.82 top=3.90 foot=0.6 wear=0.15
+  skin 0 6.82 -.6 2.85 0 plaster#6a6c72
+  box -.1 7.02 2.8 3.92 -.25 .32 plaster#505258
+  box 2.82 3.52 0 2.5 0 .05 panel#d9dad6
+  box 1.52 2.17 0 2.5 0 .05 panel#d9dad6
+  window 2.27 2.62 1.85 2.5 in=.08 fw=.04 cols=1 #ecebe7
+  window 0.72 1.22 1.85 2.5 in=.08 fw=.04 cols=1 #ecebe7
+  window 5.52 6.57 .8 2.6 in=.1 fw=.05 cols=2 #ecebe7
+  again 7 du=.14 {
+    box 5.58 5.61 .8 2.6 .0 .03 panel#ecebe7
+  }
+  box 3.92 4.87 2.1 2.72 0 .32 metal#c9ccca
+
+front interh 3.73 top=2.05 foot=0.4 wear=0.5
+  skin 0 3.73 -.4 2.05 0 roughcast#dcd7c9
+  box 2.15 3.0 .05 1.62 0 .04 panel#4b4641
+  box .45 1.1 1.25 1.62 0 .02 panel#4b4641
+
+front interi 3.51 top=2.05 foot=0.4 wear=0.5
+  skin 0 3.51 -.4 2.05 0 roughcast#dcd7c9
+  box .3 3.1 1.2 1.62 0 .02 panel#47423d
+
+# ==== the Intermarché, to here
+
+# ==== the pavilion behind the Aliança Artesanal, from here
+front namorar 18.07 top=4.05 foot=0.6 wear=0.06
+  skin 0 18.07 -.6 4.05 0 plaster#f0efea
+  box -.02 18.07 3.95 4.1 -.3 .05 panel#8d9194
+  pane .6 11.55 .02 2.45 in=.35 cols=7 fw=.05 kind=0 #4b5054
+  pane 11.75 14.9 .02 2.4 in=1.2 cols=3 fw=.05 kind=0 #4b5054
+  box 11.55 11.75 0 2.5 -.4 .0 panel#9a9fa3
+  letters 3.3 .62 1.15 "namorar portugal" font=hand wide=7.9 o=-.3 thick=.01 #f4f4f2
+
+front namorab 4.01 top=4.05 foot=0.6 wear=0.06
+  skin 0 4.01 -.6 4.05 0 plaster#f0efea
+  box -.02 4.04 3.95 4.1 -.3 .05 panel#8d9194
+
+front namorac 6.42 top=4.05 foot=0.6 wear=0.06
+  skin 0 6.42 -.6 4.05 0 plaster#f0efea
+  box -.02 6.45 3.95 4.1 -.3 .05 panel#8d9194
+  pane 1.4 5.0 .1 2.4 in=.15 cols=3 fw=.05 kind=0 #4b5054
+
+# ==== the pavilion behind the Aliança Artesanal, to here
+
+# ==== the secondary school, from here
+front esvS 27.20 top=11.80 foot=1.2 wear=0.12
+  skin 0 27.20 -1.2 2.68 -.05 concrete#c6c6c1
+  skin 0 27.20 2.68 9.9 0 plaster#e9e9e6
+  box 1.229 1.243 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 2.466 2.480 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 3.702 3.716 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 4.938 4.952 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 6.175 6.189 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 7.411 7.425 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 8.648 8.662 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 9.884 9.898 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 11.120 11.134 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 12.357 12.371 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 13.593 13.607 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 14.829 14.843 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 16.066 16.080 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 17.302 17.316 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 18.538 18.552 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 19.775 19.789 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 21.011 21.025 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 22.248 22.262 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 23.484 23.498 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 24.720 24.734 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 25.957 25.971 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  window 0.40 2.70 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.40 2.70 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.40 2.70 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 3.45 5.80 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.45 5.80 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.45 5.80 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 6.00 8.35 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 6.00 8.35 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 6.00 8.35 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.55 10.90 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.55 10.90 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.55 10.90 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 11.10 13.45 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 11.10 13.45 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 11.10 13.45 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 14.10 16.45 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 14.10 16.45 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 14.10 16.45 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 16.65 19.00 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.65 19.00 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.65 19.00 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 19.20 21.55 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 19.20 21.55 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 19.20 21.55 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.75 24.10 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.75 24.10 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.75 24.10 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.85 26.80 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.85 26.80 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.85 26.80 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  box 0 27.20 9.54 10.02 -.3 .45 plaster#e9e9e6
+  skin 0 27.20 10.02 11.64 .02 panel#a4abad
+  box 1.039 1.053 10.05 11.60 0.020 0.024 plain#878e90
+  box 2.085 2.099 10.05 11.60 0.020 0.024 plain#878e90
+  box 3.131 3.145 10.05 11.60 0.020 0.024 plain#878e90
+  box 4.178 4.192 10.05 11.60 0.020 0.024 plain#878e90
+  box 5.224 5.238 10.05 11.60 0.020 0.024 plain#878e90
+  box 6.270 6.284 10.05 11.60 0.020 0.024 plain#878e90
+  box 7.316 7.330 10.05 11.60 0.020 0.024 plain#878e90
+  box 8.362 8.376 10.05 11.60 0.020 0.024 plain#878e90
+  box 9.408 9.422 10.05 11.60 0.020 0.024 plain#878e90
+  box 10.455 10.469 10.05 11.60 0.020 0.024 plain#878e90
+  box 11.501 11.515 10.05 11.60 0.020 0.024 plain#878e90
+  box 12.547 12.561 10.05 11.60 0.020 0.024 plain#878e90
+  box 13.593 13.607 10.05 11.60 0.020 0.024 plain#878e90
+  box 14.639 14.653 10.05 11.60 0.020 0.024 plain#878e90
+  box 15.685 15.699 10.05 11.60 0.020 0.024 plain#878e90
+  box 16.731 16.745 10.05 11.60 0.020 0.024 plain#878e90
+  box 17.778 17.792 10.05 11.60 0.020 0.024 plain#878e90
+  box 18.824 18.838 10.05 11.60 0.020 0.024 plain#878e90
+  box 19.870 19.884 10.05 11.60 0.020 0.024 plain#878e90
+  box 20.916 20.930 10.05 11.60 0.020 0.024 plain#878e90
+  box 21.962 21.976 10.05 11.60 0.020 0.024 plain#878e90
+  box 23.008 23.022 10.05 11.60 0.020 0.024 plain#878e90
+  box 24.055 24.069 10.05 11.60 0.020 0.024 plain#878e90
+  box 25.101 25.115 10.05 11.60 0.020 0.024 plain#878e90
+  box 26.147 26.161 10.05 11.60 0.020 0.024 plain#878e90
+  box 0 27.20 11.64 11.72 -.1 .08 panel#c3c8c9
+  tube 3.10 -.4 3.10 9.56 o=.3 r=.06 #dde0df
+  tube 13.80 -.4 13.80 9.56 o=.3 r=.06 #dde0df
+  tube 24.50 -.4 24.50 9.56 o=.3 r=.06 #dde0df
+  box 0.00 0.34 2.6 11.82 -.3 .46 plaster#e9e9e6
+  box 0.00 0.34 -1.2 2.6 -.3 .28 concrete#c6c6c1
+  box 26.86 27.20 2.6 11.82 -.3 .46 plaster#e9e9e6
+  box 26.86 27.20 -1.2 2.6 -.3 .28 concrete#c6c6c1
+
+front esvE1 8.60 top=11.80 foot=1.2 wear=0.12
+  skin 0 8.60 -1.2 2.66 -.1 concrete#c6c6c1
+  skin 0 8.60 2.66 11.82 0 plaster#e9e9e6
+  box 0 8.60 2.62 2.68 -.12 0 plain#8c8d89
+  box 1.222 1.236 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 2.450 2.464 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 3.679 3.693 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 4.907 4.921 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 6.136 6.150 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 7.364 7.378 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+
+front esvT 0.46 top=11.80 foot=1.2 wear=0.12
+  skin 0 0.46 -1.2 2.5 -.1 concrete#c6c6c1
+  skin 0 0.46 2.5 11.82 0 plaster#e9e9e6
+
+front esvR 2.15 top=11.80 foot=1.2 wear=0.12
+  skin 0 2.15 -1.2 2.5 -.05 concrete#c6c6c1
+  skin 0 2.15 2.5 9.9 0 plaster#e9e9e6
+  skin 0 2.15 9.9 11.66 -.3 concrete#aeb0ad
+  window 0.12 2.05 7.53 9.20 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 0.12 2.05 4.31 6.02 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  door 1.05 2.05 0 2.08 in=.14 fw=.05 leaves=1 #6e2f2c
+
+front esvC1 3.16 top=11.80 foot=1.2 wear=0.12
+  skin 0 3.16 -1.2 2.5 -.1 concrete#c6c6c1
+  skin 0 3.16 2.5 11.82 0 plaster#e9e9e6
+
+front esvC 7.90 top=11.80 foot=1.2 wear=0.12
+  box 0 .34 2.5 11.82 -.9 .02 plaster#e9e9e6
+  skin .34 7.90 2.5 9.6 -.2 plaster#e9e9e6
+  skin 0 7.90 -1.2 2.5 -.28 concrete#c6c6c1
+  box .34 7.90 9.56 10.04 -.5 0 plaster#e9e9e6
+  skin .34 7.90 10.04 11.66 -.4 concrete#aeb0ad
+  box .34 7.90 11.64 11.72 -.55 -.36 panel#c3c8c9
+  window 0.53 2.80 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.53 2.80 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.00 5.28 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.82 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.00 5.28 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=0.95 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.00 5.28 1.04 2.10 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 2.90 -.3 2.90 9.6 o=-.12 r=.05 #dde0df
+  window 5.48 7.75 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.48 7.75 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.48 7.75 1.04 2.42 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 5.38 -.3 5.38 9.6 o=-.12 r=.05 #dde0df
+
+front esvC2 2.70 top=11.80 foot=1.2 wear=0.12
+  skin 0 2.70 -1.2 2.5 -.1 concrete#c6c6c1
+  skin 0 2.70 2.5 11.82 0 plaster#e9e9e6
+
+front esvE2 11.65 top=11.80 foot=1.2 wear=0.12
+  skin 0 11.65 -1.2 2.66 -.1 concrete#c6c6c1
+  skin 0 11.65 2.66 11.82 0 plaster#e9e9e6
+  box 0 11.65 2.62 2.68 -.12 0 plain#8c8d89
+  box 1.158 1.172 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 2.323 2.337 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 3.488 3.502 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 4.653 4.667 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 5.818 5.832 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 6.983 6.997 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 8.148 8.162 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 9.313 9.327 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 10.478 10.492 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 1.57 1.63 4.90 8.60 -.01 .004 plain#a9aba9
+  box 1.57 1.63 9.30 11.30 -.01 .004 plain#a9aba9
+
+front esvN 27.20 top=11.80 foot=1.2 wear=0.12
+  skin 0 27.20 -1.2 2.68 -.05 concrete#c6c6c1
+  skin 0 27.20 2.68 9.9 0 plaster#e9e9e6
+  box 1.229 1.243 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 2.466 2.480 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 3.702 3.716 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 4.938 4.952 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 6.175 6.189 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 7.411 7.425 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 8.648 8.662 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 9.884 9.898 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 11.120 11.134 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 12.357 12.371 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 13.593 13.607 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 14.829 14.843 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 16.066 16.080 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 17.302 17.316 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 18.538 18.552 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 19.775 19.789 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 21.011 21.025 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 22.248 22.262 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 23.484 23.498 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 24.720 24.734 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 25.957 25.971 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  window 24.50 26.80 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.50 26.80 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.50 26.80 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 21.40 23.75 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.40 23.75 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.40 23.75 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.85 21.20 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.85 21.20 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.85 21.20 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.30 18.65 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.30 18.65 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.30 18.65 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 13.75 16.10 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 13.75 16.10 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 13.75 16.10 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 10.75 13.10 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 10.75 13.10 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 10.75 13.10 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 8.20 10.55 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.20 10.55 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.20 10.55 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.65 8.00 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.65 8.00 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.65 8.00 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.10 5.45 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.10 5.45 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.10 5.45 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.40 2.35 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.40 2.35 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.40 2.35 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  box 0 27.20 9.54 10.02 -.3 .45 plaster#e9e9e6
+  skin 0 27.20 10.02 11.64 .02 panel#a4abad
+  box 1.039 1.053 10.05 11.60 0.020 0.024 plain#878e90
+  box 2.085 2.099 10.05 11.60 0.020 0.024 plain#878e90
+  box 3.131 3.145 10.05 11.60 0.020 0.024 plain#878e90
+  box 4.178 4.192 10.05 11.60 0.020 0.024 plain#878e90
+  box 5.224 5.238 10.05 11.60 0.020 0.024 plain#878e90
+  box 6.270 6.284 10.05 11.60 0.020 0.024 plain#878e90
+  box 7.316 7.330 10.05 11.60 0.020 0.024 plain#878e90
+  box 8.362 8.376 10.05 11.60 0.020 0.024 plain#878e90
+  box 9.408 9.422 10.05 11.60 0.020 0.024 plain#878e90
+  box 10.455 10.469 10.05 11.60 0.020 0.024 plain#878e90
+  box 11.501 11.515 10.05 11.60 0.020 0.024 plain#878e90
+  box 12.547 12.561 10.05 11.60 0.020 0.024 plain#878e90
+  box 13.593 13.607 10.05 11.60 0.020 0.024 plain#878e90
+  box 14.639 14.653 10.05 11.60 0.020 0.024 plain#878e90
+  box 15.685 15.699 10.05 11.60 0.020 0.024 plain#878e90
+  box 16.731 16.745 10.05 11.60 0.020 0.024 plain#878e90
+  box 17.778 17.792 10.05 11.60 0.020 0.024 plain#878e90
+  box 18.824 18.838 10.05 11.60 0.020 0.024 plain#878e90
+  box 19.870 19.884 10.05 11.60 0.020 0.024 plain#878e90
+  box 20.916 20.930 10.05 11.60 0.020 0.024 plain#878e90
+  box 21.962 21.976 10.05 11.60 0.020 0.024 plain#878e90
+  box 23.008 23.022 10.05 11.60 0.020 0.024 plain#878e90
+  box 24.055 24.069 10.05 11.60 0.020 0.024 plain#878e90
+  box 25.101 25.115 10.05 11.60 0.020 0.024 plain#878e90
+  box 26.147 26.161 10.05 11.60 0.020 0.024 plain#878e90
+  box 0 27.20 11.64 11.72 -.1 .08 panel#c3c8c9
+  tube 24.10 -.4 24.10 9.56 o=.3 r=.06 #dde0df
+  tube 13.40 -.4 13.40 9.56 o=.3 r=.06 #dde0df
+  tube 2.70 -.4 2.70 9.56 o=.3 r=.06 #dde0df
+  box 0.00 0.34 2.6 11.82 -.3 .46 plaster#e9e9e6
+  box 0.00 0.34 -1.2 2.6 -.3 .28 concrete#c6c6c1
+  box 26.86 27.20 2.6 11.82 -.3 .46 plaster#e9e9e6
+  box 26.86 27.20 -1.2 2.6 -.3 .28 concrete#c6c6c1
+
+front esvW1 11.10 top=11.80 foot=1.2 wear=0.12
+  skin 0 11.10 -1.2 2.66 -.1 concrete#c6c6c1
+  skin 0 11.10 2.66 11.82 0 plaster#e9e9e6
+  box 0 11.10 2.62 2.68 -.12 0 plain#8c8d89
+  box 1.226 1.240 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 2.460 2.474 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 3.693 3.707 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 4.926 4.940 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 6.160 6.174 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 7.393 7.407 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 8.626 8.640 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 9.860 9.874 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+
+front esvX1 3.70 top=11.80 foot=1.2 wear=0.12
+  skin 0 3.70 -1.2 2.5 -.1 concrete#c6c6c1
+  skin 0 3.70 2.5 11.82 0 plaster#e9e9e6
+
+front esvW 10.40 top=11.80 foot=1.2 wear=0.12
+  box 0 .34 2.5 11.82 -.9 .02 plaster#e9e9e6
+  skin .34 10.40 2.5 9.6 -.2 plaster#e9e9e6
+  skin 0 10.40 -1.2 2.5 -.28 concrete#c6c6c1
+  box .34 10.40 9.56 10.04 -.5 0 plaster#e9e9e6
+  skin .34 10.40 10.04 11.66 -.4 concrete#aeb0ad
+  box .34 10.40 11.64 11.72 -.55 -.36 panel#c3c8c9
+  window 0.53 2.81 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.53 2.81 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.01 5.29 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.82 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.01 5.29 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=0.95 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.01 5.29 1.04 2.10 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 2.91 -.3 2.91 9.6 o=-.12 r=.05 #dde0df
+  window 5.49 7.77 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.49 7.77 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.49 7.77 1.04 2.42 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 5.39 -.3 5.39 9.6 o=-.12 r=.05 #dde0df
+  window 7.97 10.25 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 7.97 10.25 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 7.97 10.25 1.04 2.42 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 7.87 -.3 7.87 9.6 o=-.12 r=.05 #dde0df
+
+front esvX2 3.70 top=11.80 foot=1.2 wear=0.12
+  skin 0 3.70 -1.2 2.5 -.1 concrete#c6c6c1
+  skin 0 3.70 2.5 11.82 0 plaster#e9e9e6
+
+front esvW2 8.80 top=11.80 foot=1.2 wear=0.12
+  skin 0 8.80 -1.2 2.66 -.1 concrete#c6c6c1
+  skin 0 8.80 2.66 11.82 0 plaster#e9e9e6
+  box 0 8.80 2.62 2.68 -.12 0 plain#8c8d89
+  box 1.250 1.264 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 2.507 2.521 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 3.764 3.778 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 5.022 5.036 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 6.279 6.293 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 7.536 7.550 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+
+front esvWS 26.60 top=11.95 foot=1.2 wear=0.12
+  skin 0 26.60 -1.2 2.68 -.05 concrete#c6c6c1
+  skin 0 26.60 2.68 11.95 0 plaster#e9e9e6
+  box 1.202 1.216 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 2.411 2.425 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 3.620 3.634 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 4.829 4.843 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 6.038 6.052 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 7.248 7.262 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 8.457 8.471 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 9.666 9.680 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 10.875 10.889 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 12.084 12.098 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 13.293 13.307 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 14.502 14.516 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 15.711 15.725 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 16.920 16.934 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 18.129 18.143 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 19.338 19.352 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 20.548 20.562 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 21.757 21.771 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 22.966 22.980 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 24.175 24.189 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 25.384 25.398 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 0 26.60 11.9 12.0 -.3 .05 panel#cfd3d3
+  window 1.40 3.90 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 1.40 3.90 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 1.40 3.90 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 4.00 6.45 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 4.00 6.45 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 4.00 6.45 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 6.55 9.00 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 6.55 9.00 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 6.55 9.00 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 9.10 11.55 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 9.10 11.55 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 9.10 11.55 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 13.40 15.71 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 13.40 15.71 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 13.40 15.71 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 15.81 18.07 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 15.81 18.07 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 15.81 18.07 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 18.17 20.43 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.17 20.43 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.17 20.43 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 20.53 22.79 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 20.53 22.79 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 20.53 22.79 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 22.89 25.15 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 22.89 25.15 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 22.89 25.15 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  box 0.90 26.20 5.30 5.62 0 1.50 plaster#e9e9e6
+  box 0.90 26.20 8.70 9.02 0 1.50 plaster#e9e9e6
+
+front esvWE 47.90 top=11.95 foot=1.2 wear=0.12
+  skin 0 47.90 -1.2 2.68 -.05 concrete#c6c6c1
+  skin 0 47.90 2.68 11.95 0 plaster#e9e9e6
+  box 1.221 1.235 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 2.449 2.463 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 3.678 3.692 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 4.906 4.920 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 6.134 6.148 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 7.362 7.376 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 8.590 8.604 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 9.819 9.833 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 11.047 11.061 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 12.275 12.289 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 13.503 13.517 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 14.731 14.745 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 15.960 15.974 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 17.188 17.202 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 18.416 18.430 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 19.644 19.658 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 20.872 20.886 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 22.101 22.115 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 23.329 23.343 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 24.557 24.571 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 25.785 25.799 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 27.014 27.028 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 28.242 28.256 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 29.470 29.484 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 30.698 30.712 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 31.926 31.940 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 33.155 33.169 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 34.383 34.397 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 35.611 35.625 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 36.839 36.853 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 38.067 38.081 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 39.296 39.310 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 40.524 40.538 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 41.752 41.766 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 42.980 42.994 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 44.208 44.222 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 45.437 45.451 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 46.665 46.679 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 0 47.90 11.9 12.0 -.3 .05 panel#cfd3d3
+  window 7.80 10.20 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 7.80 10.20 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 7.80 10.20 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 10.30 12.65 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 10.30 12.65 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 10.30 12.65 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 12.75 15.10 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 12.75 15.10 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 12.75 15.10 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 15.20 17.55 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 15.20 17.55 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 15.20 17.55 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.60 21.00 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.60 21.00 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.60 21.00 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.10 23.45 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.10 23.45 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.10 23.45 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 23.55 25.90 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 23.55 25.90 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 23.55 25.90 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 26.00 28.35 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 26.00 28.35 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 26.00 28.35 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 29.40 31.80 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 29.40 31.80 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 29.40 31.80 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 31.90 34.25 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 31.90 34.25 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 31.90 34.25 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 34.35 36.70 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 34.35 36.70 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 34.35 36.70 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 36.80 39.15 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 36.80 39.15 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 36.80 39.15 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 40.00 42.35 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 40.00 42.35 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 40.00 42.35 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 42.45 44.75 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 42.45 44.75 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 42.45 44.75 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 44.85 47.15 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 44.85 47.15 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 44.85 47.15 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  tube 18.10 -.4 18.10 11.9 o=.1 r=.06 #dde0df
+  tube 28.90 -.4 28.90 11.9 o=.1 r=.06 #dde0df
+  tube 39.60 -.4 39.60 11.9 o=.1 r=.06 #dde0df
+  box 5.00 7.10 2.5 2.66 0 1.30 plaster#e9e9e6
+  door 5.10 7.00 0 2.3 in=.14 fw=.06 leaves=2 look=glass #c6cbcd
+
+front esvWW 45.20 top=11.95 foot=1.2 wear=0.12
+  skin 0 45.20 -1.2 2.68 -.05 concrete#c6c6c1
+  skin 0 45.20 2.68 11.95 0 plaster#e9e9e6
+  box 1.215 1.229 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 2.436 2.450 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 3.658 3.672 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 4.879 4.893 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 6.101 6.115 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 7.323 7.337 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 8.544 8.558 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 9.766 9.780 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 10.988 11.002 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 12.209 12.223 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 13.431 13.445 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 14.652 14.666 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 15.874 15.888 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 17.096 17.110 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 18.317 18.331 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 19.539 19.553 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 20.761 20.775 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 21.982 21.996 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 23.204 23.218 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 24.425 24.439 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 25.647 25.661 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 26.869 26.883 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 28.090 28.104 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 29.312 29.326 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 30.534 30.548 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 31.755 31.769 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 32.977 32.991 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 34.198 34.212 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 35.420 35.434 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 36.642 36.656 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 37.863 37.877 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 39.085 39.099 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 40.307 40.321 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 41.528 41.542 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 42.750 42.764 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 43.971 43.985 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 0 45.20 11.9 12.0 -.3 .05 panel#cfd3d3
+  window 1.00 3.42 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 1.00 3.42 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 1.00 3.42 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.52 5.88 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.52 5.88 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.52 5.88 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 5.98 8.35 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.98 8.35 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.98 8.35 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 9.40 11.75 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 9.40 11.75 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 9.40 11.75 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 11.85 14.15 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 11.85 14.15 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 11.85 14.15 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 14.25 16.55 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 14.25 16.55 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 14.25 16.55 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.65 18.95 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.65 18.95 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.65 18.95 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 19.05 21.35 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 19.05 21.35 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 19.05 21.35 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 22.20 24.55 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 22.20 24.55 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 22.20 24.55 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.65 26.95 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.65 26.95 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.65 26.95 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 27.05 29.35 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 27.05 29.35 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 27.05 29.35 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 29.45 31.75 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 29.45 31.75 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 29.45 31.75 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 31.85 34.15 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 31.85 34.15 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 31.85 34.15 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 38.60 41.45 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 38.60 41.45 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 38.60 41.45 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 41.55 44.35 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 41.55 44.35 3.85 5.25 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 41.55 44.35 7.35 8.65 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  box 9.20 36.80 5.30 5.62 0 1.50 plaster#e9e9e6
+  box 9.20 36.80 8.70 9.02 0 1.50 plaster#e9e9e6
+  box 35.90 38.20 2.5 2.66 0 1.50 plaster#e9e9e6
+  door 36.00 38.10 0 2.3 in=.14 fw=.06 leaves=2 look=glass #c6cbcd
+
+front esvY1 3.30 top=11.80 foot=1.2 wear=0.12
+  skin 0 3.30 -1.2 2.5 -.1 concrete#c6c6c1
+  skin 0 3.30 2.5 11.82 0 plaster#e9e9e6
+
+front esvC3 7.80 top=11.80 foot=1.2 wear=0.12
+  box 0 .34 2.5 11.82 -.9 .02 plaster#e9e9e6
+  skin .34 7.80 2.5 9.6 -.2 plaster#e9e9e6
+  skin 0 7.80 -1.2 2.5 -.28 concrete#c6c6c1
+  box .34 7.80 9.56 10.04 -.5 0 plaster#e9e9e6
+  skin .34 7.80 10.04 11.66 -.4 concrete#aeb0ad
+  box .34 7.80 11.64 11.72 -.55 -.36 panel#c3c8c9
+  window 0.53 2.77 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.53 2.77 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 2.97 5.21 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.82 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 2.97 5.21 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=0.95 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 2.97 5.21 1.04 2.10 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 2.87 -.3 2.87 9.6 o=-.12 r=.05 #dde0df
+  window 5.41 7.65 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.41 7.65 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.41 7.65 1.04 2.42 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 5.31 -.3 5.31 9.6 o=-.12 r=.05 #dde0df
+
+front esvY2 3.40 top=11.80 foot=1.2 wear=0.12
+  skin 0 3.40 -1.2 2.5 -.1 concrete#c6c6c1
+  skin 0 3.40 2.5 11.82 0 plaster#e9e9e6
+
+front esvE3 11.10 top=11.80 foot=1.2 wear=0.12
+  skin 0 11.10 -1.2 2.66 -.1 concrete#c6c6c1
+  skin 0 11.10 2.66 11.82 0 plaster#e9e9e6
+  box 0 11.10 2.62 2.68 -.12 0 plain#8c8d89
+  box 1.226 1.240 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 2.460 2.474 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 3.693 3.707 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 4.926 4.940 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 6.160 6.174 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 7.393 7.407 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 8.626 8.640 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 9.860 9.874 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+
+front esvN2 27.00 top=11.80 foot=1.2 wear=0.12
+  skin 0 27.00 -1.2 2.68 -.05 concrete#c6c6c1
+  skin 0 27.00 2.68 9.9 0 plaster#e9e9e6
+  box 1.220 1.234 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 2.448 2.462 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 3.675 3.689 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 4.902 4.916 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 6.129 6.143 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 7.357 7.371 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 8.584 8.598 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 9.811 9.825 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 11.038 11.052 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 12.266 12.280 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 13.493 13.507 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 14.720 14.734 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 15.948 15.962 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 17.175 17.189 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 18.402 18.416 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 19.629 19.643 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 20.857 20.871 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 22.084 22.098 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 23.311 23.325 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 24.538 24.552 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  box 25.766 25.780 -1.00 2.66 -0.050 -0.046 plain#9b9c97
+  window 24.30 26.60 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.30 26.60 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 24.30 26.60 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.20 23.55 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.20 23.55 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 21.20 23.55 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 18.65 21.00 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.65 21.00 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 18.65 21.00 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.10 18.45 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.10 18.45 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 16.10 18.45 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 13.55 15.90 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 13.55 15.90 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 13.55 15.90 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 10.55 12.90 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 10.55 12.90 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 10.55 12.90 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.00 10.35 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.00 10.35 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.55 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.00 10.35 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 #c6cbcd
+  window 5.45 7.80 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.75 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.45 7.80 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.45 7.80 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 2.90 5.25 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.62 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 2.90 5.25 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.20 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 2.90 5.25 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.40 2.15 1.00 2.42 in=0.16 fw=.05 cols=2 look=1 blind=0.85 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.40 2.15 4.15 5.58 in=0.16 fw=.05 cols=2 look=1 blind=0.35 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.40 2.15 7.25 8.77 in=0.16 fw=.05 cols=2 look=1 blind=0.45 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  box 0 27.00 9.54 10.02 -.3 .45 plaster#e9e9e6
+  skin 0 27.00 10.02 11.64 .02 panel#a4abad
+  box 1.031 1.045 10.05 11.60 0.020 0.024 plain#878e90
+  box 2.070 2.084 10.05 11.60 0.020 0.024 plain#878e90
+  box 3.108 3.122 10.05 11.60 0.020 0.024 plain#878e90
+  box 4.147 4.161 10.05 11.60 0.020 0.024 plain#878e90
+  box 5.185 5.199 10.05 11.60 0.020 0.024 plain#878e90
+  box 6.224 6.238 10.05 11.60 0.020 0.024 plain#878e90
+  box 7.262 7.276 10.05 11.60 0.020 0.024 plain#878e90
+  box 8.301 8.315 10.05 11.60 0.020 0.024 plain#878e90
+  box 9.339 9.353 10.05 11.60 0.020 0.024 plain#878e90
+  box 10.378 10.392 10.05 11.60 0.020 0.024 plain#878e90
+  box 11.416 11.430 10.05 11.60 0.020 0.024 plain#878e90
+  box 12.455 12.469 10.05 11.60 0.020 0.024 plain#878e90
+  box 13.493 13.507 10.05 11.60 0.020 0.024 plain#878e90
+  box 14.531 14.545 10.05 11.60 0.020 0.024 plain#878e90
+  box 15.570 15.584 10.05 11.60 0.020 0.024 plain#878e90
+  box 16.608 16.622 10.05 11.60 0.020 0.024 plain#878e90
+  box 17.647 17.661 10.05 11.60 0.020 0.024 plain#878e90
+  box 18.685 18.699 10.05 11.60 0.020 0.024 plain#878e90
+  box 19.724 19.738 10.05 11.60 0.020 0.024 plain#878e90
+  box 20.762 20.776 10.05 11.60 0.020 0.024 plain#878e90
+  box 21.801 21.815 10.05 11.60 0.020 0.024 plain#878e90
+  box 22.839 22.853 10.05 11.60 0.020 0.024 plain#878e90
+  box 23.878 23.892 10.05 11.60 0.020 0.024 plain#878e90
+  box 24.916 24.930 10.05 11.60 0.020 0.024 plain#878e90
+  box 25.955 25.969 10.05 11.60 0.020 0.024 plain#878e90
+  box 0 27.00 11.64 11.72 -.1 .08 panel#c3c8c9
+  tube 23.90 -.4 23.90 9.56 o=.3 r=.06 #dde0df
+  tube 13.20 -.4 13.20 9.56 o=.3 r=.06 #dde0df
+  tube 2.50 -.4 2.50 9.56 o=.3 r=.06 #dde0df
+  box 0.00 0.34 2.6 11.82 -.3 .46 plaster#e9e9e6
+  box 0.00 0.34 -1.2 2.6 -.3 .28 concrete#c6c6c1
+  box 26.66 27.00 2.6 11.82 -.3 .46 plaster#e9e9e6
+  box 26.66 27.00 -1.2 2.6 -.3 .28 concrete#c6c6c1
+
+front esvW3 11.10 top=11.80 foot=1.2 wear=0.12
+  skin 0 11.10 -1.2 2.66 -.1 concrete#c6c6c1
+  skin 0 11.10 2.66 11.82 0 plaster#e9e9e6
+  box 0 11.10 2.62 2.68 -.12 0 plain#8c8d89
+  box 1.226 1.240 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 2.460 2.474 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 3.693 3.707 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 4.926 4.940 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 6.160 6.174 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 7.393 7.407 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 8.626 8.640 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+  box 9.860 9.874 -1.00 2.62 -0.100 -0.096 plain#9b9c97
+
+front esvY3 2.80 top=11.80 foot=1.2 wear=0.12
+  skin 0 2.80 -1.2 2.5 -.1 concrete#c6c6c1
+  skin 0 2.80 2.5 11.82 0 plaster#e9e9e6
+
+front esvW4 10.50 top=11.80 foot=1.2 wear=0.12
+  box 0 .34 2.5 11.82 -.9 .02 plaster#e9e9e6
+  skin .34 10.50 2.5 9.6 -.2 plaster#e9e9e6
+  skin 0 10.50 -1.2 2.5 -.28 concrete#c6c6c1
+  box .34 10.50 9.56 10.04 -.5 0 plaster#e9e9e6
+  skin .34 10.50 10.04 11.66 -.4 concrete#aeb0ad
+  box .34 10.50 11.64 11.72 -.55 -.36 panel#c3c8c9
+  window 0.53 2.83 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 0.53 2.83 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.04 5.34 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.82 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.04 5.34 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=0.95 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 3.04 5.34 1.04 2.10 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 2.94 -.3 2.94 9.6 o=-.12 r=.05 #dde0df
+  window 5.54 7.84 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.80 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.54 7.84 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=1.00 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 5.54 7.84 1.04 2.42 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 5.44 -.3 5.44 9.6 o=-.12 r=.05 #dde0df
+  window 8.04 10.35 7.25 8.78 in=0.34 fw=.05 cols=2 look=1 blind=0.90 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.04 10.35 4.14 5.56 in=0.34 fw=.05 cols=2 look=1 blind=0.70 blindc=plain#d6d9d9 slat=.05 #c6cbcd
+  window 8.04 10.35 1.04 2.42 in=0.36 fw=.05 cols=4 look=1 #c6cbcd
+  tube 7.95 -.3 7.95 9.6 o=-.12 r=.05 #dde0df
+
+front esvY4 3.30 top=11.80 foot=1.2 wear=0.12
+  skin 0 3.30 -1.2 2.5 -.1 concrete#c6c6c1
+  skin 0 3.30 2.5 11.82 0 plaster#e9e9e6
+
+front esvMS 51.60 top=9.27 foot=1.2 wear=0.12
+  skin 0 36.5 -1.2 2.9 -.06 panel#c9c8c3
+  skin 36.5 51.6 -1.2 2.9 -.06 panel#96938c
+  box 1.297 1.311 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 2.600 2.614 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 3.904 3.918 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 5.207 5.221 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 6.511 6.525 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 7.814 7.828 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 9.118 9.132 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 10.422 10.436 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 11.725 11.739 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 13.029 13.043 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 14.332 14.346 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 15.636 15.650 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 16.939 16.953 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 18.243 18.257 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 19.547 19.561 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 20.850 20.864 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 22.154 22.168 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 23.457 23.471 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 24.761 24.775 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 26.064 26.078 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 27.368 27.382 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 28.672 28.686 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 29.975 29.989 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 31.279 31.293 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 32.582 32.596 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 33.886 33.900 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  box 35.189 35.203 -0.20 2.88 -0.060 -0.056 plain#9b9c97
+  skin 0 35.02 2.9 9.1 0 plaster#e9e9e6
+  skin 35.02 51.6 2.9 9.27 0 plaster#e9e9e6
+  window 3.50 13.30 6.05 7.12 in=0.16 fw=.05 cols=8 look=1 #c6cbcd
+  window 16.10 27.20 6.05 7.12 in=0.16 fw=.05 cols=9 look=1 #c6cbcd
+  window 28.20 38.40 6.05 7.12 in=0.16 fw=.05 cols=8 look=1 #c6cbcd
+  window 39.40 50.20 6.05 7.12 in=0.16 fw=.05 cols=9 look=1 #c6cbcd
+  box 3.0 50.6 7.14 7.5 0 1.7 plaster#e9e9e6
+  box 35.0 51.65 9.2 9.32 -.3 .05 panel#cfd3d3
+  window 1.20 5.60 0.10 2.60 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  window 7.00 11.40 0.10 2.60 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  window 12.80 17.20 0.10 2.60 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  window 36.6 44.3 0 2.75 in=.5 fw=.06 cols=7 rows=1 look=1 #3b4043
+  box 1.193 1.207 0.00 0.00 0.000 0.004 plain#9b9c97
+  box 2.393 2.407 0.00 0.00 0.000 0.004 plain#9b9c97
+  box 3.593 3.607 0.00 0.00 0.000 0.004 plain#9b9c97
+  box 4.793 4.807 0.00 0.00 0.000 0.004 plain#9b9c97
+  box 5.993 6.007 0.00 0.00 0.000 0.004 plain#9b9c97
+  box 45.593 45.607 -.3 2.85 -.06 -.054 plain#77746e
+  box 46.793 46.807 -.3 2.85 -.06 -.054 plain#77746e
+  box 47.993 48.007 -.3 2.85 -.06 -.054 plain#77746e
+  box 49.193 49.207 -.3 2.85 -.06 -.054 plain#77746e
+  box 50.393 50.407 -.3 2.85 -.06 -.054 plain#77746e
+  box 51.3 51.6 -1 2.75 0 3.55 concrete#c6c6c1
+
+front esvM1 6.55 top=9.27 foot=1.2 wear=0.12
+  skin 0 6.55 -1.20 9.27 0 plaster#e9e9e6
+  box -.02 6.57 9.22 9.32 -.3 .05 panel#cfd3d3
+
+front esvM2 1.50 top=9.27 foot=1.2 wear=0.12
+  skin 0 1.50 -1.20 9.27 0 plaster#e9e9e6
+  box -.02 1.52 9.22 9.32 -.3 .05 panel#cfd3d3
+
+front esvM4 1.60 top=9.27 foot=1.2 wear=0.12
+  skin 0 1.60 -1.20 9.27 0 plaster#e9e9e6
+  box -.02 1.62 9.22 9.32 -.3 .05 panel#cfd3d3
+
+front esvM5 3.80 top=9.27 foot=1.2 wear=0.12
+  skin 0 3.80 -1.20 9.27 0 plaster#e9e9e6
+  box -.02 3.82 9.22 9.32 -.3 .05 panel#cfd3d3
+
+front esvM3 12.15 top=9.27 foot=1.2 wear=0.12
+  skin 0 12.15 4.68 9.27 0 plaster#e9e9e6
+  box -.02 12.17 9.22 9.32 -.3 .05 panel#cfd3d3
+  plate 0 .3 plaster#e9e9e6 : 9.9,-1.2 12.15,-1.2 12.15,4.68 1.28,4.68
+  plate -8 7.98 plaster#9a8268 : 9.84,-.06 9.9,-.02 1.3,4.68 0,4.68 0,4.6 1.25,4.6
+  plane -8
+  skin 0 9.9 -1.2 4.7 0 plaster#d9d9d4
+  window .8 4.2 .1 2.6 in=.1 fw=.06 cols=3 look=1 #c6cbcd
+  door 5.0 6.9 0 2.3 in=.1 fw=.06 leaves=2 #b9bdbd
+
+front esvMN 43.00 top=9.27 foot=1.2 wear=0.12
+  skin 0 43 -1.5 9.27 0 plaster#e9e9e6
+  box 0 43.02 9.22 9.32 -.3 .05 panel#cfd3d3
+  window 1.40 8.45 5.90 7.20 in=0.16 fw=.05 cols=6 look=1 #c6cbcd
+  window 9.35 16.40 5.90 7.20 in=0.16 fw=.05 cols=6 look=1 #c6cbcd
+  window 17.30 24.35 5.90 7.20 in=0.16 fw=.05 cols=6 look=1 #c6cbcd
+  window 25.25 32.30 5.90 7.20 in=0.16 fw=.05 cols=6 look=1 #c6cbcd
+  window 33.20 40.25 5.90 7.20 in=0.16 fw=.05 cols=6 look=1 #c6cbcd
+
+front esvMW1 7.50 top=9.27 foot=1.2 wear=0.12
+  skin 0 7.50 -1.20 9.27 0 plaster#e9e9e6
+  box -.02 7.52 9.22 9.32 -.3 .05 panel#cfd3d3
+
+front esvMN2 8.50 top=9.27 foot=1.2 wear=0.12
+  skin 0 8.50 -1.20 9.27 0 plaster#e9e9e6
+  box -.02 8.52 9.22 9.32 -.3 .05 panel#cfd3d3
+
+front esvMW2 15.00 top=9.10 foot=1.2 wear=0.12
+  skin 0 15.00 -1.20 9.10 0 plaster#e9e9e6
+  box -.02 15.02 9.05 9.15 -.3 .05 panel#cfd3d3
+
+front esvTS 35.00 top=4.60 foot=0 wear=0.12
+  skin 0 35 .02 4.6 0 plaster#e9e9e6
+  box -.03 35.03 4.55 4.66 -.3 .05 panel#cfd3d3
+  window 3.50 12.90 0.10 1.33 in=0.16 fw=.05 cols=8 look=1 #c6cbcd
+  window 16.00 26.80 0.10 1.33 in=0.16 fw=.05 cols=9 look=1 #c6cbcd
+  window 28.00 32.30 0.10 1.33 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  box 3.0 32.85 1.34 1.62 0 1.7 plaster#e9e9e6
+
+front esvTE 15.00 top=4.60 foot=0 wear=0.12
+  skin 0 15 .02 4.6 0 plaster#e9e9e6
+  box -.03 15.03 4.55 4.66 -.3 .05 panel#cfd3d3
+  void 7.8 13.6 .3 2.1 in=1.6
+  box 8.0 9.5 .4 1.95 -1.62 -1.56 plain#5b686c
+  box 9.5 9.56 .3 2.1 -1.62 -1.54 panel#c6cbcd
+
+front esvTN 35.00 top=4.60 foot=0 wear=0.12
+  skin 0 35 .02 4.6 0 plaster#e9e9e6
+  box -.03 35.03 4.55 4.66 -.3 .05 panel#cfd3d3
+  window 1.40 8.40 0.90 2.20 in=0.16 fw=.05 cols=6 look=1 #c6cbcd
+  window 9.80 16.80 0.90 2.20 in=0.16 fw=.05 cols=6 look=1 #c6cbcd
+  window 18.20 25.20 0.90 2.20 in=0.16 fw=.05 cols=6 look=1 #c6cbcd
+  window 26.60 33.60 0.90 2.20 in=0.16 fw=.05 cols=6 look=1 #c6cbcd
+
+front esvTW 15.00 top=4.60 foot=0 wear=0.12
+  skin 0 15.00 0.02 4.60 0 plaster#e9e9e6
+  box -.02 15.02 4.55 4.65 -.3 .05 panel#cfd3d3
+
+front esvHN 26.30 top=5.20 foot=1.2 wear=0.12
+  skin 0 26.3 -1.2 1.75 -.12 concrete#c6c6c1
+  skin 0 26.3 1.75 5.2 0 plaster#e9e9e6
+  box -.02 26.32 5.15 5.25 -.3 .05 panel#cfd3d3
+  window 0.90 5.20 0.15 1.72 in=0.20 fw=.05 cols=5 look=1 #c6cbcd
+  window 5.95 10.25 0.15 1.72 in=0.20 fw=.05 cols=5 look=1 #c6cbcd
+  window 11.00 15.30 0.15 1.72 in=0.20 fw=.05 cols=5 look=1 #c6cbcd
+  window 16.05 20.35 0.15 1.72 in=0.20 fw=.05 cols=5 look=1 #c6cbcd
+  window 21.10 25.40 0.15 1.72 in=0.20 fw=.05 cols=5 look=1 #c6cbcd
+
+front esvHE 6.25 top=5.20 foot=1.2 wear=0.12
+  skin 0 6.25 -1.20 5.20 0 plaster#e9e9e6
+  box -.02 6.27 5.15 5.25 -.3 .05 panel#cfd3d3
+
+front esvHS 26.30 top=5.20 foot=1.2 wear=0.12
+  skin 0 26.30 -1.20 5.20 0 plaster#e9e9e6
+  box -.02 26.32 5.15 5.25 -.3 .05 panel#cfd3d3
+
+front esvHW 6.25 top=5.20 foot=1.2 wear=0.12
+  skin 0 6.25 -1.20 5.20 0 plaster#e9e9e6
+  box -.02 6.27 5.15 5.25 -.3 .05 panel#cfd3d3
+
+front esvLE 19.90 top=7.00 foot=1.2 wear=0.12
+  skin 0 19.9 -1 7 0 plaster#e9e9e6
+  box -.02 19.92 6.95 7.05 -.3 .05 panel#cfd3d3
+  window 0.60 3.95 4.56 5.65 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 4.45 7.85 4.56 5.65 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 8.45 11.80 4.56 5.65 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 12.25 15.60 4.56 5.65 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  box 5.70 6.52 3.5 6.05 .06 .075 plain#7fb48d
+  box 9.75 10.57 3.5 6.05 .06 .075 plain#7fb48d
+  box 14.05 14.87 3.5 6.05 .06 .075 plain#7fb48d
+
+front esvLN 12.80 top=7.00 foot=1.2 wear=0.12
+  skin 0 12.80 -1.20 7.00 0 plaster#e9e9e6
+  box -.02 12.82 6.95 7.05 -.3 .05 panel#cfd3d3
+
+front esvLS2 4.80 top=7.00 foot=1.2 wear=0.12
+  skin 0 4.80 -1.20 7.00 0 plaster#e9e9e6
+  box -.02 4.82 6.95 7.05 -.3 .05 panel#cfd3d3
+
+front esvLE2 3.10 top=7.00 foot=1.2 wear=0.12
+  skin 0 3.10 -1.20 7.00 0 plaster#e9e9e6
+  box -.02 3.12 6.95 7.05 -.3 .05 panel#cfd3d3
+
+front esvLS 8.00 top=7.00 foot=1.2 wear=0.12
+  skin 0 8.00 -1.20 7.00 0 plaster#e9e9e6
+  box -.02 8.02 6.95 7.05 -.3 .05 panel#cfd3d3
+
+front esvLW 23.00 top=7.00 foot=1.2 wear=0.12
+  skin 0 23 -1 7 0 plaster#e9e9e6
+  box -.02 23.02 6.95 7.05 -.3 .05 panel#cfd3d3
+  window 1.20 5.40 4.56 5.65 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 1.20 5.40 0.10 2.60 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  window 6.60 10.80 4.56 5.65 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 6.60 10.80 0.10 2.60 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  window 12.00 16.20 4.56 5.65 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 12.00 16.20 0.10 2.60 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  window 17.40 21.60 4.56 5.65 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 17.40 21.60 0.10 2.60 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+
+front esvLG 22.50 top=2.90 foot=1.2 wear=0.12
+  skin 0 22.5 1.8 2.9 0 plaster#e9e9e6
+  skin 0 22.5 -1.2 1.8 .02 panel#918d85
+  window 0.10 1.45 0 2.65 in=.1 fw=.06 cols=1 look=1 #5b6163
+  window 3.50 5.35 0 2.65 in=.1 fw=.06 cols=2 look=1 #5b6163
+  window 7.45 9.30 0 2.65 in=.1 fw=.06 cols=2 look=1 #5b6163
+  window 11.35 13.20 0 2.65 in=.1 fw=.06 cols=2 look=1 #5b6163
+  window 15.20 17.05 0 2.65 in=.1 fw=.06 cols=2 look=1 #5b6163
+  box 2.468 2.482 -.3 1.8 .02 .026 plain#6f6b64
+  box 1.45 3.50 1.79 1.81 .02 .03 plain#6f6b64
+  box 6.393 6.407 -.3 1.8 .02 .026 plain#6f6b64
+  box 5.35 7.45 1.79 1.81 .02 .03 plain#6f6b64
+  box 10.318 10.332 -.3 1.8 .02 .026 plain#6f6b64
+  box 9.30 11.35 1.79 1.81 .02 .03 plain#6f6b64
+  box 14.193 14.207 -.3 1.8 .02 .026 plain#6f6b64
+  box 13.20 15.20 1.79 1.81 .02 .03 plain#6f6b64
+  box 18.218 18.232 -.3 1.8 .02 .026 plain#6f6b64
+  box 17.05 19.40 1.79 1.81 .02 .03 plain#6f6b64
+  box -.1 19.1 2.85 3.4 .55 .9 plaster#dfe0dd
+  lean -.1 19.1 3.38 4.08 ribs#e6e9e9 o=.9 to=-2.7 thick=.05
+  box -.1 19.1 2.8 2.86 -.05 .9 concrete#b9b9b3
+  box 4.25 4.55 -1 2.86 .52 .82 concrete#b3b2ab
+  tube 4.40 2.9 4.40 6.15 o=.95 r=.075 #e2e5e5
+  tube 4.40 6.15 4.40 6.22 o=.95 r=.095 #cfd3d3
+  box 8.15 8.45 -1 2.86 .52 .82 concrete#b3b2ab
+  tube 8.30 2.9 8.30 6.15 o=.95 r=.075 #e2e5e5
+  tube 8.30 6.15 8.30 6.22 o=.95 r=.095 #cfd3d3
+  box 12.05 12.35 -1 2.86 .52 .82 concrete#b3b2ab
+  tube 12.20 2.9 12.20 6.15 o=.95 r=.075 #e2e5e5
+  tube 12.20 6.15 12.20 6.22 o=.95 r=.095 #cfd3d3
+  box 16.00 16.30 -1 2.86 .52 .82 concrete#b3b2ab
+  tube 16.15 2.9 16.15 6.15 o=.95 r=.075 #e2e5e5
+  tube 16.15 6.15 16.15 6.22 o=.95 r=.095 #cfd3d3
+  box 18.80 19.10 -1 2.86 .52 .82 concrete#b3b2ab
+  tube 18.95 2.9 18.95 6.15 o=.95 r=.075 #e2e5e5
+  tube 18.95 6.15 18.95 6.22 o=.95 r=.095 #cfd3d3
+  tube 4.40 5.95 8.30 5.95 o=.95 r=.012 #b9bdbd
+  tube 8.30 5.95 12.20 5.95 o=.95 r=.012 #b9bdbd
+  tube 12.20 5.95 16.15 5.95 o=.95 r=.012 #b9bdbd
+  tube 16.15 5.95 18.95 5.95 o=.95 r=.012 #b9bdbd
+  letters 4.5 3.08 .5 "escola secundária de vila verde" font=thin wide=7.6 o=.9 thick=.05 #4b4a47
+
+front esvQ1 3.60 top=3.00 foot=0 wear=0.12
+  skin 0 3.60 0.02 3.00 0 plaster#e9e9e6
+  box -.02 3.62 2.95 3.05 -.3 .05 panel#cfd3d3
+
+front esvQ2 3.40 top=3.00 foot=0 wear=0.12
+  skin 0 3.40 0.02 3.00 0 plaster#e9e9e6
+  box -.02 3.42 2.95 3.05 -.3 .05 panel#cfd3d3
+
+front esvKS 38.10 top=5.60 foot=1.2 wear=0.12
+  skin 0 38.1 -1.2 5.6 0 plaster#e9e9e6
+  box -.02 38.12 5.55 5.65 -.3 .05 panel#cfd3d3
+  window 13.20 17.60 1.90 2.80 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  box 13.0 17.8 2.84 2.94 0 .7 plaster#e9e9e6
+  door 21.0 22.8 0 2.2 in=.12 leaves=2 #c9cdcd
+  door 5.0 7.4 0 2.6 in=.12 leaves=1 look=roll #c9cdcd
+
+front esvKC 12.05 top=5.60 foot=1.2 wear=0.12
+  skin 0 12.05 -1.2 5.6 0 plaster#e9e9e6
+  box -.02 12.07 5.55 5.65 -.3 .05 panel#cfd3d3
+  door .35 1.45 0 2.2 in=.1 leaves=1 #c9cdcd
+
+front esvKE 7.30 top=5.60 foot=1.2 wear=0.12
+  skin 0 7.30 -1.20 5.60 0 plaster#e9e9e6
+  box -.02 7.32 5.55 5.65 -.3 .05 panel#cfd3d3
+
+front esvKN 23.60 top=5.60 foot=1.2 wear=0.12
+  skin 0 23.6 -1.2 5.6 0 plaster#e9e9e6
+  box -.02 23.62 5.55 5.65 -.3 .05 panel#cfd3d3
+  window 1.20 5.60 0.10 2.60 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 6.80 11.20 0.10 2.60 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 12.40 16.80 0.10 2.60 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+  window 18.00 22.40 0.10 2.60 in=0.16 fw=.05 cols=4 look=1 #c6cbcd
+
+front esvKW 11.30 top=5.60 foot=1.2 wear=0.12
+  skin 0 11.30 -1.20 5.60 0 plaster#e9e9e6
+  box -.02 11.32 5.55 5.65 -.3 .05 panel#cfd3d3
+
+front esvK5 3.00 top=5.60 foot=1.2 wear=0.12
+  skin 0 3.00 -1.20 5.60 0 plaster#e9e9e6
+  box -.02 3.02 5.55 5.65 -.3 .05 panel#cfd3d3
+
+front esvK6 24.30 top=5.60 foot=1.2 wear=0.12
+  skin 0 24.30 -1.20 5.60 0 plaster#e9e9e6
+  box -.02 24.32 5.55 5.65 -.3 .05 panel#cfd3d3
+
+front esvGE 13.10 top=3.65 foot=1.2 wear=0.12
+  skin 0 13.1 -1 3.65 0 brick#74625a
+  box -.05 13.15 3.6 3.72 -.3 .06 panel#b9bbb8
+  shutter .55 2.05 0 2.33 in=.12 #c9cccb
+  door 4.05 4.98 0 2.32 in=.1 leaves=1 #e3e4e1
+  shutter 7.91 9.36 0 2.33 in=.12 #c9cccb
+  box 9.0 12.92 .68 3.58 .02 .05 plain#eceeec
+
+front esvGS 4.10 top=3.65 foot=1.2 wear=0.12
+  skin 0 4.1 -1 3.65 0 brick#74625a
+  box -.05 4.15 3.6 3.72 -.3 .06 panel#b9bbb8
+
+front esvGW 13.10 top=3.65 foot=1.2 wear=0.12
+  skin 0 13.10 -1.20 3.65 0 brick#74625a
+  box -.02 13.12 3.60 3.70 -.3 .05 panel#cfd3d3
+
+front esvGN 4.10 top=3.65 foot=1.2 wear=0.12
+  skin 0 4.10 -1.20 3.65 0 plaster#e6e6e2
+  box -.02 4.12 3.60 3.70 -.3 .05 panel#cfd3d3
+
+front esvBW 27.30 top=4.70 foot=1.2 wear=0.12
+  skin 0 27.3 -1.2 4.7 0 brick#74625a
+  box -.03 27.33 4.62 4.74 -.3 .05 panel#8f918f
+  door 15.6 17.6 0 2.4 in=.5 leaves=2 #56585a
+  box 14.4 20.4 2.6 2.72 0 .9 panel#9a9c9a
+  door 21.5 22.5 0 2.2 in=.1 leaves=1 #77726c
+
+front esvBC 3.68 top=4.70 foot=1.2 wear=0.12
+  skin 0 3.68 -1.20 4.70 0 brick#74625a
+  box -.02 3.70 4.65 4.75 -.3 .05 panel#cfd3d3
+
+front esvBS 6.70 top=4.70 foot=1.2 wear=0.12
+  skin 0 6.70 -1.20 4.70 0 brick#74625a
+  box -.02 6.72 4.65 4.75 -.3 .05 panel#cfd3d3
+
+front esvBS2 13.60 top=4.70 foot=1.2 wear=0.12
+  skin 0 13.60 -1.20 4.70 0 brick#74625a
+  box -.02 13.62 4.65 4.75 -.3 .05 panel#cfd3d3
+
+front esvBi1 22.80 top=4.70 foot=1.2 wear=0.12
+  skin 0 22.80 -1.20 4.70 0 brick#74625a
+  box -.02 22.82 4.65 4.75 -.3 .05 panel#cfd3d3
+
+front esvBi2 42.00 top=4.70 foot=1.2 wear=0.12
+  skin 0 42.00 -1.20 4.70 0 brick#74625a
+  box -.02 42.02 4.65 4.75 -.3 .05 panel#cfd3d3
+
+front esvBi3 22.80 top=4.70 foot=1.2 wear=0.12
+  skin 0 22.80 -1.20 4.70 0 brick#74625a
+  box -.02 22.82 4.65 4.75 -.3 .05 panel#cfd3d3
+
+front esvBE 29.90 top=4.70 foot=1.2 wear=0.12
+  skin 0 29.9 -1.2 4.7 0 brick#74625a
+  box -.03 29.93 4.62 4.74 -.3 .05 panel#8f918f
+  door 6.0 7.0 0 2.2 in=.1 leaves=1 #77726c
+  box 10.0 14.0 2.6 2.75 0 1.6 plaster#e9e9e6
+  window 16.00 19.00 1.20 2.40 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+
+front esvBN 64.90 top=4.70 foot=1.2 wear=0.12
+  skin 0 64.9 -1.2 4.7 0 plaster#dfe0dd
+  box -.03 64.93 4.62 4.74 -.3 .05 panel#cfd3d3
+  window 1.60 4.60 1.00 2.05 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  door 5.80 6.80 0 2.2 in=.1 leaves=1 #b9bdbd
+  window 8.70 11.70 1.00 2.05 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  door 12.90 13.90 0 2.2 in=.1 leaves=1 #b9bdbd
+  window 15.80 18.80 1.00 2.05 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  door 20.00 21.00 0 2.2 in=.1 leaves=1 #b9bdbd
+  window 22.90 25.90 1.00 2.05 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  door 27.10 28.10 0 2.2 in=.1 leaves=1 #b9bdbd
+  window 30.00 33.00 1.00 2.05 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  door 34.20 35.20 0 2.2 in=.1 leaves=1 #b9bdbd
+  window 37.10 40.10 1.00 2.05 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  door 41.30 42.30 0 2.2 in=.1 leaves=1 #b9bdbd
+  window 44.20 47.20 1.00 2.05 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  door 48.40 49.40 0 2.2 in=.1 leaves=1 #b9bdbd
+  window 51.30 54.30 1.00 2.05 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  door 55.50 56.50 0 2.2 in=.1 leaves=1 #b9bdbd
+  window 58.40 61.40 1.00 2.05 in=0.16 fw=.05 cols=3 look=1 #c6cbcd
+  door 62.60 63.60 0 2.2 in=.1 leaves=1 #b9bdbd
+
+front esvHS1 42.00 top=6.55 foot=1.2 wear=0.12
+  skin 0 42.00 -1.20 6.55 0 brick#74625a
+  box -.02 42.02 6.50 6.60 -.3 .05 panel#cfd3d3
+
+front esvHE1 22.60 top=7.30 foot=1.2 wear=0.12
+  skin 0 22.60 -1.20 7.30 0 brick#74625a
+  box -.02 22.62 7.25 7.35 -.3 .05 panel#cfd3d3
+
+front esvHN1 42.00 top=7.30 foot=1.2 wear=0.12
+  skin 0 42.00 -1.20 7.30 0 brick#74625a
+  box -.02 42.02 7.25 7.35 -.3 .05 panel#cfd3d3
+
+front esvHW1 22.60 top=7.30 foot=1.2 wear=0.12
+  skin 0 22.6 -1.2 7.3 0 brick#74625a
+  tube 1.20 6.35 1.20 7.22 o=.05 r=.05 #d5d8d8
+  mould 1.16 1.24 6.2 panel#d9dcdc : 0,0 1.12,1.0 1.12,1.1 0,.12
+  tube 4.10 6.35 4.10 7.22 o=.05 r=.05 #d5d8d8
+  mould 4.06 4.14 6.2 panel#d9dcdc : 0,0 1.12,1.0 1.12,1.1 0,.12
+  tube 7.00 6.35 7.00 7.22 o=.05 r=.05 #d5d8d8
+  mould 6.96 7.04 6.2 panel#d9dcdc : 0,0 1.12,1.0 1.12,1.1 0,.12
+  tube 9.90 6.35 9.90 7.22 o=.05 r=.05 #d5d8d8
+  mould 9.86 9.94 6.2 panel#d9dcdc : 0,0 1.12,1.0 1.12,1.1 0,.12
+  tube 12.80 6.35 12.80 7.22 o=.05 r=.05 #d5d8d8
+  mould 12.76 12.84 6.2 panel#d9dcdc : 0,0 1.12,1.0 1.12,1.1 0,.12
+  tube 15.70 6.35 15.70 7.22 o=.05 r=.05 #d5d8d8
+  mould 15.66 15.74 6.2 panel#d9dcdc : 0,0 1.12,1.0 1.12,1.1 0,.12
+  tube 18.60 6.35 18.60 7.22 o=.05 r=.05 #d5d8d8
+  mould 18.56 18.64 6.2 panel#d9dcdc : 0,0 1.12,1.0 1.12,1.1 0,.12
+  tube 21.50 6.35 21.50 7.22 o=.05 r=.05 #d5d8d8
+  mould 21.46 21.54 6.2 panel#d9dcdc : 0,0 1.12,1.0 1.12,1.1 0,.12
+
+front esvXS 43.20 top=3.20 foot=0 wear=0.12
+  skin 0 43.20 .02 3.2 0 curtain#c4cccd
+  box -.03 43.23 3.14 3.26 -.3 .04 panel#aab0b1
+  box -.03 43.23 .012 .09 -1.3 .04 panel#b7bdbd
+  box 1.188 1.212 .06 3.14 0 .012 plain#b2babb
+  box 2.388 2.412 .06 3.14 0 .012 plain#b2babb
+  box 3.588 3.612 .06 3.14 0 .012 plain#b2babb
+  box 4.788 4.812 .06 3.14 0 .012 plain#b2babb
+  box 5.988 6.012 .06 3.14 0 .012 plain#b2babb
+  box 7.188 7.212 .06 3.14 0 .012 plain#b2babb
+  box 8.388 8.412 .06 3.14 0 .012 plain#b2babb
+  box 9.588 9.612 .06 3.14 0 .012 plain#b2babb
+  box 10.788 10.812 .06 3.14 0 .012 plain#b2babb
+  box 11.988 12.012 .06 3.14 0 .012 plain#b2babb
+  box 13.188 13.212 .06 3.14 0 .012 plain#b2babb
+  box 14.388 14.412 .06 3.14 0 .012 plain#b2babb
+  box 15.588 15.612 .06 3.14 0 .012 plain#b2babb
+  box 16.788 16.812 .06 3.14 0 .012 plain#b2babb
+  box 17.988 18.012 .06 3.14 0 .012 plain#b2babb
+  box 19.188 19.212 .06 3.14 0 .012 plain#b2babb
+  box 20.388 20.412 .06 3.14 0 .012 plain#b2babb
+  box 21.588 21.612 .06 3.14 0 .012 plain#b2babb
+  box 22.788 22.812 .06 3.14 0 .012 plain#b2babb
+  box 23.988 24.012 .06 3.14 0 .012 plain#b2babb
+  box 25.188 25.212 .06 3.14 0 .012 plain#b2babb
+  box 26.388 26.412 .06 3.14 0 .012 plain#b2babb
+  box 27.588 27.612 .06 3.14 0 .012 plain#b2babb
+  box 28.788 28.812 .06 3.14 0 .012 plain#b2babb
+  box 29.988 30.012 .06 3.14 0 .012 plain#b2babb
+  box 31.188 31.212 .06 3.14 0 .012 plain#b2babb
+  box 32.388 32.412 .06 3.14 0 .012 plain#b2babb
+  box 33.588 33.612 .06 3.14 0 .012 plain#b2babb
+  box 34.788 34.812 .06 3.14 0 .012 plain#b2babb
+  box 35.988 36.012 .06 3.14 0 .012 plain#b2babb
+  box 37.188 37.212 .06 3.14 0 .012 plain#b2babb
+  box 38.388 38.412 .06 3.14 0 .012 plain#b2babb
+  box 39.588 39.612 .06 3.14 0 .012 plain#b2babb
+  box 40.788 40.812 .06 3.14 0 .012 plain#b2babb
+  box 41.988 42.012 .06 3.14 0 .012 plain#b2babb
+
+front esvXE 21.30 top=3.20 foot=0 wear=0.12
+  skin 0 21.30 .02 3.2 0 curtain#c4cccd
+  box -.03 21.33 3.14 3.26 -.3 .04 panel#aab0b1
+  box -.03 21.33 .012 .09 -1.3 .04 panel#b7bdbd
+  box 1.241 1.265 .06 3.14 0 .012 plain#b2babb
+  box 2.494 2.518 .06 3.14 0 .012 plain#b2babb
+  box 3.747 3.771 .06 3.14 0 .012 plain#b2babb
+  box 5.000 5.024 .06 3.14 0 .012 plain#b2babb
+  box 6.253 6.277 .06 3.14 0 .012 plain#b2babb
+  box 7.506 7.530 .06 3.14 0 .012 plain#b2babb
+  box 8.759 8.783 .06 3.14 0 .012 plain#b2babb
+  box 10.012 10.036 .06 3.14 0 .012 plain#b2babb
+  box 11.264 11.288 .06 3.14 0 .012 plain#b2babb
+  box 12.517 12.541 .06 3.14 0 .012 plain#b2babb
+  box 13.770 13.794 .06 3.14 0 .012 plain#b2babb
+  box 15.023 15.047 .06 3.14 0 .012 plain#b2babb
+  box 16.276 16.300 .06 3.14 0 .012 plain#b2babb
+  box 17.529 17.553 .06 3.14 0 .012 plain#b2babb
+  box 18.782 18.806 .06 3.14 0 .012 plain#b2babb
+  box 20.035 20.059 .06 3.14 0 .012 plain#b2babb
+
+front esvXN 43.20 top=3.20 foot=0 wear=0.12
+  skin 0 43.20 .02 3.2 0 curtain#c4cccd
+  box -.03 43.23 3.14 3.26 -.3 .04 panel#aab0b1
+  box -.03 43.23 .012 .09 -1.3 .04 panel#b7bdbd
+  box 1.188 1.212 .06 3.14 0 .012 plain#b2babb
+  box 2.388 2.412 .06 3.14 0 .012 plain#b2babb
+  box 3.588 3.612 .06 3.14 0 .012 plain#b2babb
+  box 4.788 4.812 .06 3.14 0 .012 plain#b2babb
+  box 5.988 6.012 .06 3.14 0 .012 plain#b2babb
+  box 7.188 7.212 .06 3.14 0 .012 plain#b2babb
+  box 8.388 8.412 .06 3.14 0 .012 plain#b2babb
+  box 9.588 9.612 .06 3.14 0 .012 plain#b2babb
+  box 10.788 10.812 .06 3.14 0 .012 plain#b2babb
+  box 11.988 12.012 .06 3.14 0 .012 plain#b2babb
+  box 13.188 13.212 .06 3.14 0 .012 plain#b2babb
+  box 14.388 14.412 .06 3.14 0 .012 plain#b2babb
+  box 15.588 15.612 .06 3.14 0 .012 plain#b2babb
+  box 16.788 16.812 .06 3.14 0 .012 plain#b2babb
+  box 17.988 18.012 .06 3.14 0 .012 plain#b2babb
+  box 19.188 19.212 .06 3.14 0 .012 plain#b2babb
+  box 20.388 20.412 .06 3.14 0 .012 plain#b2babb
+  box 21.588 21.612 .06 3.14 0 .012 plain#b2babb
+  box 22.788 22.812 .06 3.14 0 .012 plain#b2babb
+  box 23.988 24.012 .06 3.14 0 .012 plain#b2babb
+  box 25.188 25.212 .06 3.14 0 .012 plain#b2babb
+  box 26.388 26.412 .06 3.14 0 .012 plain#b2babb
+  box 27.588 27.612 .06 3.14 0 .012 plain#b2babb
+  box 28.788 28.812 .06 3.14 0 .012 plain#b2babb
+  box 29.988 30.012 .06 3.14 0 .012 plain#b2babb
+  box 31.188 31.212 .06 3.14 0 .012 plain#b2babb
+  box 32.388 32.412 .06 3.14 0 .012 plain#b2babb
+  box 33.588 33.612 .06 3.14 0 .012 plain#b2babb
+  box 34.788 34.812 .06 3.14 0 .012 plain#b2babb
+  box 35.988 36.012 .06 3.14 0 .012 plain#b2babb
+  box 37.188 37.212 .06 3.14 0 .012 plain#b2babb
+  box 38.388 38.412 .06 3.14 0 .012 plain#b2babb
+  box 39.588 39.612 .06 3.14 0 .012 plain#b2babb
+  box 40.788 40.812 .06 3.14 0 .012 plain#b2babb
+  box 41.988 42.012 .06 3.14 0 .012 plain#b2babb
+
+front esvXW 21.30 top=3.20 foot=0 wear=0.12
+  skin 0 21.30 .02 3.2 0 curtain#c4cccd
+  box -.03 21.33 3.14 3.26 -.3 .04 panel#aab0b1
+  box -.03 21.33 .012 .09 -1.3 .04 panel#b7bdbd
+  box 1.241 1.265 .06 3.14 0 .012 plain#b2babb
+  box 2.494 2.518 .06 3.14 0 .012 plain#b2babb
+  box 3.747 3.771 .06 3.14 0 .012 plain#b2babb
+  box 5.000 5.024 .06 3.14 0 .012 plain#b2babb
+  box 6.253 6.277 .06 3.14 0 .012 plain#b2babb
+  box 7.506 7.530 .06 3.14 0 .012 plain#b2babb
+  box 8.759 8.783 .06 3.14 0 .012 plain#b2babb
+  box 10.012 10.036 .06 3.14 0 .012 plain#b2babb
+  box 11.264 11.288 .06 3.14 0 .012 plain#b2babb
+  box 12.517 12.541 .06 3.14 0 .012 plain#b2babb
+  box 13.770 13.794 .06 3.14 0 .012 plain#b2babb
+  box 15.023 15.047 .06 3.14 0 .012 plain#b2babb
+  box 16.276 16.300 .06 3.14 0 .012 plain#b2babb
+  box 17.529 17.553 .06 3.14 0 .012 plain#b2babb
+  box 18.782 18.806 .06 3.14 0 .012 plain#b2babb
+  box 20.035 20.059 .06 3.14 0 .012 plain#b2babb
+
+front esvLK1 17.10 top=10.50 foot=1.2 wear=0.12
+  skin 0 17.10 -1.2 10.50 0 plaster#e9e9e6
+  box -.02 17.12 10.45 10.55 -.3 .05 panel#cfd3d3
+  window 0.80 16.30 4.30 5.60 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+  window 0.80 16.30 7.50 8.80 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+
+front esvLK2 17.10 top=10.50 foot=1.2 wear=0.12
+  skin 0 17.10 -1.2 10.50 0 plaster#e9e9e6
+  box -.02 17.12 10.45 10.55 -.3 .05 panel#cfd3d3
+  window 0.80 16.30 4.30 5.60 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+  window 0.80 16.30 7.50 8.80 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+
+front esvLN1 17.50 top=11.10 foot=1.2 wear=0.12
+  skin 0 17.50 -1.2 11.10 0 plaster#e9e9e6
+  box -.02 17.52 11.05 11.15 -.3 .05 panel#cfd3d3
+  window 0.80 16.70 1.00 2.30 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+  window 0.80 16.70 4.30 5.60 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+  window 0.80 16.70 7.50 8.80 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+
+front esvLN2 17.50 top=11.10 foot=1.2 wear=0.12
+  skin 0 17.50 -1.2 11.10 0 plaster#e9e9e6
+  box -.02 17.52 11.05 11.15 -.3 .05 panel#cfd3d3
+  window 0.80 16.70 1.00 2.30 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+  window 0.80 16.70 4.30 5.60 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+  window 0.80 16.70 7.50 8.80 in=0.16 fw=.05 cols=13 look=1 #c6cbcd
+
+front esvTW1 4.60 top=13.80 foot=1.2 wear=0.12
+  skin 0 4.60 -1.20 13.80 0 plaster#e9e9e6
+  box -.02 4.62 13.75 13.85 -.3 .05 panel#cfd3d3
+
+front esvTW2 7.30 top=13.80 foot=1.2 wear=0.12
+  skin 0 7.30 -1.20 13.80 0 plaster#e9e9e6
+  box -.02 7.32 13.75 13.85 -.3 .05 panel#cfd3d3
+
+# ==== the secondary school, to here

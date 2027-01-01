@@ -423,7 +423,7 @@ void chevronBoard(const Site& s, float half, float low, float tall, int many, bo
 }
 // A pole of tarred wood, as the power lines had before the ones of concrete.
 void woodenMast(const Site& s, float tall) {
-    const Color tar(86, 74, 64);
+    const Color tar(118, 100, 84);
     s.bar(s.P(0, 0, -.4f), s.P(0, 0, tall), .135f, .09f, s.fine ? 14 : 6, M_WOOD, tar);
     s.box(0, 0, .095f, .095f, tall, tall + .02f, M_STEEL, Color(120, 122, 122), false);
     if (!s.fine) return;

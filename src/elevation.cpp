@@ -181,6 +181,7 @@ const Book& book() {
                             : far == "lattice" ? R_LATTICE
                             : far == "flat"    ? R_FLAT
                             : far == "tubes"   ? R_TUBES
+                            : far == "two"     ? R_TWO
                                                : R_SCROLLS;
             } else if (p.kind == "stroke" && iron) iron->strokes.push_back({p.at(0, .012f), p.line});
             else {

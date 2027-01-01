@@ -6,36 +6,10 @@
 #include "facade.h"
 #include "front.h"
 #include "text.h"
+#include "told.h"
 
 namespace vv {
 namespace {
-
-struct Notes {  // what the data say about a thing, or what is usual
-    const GeoFeature* f;
-    float num(const char* key, float usual) const { return f ? f->num(key, usual) : usual; }
-    bool on(const char* key, bool usual) const { return num(key, usual ? 1.f : 0.f) > .5f; }
-    std::string str(const char* key, const char* usual) const {
-        return f && !f->get(key).empty() ? f->get(key) : std::string(usual);
-    }
-    Color tint(const char* key, Color usual) const {
-        if (f) isColour(f->get(key), usual);
-        return usual;
-    }
-    std::vector<float> list(const char* key) const {
-        std::vector<float> r;
-        if (f)
-            for (auto& w : words(f->get(key), ' ')) r.push_back(float(std::atof(w.c_str())));
-        return r;
-    }
-    std::vector<vec2> places(const char* key) const {  // "x,y;x,y"
-        std::vector<vec2> r;
-        if (f)
-            for (auto& w : words(f->get(key), ';'))
-                if (const size_t c = w.find(','); c != std::string::npos)
-                    r.push_back({float(std::atof(w.c_str())), float(std::atof(w.c_str() + c + 1))});
-        return r;
-    }
-};
 
 const Color YELLOW(236, 158, 30), TAR(24, 25, 27);
 inline float sq(float x) { return x * x; }
@@ -274,24 +248,6 @@ void wheelStops(const Site& s, const Notes& q) {
 // ---------------------------------------------------------------- filling stations
 
 // The roof over the pumps: a flat box on pillars. x points to the side one looks at first, y to the left.
-void facing(const Site& s, vec3 a, vec3 b, vec3 c, vec3 d, vec3 N, Mat mt, Color col,
-            vec2 size) {  // seen from where N points
-    if (dot(cross(b - a, d - a), N) < 0) std::swap(b, d);
-    s.m.quad(a, b, c, d, N, mt, col, {0, 0}, size);
-}
-void lid(const Site& s, const Ring& o, float z, bool up, Mat mat, Color c) {  // level, over an outline of any shape
-    Ring v;
-    std::vector<uint32_t> idx;
-    triangulate(Poly{o, {}}, v, idx);
-    const uint32_t k = uint32_t(s.m.v.size());
-    const vec3 N(0, up ? 1.f : -1.f, 0);
-    for (vec2 p : v) s.m.vert(s.P(p.x, p.y, z), N, mat, p.y, p.x, c);
-    for (size_t j = 0; j + 2 < idx.size(); j += 3) {
-        const vec2 a = v[idx[j]], b = v[idx[j + 1]], e = v[idx[j + 2]];
-        const bool left = cross(b - a, e - a) > 0;  // seen from above against the clock
-        s.m.tri(k + idx[j], k + idx[left == up ? j + 1 : j + 2], k + idx[left == up ? j + 2 : j + 1]);
-    }
-}
 void fuelRoof(const Site& s, const Notes& q) {
     const float hx = q.num("depth", 7) / 2, hy = q.num("length", 14) / 2, z0 = q.num("height", 4.6f),
                 t = q.num("thick", .9f), z1 = z0 + t, band = q.num("band_height", 0);
@@ -367,6 +323,44 @@ void fuelRoof(const Site& s, const Notes& q) {
                  s.P(b.x, b.y, z0 + (z1 - z0) * .25f), s.P(a.x, a.y, z0 + (z1 - z0) * .25f), s.D(d.x, d.y), M_PLAIN,
                  line, {0, 0}, {1, 1});
     }
+}
+
+// A light roof over rows of parked cars, with solar cells on it: an edge of sheet metal, dark beams under it, posts
+// that lean outwards in front and upright ones behind. x points to the front; `posts` tells where they stand, counted
+// from the left end for whoever looks at the front, `cells` how much of the roof has cells, along it and from the
+// front.
+void solarRoof(const Site& s, const Notes& q) {
+    const float hx = q.num("depth", 5.6f) / 2, hy = q.num("length", 30) / 2, z0 = q.num("height", 3),
+                z1 = z0 + q.num("thick", .33f), lean = q.num("lean", .65f);
+    const Color edge = q.tint("colour", {150, 155, 160}), under = q.tint("under", {112, 40, 42}),
+                post = q.tint("post", {206, 46, 42}), back = q.tint("back", {112, 36, 38});
+    const Ring o = {{-hx, -hy}, {hx, -hy}, {hx, hy}, {-hx, hy}};
+    s.loft(o, z0, o, z1, M_STEEL, edge);
+    lid(s, o, z1 - .04f, true, M_METAL, q.tint("roof", {226, 229, 228}));
+    lid(s, o, z0 + .06f, false, M_STEEL, under);
+    if (s.fine)
+        for (float x : {-hx + .2f, -hx / 3, hx / 3, hx - .2f})  // beams along it, which carry the sheets
+            s.box(x, 0, .03f, hy - .05f, z0 - .1f, z0 + .06f, M_STEEL, under.scale(.86f), false, true);
+    for (float u : q.list("posts")) {
+        const float y = u - hy;
+        s.box(0, y, hx - .15f, .05f, z0 - .24f, z0 - .1f, M_STEEL, under.scale(.8f), true, true);
+        s.bar(s.P(hx - .3f - lean, y, -.5f), s.P(hx - .3f, y, z0 - .1f), .085f, .085f, s.fine ? 12 : 5, M_STEEL, post);
+        s.bar(s.P(-hx + .55f, y, -.5f), s.P(-hx + .55f, y, z0 - .1f), .06f, .06f, s.fine ? 10 : 4, M_STEEL, back);
+        if (q.on("lamps", true) && s.fine)  // a round lamp at the head of each post behind
+            s.bar(s.P(-hx + .62f, y + .02f, z0 - .42f), s.P(-hx + .74f, y + .02f, z0 - .42f), .17f, .17f, 14, M_LAMP,
+                  Color(250, 248, 240), true);
+    }
+    const std::vector<float> c = q.list("cells");
+    if (c.size() != 4) return;
+    const int rows = std::max(1, int((c[3] - c[2]) / 1.02f)), n = std::max(1, int((c[1] - c[0]) / 1.68f));
+    const float a = (c[1] - c[0]) / float(n), b = (c[3] - c[2]) / float(rows);
+    for (int i = 0; i < (s.fine ? n : 1); i++)
+        for (int j = 0; j < (s.fine ? rows : 1); j++) {  // from afar one field does for all
+            const float y0 = c[0] - hy + (s.fine ? a * float(i) + .015f : 0), y1 = s.fine ? y0 + a - .03f : c[1] - hy,
+                        x1 = hx - c[2] - (s.fine ? b * float(j) + .015f : 0), x0 = s.fine ? x1 - b + .03f : hx - c[3];
+            s.m.quad(s.P(x1, y0, z1 + .03f), s.P(x1, y1, z1 + .03f), s.P(x0, y1, z1 + .03f), s.P(x0, y0, z1 + .03f),
+                     {0, 1, 0}, M_SOLAR, Color(30, 36, 58), {0, 0}, {y1 - y0, x1 - x0});
+        }
 }
 
 // A wall of glass between slim posts, through which one sees what stands behind it; `door` tells from where to where it
@@ -1047,6 +1041,7 @@ bool carparkThing(const Site& s, const std::string& model, const GeoFeature* f) 
     else if (model == "trolleys") trolleys(s, q);
     else if (model == "wheel stops") wheelStops(s, q);
     else if (model == "fuel roof") fuelRoof(s, q);
+    else if (model == "solar roof") solarRoof(s, q);
     else if (model == "glass wall") glassWall(s, q);
     else if (model == "height bar") heightBar(s, q);
     else if (model == "fuel pump") fuelPump(s, q);

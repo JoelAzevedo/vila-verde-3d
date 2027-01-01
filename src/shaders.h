@@ -480,6 +480,7 @@ inline const char* const OBJ_VS = R"GLSL(
     layout(location = 3) in vec2 aUV;
     layout(location = 4) in vec4 aC;
     uniform mat4 uVP;
+    uniform vec3 uFrom;
 #ifdef INST
     layout(location = 5) in vec4 iA;
     layout(location = 6) in vec4 iB;
@@ -603,7 +604,7 @@ inline const char* const OBJ_VS = R"GLSL(
 #endif
         vP = p;
         vN = n;
-        gl_Position = uVP * vec4(p, 1);
+        gl_Position = uVP * vec4(p - uFrom, 1);
     })GLSL";
 inline const char* const OBJ_FS = R"GLSL(
     in vec3 vP;
@@ -1239,11 +1240,13 @@ inline const char* const OBJ_FS = R"GLSL(
                       eye_ = min(length(a), length(b)) - .02;
                 on = min(min(bar, ring), min(eye_, abs(q.y - .5) - .009));
             } else if (a8 > 203.) on = abs(fract(p.x / .16) - .5) * .16 - .038;  // flat bars
+            else if (a8 < 188.)
+                on = min(abs(p.y - .53) - .02, abs(fract(p.x / 2.3) - .5) * 2.3 - .022);  // posts and two rails
             else
                 on = min(abs(fract((p.y + .02) / .24) - .5) * .24 - .014,
                          abs(fract(p.x / 1.5) - .5) * 1.5 - .018);  // tubes
             float w2 = max(w, max(fw.y, .002) * .7), c = 1. - ss(-w2 * .5, w2 * .5, on);
-            float mean = a8 > 250. ? .16 : a8 > 235. ? .2 : a8 > 218. ? .27 : a8 > 203. ? .48 : .13;
+            float mean = a8 > 250. ? .16 : a8 > 235. ? .2 : a8 > 218. ? .27 : a8 > 203. ? .48 : a8 < 188. ? .06 : .13;
             c = mix(c, mean, ss(.05, .16, w2));
             c = max(c, 1. - ss(.012, .012 + w2, p.y));
             alpha = c;
@@ -1548,6 +1551,7 @@ inline const char* const FOLK_VS = R"GLSL(
     layout(location = 5) in vec4 iA;  // feet, direction
     layout(location = 6) in vec4 iB;  // row of the bones, size, width, the number
     uniform mat4 uVP;
+    uniform vec3 uFrom;
     uniform sampler2D
         uMoves;  // three rows of every bone's matrix; everybody has a line, and further on one of the picture before
 #ifndef DARK
@@ -1608,7 +1612,7 @@ inline const char* const FOLK_VS = R"GLSL(
         vHere = (uWas * vec4(P, 1)).xyw;
         vThere = (uWas * vec4(o, 1)).xyw;
 #endif
-        gl_Position = uVP * vec4(P, 1);
+        gl_Position = uVP * vec4(P - uFrom, 1);
 #ifndef DARK
         if (iB.w < 0. && vPart > 2) gl_Position = vec4(2, 2, 2, 1);  // nobody sees their own head
 #endif
@@ -1708,12 +1712,13 @@ inline const char* const TER_VS = R"GLSL(
     layout(location = 0) in vec3 aP;
     layout(location = 1) in vec3 aN;
     uniform mat4 uVP;
+    uniform vec3 uFrom;
     out vec3 vP;
     out vec3 vN;
     void main() {
         vP = aP;
         vN = aN;
-        gl_Position = uVP * vec4(aP, 1);
+        gl_Position = uVP * vec4(aP - uFrom, 1);
     })GLSL";
 inline const char* const TER_FS = R"GLSL(
     in vec3 vP;
@@ -1862,6 +1867,7 @@ inline const char* const TER_FS = R"GLSL(
 // strip, placed on the ground by the graphics card
 inline const char* const GRA_VS = R"GLSL(
     uniform mat4 uVP;
+    uniform vec3 uFrom;
     uniform vec3 uEyeV;
     uniform float uTimeV;
     uniform sampler2D uHgt, uNoiseV;
@@ -1964,7 +1970,7 @@ inline const char* const GRA_VS = R"GLSL(
             vCol.rgb = a > .5 ? vec3(.75, .74, .7) : vec3(.72, .52, .04);
         if (cl == 1 && blade == 0 && v > 11 && r1(cell + 77.7) > .988 && textureLod(uNoiseV, g * .083 + .3, 0.).g < .5)
             vCol.rgb = vec3(.62, .6, .54);  // heads of white clover
-        gl_Position = uVP * vec4(vP, 1);
+        gl_Position = uVP * vec4(vP - uFrom, 1);
         before = (before - wind) * t * t;
         vHere = (uWas * vec4(vP, 1)).xyw;
         vThere = (uWas * vec4(vP + vec3(before.x, 0, -before.y), 1)).xyw;
@@ -1985,6 +1991,7 @@ inline const char* const IMP_VS = R"GLSL(
     layout(location = 5) in vec4 iA;
     layout(location = 6) in vec4 iB;
     uniform mat4 uVP;
+    uniform vec3 uFrom;
     uniform vec3 uEyeV, uCamF;
     uniform vec2 uLod, uBox[TREE_KINDS];  // the second: half size and centre height of the baked view, for every kind
     uniform int uOrtho;
@@ -2012,7 +2019,7 @@ inline const char* const IMP_VS = R"GLSL(
         vU = U;
         vF = F;
         vI = iB.yz;
-        gl_Position = uVP * vec4(vP, 1);
+        gl_Position = uVP * vec4(vP - uFrom, 1);
         if (d < uLod.x || d >= uLod.y) gl_Position = vec4(2, 2, 2, 1);
     })GLSL";
 inline const char* const IMP_FS = R"GLSL(
@@ -2102,10 +2109,11 @@ inline const char* const SHI_FS = R"GLSL(
 inline const char* const WIRE_VS = R"GLSL(
     layout(location = 0) in vec3 aP;
     uniform mat4 uVP;
+    uniform vec3 uFrom;
     out vec3 vP;
     void main() {
         vP = aP;
-        gl_Position = uVP * vec4(aP, 1);
+        gl_Position = uVP * vec4(aP - uFrom, 1);
     })GLSL";
 inline const char* const WIRE_FS = R"GLSL(
     in vec3 vP;
@@ -2120,6 +2128,7 @@ inline const char* const GLOW_VS = R"GLSL(
     layout(location = 5) in vec4 iA;
     layout(location = 6) in vec4 iB;
     uniform mat4 uVP;
+    uniform vec3 uFrom;
     uniform vec3 uEyeV, uHead;
     uniform float uSize, uBeam;  // uBeam: 1 seen from ahead, -1 from behind, 0 from all sides
     out vec2 vQ;
@@ -2134,7 +2143,7 @@ inline const char* const GLOW_VS = R"GLSL(
         float z = uSize * (1. + distance(p, uEyeV) * .0022);
         vP = p + F * .5 + (R * q.x + U * q.y) * z;
         vQ = q;
-        gl_Position = uVP * vec4(vP, 1);
+        gl_Position = uVP * vec4(vP - uFrom, 1);
     })GLSL";
 inline const char* const GLOW_FS = R"GLSL(
     in vec2 vQ;
@@ -2151,12 +2160,13 @@ inline const char* const GTXT_VS = R"GLSL(
     layout(location = 0) in vec3 aP;
     layout(location = 1) in vec2 aT;
     uniform mat4 uVP;
+    uniform vec3 uFrom;
     out vec2 vT;
     out vec3 vP;
     void main() {
         vT = aT;
         vP = aP;
-        gl_Position = uVP * vec4(aP, 1);
+        gl_Position = uVP * vec4(aP - uFrom, 1);
     })GLSL";
 inline const char* const GTXT_FS = R"GLSL(
     in vec2 vT;

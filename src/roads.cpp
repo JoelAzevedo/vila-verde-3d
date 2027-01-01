@@ -1499,14 +1499,26 @@ void World::surfaces(const Tile& tile, Laid& out) const {
         drapeAll(intersect(intersect(beside, paved), circle), cSurf, M_GRANITE, Color(214, 211, 203), KERB + .008f);
     }
     // Strips of grass too narrow for the picture of the ground, whose squares measure a metre, are cut out one by one.
-    if (Paths strips; true) {
+    {
+        std::map<std::string, Paths> strips;  // by the colour that was read from the photo
         for (const Drawn& d : drawn)
-            if (d.kind == "lawn" && d.f->is("edge", "sharp")) strips.push_back(toPath(d.r));
-        if (!strips.empty()) {
-            strips = unite(strips);
-            const Paths* over[] = {&walk, &own, &hard, &cycle, &foot, &slabs, &trail, &dirt, &cinder};
-            for (const Paths* p : over) strips = subtract(strips, *p);
-            drapeAll(intersect(strips, circle), cSurf, M_GRASS, Color(142, 160, 104), .1f);
+            if (d.kind == "lawn" && d.f->is("edge", "sharp")) strips[d.f->get("tint")].push_back(toPath(d.r));
+        Paths laid;
+        for (auto& [tint, lawn] : strips) {
+            Paths here = unite(lawn);
+            const Paths* over[] = {&walk, &own, &hard, &cycle, &foot, &slabs, &trail, &dirt, &cinder, &laid};
+            for (const Paths* p : over) here = subtract(here, *p);
+            // Its hue nearly in full, its brightness only in part: the turf is greener than the grass of the photo.
+            const Color turf(142, 160, 104);
+            Color c(98, 112, 56);
+            isColour(tint, c);
+            const float r = float(c.r) / 98, g = float(c.g) / 112, b = float(c.b) / 56,
+                        l = .3f * r + .59f * g + .11f * b;
+            auto as = [&](float part, uint8_t of) {
+                return std::min(255, int(float(of) * std::pow(part / l, .85f) * std::pow(l, .25f) + .5f));
+            };
+            drapeAll(intersect(here, circle), cSurf, M_GRASS, Color(as(r, turf.r), as(g, turf.g), as(b, turf.b)), .1f);
+            laid = merge(laid, here);
         }
     }
     const Paths rim = verge.empty() ? verge : intersect(inflate(kerbside, .24f), verge);

@@ -50,6 +50,7 @@ struct Look {  // what all the fronts of a house share
     float atticIn = 0, atticH = 0;
     Face attic{M_PLASTER, {232, 230, 224}, 1, 1};
     bool pipes = true;        // gutters and rain pipes on its walls
+    bool bare = false;        // no curtains in its windows: a hall or a workshop
     bool atticFront = false;  // it stands back on the side of the street only
     bool atticBlind = false;  // no windows in it
     float atticSlope = -1;    // how far the tiles before it reach; the rest is a terrace
@@ -60,7 +61,7 @@ struct Look {  // what all the fronts of a house share
         return s;
     }
 };
-enum Rail { R_BARS = 255, R_LATTICE = 240, R_SCROLLS = 225, R_FLAT = 210, R_TUBES = 195, R_GLASS = 60 };
+enum Rail { R_BARS = 255, R_LATTICE = 240, R_SCROLLS = 225, R_FLAT = 210, R_TUBES = 195, R_TWO = 180, R_GLASS = 60 };
 enum Eave { E_TILES, E_SLAB, E_STONE, E_PARAPET, E_WOOD };
 
 struct Cell {

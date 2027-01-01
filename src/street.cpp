@@ -476,9 +476,9 @@ void crossingFace(const Site& s, float x, float z, float r) {
     for (int k = -2; k <= 2; k++) limb(.27f * float(k) - .06f, -.66f, .27f * float(k) + .06f, -.66f, .04f);
 }
 // A post with its real signs, told by words from the top downwards: "crossing;right". The words are `crossing`,
-// `right`, `left`, `ahead`, `pass right`, `pass left`, `roundabout`, `stop`, `yield`, `no entry`, `no stopping`, `no
-// parking`, `parking`, `dead end`, `one way` or the number of a speed limit; a word in quotes becomes a white board
-// with those letters.
+// `right`, `left`, `not left`, `ahead`, `pass right`, `pass left`, `roundabout`, `stop`, `yield`, `no entry`, `no
+// stopping`, `no parking`, `parking`, `dead end`, `one way` or the number of a speed limit; a word in quotes becomes a
+// white board with those letters.
 void signPost(const Site& s, const std::string& text, float top) {
     std::vector<std::string> all;
     std::istringstream in(text);
@@ -496,25 +496,28 @@ void signPost(const Site& s, const std::string& text, float top) {
         plate(s, x + at, {vec2(0, z - r) - d * r * .84f - e, vec2(0, z - r) + d * r * .84f - e, vec2(0, z - r) + d * r * .84f + e, vec2(0, z - r) - d * r * .84f + e},
               .001f, M_PLAIN, c);
     };
+    auto toLeft = [&](float size, Color c) {
+        auto piece = [&](Ring q) {
+            for (vec2& a : q) a = {.01f - a.x * size, z - r + a.y * size};
+            std::reverse(q.begin(), q.end());
+            plate(s, x + .008f, q, .002f, M_PLAIN, c);
+        };
+        piece({{-.32f, -1}, {-.32f, .56f}, {-.74f, .56f}, {-.74f, -1}});
+        piece({{.2f, .16f}, {.2f, .56f}, {-.74f, .56f}, {-.74f, .16f}});
+        piece({{.94f, .36f}, {.16f, 1}, {.16f, -.28f}});
+    };
     for (const std::string& w : all) {
         float h = 2 * r;
         if (w == "crossing") crossingFace(s, x, z - r, r);
+        else if (w == "not left") disc(red, PLATE, .84f), toLeft(.15f, ink), bar(-PI / 4, .028f, red, .0105f);
         else if (w == "right" || w == "left" || w == "ahead" || w == "roundabout") {
             disc(SIGN_BLUE, SIGN_BLUE);
             if (w == "ahead") {
                 plate(s, x + .008f, {{-.05f, z - r - .19f}, {.05f, z - r - .19f}, {.05f, z - r + .05f}, {-.05f, z - r + .05f}}, .002f, M_PLAIN, PLATE);
                 plate(s, x + .008f, {{-.13f, z - r + .04f}, {.13f, z - r + .04f}, {0, z - r + .21f}}, .002f, M_PLAIN, PLATE);
             } else if (w == "right") bentArrow(s, x + .008f, -.01f, z - r, .19f, PLATE);
-            else if (w == "left") {
-                auto piece = [&](Ring q) {
-                    for (vec2& a : q) a = {.01f - a.x * .19f, z - r + a.y * .19f};
-                    std::reverse(q.begin(), q.end());
-                    plate(s, x + .008f, q, .002f, M_PLAIN, PLATE);
-                };
-                piece({{-.32f, -1}, {-.32f, .56f}, {-.74f, .56f}, {-.74f, -1}});
-                piece({{.2f, .16f}, {.2f, .56f}, {-.74f, .56f}, {-.74f, .16f}});
-                piece({{.94f, .36f}, {.16f, 1}, {.16f, -.28f}});
-            } else
+            else if (w == "left") toLeft(.19f, PLATE);
+            else
                 for (int k = 0; k < 3; k++) {  // three arrows that chase one another
                     const float a = 2 * PI * float(k) / 3;
                     for (int i = 0; i < 5; i++) {
@@ -644,6 +647,29 @@ void arrowSign(const Site& s, const std::string& text) {  // a blue board that p
     plate(s, .052f, {{-.64f, 2.18f}, {-.5f, 2.32f}, {-.43f, 2.32f}, {-.57f, 2.18f}, {-.43f, 2.04f}, {-.5f, 2.04f}},
           .002f, M_PLAIN, PLATE);
     if (!text.empty()) middle(s, text, .054f, .13f, 2.105f, .2f, .92f, PLATE);
+}
+// A board on a post that is read from both sides. Its arrow points to the left of whoever looks at its front.
+void wayBoard(const Site& s, const GeoFeature* f) {
+    const float w = (f ? f->num("width", 1.6f) : 1.6f) / 2, top = f ? f->num("height", 2.9f) : 2.9f, h = .36f,
+                z = top - h / 2;
+    Color c(44, 134, 196);
+    if (f) isColour(f->get("colour"), c);
+    s.bar(s.P(0, -w * .45f, -.3f), s.P(0, -w * .45f, top + .08f), .045f, .045f, s.fine ? 12 : 5, M_STEEL, POLE, true);
+    s.box(0, 0, .055f, w, top - h, top, M_STEEL, c, true, true);
+    if (!s.fine) return;
+    for (int back = 0; back < 2; back++) {
+        const Site e(s.m, s.c, std::atan2(s.f.x, s.f.y) * 180 / PI + 180 * float(back), s.z, true);
+        const float way = back ? -1.f : 1.f, tip = -w + .1f;  // the arrow's point, for somebody in front
+        auto at = [&](float y, float up) { return vec2(way * y, z + up); };
+        Ring head = {at(tip, 0), at(tip + .13f, -.1f), at(tip + .13f, .1f)},
+             shaft = {at(tip + .12f, -.032f), at(tip + .32f, -.032f), at(tip + .32f, .032f), at(tip + .12f, .032f)},
+             field = {at(w - .36f, -.13f), at(w - .1f, -.13f), at(w - .1f, .13f), at(w - .36f, .13f)};
+        for (Ring* q : {&head, &shaft, &field}) {
+            makeCCW(*q);
+            plate(e, .0575f, *q, .002f, M_PLAIN, PLATE);
+        }
+        if (f) middle(e, f->get("text"), .0585f, way * .02f, z - .07f, .19f, w - .1f, PLATE);
+    }
 }
 void noTurn(const Site& s) {
     pole(s, 2.9f, .03f);
@@ -1005,8 +1031,9 @@ void steelDrum(const Site& s, float big) {  // a waste bin sunk into the ground;
 
 // ---------------------------------------------------------------- before the secondary school, in car parks and
 // squares
-void flagpole(const Site& s, float h) {
-    const Color c(226, 228, 228);
+void flagpole(const Site& s, float h, const std::string& tint) {
+    Color c(226, 228, 228);
+    isColour(tint, c);
     s.turned(0, 0,
              {{.11f, -.05f},
               {.11f, .03f},
@@ -1435,7 +1462,7 @@ void plate(const Site& s, const GeoFeature* f) {  // an upright panel with a wor
 
 bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     if (model == "square lantern") squareLantern(s);
-    else if (model == "flagpole") flagpole(s, f ? f->num("height", 8) : 8);
+    else if (model == "flagpole") flagpole(s, f ? f->num("height", 8) : 8, f ? f->get("colour") : "");
     else if (model == "mast lamp" && f && f->is("look", "square")) squareLamp(s, f->num("height", 7), f->get("colour"));
     else if (model == "floodlight") floodlight(s, f ? f->num("height", 20) : 20);
     else if (model == "mast lamp") mastLamp(s, f ? f->num("height", 9.5f) : 9.5f, f ? int(f->num("heads", 5)) : 5);
@@ -1476,6 +1503,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "waste drum") wasteDrum(s);
     else if (model == "drum bin") drumBin(s, f);
     else if (model == "arrow sign") arrowSign(s, f ? f->get("text") : "");
+    else if (model == "way board") wayBoard(s, f);
     else if (model == "no turn") noTurn(s);
     else if (model == "green boards") greenBoards(s);
     else if (model == "booth") booth(s);
@@ -1495,7 +1523,9 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "ticket machine") ticketMachine(s, f && f->is("alone", "1"));
     else if (model == "notice board") noticeBoard(s);
     else if (model == "steel drum") steelDrum(s, f ? f->num("size", 1) : 1);
-    else return kerbside(s, model, f) || terraceThing(s, model, f) || carparkThing(s, model, f);
+    else
+        return kerbside(s, model, f) || terraceThing(s, model, f) || carparkThing(s, model, f) ||
+               schoolThing(s, model, f);
     return true;
 }
 // Level ground held up by walls, at a height above the sea that the notes give: the pavement before a row of shops on a

@@ -916,8 +916,13 @@ void World::props() {
               1 + g.range(0, 6.28f), yaw, tint, n.x, n.z);  // the wheels stand anyhow
         return true;
     };
+    auto free = [&](vec2 p) {  // a place kept open, so that one sees what is behind it
+        return std::any_of(drawn.begin(), drawn.end(), [&](const Drawn& d) {
+            return d.kind == "nocar" && length(d.c - p) < d.f->num("radius", 3);
+        });
+    };
     auto car = [&](vec2 p, float yaw) {
-        if (!in(p, 2) || glazed(p)) return;
+        if (!in(p, 2) || glazed(p) || free(p)) return;
         for (int k = 0; k < 3; k++) {  // where a long one has no room a shorter one may
             const CarChoice c = anyCar(g, true);
             if (park(c.type, p, yaw, c.tint)) return;

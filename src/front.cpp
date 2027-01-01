@@ -287,7 +287,11 @@ static Look usual(const Building& b) {  // for houses that are only known from a
     k.awnC = Color::hex(r.chance(.6f) ? 0xE9E3D2 : r.chance(.5f) ? 0x3F6B55 : 0x5E6266);
     return k;
 }
-Look lookOf(const Building& b) { return b.notes.empty() ? usual(b) : noted(b); }
+Look lookOf(const Building& b) {
+    Look k = b.notes.empty() ? usual(b) : noted(b);
+    k.bare = b.kind == BK::Industrial || b.kind == BK::Market;
+    return k;
+}
 
 // ---------------------------------------------------------------- patterns
 static bool atStreet(const World& w, const Wall& wl) {
@@ -617,7 +621,8 @@ static void around(Mesh& m, const Wall& w, float z0, float z1, const std::vector
         }
 }
 static Color paneCode(const Look& k, float W, float H, float shut, uint32_t rnd, int pane) {
-    return Color(int(W / 4 * 255), int(H / 4 * 255), k.frame << 5 | pane << 3 | int(rnd & 7), blindCode(k.blind, shut));
+    const int room = k.bare ? int(rnd % 3) : int(rnd & 7);  // from 3 on there are curtains
+    return Color(int(W / 4 * 255), int(H / 4 * 255), k.frame << 5 | pane << 3 | room, blindCode(k.blind, shut));
 }
 static Color shopCode(float W, float H, uint32_t rnd) {
     return Color(int(W / 4 * 255), int(H / 4 * 255), int(rnd & 255), 255);
@@ -929,6 +934,23 @@ struct Job {
     Mesh& m;
     bool detail;
 };
+// On a slope the ground outside may stand higher than the floor inside: nothing opens below it.
+static void clearOfGround(const World& w, const Wall& wl, float z, std::vector<Hole>& holes) {
+    for (auto& o : holes) {
+        const float g = std::max(w.ter.at(wl.at(o.u0, .3f)), w.ter.at(wl.at(o.u1, .3f))), low = o.z0;
+        if (o.z0 - z < .2f) {  // it goes down to the floor: a door, a garage, a shop
+            if (g < o.z0 + .12f) continue;
+            o.z0 = g + .01f;
+            if (o.z1 - o.z0 > (std::strchr("DEfF", o.k) ? 1.95f : 1.5f)) continue;
+        } else {
+            if (g < o.z0 - .05f) continue;
+            o.z0 = g + .2f;
+            if (o.z1 - o.z0 > std::min(.45f, (o.z1 - low) * .8f)) continue;
+        }
+        o.z1 = o.z0 - 1;
+    }
+    holes.erase(std::remove_if(holes.begin(), holes.end(), [](const Hole& o) { return o.z1 < o.z0; }), holes.end());
+}
 static void storey(const Job& j, const Wall& wl, const Row& row, int side, int lv, float z, float H, bool street,
                    float from = 0, float to = 1e9f) {
     Mesh& m = j.m;
@@ -962,6 +984,7 @@ static void storey(const Job& j, const Wall& wl, const Row& row, int side, int l
                                  h * 31 + uint32_t(q), true});
         }
     }
+    if (lv < 2) clearOfGround(j.w, wl, z, holes);
     // the wall itself; in some modern blocks the strips below and above the windows have another face
     auto skin = [&](auto&& wall) {
         if (!lv || k.bandLow + k.bandTop <= 0) {
