@@ -15,6 +15,8 @@ Também em / Also at <https://joelazevedo.github.io/vila-verde-3d/>
 [browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [todas as versões / all versions](CHANGELOG.md)
 
+**Apoiar o projeto / Support the project:** [Buy Me a Coffee](https://buymeacoffee.com/joelazevedo)
+
 [![A biblioteca e a praça a norte dela / The library and the square to the north of it](docs/images/library.jpg)](https://vilaverde3d.com/)
 
 | | |
