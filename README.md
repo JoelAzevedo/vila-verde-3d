@@ -94,6 +94,14 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.13.1**, 1 de janeiro de 2027
+
+- No telemóvel, depois de usar a pesquisa, a imagem podia ficar esticada na vertical, e os toques já não acertavam no que se via. Alguns navegadores só dizem a nova altura da janela depois de o teclado desaparecer. O modelo mede agora a própria imagem.
+- Enquanto se escreve na pesquisa, a imagem mantém o tamanho por trás do teclado, em vez de ser refeita duas vezes.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.13.0**, 1 de janeiro de 2027
 
 - A Escola Secundária, medida de novo: os blocos de salas, a entrada com o nome na parede, o pátio, a cantina, o ginásio, as passagens com painéis laranja, o portão e as árvores.
@@ -103,9 +111,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - Cerca de cem casas medidas tinham as paredes laterais ou o telhado um pouco acima ou abaixo da fachada. Agora batem certo.
 - Longe da biblioteca, as peças finas das fachadas já não tremem quando se anda.
 - Os relvados à beira das estradas têm a cor que se vê na fotografia aérea.
-
-<details>
-<summary>As versões anteriores</summary>
 
 **3.12.0**, 1 de janeiro de 2027
 
@@ -118,10 +123,6 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - O recinto das piscinas municipais: a forma das duas piscinas, o relvado, a sebe à volta, o gradeamento branco e os postes.
 - O portal antigo, em frente à igreja matriz, foi corrigido por uma imagem de perto e tem agora a sua história.
 - A pesquisa encontra os lugares novos.
-
-**3.11.1**, 1 de janeiro de 2027
-
-- O vento já só mexe a folhagem das árvores. O tronco e os ramos ficam quietos.
 
 </details>
 <!-- end -->
@@ -634,6 +635,14 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.13.1**, 1 January 2027
+
+- On phones, after the search had been used, the picture could end up stretched tall, and taps no longer hit what one saw. Some browsers tell the new height of the window only after the keyboard has gone. The model now measures the picture itself.
+- While somebody types in the search, the picture keeps its size behind the keyboard instead of being made anew twice.
+
+<details>
+<summary>The versions before</summary>
+
 **3.13.0**, 1 January 2027
 
 - The secondary school, measured anew: the blocks of classrooms, the way in with the name on the wall, the court, the canteen, the gym, the passages with orange panels, the gate and the trees.
@@ -643,9 +652,6 @@ library. Beside them you read how much is done and facts from the history of the
 - About a hundred measured houses had side walls or a roof a little above or below their front. Now they fit.
 - Far from the library, the thin pieces of the fronts no longer flicker as one walks.
 - The lawns beside the roads have the colour seen in the aerial photo.
-
-<details>
-<summary>The versions before</summary>
 
 **3.12.0**, 1 January 2027
 
@@ -658,10 +664,6 @@ library. Beside them you read how much is done and facts from the history of the
 - The grounds of the municipal pools: the shape of both pools, the lawn, the hedge round it, the white railing and the poles.
 - The old gateway opposite the parish church was put right after a close picture and now has its story.
 - The search finds the new places.
-
-**3.11.1**, 1 January 2027
-
-- The wind now moves only the leaves of the trees. Trunk and boughs stand still.
 
 </details>
 <!-- end -->

@@ -9,6 +9,24 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.13.1
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.13.1/vila-verde-3.13.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.13.1/vila-verde-3.13.1-windows.exe)
+
+**Português**
+
+- No telemóvel, depois de usar a pesquisa, a imagem podia ficar esticada na vertical, e os toques já não acertavam no que se via. Alguns
+  navegadores só dizem a nova altura da janela depois de o teclado desaparecer. O modelo mede agora a própria imagem.
+- Enquanto se escreve na pesquisa, a imagem mantém o tamanho por trás do teclado, em vez de ser refeita duas vezes.
+
+**English**
+
+- On phones, after the search had been used, the picture could end up stretched tall, and taps no longer hit what one saw. Some browsers
+  tell the new height of the window only after the keyboard has gone. The model now measures the picture itself.
+- While somebody types in the search, the picture keeps its size behind the keyboard instead of being made anew twice.
+
 ## 3.13.0
 
 2027-01-01 ·

@@ -546,7 +546,7 @@ const needlework=(()=>{
   const seen=Promise.all(['500 20px Linen','600 20px Linen','italic 500 20px Linen'].map(f=>document.fonts&&document.fonts.load(f)));
   Promise.race([seen.catch(()=>{}),new Promise(r=>setTimeout(r,900))]).then(()=>{if(!up){arrange();if(made!==state()||sheets.offsetHeight>high)render()}root.classList.add('laid')});   // all of it appears at once, in its place
   return{
-    place(){arrange();clearTimeout(timer);timer=setTimeout(()=>{if((made!==state()||sheets.offsetHeight>high)&&!root.classList.contains('on'))render()},200)},
+    place(){arrange();clearTimeout(timer);timer=setTimeout(()=>{if(root.classList.contains('on'))return;arrange();if(made!==state()||sheets.offsetHeight>high)render()},250)},
     // the text goes, and the thread of the map as well: what stays is the drawing under it, and the sheet for the facts comes
     async open(l,now){
       if(now||calm)root.classList.add('still');
@@ -628,9 +628,12 @@ const level=(()=>{if(wanted>=0)return wanted;if(past('fits')>=0)return past('fit
   return/RTX|RX\s?[5-9]\d{3}|GTX 1[06][6-9]0|Arc.*[AB]\d{3}|Apple M\d+ (Pro|Max|Ultra)/i.test(n)?2:/SwiftShader|llvmpipe|Basic Render/i.test(n)?0:1})();let low=level<1;
 speak(portuguese?'pt':'en');
 if(gl){const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}   // it has told what the card can do
-const size=()=>{const d=Math.min(devicePixelRatio||1,light&&spare?1.5:2,light?Math.sqrt(2.1e6/(innerWidth*innerHeight)):9);return[Math.max(1,Math.round(innerWidth*d)),Math.max(1,Math.round(innerHeight*d)),d]};
+// The picture is as large as the canvas that shows it. The window is no measure: a phone's keyboard pushes it together, and some
+// browsers tell its new height only after the event.
+const box=()=>{const r=cv.getBoundingClientRect();return r.width&&r.height?[r.width,r.height]:[innerWidth,innerHeight]};
+const size=()=>{const[w,h]=box(),d=Math.min(devicePixelRatio||1,light&&spare?1.5:2,light?Math.sqrt(2.1e6/(w*h)):9);return[Math.max(1,Math.round(w*d)),Math.max(1,Math.round(h*d)),d]};
 // Small machines with a fine screen draw the town with fewer dots than it has. Text stays sharp.
-const dots=()=>.7e6*Math.min(1.35,Math.max(.8,Math.sqrt(innerWidth*innerHeight/351e3)));   // that a phone draws of the town: more on a larger screen
+const dots=()=>{const[w,h]=box();return .7e6*Math.min(1.35,Math.max(.8,Math.sqrt(w*h/351e3)))};   // that a phone draws of the town: more on a larger screen
 const focus=()=>{const all=size()[0]*size()[1],few=light?Math.min(1,Math.sqrt([dots(),.8e6,.55e6][spare]/all)):low?Math.min(1,1.5/size()[2]):1;Module._vv_sharp(few,light&&!spare?Math.min(1,Math.sqrt(Math.min(1.5e6,1.6*dots())/all)):few)};   // the second: where the graphics have time to spare
 var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.warn(t),
   onAbort:()=>stop('memory','The model stopped. This device may not have enough free memory. Reload to try again.','O modelo parou. Este dispositivo pode não ter memória livre suficiente. Recarregue a página para tentar de novo.'),
@@ -654,7 +657,7 @@ var Module={canvas:cv,locateFile:f=>from+f+tag,print(){},printErr:t=>console.war
     if(again&&last.where)Module._vv_back(...last.where);
     painted().then(()=>{
       up=true;cv.tabIndex=0;
-      try{focus();for(const c of place?place[1]:'')Module._vv_first(c.charCodeAt(0));Module._vv_start(spare?-spare:level,...size())}catch(e){if(e!=='unwind')fail('The 3D view could not start: '+e,'Não foi possível iniciar a vista 3D: '+e)}
+      try{focus();for(const c of place?place[1]:'')Module._vv_first(c.charCodeAt(0));told=size();Module._vv_start(spare?-spare:level,...told)}catch(e){if(e!=='unwind')fail('The 3D view could not start: '+e,'Não foi possível iniciar a vista 3D: '+e)}
     });
   }};
 window.Module=Module;
@@ -698,7 +701,14 @@ else{
  };
  if(!waits)start();
 }
-addEventListener('resize',()=>{if(!root.classList.contains('on'))needlework.place();if(up){Module._vv_resize(...size());focus()}});
+// Whatever changes the canvas, the program hears of it: here, and with every look at its state below.
+let told=[],kept=0,across=0;
+const fit=()=>{if(!up)return;if(cv.style.height&&box()[0]!==across)loose();const s=size();if(s+''!==told+''){told=s;Module._vv_resize(...s);focus()}};
+// While somebody types on a phone the picture stays as tall as it was, behind the keyboard: to make it anew twice would cost a halt and memory.
+const loose=()=>{clearTimeout(kept);cv.style.height=''},keep=on=>{
+  clearTimeout(kept);if(on){const[w,h]=box();across=w;cv.style.height=h+'px'}
+  else if(cv.style.height){let n=0;const back=()=>{if(root.clientHeight<parseFloat(cv.style.height)-1&&++n<10)kept=setTimeout(back,300);else{loose();fit()}};kept=setTimeout(back,400)}};
+addEventListener('resize',()=>{if(!root.classList.contains('on'))needlework.place();fit()});if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 cv.addEventListener('webglcontextlost',()=>stop('card','The graphics card stopped drawing. Reload to start again.','A placa gráfica deixou de desenhar. Recarregue a página para começar de novo.'));
 // The program counts its pictures. Where the browser would draw and none come any more, an error has ended it.
 let drew=-1,still=0,trouble='';
@@ -723,7 +733,7 @@ $('fps').onchange=e=>{if(up)Module._vv_fps(+e.target.value);cv.focus()};
 // On phones: 0 as sharp as the phone can manage smoothly, 1 rather sharp, 2 rather smooth.
 const wish=()=>{try{const k=localStorage.wish;return k==='1'||k==='2'?+k:0}catch(e){return 0}},choose=k=>{[...$('picture').querySelectorAll('button')].forEach((b,n)=>press(b,n===k));Module._vv_wish(k)};
 [...$('picture').querySelectorAll('button')].forEach((b,k)=>b.addEventListener('click',()=>{if(up)choose(k);try{localStorage.wish=k}catch(e){}cv.focus()}));
-const poll=setInterval(()=>{if(!up||leaving||root.classList.contains('fail'))return;const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();seat();{const n=touch?Module._vv_near():0,k=n<256?n:0;if(k!==tale){tale=k;$('tale').classList.toggle('near',k>0);if(k)$('tale').lastChild.textContent=k}}root.classList.toggle('night',Module._vv_night()>.5);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;report((again?'model came back, ':'model opened, ')+(light?'light edition':'full edition'));setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on',again?'back':'tips');Module._vv_shown();if(ask('speed'))key(292);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(diary.now(),1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);press($('sound'),!!(s&1024));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
+const poll=setInterval(()=>{if(!up||leaving||root.classList.contains('fail'))return;fit();const s=Module._vv_state();if(s<0){clearInterval(poll);return fail('The map or the graphics programs could not be read.','Não foi possível ler o mapa ou os programas gráficos.')}if(s&1){rates();seat();{const n=touch?Module._vv_near():0,k=n<256?n:0;if(k!==tale){tale=k;$('tale').classList.toggle('near',k>0);if(k)$('tale').lastChild.textContent=k}}root.classList.toggle('night',Module._vv_night()>.5);if(!root.classList.contains('on'))painted().then(painted).then(()=>{if(root.classList.contains('on'))return;report((again?'model came back, ':'model opened, ')+(light?'light edition':'full edition'));setTimeout(()=>root.classList.remove('tips'),16e3);root.classList.add('on',again?'back':'tips');Module._vv_shown();if(ask('speed'))key(292);cv.focus();setTimeout(()=>needlework.free(),900);if(!diary.on)diary.on=setInterval(()=>document.hidden||diary.put(diary.now(),1),4e3)});['foot','drone','car'].forEach((w,k)=>{const on=(s>>7&3)===k;press($(w),on);root.classList.toggle(w,on)});press($('real'),!!(s&4));press($('tape'),!!(s&8));press($('names'),(s>>4&3)<2);press($('stories'),!!(s&64));root.classList.toggle('reading',!!(s&64));$('now').hidden=!!(s&512);press($('sound'),!!(s&1024));if(document.activeElement!==$('hour')){const h=Module._vv_getHours();$('hour').value=h;clock(h)}}},250);
 let tale=0;$('tale').onclick=()=>{if(up&&tale)Module._vv_read(tale)};   // the story beside which one stands, unread
 const key=k=>up&&Module._vv_key(k,0);
 $('stories').onclick=()=>key(K.I);['foot','drone','car'].forEach((w,k)=>$(w).onclick=()=>up&&Module._vv_way(k));$('names').onclick=()=>key(K.L);$('real').onclick=()=>key(K.V);$('tape').onclick=()=>key(K.R);$('sound').onclick=()=>key(K.O);
@@ -741,7 +751,7 @@ const seat=()=>{const b=$('bar'),k=touch?1:Math.min(3,Math.max(1,innerHeight/100
     if(!touch&&over()>1.002)root.classList.add('tight');if(!touch&&over()>1.002)root.style.setProperty('--k',scale=Math.max(1,k/over()))}
   const wide=b.offsetWidth*scale,map=touch||innerWidth<620?0:224*k;b.style.left=(innerWidth+wide)/2>innerWidth-map&&wide+map+12*k<innerWidth?innerWidth-map-wide/2+'px':'';
   const r=b.getBoundingClientRect(),top=Math.round(innerHeight-r.top);if(top!==stands)root.style.setProperty('--bar',(stands=top)+'px');
-  Module._vv_bar((innerHeight-r.top)/k,r.left/innerWidth,r.right/innerWidth)};let sat='',scale=1,stands=0;
+  Module._vv_bar((cv.getBoundingClientRect().bottom-r.top)/k,r.left/innerWidth,r.right/innerWidth)};let sat='',scale=1,stands=0;
 // The search. The program knows the names of the town and says what fits the letters, see vv_find() in main.cpp. Without a letter
 // the list has the places that everybody goes to; the light edition does not reach all of them.
 const TOWN=[[1,'Library','Biblioteca'],[2,'Town square','Praça do Município'],[3,'New parish church','Igreja nova'],[4,'Chapel of Santo António','Capela de Santo António'],[5,'Praça da República','Praça da República'],[6,'Fairground','Campo da Feira'],[7,'Fire station','Quartel dos Bombeiros'],[8,'Hospital','Hospital da Misericórdia'],[9,'Alívio sanctuary','Santuário do Alívio'],[10,'Secondary school','Escola Secundária'],[0,'Overview','Vista geral']].filter(p=>!(light?spare?[6,8,9,10]:[9]:[]).includes(p[0])).map((p,k)=>[p[0]&&k+1,p[1],p[2]]);
@@ -764,7 +774,7 @@ const look=()=>{
 const take=k=>{if(k<finds.length){Module._vv_choose(k);seek(false)}};
 const seek=on=>{
   if(!up||on===root.classList.contains('asks'))return;
-  root.classList.toggle('asks',on);$('find').setAttribute('aria-expanded',on);Module._vv_asks(on);
+  keep(on&&touch);root.classList.toggle('asks',on);$('find').setAttribute('aria-expanded',on);Module._vv_asks(on);
   if(!on)return $('ask').blur(),cv.focus();
   open(false);more(false);
   const b=$('find').getBoundingClientRect();Object.assign($('finder').style,{left:Math.max(12,b.left)+'px',bottom:innerHeight-$('bar').getBoundingClientRect().top+8+'px'});
@@ -796,10 +806,10 @@ document.addEventListener('touchmove',e=>{if(e.cancelable&&root.classList.contai
 for(const b of[cv,$('stick'),$('up'),$('down')])b.addEventListener('touchstart',e=>{const x=e.changedTouches[0].clientX;if(e.cancelable&&(b!==cv||Math.min(x,innerWidth-x)<40))e.preventDefault()},{passive:false});
 {                                            // one finger looks or taps, two fingers pinch, the stick moves
   const P=new Map();let gap=0,went=0,seen=0;const ax=(i,v)=>up&&Module._vv_axis(i,v),mine=e=>touch&&e.pointerType!=='mouse';
-  cv.addEventListener('pointerdown',e=>{if(!mine(e))return;more(false);went=P.size?99:0;P.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);gap=0});
+  cv.addEventListener('pointerdown',e=>{if(!mine(e))return;more(false);if(e.isPrimary)P.clear();went=P.size?99:0;P.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);gap=0});
   cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const by=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);went+=by;if(P.size===1&&up){Module._vv_look((e.clientX-o.clientX)*1.5,(e.clientY-o.clientY)*1.3);if((seen+=by)>10)root.classList.add('saw')}P.set(e.pointerId,e);if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(gap&&up)Module._vv_dolly((d-gap)/26);gap=d}});
   const end=e=>{P.delete(e.pointerId);gap=0};
-  cv.addEventListener('pointerup',e=>{if(P.has(e.pointerId)&&P.size===1&&went<9&&up){const d=size()[2];Module._vv_tap(e.clientX*d,e.clientY*d)}end(e)});cv.addEventListener('pointercancel',end);
+  cv.addEventListener('pointerup',e=>{if(P.has(e.pointerId)&&P.size===1&&went<9&&up){const r=cv.getBoundingClientRect();Module._vv_tap((e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height)}end(e)});cv.addEventListener('pointercancel',end);
   const st=$('stick'),nub=st.firstElementChild;let id=null;const move=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}nub.style.transform=`translate(${x*36}px,${y*36}px)`;ax(0,x);ax(1,-y);if(l>.12)root.classList.add('went')};
   st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);move(e)});st.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e)});const off=()=>{id=null;nub.style.transform='';ax(0,0);ax(1,0)};st.addEventListener('pointerup',off);st.addEventListener('pointercancel',off);
   $('up').addEventListener('pointerdown',()=>up&&Module._vv_jump());
