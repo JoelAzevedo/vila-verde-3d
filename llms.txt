@@ -1,0 +1,72 @@
+# Vila Verde 3D
+
+> Interactive 3D model, at real scale (1:1), of the town of Vila Verde in the district of Braga, northern Portugal. It runs in the browser, is free and open source, and was made by Joel Azevedo. Modelo 3D interativo, à escala real, da vila de Vila Verde, no distrito de Braga: abre no navegador, é gratuito e de código aberto.
+
+- Extent: a circle of 2.75 km around the municipal library, 24 km², 8,299 buildings, 189 km of streets, as far as the sanctuary of Nossa Senhora do Alívio in Soutelo.
+- Ground: from the laser survey (LiDAR) of the Direção-Geral do Território, bare earth without houses or trees; hills beyond the circle from satellites.
+- Accuracy: the centre, the quarter east of it, the shops and filling stations at the southern way into the town (Lidl, Pingo Doce, the flats by the roundabout, McDonald's, Burger King, CEPSA), the Continente and the Prio station in the north and the sanctuary were made building by building from street pictures and the official aerial photo of 2025; 223 of the 727 fronts were measured and drawn piece by piece, the others were noted by eye and can lack details. Elsewhere the position and the roofs of the houses come from the aerial photo and their fronts are typical of the region. The pedestrian crossings, the painted lines and the ground cover were measured on the same photo.
+- Shops: more than 50 shops, cafés, restaurants, banks and pharmacies of the centre have their name on the board, their colours and their awnings, as seen in the street between May 2024 and June 2026. What is behind their windows is made up after the trade. Their lamps burn while they are open: thirty follow their published hours, the others those usual in their trade. They have no connection with this project.
+- What visitors can do: walk through the town, drive a car or fly a drone, search for a street, a shop or a place by name and be taken there, read 39 stories of its places with their sources, see it in the light of any hour and date, turn on the sound of the town (off at first), choose the quality of the graphics (automatic, low, medium or high), measure distances. It opens on today's date and the present hour in Vila Verde.
+- Editions: web page for computers and phones, program for Windows, one page that works offline.
+- Name: Vila Verde 3D, before version 3.6.0 also "Vila Verde 3D render"; the repository was called vila-verde-3d-render until 30 December 2026.
+- Direct links: https://vilaverde3d.com/?lang=en opens the model in English at once, https://vilaverde3d.com/?lang=pt in Portuguese; each place below has a link that opens the model there. Without them a start page comes first, in the language of the device or in the one chosen there before.
+- Technology: C++17, OpenGL 3.3, WebGL 2 and WebAssembly.
+- Version 3.17.0, 2027-01-01. Program under the MIT licence; the data keep licences of their own.
+- It is a personal project, not an official page of the municipality.
+
+## Places with a story
+
+A page for each, with dates, sources, coordinates, a picture from the model and a link that opens the model there.
+
+- [Municipal library of Vila Verde](https://vilaverde3d.com/places/library/): The old town hall ([em português](https://vilaverde3d.com/locais/biblioteca/))
+- [Praça do Município, the town square of Vila Verde](https://vilaverde3d.com/places/town-square/): The seat of the municipality ([em português](https://vilaverde3d.com/locais/praca-do-municipio/))
+- [Parish church of Vila Verde](https://vilaverde3d.com/places/parish-church/): The parish church of São Paio ([em português](https://vilaverde3d.com/locais/igreja-nova/))
+- [Old church of São Paio, Vila Verde](https://vilaverde3d.com/places/old-church/): São Paio, the former parish church ([em português](https://vilaverde3d.com/locais/igreja-velha/))
+- [Sanctuary of Nossa Senhora do Alívio, Soutelo](https://vilaverde3d.com/places/alivio-sanctuary/): Vows, pilgrims and snake skins ([em português](https://vilaverde3d.com/locais/santuario-do-alivio/))
+- [Chapel of Santo António, Vila Verde](https://vilaverde3d.com/places/chapel-of-santo-antonio/): The saint of the municipal holiday ([em português](https://vilaverde3d.com/locais/capela-de-santo-antonio/))
+- [War memorial of Vila Verde](https://vilaverde3d.com/places/war-memorial/): To the dead of the Great War ([em português](https://vilaverde3d.com/locais/monumento-aos-mortos/))
+- [Lenços de Namorados, the sweetheart handkerchiefs of Vila Verde](https://vilaverde3d.com/places/sweetheart-handkerchiefs/): The memorial in the town square ([em português](https://vilaverde3d.com/locais/lencos-de-namorados/))
+- [Aliança Artesanal, the craft centre of Vila Verde](https://vilaverde3d.com/places/alianca-artesanal/): Where the handkerchiefs are still embroidered ([em português](https://vilaverde3d.com/locais/alianca-artesanal/))
+- [Professor Álvaro Machado Vilela](https://vilaverde3d.com/places/machado-vilela/): From a farm in Barbudo to the courts of Egypt ([em português](https://vilaverde3d.com/locais/machado-vilela/))
+- [Praça da República, Vila Verde](https://vilaverde3d.com/places/praca-da-republica/): Where the town grew ([em português](https://vilaverde3d.com/locais/praca-da-republica/))
+- [Praça 5 de Outubro and its tall cross, Vila Verde](https://vilaverde3d.com/places/praca-5-de-outubro/): The tall cross ([em português](https://vilaverde3d.com/locais/praca-5-de-outubro/))
+- [Granite fountain of Vila Verde](https://vilaverde3d.com/places/granite-fountain/): Water for the new town ([em português](https://vilaverde3d.com/locais/chafariz/))
+- [The name Vila Verde](https://vilaverde3d.com/places/the-name-vila-verde/): More than nine hundred years old ([em português](https://vilaverde3d.com/locais/nome-vila-verde/))
+- [Granite manor beside the chapel of Santo António](https://vilaverde3d.com/places/granite-manor/): The stone house beside the chapel ([em português](https://vilaverde3d.com/locais/solar-de-granito/))
+- [House of Knowledge (Casa do Conhecimento), Vila Verde](https://vilaverde3d.com/places/house-of-knowledge/): Glass and vines by Eduardo Souto de Moura ([em português](https://vilaverde3d.com/locais/casa-do-conhecimento/))
+- [Fairground of Vila Verde](https://vilaverde3d.com/places/fairground/): Fairs since before 1706 ([em português](https://vilaverde3d.com/locais/campo-da-feira/))
+- [Courthouse of Vila Verde (Palácio da Justiça)](https://vilaverde3d.com/places/courthouse/): The Palácio da Justiça ([em português](https://vilaverde3d.com/locais/tribunal/))
+- [Music academy of Vila Verde](https://vilaverde3d.com/places/music-academy/): The old jail ([em português](https://vilaverde3d.com/locais/academia-de-musica/))
+- [Espaço Jovem of Vila Verde, in the former primary school](https://vilaverde3d.com/places/espaco-jovem/): The former primary school inside a new shell ([em português](https://vilaverde3d.com/locais/espaco-jovem/))
+- [Hospital of the Misericórdia of Vila Verde](https://vilaverde3d.com/places/hospital/): The Misericórdia of Vila Verde ([em português](https://vilaverde3d.com/locais/hospital/))
+- [Paço de Alvim, Vila Verde](https://vilaverde3d.com/places/paco-de-alvim/): The lady who married Nuno Álvares ([em português](https://vilaverde3d.com/locais/paco-de-alvim/))
+- [Parla!, a sculpture by Isaque Pinheiro in Vila Verde](https://vilaverde3d.com/places/parla/): A stone with an ear ([em português](https://vilaverde3d.com/locais/parla/))
+- [Chapel of Senhor do Ribeiro, Vila Verde](https://vilaverde3d.com/places/chapel-of-senhor-do-ribeiro/): The Lord of the Brook ([em português](https://vilaverde3d.com/locais/capela-do-senhor-do-ribeiro/))
+- [Tradição em Movimento, a sculpture by João Sotero](https://vilaverde3d.com/places/tradicao-em-movimento/): The sculpture by the secondary school ([em português](https://vilaverde3d.com/locais/tradicao-em-movimento/))
+- [Adega Cultural of Vila Verde](https://vilaverde3d.com/places/adega-cultural/): The old wine cellar ([em português](https://vilaverde3d.com/locais/adega-cultural/))
+- [Volunteer fire brigade of Vila Verde](https://vilaverde3d.com/places/fire-station/): The volunteers of Vila Verde ([em português](https://vilaverde3d.com/locais/bombeiros/))
+- [GNR station of Vila Verde](https://vilaverde3d.com/places/gnr-station/): An old station made new ([em português](https://vilaverde3d.com/locais/gnr/))
+- [Casa Gomes, Vila Verde](https://vilaverde3d.com/places/casa-gomes/): Cloth behind an old granite front ([em português](https://vilaverde3d.com/locais/casa-gomes/))
+- [Rua de Fáfias, Vila Verde](https://vilaverde3d.com/places/rua-de-fafias/): The name of a knight ([em português](https://vilaverde3d.com/locais/rua-de-fafias/))
+- [Conde do Casal, a general from Vila Verde](https://vilaverde3d.com/places/conde-do-casal/): A general of the civil war of 1846 ([em português](https://vilaverde3d.com/locais/conde-do-casal/))
+- [Ao Autarca, a sculpture in Vila Verde](https://vilaverde3d.com/places/ao-autarca/): Woven steel on a roundabout ([em português](https://vilaverde3d.com/locais/ao-autarca/))
+- [The Abbot of Priscos, the priest who cooked for a king](https://vilaverde3d.com/places/abbot-of-priscos/): The priest who cooked for a king ([em português](https://vilaverde3d.com/locais/abade-de-priscos/))
+- [Vilaverdense FC and its ground, Campo da Cruz do Reguengo](https://vilaverde3d.com/places/vilaverdense-fc/): The football club ([em português](https://vilaverde3d.com/locais/vilaverdense/))
+- [House of Toys (Casa do Brinquedo e da Brincadeira), Vila Verde](https://vilaverde3d.com/places/house-of-toys/): Casa do Brinquedo e da Brincadeira ([em português](https://vilaverde3d.com/locais/casa-do-brinquedo/))
+- [The river Homem and the legend of its name](https://vilaverde3d.com/places/river-homem/): The brook that became a man ([em português](https://vilaverde3d.com/locais/rio-homem/))
+- [Castro de Barbudo, the hill fort with a legend](https://vilaverde3d.com/places/castro-de-barbudo/): The hill of the Moorish woman ([em português](https://vilaverde3d.com/locais/castro-de-barbudo/))
+- [Chapel of Santa Engrácia, Gême](https://vilaverde3d.com/places/santa-engracia/): A chapel on a hill fort ([em português](https://vilaverde3d.com/locais/santa-engracia/))
+- [Old gateway on Avenida António Sérgio](https://vilaverde3d.com/places/old-gateway/): A stone gate with no house behind it ([em português](https://vilaverde3d.com/locais/portal-antigo/))
+
+## Links
+
+- [Open the 3D model](https://vilaverde3d.com/): the model itself, in the browser
+- [History of Vila Verde](https://vilaverde3d.com/history/): from the first settlements to today and the plans for later, told in one piece, then a timeline with sources ([em português](https://vilaverde3d.com/historia/))
+- [What to see in Vila Verde](https://vilaverde3d.com/places/): all places, questions and answers about the town ([em português](https://vilaverde3d.com/locais/))
+- [All of these texts in one file](https://vilaverde3d.com/llms-full.txt): every story in both languages, with sources and coordinates
+- [About the model](https://vilaverde3d.com/about/): description, pictures, questions and answers in English
+- [Sobre o modelo](https://vilaverde3d.com/sobre/): descrição, imagens, perguntas e respostas em português
+- [Repository](https://github.com/JoelAzevedo/vila-verde-3d): source code, data, documentation
+- [What changed in each version](https://vilaverde3d.com/whats-new/): dates, news, the Windows program and the offline page of every version ([em português](https://vilaverde3d.com/novidades/))
+- [Data and methods](https://github.com/JoelAzevedo/vila-verde-3d/blob/main/docs/DATA.md): where every part of the model comes from
+- [Licences](https://github.com/JoelAzevedo/vila-verde-3d/blob/main/LICENSE-DATA.md): credits that have to be kept

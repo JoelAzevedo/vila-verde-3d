@@ -1,0 +1,816 @@
+# Vila Verde 3D
+
+> Interactive 3D model, at real scale (1:1), of the town of Vila Verde in the district of Braga, northern Portugal. It runs in the browser, is free and open source, and was made by Joel Azevedo. Modelo 3D interativo, à escala real, da vila de Vila Verde, no distrito de Braga: abre no navegador, é gratuito e de código aberto.
+
+- Extent: a circle of 2.75 km around the municipal library, 24 km², 8,299 buildings, 189 km of streets, as far as the sanctuary of Nossa Senhora do Alívio in Soutelo.
+- Ground: from the laser survey (LiDAR) of the Direção-Geral do Território, bare earth without houses or trees; hills beyond the circle from satellites.
+- Accuracy: the centre, the quarter east of it, the shops and filling stations at the southern way into the town (Lidl, Pingo Doce, the flats by the roundabout, McDonald's, Burger King, CEPSA), the Continente and the Prio station in the north and the sanctuary were made building by building from street pictures and the official aerial photo of 2025; 223 of the 727 fronts were measured and drawn piece by piece, the others were noted by eye and can lack details. Elsewhere the position and the roofs of the houses come from the aerial photo and their fronts are typical of the region. The pedestrian crossings, the painted lines and the ground cover were measured on the same photo.
+- Shops: more than 50 shops, cafés, restaurants, banks and pharmacies of the centre have their name on the board, their colours and their awnings, as seen in the street between May 2024 and June 2026. What is behind their windows is made up after the trade. Their lamps burn while they are open: thirty follow their published hours, the others those usual in their trade. They have no connection with this project.
+- What visitors can do: walk through the town, drive a car or fly a drone, search for a street, a shop or a place by name and be taken there, read 39 stories of its places with their sources, see it in the light of any hour and date, turn on the sound of the town (off at first), choose the quality of the graphics (automatic, low, medium or high), measure distances. It opens on today's date and the present hour in Vila Verde.
+- Editions: web page for computers and phones, program for Windows, one page that works offline.
+- Name: Vila Verde 3D, before version 3.6.0 also "Vila Verde 3D render"; the repository was called vila-verde-3d-render until 30 December 2026.
+- Direct links: https://vilaverde3d.com/?lang=en opens the model in English at once, https://vilaverde3d.com/?lang=pt in Portuguese; each place below has a link that opens the model there. Without them a start page comes first, in the language of the device or in the one chosen there before.
+- Technology: C++17, OpenGL 3.3, WebGL 2 and WebAssembly.
+- Version 3.17.0, 2027-01-01. Program under the MIT licence; the data keep licences of their own.
+- It is a personal project, not an official page of the municipality.
+
+# Vila Verde: places with a story · Locais com história
+
+## 1. Municipal library of Vila Verde · Biblioteca Municipal Professor Machado Vilela
+
+The municipal library stands on Praça de Santo António, in the centre of Vila Verde, in the district of Braga in northern Portugal. It occupies the old town hall, which the council had built in the 19th century. It is also the centre of the 3D model: every distance is measured from here.
+
+- 1876: On 16 March the council approved this building as its town hall. The work stood still for a time and was finished only in 1887.
+- 1885: While it was still being built, the council asked the government for a telegraph or telephone line.
+- 1886: The town already had a newspaper, A Folha de Villa Verde. Old issues can be read in the digital library of the Cávado.
+- 1985–1986: The council moved out. In April 1986 the municipal library opened here.
+- 1995: The library was named after Professor Álvaro Machado Vilela, born in Barbudo in 1871 and a judge at the Mixed Courts of Egypt from 1922 to 1938.
+
+A Biblioteca Municipal Professor Machado Vilela fica na Praça de Santo António, no centro de Vila Verde, no distrito de Braga. Ocupa os antigos Paços do Concelho, que a Câmara mandou construir no século XIX. É também o centro do modelo 3D: todas as distâncias se contam a partir daqui.
+
+- 1876: A 16 de março, a Câmara aprovou a construção deste edifício para seus Paços do Concelho. As obras estiveram paradas algum tempo e só acabaram em 1887.
+- 1885: Ainda decorriam as obras quando a Câmara pediu ao governo uma ligação por telégrafo ou por telefone.
+- 1886: A vila já tinha um jornal, A Folha de Villa Verde. Há números antigos na biblioteca digital do Cávado.
+- 1985–1986: A Câmara saiu do edifício. Em abril de 1986 abriu aqui a biblioteca municipal.
+- 1995: A biblioteca recebeu o nome do Professor Álvaro Machado Vilela, nascido em Barbudo em 1871 e juiz nos Tribunais Mistos do Egito de 1922 a 1938.
+
+Coordinates: 41.64940, -8.43599. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; Municipality of Vila Verde: history of the municipal library <https://www.cm-vilaverde.pt/living/biblioteca-municipal/historia/?lang=en>; AquaLibri, the digital library of the Cávado <http://hdl.handle.net/20.500.12940/13262>; Municipality of Vila Verde: the patron of the library <https://www.cm-vilaverde.pt/viver/biblioteca-municipal/sobre-o-patrono/>.
+Pages: https://vilaverde3d.com/places/library/ · https://vilaverde3d.com/locais/biblioteca/
+
+## 2. Praça do Município, the town square of Vila Verde · Praça do Município de Vila Verde
+
+Praça do Município is the central square of Vila Verde, between the town hall and the municipal library. The town has been the seat of its municipality since 1855.
+
+- 24 October 1855: A decree made Vila Verde a town and the seat of a new municipality. The street beside the church still carries the date.
+- 5 December 1855: Six weeks later the new council met for the first time.
+- 1985: The council left the old town hall, now the library, and moved to a new building.
+- 2005: The municipality turned 150. Seven sculptors from Portugal and Spain worked in the open air on pieces for places all over it.
+
+A Praça do Município é a praça central de Vila Verde, entre a câmara municipal e a biblioteca. A vila é sede de concelho desde 1855.
+
+- 24 de outubro de 1855: Um decreto fez de Vila Verde vila e sede de um novo concelho. A rua junto à igreja ainda tem o nome dessa data.
+- 5 de dezembro de 1855: Seis semanas depois, a nova Câmara reuniu pela primeira vez.
+- 1985: A Câmara deixou os antigos Paços do Concelho, hoje a biblioteca, e mudou-se para um edifício novo.
+- 2005: O concelho fez 150 anos. Sete escultores portugueses e espanhóis trabalharam ao ar livre em peças para vários pontos do concelho.
+
+Coordinates: 41.64860, -8.43625. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; Municipality of Vila Verde <https://www.cm-vilaverde.pt/visitar/cultura/historia/?lang=en>; OpenStreetMap <https://www.openstreetmap.org/?mlat=41.64860&mlon=-8.43625#map=18/41.64860/-8.43625>; Municipality of Vila Verde: history of the municipal library <https://www.cm-vilaverde.pt/living/biblioteca-municipal/historia/?lang=en>; RTP/Lusa, 7 May 2005 <https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671>.
+Pages: https://vilaverde3d.com/places/town-square/ · https://vilaverde3d.com/locais/praca-do-municipio/
+
+## 3. Parish church of Vila Verde · Igreja matriz de Vila Verde
+
+The parish church of Vila Verde, dedicated to São Paio (Saint Pelagius), stands on Avenida António Sérgio beside the town square. Here it is called the new church, to tell it from the former parish church almost 700 m to the south-east.
+
+- 1908: On 9 March work began on the fairground, which was here at the time.
+- 1913: Worship was first allowed on 7 December, more than five years after the work had begun.
+- 1953: Tower and forecourt were finished, forty-five years after the work had begun.
+
+A igreja matriz de Vila Verde, dedicada a São Paio, fica na Avenida António Sérgio, junto à Praça do Município. Aqui chamamos-lhe igreja nova, para a distinguir da antiga matriz, a quase 700 m a sudeste.
+
+- 1908: A 9 de março começaram as obras no Campo da Feira, que nessa altura ficava aqui.
+- 1913: O culto só foi autorizado a 7 de dezembro, mais de cinco anos depois do início das obras.
+- 1953: A torre e o adro ficaram prontos, quarenta e cinco anos depois do início das obras.
+
+Coordinates: 41.64798, -8.43614. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>.
+Pages: https://vilaverde3d.com/places/parish-church/ · https://vilaverde3d.com/locais/igreja-nova/
+
+## 4. Old church of São Paio, Vila Verde · Igreja velha de São Paio, Vila Verde
+
+The old church of São Paio, in Beco da Igreja Velha, was the parish church of Vila Verde until the 20th century. It is a listed building. Renaissance frescoes came to light here during the restoration of 1957.
+
+- Before Portugal: The parish had a church here before Portugal was a kingdom. Nothing of that first building is left.
+- 16th or 18th century: The heritage list tells of Romanesque origins and a rebuilding in the 16th century. The municipality dates the church of today to the 18th.
+- 1957: While the church was being restored, Renaissance frescoes came to light. In one of them Neptune and a mermaid stand beside Christ.
+- 1979: In October it was listed as a building of public interest.
+
+A igreja velha de São Paio, no Beco da Igreja Velha, foi a matriz de Vila Verde até ao século XX. É imóvel de interesse público. Durante o restauro de 1957 apareceram ali frescos do Renascimento.
+
+- Antes de Portugal: A paróquia já tinha aqui igreja antes de Portugal ser reino. Desse primeiro edifício nada resta.
+- Século XVI ou XVIII: O inventário do património fala de origem românica e de uma reforma no século XVI. O município data a igreja de hoje do século XVIII.
+- 1957: Durante o restauro da igreja apareceram frescos do Renascimento. Num deles, Neptuno e uma sereia ladeiam Cristo.
+- 1979: Em outubro foi classificada como imóvel de interesse público.
+
+Coordinates: 41.64307, -8.43131. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; Comunidade Intermunicipal do Cávado: list of heritage; Municipality of Vila Verde: old church of São Paio <https://www.cm-vilaverde.pt/locais/igreja-velha-igreja-de-sao-paio>.
+Pages: https://vilaverde3d.com/places/old-church/ · https://vilaverde3d.com/locais/igreja-velha/
+
+## 5. Sanctuary of Nossa Senhora do Alívio, Soutelo · Santuário de Nossa Senhora do Alívio, Soutelo
+
+The sanctuary of Nossa Senhora do Alívio stands in Soutelo, in the municipality of Vila Verde, 2.5 km south of the town centre. Pilgrims come above all in September. In the 3D model you can walk round the church and through its park.
+
+- 18 August 1794: Francisco Xavier Leite Fragoas, priest of Soutelo, had fallen gravely ill in 1790 and promised Our Lady a chapel. On this day the archbishop of Braga allowed him to build it.
+- 7 September 1798: The chapel was consecrated, and a procession brought the image from the parish church. It still stands behind the large church.
+- 1818: A man who had emigrated to Brazil sent the skin of a boa. Legend has it that he had sat down on the snake, taking it for a tree trunk. More skins followed, and the sanctuary keeps them.
+- 24 April 1846: About 3,000 people gathered here during the revolt of Maria da Fonte.
+- 25 July 1872: Archbishop José Joaquim de Azevedo e Moura blessed the first stone of the large church. By about 1930 only the front, the towers and the nave were finished. The rest followed later in the 20th century.
+- Every September: The great pilgrimages are held on the second and third Sundays of the month.
+
+O Santuário de Nossa Senhora do Alívio fica em Soutelo, no concelho de Vila Verde, a 2,5 km a sul do centro da vila. É lugar de romaria, com as grandes festas em setembro. No modelo 3D pode andar à volta da igreja e pelo parque.
+
+- 18 de agosto de 1794: Francisco Xavier Leite Fragoas, pároco de Soutelo, adoecera gravemente em 1790 e prometera uma capela a Nossa Senhora. Neste dia, o arcebispo de Braga autorizou a obra.
+- 7 de setembro de 1798: A capela foi consagrada e uma procissão trouxe a imagem da igreja paroquial. Ainda hoje está atrás da igreja grande.
+- 1818: Um emigrante no Brasil enviou a pele de uma jiboia. Diz a lenda que se sentara na cobra, julgando que era um tronco. Vieram outras peles, que o santuário guarda.
+- 24 de abril de 1846: Durante a revolta da Maria da Fonte, juntaram-se aqui cerca de 3000 pessoas.
+- 25 de julho de 1872: O arcebispo José Joaquim de Azevedo e Moura benzeu a primeira pedra da igreja grande. Por volta de 1930 só estavam prontas a frontaria, as torres e a nave. O resto veio mais tarde, ainda no século XX.
+- Todos os meses de setembro: As grandes romarias são no segundo e no terceiro domingo do mês.
+
+Coordinates: 41.62637, -8.43384. Sources: Wikipedia <https://pt.wikipedia.org/wiki/Nossa_Senhora_do_Al%C3%ADvio>; All About Braga, 2 August 2022 <https://allaboutbraga.wordpress.com/2022/08/02/santuario-de-nossa-senhora-do-alivio/>; Portugal Num Mapa: Santuário do Alívio <https://www.portugalnummapa.com/santuario-do-alivio/>; SIPA, the heritage register, no. 21743 <http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=21743>; Press Minho, 2022 <https://www.pressminho.pt/jiboias-crocodilos-mocas-e-vestidos-de-noiva-nos-caminhos-da-fe/>; Música Portuguesa: Oh Senhora do Alívio <https://www.musica-portuguesa.com/oh-senhora-do-alivio-daniel-cristo-musica-tradicional/>; Municipality of Vila Verde <https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-imaterial/festas-romarias-e-feiras/festas-e-romarias/>.
+Pages: https://vilaverde3d.com/places/alivio-sanctuary/ · https://vilaverde3d.com/locais/santuario-do-alivio/
+
+## 6. Chapel of Santo António, Vila Verde · Capela de Santo António, Vila Verde
+
+The chapel of Santo António stands on the square of the same name, beside the municipal library, in the centre of Vila Verde. It is dedicated to the saint of the municipal holiday, celebrated on 13 June.
+
+- 13 June: Santo António’s day is the municipal holiday, with a festival in his honour.
+- 17th or 18th century: The chapel is baroque, with a broken pediment and openings shaped like a four-leaf clover. The sources do not agree on the year.
+- 1964: The fair of Santa Luzia, on 13 December, was one of the biggest in the north: the fair of honey and of Christmas. Her image was venerated in this chapel.
+
+A Capela de Santo António fica na praça com o mesmo nome, junto à biblioteca municipal, no centro de Vila Verde. É dedicada ao santo do feriado municipal, que se festeja a 13 de junho.
+
+- 13 de junho: O dia de Santo António é feriado municipal, com festas em sua honra.
+- Século XVII ou XVIII: A capela é barroca, com frontão quebrado e aberturas em forma de trevo de quatro folhas. As fontes não concordam quanto ao ano.
+- 1964: A feira de Santa Luzia, a 13 de dezembro, era das maiores do Norte: a Feira do Mel e do Natal. A imagem da santa era venerada nesta capela.
+
+Coordinates: 41.64912, -8.43565. Sources: Wikipedia <https://en.wikipedia.org/wiki/Vila_Verde>; Municipality of Vila Verde: chapel of Santo António <https://www.cm-vilaverde.pt/locais/capela-de-santo-antonio/>; Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; O Vilaverdense, 22 November 1964 <http://hdl.handle.net/20.500.12940/11890>.
+Pages: https://vilaverde3d.com/places/chapel-of-santo-antonio/ · https://vilaverde3d.com/locais/capela-de-santo-antonio/
+
+## 7. War memorial of Vila Verde · Monumento aos Mortos da Grande Guerra, Vila Verde
+
+The memorial to the dead of the Great War stands in the park of Praça da República, in the centre of Vila Verde. It was inaugurated in 1931 and remembers those who died in the First World War.
+
+- 15 November 1931: The memorial was unveiled, thirteen years after the end of the war. The architect Ernesto Korrodi designed it.
+- Look closer: Bronze crosses of the Order of Christ stand over the engraved lines. A ribbed dome of granite closes the top.
+
+O Monumento aos Mortos da Grande Guerra fica no parque da Praça da República, no centro de Vila Verde. Foi inaugurado em 1931 e lembra quem morreu na Primeira Guerra Mundial.
+
+- 15 de novembro de 1931: O monumento foi inaugurado, treze anos depois do fim da guerra. O projeto é do arquiteto Ernesto Korrodi.
+- Veja de perto: Cruzes de Cristo em bronze encimam as linhas gravadas. Uma cúpula de granito com nervuras fecha o topo.
+
+Coordinates: 41.65088, -8.43537. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; Street pictures of 2026.
+Pages: https://vilaverde3d.com/places/war-memorial/ · https://vilaverde3d.com/locais/monumento-aos-mortos/
+
+## 8. Lenços de Namorados, the sweetheart handkerchiefs of Vila Verde · Lenços de Namorados de Vila Verde
+
+Lenços de Namorados are handkerchiefs embroidered with verses and hearts, a tradition of the Minho region that is closely tied to Vila Verde. The memorial to them stands in the town square, between the town hall and the library.
+
+- The custom: A girl embroidered a message on a handkerchief and gave it to the boy she loved. If he wore it in public, he had accepted her. If not, it came back.
+- Far from home: Women also embroidered them for sweethearts who left for Brazil and, later, for the war.
+- 26 May 2026: The handkerchiefs of the Minho became protected across the European Union.
+
+Os Lenços de Namorados são lenços bordados com versos e corações, uma tradição do Minho muito ligada a Vila Verde. O monumento que os lembra está na Praça do Município, entre a câmara e a biblioteca.
+
+- O costume: A rapariga bordava uma mensagem num lenço e dava-o ao rapaz de quem gostava. Se ele o usasse em público, aceitava o namoro. Se não, o lenço voltava para trás.
+- Longe de casa: As mulheres também os bordavam para os namorados que partiam para o Brasil e, mais tarde, para a guerra.
+- 26 de maio de 2026: Os lenços de namorados do Minho passaram a ser protegidos em toda a União Europeia.
+
+Coordinates: 41.64872, -8.43630. Sources: Mostra de Vila Verde <https://fbb.pt>; Council of Europe: Vila Verde <https://www.coe.int/en/web/interculturalcities/vila-verde>; Government of Portugal: the sweetheart handkerchiefs of the Minho protected in the European Union <https://portugal.gov.pt/pt/gc25/comunicacao/noticias/lencos-de-namorados-do-minho-recebem-protecao-de-indicacao-geografica-na-ue>.
+Pages: https://vilaverde3d.com/places/sweetheart-handkerchiefs/ · https://vilaverde3d.com/locais/lencos-de-namorados/
+
+## 9. Aliança Artesanal, the craft centre of Vila Verde · Aliança Artesanal, Vila Verde
+
+Aliança Artesanal is the craft cooperative of Vila Verde, known for the sweetheart handkerchiefs. Its house, the Centro de Dinamização Artesanal, stands on Avenida Dr. Bernardo Brito Ferreira.
+
+- 1988: The craft cooperative was founded. One of the founders was Conceição Pinheiro. A sampler that she sewed in 1944, at the primary school of Valongo, has been kept.
+- This house: The council calls it Centro de Dinamização Artesanal. Embroiderers show how the handkerchiefs are made, and visitors can make one of their own.
+- 2015: Espaço Namorar Portugal opened in the house.
+- Look closer: Urns of granite stand on the wavy gable. On the side wall, letters of rusted steel spell the name of the centre.
+
+A Aliança Artesanal é a cooperativa de artesanato de Vila Verde, conhecida pelos lenços de namorados. A sua casa, o Centro de Dinamização Artesanal, fica na Avenida Dr. Bernardo Brito Ferreira.
+
+- 1988: Foi fundada a cooperativa de artesanato. Uma das fundadoras foi Conceição Pinheiro. Ainda se conserva o pano onde treinou os pontos em 1944, na escola primária de Valongo.
+- Esta casa: O município chama-lhe Centro de Dinamização Artesanal. As bordadeiras mostram como se fazem os lenços, e quem visita pode fazer o seu.
+- 2015: Abriu nesta casa o Espaço Namorar Portugal.
+- Veja de perto: Há urnas de granito sobre o frontão ondulado. No muro do lado, letras de aço enferrujado escrevem o nome do centro.
+
+Coordinates: 41.65460, -8.43226. Sources: AquaLibri, the digital library of the Cávado <http://hdl.handle.net/20.500.12940/13071>; Municipality of Vila Verde, 2026 <https://www.cm-vilaverde.pt/locais/centro-de-dinamizacao-artesanal-alianca-artesanal/>; Marketplace of Vila Verde <https://marketplace.vilaverde.pt/listagem/ponto-espaco-namorar-portugal/>; Street pictures of 2026.
+Pages: https://vilaverde3d.com/places/alianca-artesanal/ · https://vilaverde3d.com/locais/alianca-artesanal/
+
+## 10. Professor Álvaro Machado Vilela · Professor Álvaro Machado Vilela
+
+Professor Álvaro Machado Vilela was a jurist, a professor at Coimbra and a judge in Egypt. He was born in Barbudo, in Vila Verde. His statue stands in the avenue that bears his name, beside the courthouse.
+
+- 1871: Álvaro da Costa Machado Vilela was born in Barbudo on 20 August, the youngest of eleven children of a farming family.
+- In Coimbra: At 31 he was a full professor of law. He was the first to teach International Law in the chair that the reform of 1901 had created.
+- 1922–1938: He was a judge at the Mixed Courts of Egypt, in Mansoura.
+- Back home: He led the group that founded the Misericórdia and its hospital. It is said that he embroidered handkerchiefs himself.
+- 1995: The library took his name. In 1987 his heirs had given it his own books.
+
+O Professor Álvaro Machado Vilela foi jurista, professor em Coimbra e juiz no Egito. Nasceu em Barbudo, em Vila Verde. A sua estátua está na avenida com o seu nome, ao lado do tribunal.
+
+- 1871: Álvaro da Costa Machado Vilela nasceu em Barbudo a 20 de agosto, o mais novo de onze filhos de uma família de lavradores.
+- Em Coimbra: Aos 31 anos era professor catedrático de Direito. Foi o primeiro a reger a cadeira de Direito Internacional, criada pela reforma de 1901.
+- 1922–1938: Foi juiz dos Tribunais Mistos do Egito, em Mansura.
+- De volta à terra: Dirigiu o grupo que fundou a Misericórdia e o seu hospital. Conta-se que também ele bordava lenços.
+- 1995: A biblioteca recebeu o seu nome. Em 1987, os herdeiros tinham-lhe oferecido os livros dele.
+
+Coordinates: 41.64994, -8.43650. Sources: Municipality of Vila Verde: history of the municipal library <https://www.cm-vilaverde.pt/living/biblioteca-municipal/sobre-o-patrono/?lang=en>; Marketplace of Vila Verde <https://marketplace.vilaverde.pt/listagem/ponto-estatua-machado-vilela/>.
+Pages: https://vilaverde3d.com/places/machado-vilela/ · https://vilaverde3d.com/locais/machado-vilela/
+
+## 11. Praça da República, Vila Verde · Praça da República, Vila Verde
+
+Praça da República lies north of the municipal library, in the centre of Vila Verde. It has old plane trees and houses on both sides, which were measured one by one for the 3D model.
+
+- 1855: When Vila Verde became the seat of the municipality, there were fewer than twelve houses round the fairground. In time it became the centre of the town.
+- 5 October 1910: The Republic was proclaimed in Lisbon. This square carries its name, and the next one carries the date.
+- Look closer: Eleven old plane trees stand in one row along the western street, and two young trees carry it on. Between one tree and the next there is room for one to five cars.
+
+A Praça da República fica a norte da biblioteca municipal, no centro de Vila Verde. Tem plátanos antigos e casas dos dois lados, que no modelo 3D foram medidas uma a uma.
+
+- 1855: Quando Vila Verde passou a sede do concelho, havia menos de doze casas à volta do Campo da Feira. Com o tempo, tornou-se o centro da vila.
+- 5 de outubro de 1910: A República foi proclamada em Lisboa. Esta praça tem o nome dela, e a praça seguinte tem a data.
+- Veja de perto: Onze plátanos antigos formam uma só fila na rua do lado poente, e duas árvores novas continuam-na. Entre uma árvore e a seguinte cabem de um a cinco carros.
+
+Coordinates: 41.65138, -8.43526. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; OpenStreetMap <https://www.openstreetmap.org/?mlat=41.65138&mlon=-8.43526#map=18/41.65138/-8.43526>; Street pictures of 2024.
+Pages: https://vilaverde3d.com/places/praca-da-republica/ · https://vilaverde3d.com/locais/praca-da-republica/
+
+## 12. Praça 5 de Outubro and its tall cross, Vila Verde · Praça 5 de Outubro e o cruzeiro, Vila Verde
+
+Praça 5 de Outubro follows Praça da República in the centre of Vila Verde. The Cross of Independence, inaugurated in 1941, stands here.
+
+- 1941: The town inaugurated its Cross of Independence, the tall cross of this square, together with a new market and a house for the priest.
+- Why 1941: Portugal had just celebrated 800 years as a country, and 300 since it regained its independence. Other towns raised crosses too.
+- Look closer: Four shields of reddish stone sit below the pointed top.
+
+A Praça 5 de Outubro fica a seguir à Praça da República, no centro de Vila Verde. É nela que está o Cruzeiro da Independência, inaugurado em 1941.
+
+- 1941: A vila inaugurou o seu Cruzeiro da Independência, que é o desta praça, com um mercado novo e a residência do pároco.
+- Porquê 1941: Portugal acabava de festejar 800 anos como país e 300 da independência restaurada. Outras vilas também ergueram cruzeiros.
+- Veja de perto: Quatro escudos de pedra avermelhada ficam logo abaixo da ponta.
+
+Coordinates: 41.65204, -8.43488. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; Municipality of Vila Verde <https://www.cm-vilaverde.pt/locais/vila-verde/>; A page about the like cross of Mesão Frio; Street pictures of 2024.
+Pages: https://vilaverde3d.com/places/praca-5-de-outubro/ · https://vilaverde3d.com/locais/praca-5-de-outubro/
+
+## 13. Granite fountain of Vila Verde · Chafariz de granito de Vila Verde
+
+The granite fountain stands in the park north of the municipal library of Vila Verde. The council built one in 1865, when the new town was short of water. It may be this one.
+
+- 1855: The new town was short of water. The council had galleries dug in search of it, without success.
+- 1865: The council built a granite fountain beside the road from Braga to Monção, with two basins and a trough for animals.
+- 1971: It was taken down to make room for a petrol station. The town’s paper wrote that it would be rebuilt under the trees of the avenue. Whether this is the same fountain, no source we found says.
+
+O chafariz de granito está no parque a norte da biblioteca municipal de Vila Verde. A Câmara construiu um em 1865, quando faltava água à nova vila. Pode ser este.
+
+- 1855: À nova vila faltava água. A Câmara mandou abrir minas à procura dela, sem resultado.
+- 1865: A Câmara construiu um chafariz de granito à beira da estrada de Braga a Monção, com duas bacias e um bebedouro para os animais.
+- 1971: Foi demolido para dar lugar a uma bomba de gasolina. O jornal da terra escreveu que seria reconstruído na avenida das árvores. Se este é o mesmo chafariz, nenhuma fonte que encontrámos o diz.
+
+Coordinates: 41.65026, -8.43563. Sources: O Vilaverdense, 4 April 1971 <http://hdl.handle.net/20.500.12940/11571>.
+Pages: https://vilaverde3d.com/places/granite-fountain/ · https://vilaverde3d.com/locais/chafariz/
+
+## 14. The name Vila Verde · A origem do nome Vila Verde
+
+The name Vila Verde, literally “green town”, has stood in documents for more than nine hundred years. Three mentions are told here, from 1089 to 1886. In the 3D model the marker stands in the town square.
+
+- 1089: A deed of this year already has the name.
+- 1258: The king’s inquiries write “Sancti Pelagii de Vila Verde”: São Paio of Vila Verde.
+- 1886: The travel book “O Minho Pittoresco” joked that Vila Verde lay in the middle, and that this is where virtue is.
+
+O nome Vila Verde aparece em documentos há mais de novecentos anos. Contamos aqui três menções, de 1089 a 1886. No modelo 3D, a marca está na Praça do Município.
+
+- 1089: Uma escritura deste ano já tem o nome.
+- 1258: As Inquirições do rei escrevem “Sancti Pelagii de Vila Verde”: São Paio de Vila Verde.
+- 1886: O livro de viagens “O Minho Pittoresco” brincou: “Villa Verde ficava ao meio; ahi está a virtude!”
+
+Coordinates: 41.64852, -8.43629. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; A Folha de Villa Verde, no. 54, 11 July 1886 <http://hdl.handle.net/20.500.12940/13262>.
+Pages: https://vilaverde3d.com/places/the-name-vila-verde/ · https://vilaverde3d.com/locais/nome-vila-verde/
+
+## 15. Granite manor beside the chapel of Santo António · Solar de granito junto à Capela de Santo António
+
+This granite manor stands beside the chapel of Santo António, in the centre of Vila Verde. No source was found that gives its name or its age. For the 3D model it was drawn from street pictures.
+
+- Look closer: A tower of three storeys stands at the head of a long, low wing. Its top window goes round the corner of the house, on a shelf of carved stone.
+- The porch: Eight steps lead up to a porch with two arches, one to the stairs and one to the street. A slanting buttress props up the corner beside it.
+- An open question: The sources used here give neither its name nor its age. If you know them, there is a story missing.
+
+Este solar de granito fica ao lado da Capela de Santo António, no centro de Vila Verde. Não encontrámos nenhuma fonte com o nome ou a idade da casa. No modelo 3D foi desenhado a partir de imagens da rua.
+
+- Veja de perto: Uma torre de três pisos encabeça uma ala comprida e baixa. A janela do último piso dobra a esquina da casa, assente numa cornija de pedra.
+- O alpendre: Oito degraus sobem até um alpendre com dois arcos, um para a escada e outro para a rua. Ao lado, um contraforte oblíquo ampara a esquina.
+- Uma pergunta em aberto: As fontes usadas aqui não dizem o nome nem a idade da casa. Se os souber, falta aqui uma história.
+
+Coordinates: 41.64905, -8.43574. Sources: Street pictures of 2026; Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>.
+Pages: https://vilaverde3d.com/places/granite-manor/ · https://vilaverde3d.com/locais/solar-de-granito/
+
+## 16. House of Knowledge (Casa do Conhecimento), Vila Verde · Casa do Conhecimento de Vila Verde
+
+The House of Knowledge of Vila Verde is a place to learn with technology, beside Praça 5 de Outubro. The building, green glass with vines in front of it, is by the architect Eduardo Souto de Moura.
+
+- 2004: The municipality had the idea of a place where people could learn about technology, and took it to the University of Minho.
+- 24 October 2016: The building opened on the day the municipality turned 161. Eduardo Souto de Moura designed it.
+- Look closer: Vines grow on wires in front of the long wall of green glass.
+
+A Casa do Conhecimento de Vila Verde é um lugar para aprender com a tecnologia, junto à Praça 5 de Outubro. O edifício, de vidro verde com videiras à frente, é do arquiteto Eduardo Souto de Moura.
+
+- 2004: O município teve a ideia de um lugar para aprender com a tecnologia e levou-a à Universidade do Minho.
+- 24 de outubro de 2016: O edifício abriu ao público no dia em que o concelho fez 161 anos. O projeto é de Eduardo Souto de Moura.
+- Veja de perto: Videiras crescem em arames à frente da longa parede de vidro verde.
+
+Coordinates: 41.65243, -8.43487. Sources: Municipality of Vila Verde: House of Knowledge <https://www.cm-vilaverde.pt/living/conhecimento/?lang=en>; Street pictures of 2024.
+Pages: https://vilaverde3d.com/places/house-of-knowledge/ · https://vilaverde3d.com/locais/casa-do-conhecimento/
+
+## 17. Fairground of Vila Verde · Campo da Feira de Vila Verde
+
+The fairground of Vila Verde is called Praça das Comunidades Geminadas today, the square of the twin towns. The fair is held here every second Saturday, and the harvest festival of 2024 was here too.
+
+- 1706: The parish had only 68 households, but it already held a fair on the 13th of every month.
+- Today: Vila Verde has a fair every other Saturday, in turn with Pico de Regalados. The square is now called Praça das Comunidades Geminadas, after the twin towns.
+- October 2024: The harvest festival, a showcase of the products of the region, filled the fairground for the 32nd time.
+
+O Campo da Feira de Vila Verde chama-se hoje Praça das Comunidades Geminadas. Ali se faz a feira, de quinze em quinze dias, ao sábado, e ali se fez a Festa das Colheitas de 2024.
+
+- 1706: A freguesia tinha apenas 68 fogos, mas já fazia feira no dia 13 de cada mês.
+- Hoje: Vila Verde tem feira de quinze em quinze dias, ao sábado, alternando com Pico de Regalados. O largo chama-se hoje Praça das Comunidades Geminadas.
+- Outubro de 2024: A Festa das Colheitas, mostra dos produtos da região, encheu o recinto pela 32.ª vez.
+
+Coordinates: 41.65373, -8.43788. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; Municipality of Vila Verde <https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-imaterial/festas-romarias-e-feiras/feiras/>; Infopédia: Vila Verde <https://www.infopedia.pt/$vila-verde>; OpenStreetMap <https://www.openstreetmap.org/?mlat=41.65373&mlon=-8.43788#map=18/41.65373/-8.43788>; Municipality of Vila Verde: programme of the harvest festival of 2024.
+Pages: https://vilaverde3d.com/places/fairground/ · https://vilaverde3d.com/locais/campo-da-feira/
+
+## 18. Courthouse of Vila Verde (Palácio da Justiça) · Tribunal de Vila Verde (Palácio da Justiça)
+
+The courthouse of Vila Verde, or Palácio da Justiça, stands beside the municipal library on Avenida Professor Machado Vilela. The building is by the architect Amoroso Lopes and dates from 1970.
+
+- 1964–1970: The architect Amoroso Lopes designed the building. The project was approved in December 1964 and built in 1970.
+
+O tribunal de Vila Verde, ou Palácio da Justiça, fica ao lado da biblioteca municipal, na Avenida Professor Machado Vilela. O edifício é do arquiteto Amoroso Lopes e foi construído em 1970.
+
+- 1964–1970: O edifício é do arquiteto Amoroso Lopes. O projeto foi aprovado em dezembro de 1964 e construído em 1970.
+
+Coordinates: 41.64965, -8.43633. Sources: SIPA, the heritage register <http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=16392>.
+Pages: https://vilaverde3d.com/places/courthouse/ · https://vilaverde3d.com/locais/tribunal/
+
+## 19. Music academy of Vila Verde · Academia de Música de Vila Verde
+
+The music academy of Vila Verde teaches in the old district jail, today a centre for arts and culture. It stands on Avenida Professor Machado Vilela, close to the centre of the town.
+
+- At first: The building was put up as the jail of the judicial district.
+- 1982: The town’s music school was founded. It now teaches in the old jail, which has become the Centre for Arts and Culture.
+- Look closer: The arms of the municipality on the front show two poplars, two vines, a millstone and waves.
+
+A Academia de Música de Vila Verde ensina na antiga cadeia da comarca, hoje Centro de Artes e Cultura. Fica na Avenida Professor Machado Vilela, perto do centro da vila.
+
+- No início: O edifício foi construído para ser a cadeia da comarca.
+- 1982: Foi fundada a Escola de Música de Vila Verde. Hoje ensina na antiga cadeia, que passou a Centro de Artes e Cultura.
+- Veja de perto: O brasão do concelho, na fachada, mostra dois choupos, duas videiras, uma mó e ondas.
+
+Coordinates: 41.65082, -8.43806. Sources: SIPA, the heritage register <http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=11872>; Music academy of Vila Verde: educational project 2020–2023 <https://acmvv.pt/wp-content/uploads/2022/01/PROJETO-EDUCATIVO-2020-2023-Atualizado-19.01.2022.pdf>; Municipality of Vila Verde <https://www.cm-vilaverde.pt/visitar/cultura/heraldica/>; Street pictures of 2024.
+Pages: https://vilaverde3d.com/places/music-academy/ · https://vilaverde3d.com/locais/academia-de-musica/
+
+## 20. Espaço Jovem of Vila Verde, in the former primary school · Espaço Jovem de Vila Verde, na antiga escola primária
+
+Espaço Jovem, a place for young people, stands between Rua dos Bombeiros and Rua Primeiro de Maio, in the former primary school of Vila Verde. Works in 2021 and 2022 made the building the Centro de Promoção de Gastronomia e Ciências Gastronómicas, a centre for gastronomy. It has been Espaço Jovem since 24 October 2026.
+
+- 2010: This building was the primary school. Street pictures of that year still show it: walls of granite blocks and, all round it, a fence on a granite wall.
+- 2020: The council wanted a centre for gastronomy here. The building was to stay, the walls round the playground were to go, and the square was to be open to everyone.
+- 8 January 2021: The Minister of Territorial Cohesion laid the first stone.
+- 2022: The work was done to a design by the architect Luís Peixoto. He kept both floors of the school and set white steel frames round it; the same frames mark the edges of the square.
+- 24 October 2026: On the day the municipality turned 171, the building opened as Espaço Jovem, a place for young people. About ten of them had helped to plan it.
+- Look closer: The wall by the cycle path carries the full name of the centre: Centro de Promoção de Gastronomia e Ciências Gastronómicas.
+
+O Espaço Jovem de Vila Verde fica entre a Rua dos Bombeiros e a Rua Primeiro de Maio, no edifício da antiga escola primária. As obras de 2021 e 2022 fizeram dele o Centro de Promoção de Gastronomia e Ciências Gastronómicas. É Espaço Jovem desde 24 de outubro de 2026.
+
+- 2010: Este edifício foi a escola primária. As imagens de rua desse ano ainda a mostram: paredes de blocos de granito e, à volta, uma vedação sobre um muro de granito.
+- 2020: A Câmara queria aqui um centro de gastronomia. O edifício ficava, os muros do recreio vinham abaixo e o largo abria-se a toda a gente.
+- 8 de janeiro de 2021: A ministra da Coesão Territorial lançou a primeira pedra.
+- 2022: A obra seguiu o projeto do arquiteto Luís Peixoto. Manteve os dois pisos da escola e pôs-lhe à volta pórticos brancos de aço; os mesmos pórticos marcam os limites do largo.
+- 24 de outubro de 2026: No dia em que o concelho fez 171 anos, o edifício abriu como Espaço Jovem. Cerca de dez jovens ajudaram a pensá-lo.
+- Veja de perto: O muro junto à ciclovia tem o nome completo do centro: Centro de Promoção de Gastronomia e Ciências Gastronómicas.
+
+Coordinates: 41.64985, -8.43789. Sources: Street pictures of 2010; Municipality of Vila Verde, 4 February 2020 <https://www.cm-vilaverde.pt/camara-municipal-avanca-com-a-requalificacao-do-edificio-da-antiga-escola-primaria-de-vila-verde/>; Municipality of Vila Verde, January 2021 <https://www.cm-vilaverde.pt/ministra-da-coesao-territorial-lancou-a-1a-pedra-do-centro-de-promocao-da-gastronomia-e-ciencias-gastronomicas-de-vila-verde/>; ArchDaily Brasil, 2022: the centre for gastronomy of Vila Verde <https://www.archdaily.com/pt/984963/centro-de-promocao-gastronomica-e-ciencias-gastronomicas-de-vila-verde-luis-peixoto>; Semanário VOX, 26 October 2026 <https://semanariovox.org/2026/10/26/vila-verde-ocupa-centro-de-ciencias-gastronomicas-com-espaco-jovem/>; Street pictures of 2024.
+Pages: https://vilaverde3d.com/places/espaco-jovem/ · https://vilaverde3d.com/locais/espaco-jovem/
+
+## 21. Hospital of the Misericórdia of Vila Verde · Hospital da Misericórdia de Vila Verde
+
+The hospital of Vila Verde belongs to the Misericórdia, a Catholic charity. The idea of founding it was launched in 1943 in the council chamber, to care for the sick and the poor of the municipality.
+
+- 5 June 1943: People from all over the municipality filled the council chamber. There the idea of a Misericórdia was launched, a charity to care for the sick and the poor.
+- Soon after: The Misericórdia opened its first hospital in a temporary house.
+- 1962: The town’s paper warned that the new hospital had still not been built.
+
+O hospital de Vila Verde pertence à Santa Casa da Misericórdia. A ideia de fundar a Misericórdia foi lançada em 1943, na sala de sessões da Câmara, para cuidar dos doentes e dos pobres do concelho.
+
+- 5 de junho de 1943: Gente de todo o concelho encheu a sala de sessões da Câmara. Ali se lançou a ideia de uma Misericórdia, para cuidar dos doentes e dos pobres.
+- Pouco depois: A Misericórdia abriu o seu primeiro hospital numa casa provisória.
+- 1962: O jornal da terra avisava que o novo hospital continuava por construir.
+
+Coordinates: 41.65308, -8.43462. Sources: O Vilaverdense, 27 May 1956 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7702/1/O%20Vilaverdense_0006_1956-05-27.pdf>; O Vilaverdense, 7 January 1962 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/8764/1/O%20Vilaverdense_0147_1962-01-07.pdf>.
+Pages: https://vilaverde3d.com/places/hospital/ · https://vilaverde3d.com/locais/hospital/
+
+## 22. Paço de Alvim, Vila Verde · Paço de Alvim, Vila Verde
+
+Paço de Alvim was the house of the family of Leonor de Alvim, who married Nuno Álvares Pereira, the Holy Constable of Portugal. Today the name lives on in the streets of Vila Verde.
+
+- 15 August 1376: Leonor de Alvim, heiress of the house and tower of Alvim, married Nuno Álvares Pereira. He became Constable of Portugal and, in 2009, a saint.
+- Their daughter: Beatriz married the first Duke of Braganza. The kings of that house, from 1640 on, descend from her.
+- 1886: Pinho Leal wrote that he did not know whether the house and the tower still stood. The names of streets remain: Paço de Alvim, Torre de Alvim, Condestável D. Nuno Álvares Pereira.
+- This place: The marker stands beside the street of that name. Where exactly the house was, no source we found says.
+
+O Paço de Alvim era a casa da família de Leonor de Alvim, que casou com Nuno Álvares Pereira, o Santo Condestável. Hoje o nome vive nas ruas de Vila Verde.
+
+- 15 de agosto de 1376: Leonor de Alvim, herdeira da casa e da torre de Alvim, casou com Nuno Álvares Pereira. Ele foi Condestável de Portugal e, em 2009, foi canonizado.
+- A filha: Beatriz casou com o primeiro duque de Bragança. Dela descendem os reis dessa casa, a partir de 1640.
+- 1886: Pinho Leal escreveu que não sabia se a casa e a torre ainda existiam. Ficaram os nomes de ruas: Paço de Alvim, Torre de Alvim, Condestável D. Nuno Álvares Pereira.
+- Este lugar: A marca está junto à rua com esse nome. Onde ficava ao certo a casa, nenhuma fonte que encontrámos o diz.
+
+Coordinates: 41.64351, -8.43215. Sources: Wikipedia <https://pt.wikipedia.org/wiki/Leonor_de_Alvim>; Pinho Leal, Portugal Antigo e Moderno, vol. 11, 1886, quoted in Wikipedia <https://pt.wikipedia.org/wiki/Vila_Verde>; OpenStreetMap <https://www.openstreetmap.org/?mlat=41.64351&mlon=-8.43215#map=18/41.64351/-8.43215>; This model <https://github.com/JoelAzevedo/vila-verde-3d/blob/main/docs/DATA.md>.
+Pages: https://vilaverde3d.com/places/paco-de-alvim/ · https://vilaverde3d.com/locais/paco-de-alvim/
+
+## 23. Parla!, a sculpture by Isaque Pinheiro in Vila Verde · Parla!, escultura de Isaque Pinheiro em Vila Verde
+
+“Parla!” is a marble sculpture by Isaque Pinheiro, made in 2005. It stands in Praça de Lohmar, beside the courthouse of Vila Verde.
+
+- 2005: Isaque Pinheiro carved a parcel of marble with an ear, for this place beside the court. Justice is blind, but it can hear.
+- 150 years: Seven sculptors made works for the anniversary of the municipality. Another one stands at the roundabout by the secondary school.
+- Praça de Lohmar: The square is named after a twin town in Germany. The others are Saint-Mandé and Petit-Couronne in France, Torre Pacheco in Spain and Bom Despacho in Brazil.
+- In this model: The two stones are a design of our own, not a copy of the sculpture.
+
+“Parla!” é uma escultura em mármore de Isaque Pinheiro, feita em 2005. Está na Praça de Lohmar, ao lado do tribunal de Vila Verde.
+
+- 2005: Isaque Pinheiro esculpiu em mármore um embrulho com uma orelha, para este lugar ao lado do tribunal. A justiça é cega, mas ouve.
+- 150 anos: Sete escultores fizeram obras para o aniversário do concelho. Outra está na rotunda da escola secundária.
+- Praça de Lohmar: A praça tem o nome de uma cidade geminada, na Alemanha. As outras são Saint-Mandé e Petit-Couronne, em França, Torre Pacheco, em Espanha, e Bom Despacho, no Brasil.
+- Neste modelo: As duas pedras são desenho nosso, não uma cópia da escultura.
+
+Coordinates: 41.64966, -8.43664. Sources: RTP/Lusa, 7 May 2005 <https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671>; Marketplace of Vila Verde <https://marketplace.vilaverde.pt/listagem/ponto-parla-arte-silencio/>; This model <https://github.com/JoelAzevedo/vila-verde-3d/blob/main/docs/DATA.md>.
+Pages: https://vilaverde3d.com/places/parla/ · https://vilaverde3d.com/locais/parla/
+
+## 24. Chapel of Senhor do Ribeiro, Vila Verde · Capela do Senhor do Ribeiro, Vila Verde
+
+The chapel of Senhor do Ribeiro stands in the square of the same name, less than 300 m from the library of Vila Verde. It is small and has a porch with six granite columns.
+
+- The name: “Ribeiro” means brook. The square beside the chapel is called Largo do Senhor do Ribeiro.
+- Look closer: Six granite columns carry the porch. The bell has a wall of its own beside the chapel, with an iron cross on top.
+- An open question: None of the sources used here says when it was built.
+
+A Capela do Senhor do Ribeiro fica no largo com o mesmo nome, a menos de 300 m da biblioteca de Vila Verde. É pequena e tem um alpendre com seis colunas de granito.
+
+- O nome: O largo em frente chama-se Largo do Senhor do Ribeiro. Nas redondezas, a poente da vila, corre o ribeiro de Pedome.
+- Veja de perto: Seis colunas de granito seguram o alpendre. O sino tem uma parede só para ele, com uma cruz de ferro no alto.
+- Uma pergunta em aberto: Nenhuma das fontes usadas aqui diz quando foi construída.
+
+Coordinates: 41.65178, -8.43701. Sources: Street list of the postal service CTT, republished by Central de Dados <https://github.com/centraldedados/codigos_postais>; OpenStreetMap <https://www.openstreetmap.org/?mlat=41.65178&mlon=-8.43701#map=18/41.65178/-8.43701>; Street pictures of 2024; Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>.
+Pages: https://vilaverde3d.com/places/chapel-of-senhor-do-ribeiro/ · https://vilaverde3d.com/locais/capela-do-senhor-do-ribeiro/
+
+## 25. Tradição em Movimento, a sculpture by João Sotero · Tradição em Movimento, escultura de João Sotero
+
+“Tradição em Movimento” is a steel sculpture by João Sotero, made in 2005. It stands beside the secondary school of Vila Verde.
+
+- May 2005: Seven sculptors worked in the open air on pieces for the municipality. This one, by João Sotero, was made for a place beside the school.
+- Look closer: Place, height and rusted steel are those of the real work. The shapes are this model’s own, out of respect for the artist.
+
+“Tradição em Movimento” é uma escultura em aço de João Sotero, feita em 2005. Está junto à Escola Secundária de Vila Verde.
+
+- Maio de 2005: Sete escultores trabalharam ao ar livre em peças para o concelho. Esta, de João Sotero, foi feita para junto da escola.
+- Veja de perto: O lugar, a altura e o aço enferrujado são os da obra verdadeira. As formas são próprias deste modelo, por respeito pelo autor.
+
+Coordinates: 41.64537, -8.43273. Sources: RTP/Lusa, 7 May 2005 <https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671>; Street pictures of 2024.
+Pages: https://vilaverde3d.com/places/tradicao-em-movimento/ · https://vilaverde3d.com/locais/tradicao-em-movimento/
+
+## 26. Adega Cultural of Vila Verde · Adega Cultural de Vila Verde
+
+Adega Cultural is the centre for arts and shows of Vila Verde, in the building of the old cooperative wine cellar. The work on it ended in 2023.
+
+- At first: Wine was made here: this was the cooperative cellar of Vila Verde.
+- 9 August 2018: The first stone was laid for its new life as a centre for arts and shows. The old wine vats would be part of a museum.
+- June 2023: The council announced that work on the building was done: 7,000 m² under cover, with a stage and seating that can be taken away. The first event was the grilled pork festival of the Santo António celebrations.
+
+A Adega Cultural de Vila Verde é um centro de artes e espetáculos no edifício da antiga Adega Cooperativa. As obras acabaram em 2023.
+
+- No início: Aqui fazia-se vinho: era a Adega Cooperativa de Vila Verde.
+- 9 de agosto de 2018: Foi lançada a primeira pedra da sua transformação em centro de artes e espetáculos. As antigas cubas do vinho seriam parte de um museu.
+- Junho de 2023: A Câmara anunciou o fim das obras no edifício: 7000 m² cobertos, com palco e bancada amovíveis. Para começar, recebeu o Festival da Febra, nas festas de Santo António.
+
+Coordinates: 41.65048, -8.43916. Sources: Municipality of Vila Verde, 9 August 2018 <https://cm-vilaverde-pro.skillmind.pt/lancamento-da-1-a-pedra-da-adega-cultural-de-vila-verde-adega-convertida-em-moderno-centro-de-artes-e-espetaculos/>; Municipality of Vila Verde, 7 June 2023 <https://www.cm-vilaverde.pt/concluidos-trabalhos-de-reabilitacao-do-edificio-da-adega-cultural-de-vila-verde/>.
+Pages: https://vilaverde3d.com/places/adega-cultural/ · https://vilaverde3d.com/locais/adega-cultural/
+
+## 27. Volunteer fire brigade of Vila Verde · Bombeiros Voluntários de Vila Verde
+
+The station of the volunteer fire brigade of Vila Verde stands on Avenida dos Combatentes da Guerra Colonial. The brigade has existed since 1915.
+
+- 15 August 1915: The volunteer fire brigade was founded.
+- Look closer: A bronze fireman stands a short way to the south, with the words “Ao bombeiro voluntário”: to the volunteer fireman.
+
+O quartel dos Bombeiros Voluntários de Vila Verde fica na Avenida dos Combatentes da Guerra Colonial. A corporação existe desde 1915.
+
+- 15 de agosto de 1915: Foi criada a corporação dos Bombeiros Voluntários.
+- Veja de perto: Um pouco a sul há um bombeiro em bronze, com as palavras “Ao bombeiro voluntário”.
+
+Coordinates: 41.65170, -8.43863. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; Municipality of Vila Verde <https://www.cm-vilaverde.pt/locais/vila-verde/>; Street pictures of 2024.
+Pages: https://vilaverde3d.com/places/fire-station/ · https://vilaverde3d.com/locais/bombeiros/
+
+## 28. GNR station of Vila Verde · Posto da GNR de Vila Verde
+
+The Vila Verde station of the Guarda Nacional Republicana, the Portuguese national guard, stands on Rua dos Bombeiros, close to the centre of the town. It is the old station, rebuilt and enlarged, and has been in use again since the end of September 2017.
+
+- 2016: The old station of the Guarda Nacional Republicana was being rebuilt and enlarged, with a reception, a room to receive victims, offices and a gym. Its yard was to become a car park and a garden.
+- 2017: The council handed over the key in August, after works of more than a million euros. The guards moved in at the end of September.
+- 22 June 2018: The official opening, by the Minister of Internal Affairs, was set for this day.
+- Look closer: Rows of brick, laid flat on steel, shade the windows.
+
+O Posto Territorial de Vila Verde da Guarda Nacional Republicana fica na Rua dos Bombeiros, perto do centro da vila. É o posto antigo, refeito e ampliado: funciona no edifício renovado desde o fim de setembro de 2017.
+
+- 2016: O antigo posto da Guarda Nacional Republicana estava a ser refeito e ampliado, com receção, uma sala para atender vítimas, gabinetes e ginásio. O pátio ia passar a estacionamento e jardim.
+- 2017: A Câmara entregou a chave em agosto, depois de obras de mais de um milhão de euros. Os militares mudaram-se no fim de setembro.
+- 22 de junho de 2018: Para este dia estava marcada a inauguração, pelo ministro da Administração Interna.
+- Veja de perto: Fiadas de tijolo, deitadas sobre aço, fazem sombra às janelas.
+
+Coordinates: 41.65043, -8.43796. Sources: Municipality of Vila Verde, 22 September 2016 <https://www.cm-vilaverde.pt/novo-quartel-da-gnr-de-vila-verde-em-fase-de-conclusao-num-investimento-superior-a-1me/>; O Minho, 26 August 2017 <https://ominho.pt/antonio-vilela-entrega-chaves-do-novo-quartel-gnr-vila-verde/>; O Vilaverdense, 18 June 2018 <https://ovilaverdense.pt/ministro-da-administracao-interna-inaugura-novo-quartel-da-gnr-de-vila-verde/>; Street pictures of 2024.
+Pages: https://vilaverde3d.com/places/gnr-station/ · https://vilaverde3d.com/locais/gnr/
+
+## 29. Casa Gomes, Vila Verde · Casa Gomes, Vila Verde
+
+Casa Gomes is a shop for clothes and cloth in Praça da República, in the centre of Vila Verde. Its old granite front was kept when the house was given new storeys.
+
+- The shop: Casa Gomes sells clothes and fabrics at numbers 36 and 38. In 2026 the town’s paper called its owner the longest-serving merchant of the municipality. He also led the parish council for three terms.
+- The house: The old front of granite was kept. The new storeys above it are clad in brown metal.
+
+A Casa Gomes é uma loja de roupa e tecidos na Praça da República, no centro de Vila Verde. A fachada antiga de granito foi mantida quando a casa ganhou andares novos.
+
+- A loja: A Casa Gomes vende roupa e tecidos nos números 36 e 38. Em 2026, o jornal da vila chamou ao dono o comerciante há mais tempo em atividade no concelho. Também presidiu à junta de freguesia durante três mandatos.
+- A casa: A fachada antiga de granito foi mantida. Os andares novos, por cima, são revestidos a chapa castanha.
+
+Coordinates: 41.65018, -8.43506. Sources: O Vilaverdense, 15 September 2026; Construções Vilaverdense: Edifício Gomes <https://construcoes-vilaverdense.com/imovel/edificio-gomes/>.
+Pages: https://vilaverde3d.com/places/casa-gomes/ · https://vilaverde3d.com/locais/casa-gomes/
+
+## 30. Rua de Fáfias, Vila Verde · Rua de Fáfias, Vila Verde
+
+Rua de Fáfias lies east of the centre of Vila Verde. The name recalls Egas Fafes de Lanhoso, a knight of the 12th century.
+
+- 12th century: Egas Fafes de Lanhoso, called Egas Fáfias here, confirmed royal charters between 1146 and 1160.
+- His family: His son Gonçalo Viegas was the first master of the Order of Avis. His grandson Estêvão Soares da Silva became archbishop of Braga.
+
+A Rua de Fáfias fica a nascente do centro de Vila Verde. O nome lembra Egas Fafes de Lanhoso, um cavaleiro do século XII.
+
+- Século XII: Egas Fafes de Lanhoso, aqui chamado Egas Fáfias, confirmou documentos régios entre 1146 e 1160.
+- A família: O filho, Gonçalo Viegas, foi o primeiro mestre da Ordem de Avis. O neto, Estêvão Soares da Silva, foi arcebispo de Braga.
+
+Coordinates: 41.64991, -8.42980. Sources: Wikipedia <https://pt.wikipedia.org/wiki/Vila_Verde>.
+Pages: https://vilaverde3d.com/places/rua-de-fafias/ · https://vilaverde3d.com/locais/rua-de-fafias/
+
+## 31. Conde do Casal, a general from Vila Verde · Conde do Casal, general de Vila Verde
+
+José de Barros Abreu Sousa e Alvim, Count of Casal, was a general in the Portuguese civil war of 1846, the Patuleia. He was born in 1791 at Quinta do Casal, in Vila Verde.
+
+- 7 November 1791: José de Barros Abreu Sousa e Alvim was born at Quinta do Casal, in this parish.
+- 20 December 1846: In the civil war called Patuleia, he defeated General Reginald MacDonell in Braga.
+- 1847: In January he was made Count of Casal. He died in Lisbon ten years later.
+
+José de Barros Abreu Sousa e Alvim, conde do Casal, foi general na guerra civil da Patuleia. Nasceu em 1791 na Quinta do Casal, em Vila Verde.
+
+- 7 de novembro de 1791: José de Barros Abreu Sousa e Alvim nasceu na Quinta do Casal, nesta freguesia.
+- 20 de dezembro de 1846: Na guerra civil da Patuleia, venceu em Braga o general Reginald MacDonell.
+- 1847: Em janeiro recebeu o título de conde do Casal. Morreu em Lisboa dez anos depois.
+
+Coordinates: 41.64529, -8.43704. Sources: Wikipedia <https://pt.wikipedia.org/wiki/Vila_Verde>.
+Pages: https://vilaverde3d.com/places/conde-do-casal/ · https://vilaverde3d.com/locais/conde-do-casal/
+
+## 32. Ao Autarca, a sculpture in Vila Verde · Ao Autarca, escultura em Vila Verde
+
+“Ao Autarca” is a sculpture and fountain of woven steel on a roundabout north of the centre of Vila Verde. It is one of the works that the municipality recommends seeing in the parish.
+
+- The name: The council lists this sculpture as “Ao Autarca”: to those who hold local office.
+- More in town: “Pensamentos”, by Paulo Neves, is a pyramid of marble cubes on the roundabout by the Centro Escolar. “Angústia”, by Ramón Conde, is a bent figure of schist in Rua Cidade de Lugo.
+
+“Ao Autarca” é uma escultura com água, de aço entrançado, numa rotunda a norte do centro de Vila Verde. É uma das obras que o município aconselha a ver na freguesia.
+
+- O nome: O município chama a esta escultura “Ao Autarca”.
+- Outras na vila: “Pensamentos”, de Paulo Neves, é uma pirâmide de cubos de mármore na rotunda do Centro Escolar. “Angústia”, de Ramón Conde, é uma figura curvada, de xisto, na Rua Cidade de Lugo.
+
+Coordinates: 41.65362, -8.43666. Sources: Municipality of Vila Verde <https://www.cm-vilaverde.pt/locais/vila-verde/>.
+Pages: https://vilaverde3d.com/places/ao-autarca/ · https://vilaverde3d.com/locais/ao-autarca/
+
+## 33. The Abbot of Priscos, the priest who cooked for a king · Abade de Priscos, o padre cozinheiro de Vila Verde
+
+The Abbot of Priscos, Manuel Joaquim Machado Rebelo, was a priest and a cook. The pudding Abade de Priscos is his. He was born in 1834 in Turiz, in Vila Verde, and the marker in the 3D model stands beside the church where he was baptised.
+
+- 1834: Manuel Joaquim Machado Rebelo was born here in Turiz on 29 March and baptised in its church four days later.
+- 1861: He became a priest in January and said his first mass on the 27th, also in the church of Turiz.
+- The cook: King Luís put him in charge of the kitchen for royal banquets and made him Royal Chaplain. The pudding that bears his name is his best-known creation.
+- 1930: He died on 24 September, aged 96, at Casa do Reguengo in the parish of São Paio de Vila Verde, and was buried in Turiz. An avenue there is named after him, and another in Vila Verde, beside the parish church.
+
+O Abade de Priscos, Manuel Joaquim Machado Rebelo, foi padre e cozinheiro. É dele o pudim Abade de Priscos. Nasceu em 1834 em Turiz, em Vila Verde, e a marca do modelo 3D está junto à igreja onde foi batizado.
+
+- 1834: Manuel Joaquim Machado Rebelo nasceu aqui em Turiz a 29 de março e foi batizado na igreja da freguesia quatro dias depois.
+- 1861: Foi ordenado padre em janeiro e celebrou a primeira missa no dia 27, também na igreja de Turiz.
+- O cozinheiro: O rei D. Luís entregou-lhe a cozinha de banquetes reais e fez dele Capelão Real. O pudim com o seu nome é a criação mais conhecida.
+- 1930: Morreu a 24 de setembro, com 96 anos, na Casa do Reguengo, em São Paio de Vila Verde, e foi sepultado em Turiz. Têm o nome dele uma avenida da freguesia e outra em Vila Verde, junto à igreja matriz.
+
+Coordinates: 41.63632, -8.45669. Sources: Municipality of Vila Verde: Abbot of Priscos <https://www.cm-vilaverde.pt/?p=22792>; Interpretive centre of Priscos: the abbot who cooked <https://centrointerpretativopriscos.com/o-abade-cozinheiro/>; OpenStreetMap <https://www.openstreetmap.org/?mlat=41.63632&mlon=-8.45669#map=18/41.63632/-8.45669>; Street list of the postal service CTT, republished by Central de Dados <https://github.com/centraldedados/codigos_postais>.
+Pages: https://vilaverde3d.com/places/abbot-of-priscos/ · https://vilaverde3d.com/locais/abade-de-priscos/
+
+## 34. Vilaverdense FC and its ground, Campo da Cruz do Reguengo · Vilaverdense Futebol Clube e o Campo da Cruz do Reguengo
+
+Vilaverdense Futebol Clube, founded in 1953, is the football club of Vila Verde. The ground, Campo da Cruz do Reguengo, opened in 2005 and lies about 1.1 km east of the municipal library.
+
+- January 1953: The club was founded. The sources disagree on the day: the 18th or the 25th.
+- 1958: It had its office in the building of the volunteer firemen.
+- The ground: Campo da Cruz do Reguengo opened in 2005. The wall at its entrance reads “Estádio Municipal de Vila Verde”.
+- 22 October 2023: On this ground it knocked Farense, of the first league, out of the Portuguese Cup, 3–2.
+
+O Vilaverdense Futebol Clube, fundado em 1953, é o clube de futebol de Vila Verde. O Campo da Cruz do Reguengo abriu em 2005 e fica a cerca de 1,1 km a nascente da biblioteca municipal.
+
+- Janeiro de 1953: O clube foi fundado. As fontes não concordam no dia: 18 ou 25.
+- 1958: Tinha a sede no edifício dos Bombeiros Voluntários.
+- O campo: O Campo da Cruz do Reguengo abriu em 2005. Na parede da entrada lê-se “Estádio Municipal de Vila Verde”.
+- 22 de outubro de 2023: Neste campo, afastou da Taça de Portugal o Farense, da I Liga, por 3–2.
+
+Coordinates: 41.65074, -8.42271. Sources: Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958 <https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf>; Sofascore: Länk FC Vilaverdense <https://www.sofascore.com/en-us/football/team/lank-fc-vilaverdense/81835>; zerozero.pt: Campo da Cruz do Reguengo <https://www.zerozero.pt/stadium.php?id=949>; Street pictures of 2024; RTP, 22 October 2023 <https://www.rtp.pt/noticias/futebol-nacional/lank-vilaverdense-abate-farense_d1523548>.
+Pages: https://vilaverde3d.com/places/vilaverdense-fc/ · https://vilaverde3d.com/locais/vilaverdense/
+
+## 35. House of Toys (Casa do Brinquedo e da Brincadeira), Vila Verde · Casa do Brinquedo e da Brincadeira, Vila Verde
+
+The House of Toys is a place for culture and learning in Barbudo, Vila Verde, in the former primary school. Alberto Nídio Silva founded it with the association ADOL. It opened in 2015 and has been a UNESCO club since 2018.
+
+- The old school: This was the primary school of Barbudo. Maria Lígia Lago taught here from 1953 to 2007, and one of the rooms was given her name.
+- The founder: Alberto Nídio Silva, a researcher and author, founded the house with the association ADOL and coordinates it. He holds a doctorate in Child Studies from the University of Minho, with a thesis on how four generations played.
+- 9 December 2011: ADOL was set up by Alberto Nídio Silva, Álvaro Oliveira and Luciano Barros. It bears the name of Dr Domingos de Oliveira Lopes, a physician from Barbudo who learned to read and write at this school.
+- 19 September 2015: The house opened, with Portuguese toys made by children, by craftsmen and in factories. The idea behind it: a toy is only really a toy when somebody plays with it.
+- 2018: It joined the network of UNESCO clubs, as the Club of Toys and Play.
+- Inside: Toys of rags, wood, metal and plastic, and a classroom of days gone by, with slates and an abacus. Outside there are skipping ropes, spinning tops and a swing.
+- The works: The municipality lent the building for 30 years. The works cost about 150,000 euros; 60% came from PRODER, the programme for rural development.
+- The exhibition: The permanent exhibition of Portuguese toys is made with the Museu dos Biscainhos, in Braga.
+- Every month: There is a traditional game of the month, and a toy competition at the end of the school year. The house works with the schools of Vila Verde and their parents’ association.
+- The founder’s thesis: “Jogos, brinquedos e brincadeiras: trajectos intergeracionais”, of June 2011, asks children, parents, grandparents and great-grandparents of the same families how they played.
+- Visiting: Monday to Friday, 9:00 to 12:30 and 14:00 to 17:30. At weekends and on public holidays by appointment. Hours as of October 2026.
+
+A Casa do Brinquedo e da Brincadeira é um espaço cultural e pedagógico em Barbudo, Vila Verde, na antiga escola primária. Fundou-a Alberto Nídio Silva, com a associação ADOL. Abriu em 2015 e é Clube para a UNESCO desde 2018.
+
+- A antiga escola: Aqui era a escola primária de Barbudo. A professora Maria Lígia Lago ensinou nela de 1953 a 2007, e uma das salas ficou com o nome dela.
+- O fundador: Alberto Nídio Silva, investigador e autor, fundou a casa com a associação ADOL e é ele quem a coordena. É doutorado em Estudos da Criança pela Universidade do Minho, com uma tese sobre as brincadeiras de quatro gerações.
+- 9 de dezembro de 2011: Nasceu a ADOL, por iniciativa de Alberto Nídio Silva, Álvaro Oliveira e Luciano Barros. Tem o nome do Dr. Domingos de Oliveira Lopes, médico de Barbudo, que aprendeu as primeiras letras nesta escola.
+- 19 de setembro de 2015: A casa abriu, com brinquedos portugueses feitos por crianças, por artesãos e em fábricas. A ideia: um brinquedo só o é de verdade quando alguém brinca com ele.
+- 2018: Entrou na rede dos Clubes para a UNESCO, como Clube do Brinquedo e da Brincadeira.
+- Lá dentro: Há brinquedos de trapos, madeira, metal e plástico, e uma sala de aula de outros tempos, com ardósias e ábaco. Cá fora salta-se à corda, lança-se o pião e anda-se de baloiço.
+- As obras: O município cedeu o edifício por 30 anos. As obras custaram cerca de 150 mil euros, 60% dos quais do PRODER, o programa de desenvolvimento rural.
+- A exposição: A exposição permanente de brinquedos portugueses é feita com o Museu dos Biscainhos, de Braga.
+- Todos os meses: Há uma brincadeira tradicional do mês e, no fim do ano letivo, um concurso de brinquedos. A casa trabalha com as escolas de Vila Verde e com a associação de pais.
+- A tese do fundador: “Jogos, brinquedos e brincadeiras: trajectos intergeracionais”, de junho de 2011, pergunta a filhos, pais, avós e bisavós das mesmas famílias como brincavam.
+- Visitar: De segunda a sexta-feira, das 9h00 às 12h30 e das 14h00 às 17h30. Aos fins de semana e feriados, por marcação. Horário de outubro de 2026.
+
+Coordinates: 41.65832, -8.43623. Sources: Correio do Minho, 19 and 20 September 2015 <https://correiodominho.pt/noticias/vila-verde-casa-do-brinquedo-e-da-brincadeira-da-vida-a-antiga-escola-primaria/89377>; O Vilaverdense, 22 October 2022 <https://ovilaverdense.pt/casa-da-brincadeira-e-porta-de-entrada-para-uma-viagem-ao-mundo-encantado-dos-brinquedos/>; Portuguese network of UNESCO clubs: Club of Toys and Play <https://www.rpcu.pt/clubes-unesco/clube-para-a-unesco-do-brinquedo-e-da-brincadeira/>; University of Minho, RepositóriUM: doctoral thesis of Alberto Nídio Silva, 2011 <https://hdl.handle.net/1822/13904>; Diário do Minho, 3 July 2025 <https://www.diariodominho.pt/opiniao/2025-07-03-casa-do-brinquedo-e-da-brincadeira-em-vila-verde-686559780f366>; Municipality of Vila Verde, 2026 <https://www.cm-vilaverde.pt/locais/casa-do-brinquedo-e-da-brincadeira/>; Brincar na Cidade Educadora: House of Toys <https://brincarnacidadeeducadora.pt/projetos/casa-do-brinquedo-e-da-brincadeira-centro-unesco-para-a-defesa-do-patrimnio/>.
+Pages: https://vilaverde3d.com/places/house-of-toys/ · https://vilaverde3d.com/locais/casa-do-brinquedo/
+
+## 36. The river Homem and the legend of its name · Rio Homem e a lenda do seu nome
+
+The river Homem runs east of Vila Verde. In the 3D model you reach it at the river beach of Malheira, in Sabariz, 1.8 km from the library. Its name, which means “man”, has a legend.
+
+- The legend: Joana drank from a brook, and it spoke to her. For love it became a river, and then a man. When her father took her away, a voice by the water went on asking whether the lady had passed. So the place was called Passô, and the river Homem, which means man.
+- Today: The river beach of Malheira is here.
+
+O rio Homem corre a nascente de Vila Verde. No modelo 3D chega-se a ele na Praia Fluvial da Malheira, em Sabariz, a 1,8 km da biblioteca. O nome tem uma lenda.
+
+- A lenda: Joana bebeu de um riacho, e ele falou-lhe. Por amor fez-se rio, e depois homem. O pai levou-a, e uma voz junto à água ficou a perguntar se a senhora ali passara. Por isso a terra se chama Passô e o rio se chama Homem.
+- Hoje: Aqui fica a Praia Fluvial da Malheira.
+
+Coordinates: 41.64724, -8.41466. Sources: Municipality of Vila Verde <https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-imaterial/lendas-e-tradicoes/lendas/>; OpenStreetMap <https://www.openstreetmap.org/?mlat=41.64724&mlon=-8.41466#map=18/41.64724/-8.41466>.
+Pages: https://vilaverde3d.com/places/river-homem/ · https://vilaverde3d.com/locais/rio-homem/
+
+## 37. Castro de Barbudo, the hill fort with a legend · Castro de Barbudo e a Fonte do Sardão
+
+Castro de Barbudo, a hill fort, lies on Monte do Castelo, 2.5 km west of the library of Vila Verde. It is an archaeological site, with a legend of a Moorish woman and a friar.
+
+- The hill: The council lists a hill fort here, on Monte do Castelo. Pottery of the Middle Ages was found too.
+- The legend: By night a Moorish woman came down from the castle to drink at a spring. A friar of Santo António followed her, and they fell asleep together. As a punishment he was turned into a lizard, and she into a rose bush that still gives shade to the Fonte do Sardão, the spring of the lizard.
+
+O Castro de Barbudo fica no Monte do Castelo, a 2,5 km a poente da biblioteca de Vila Verde. É um sítio arqueológico, com a lenda de uma moura e de um frade.
+
+- O monte: O município regista aqui um castro, no Monte do Castelo. Também se encontrou cerâmica medieval.
+- A lenda: De noite, uma moura descia do castelo para beber numa fonte. Um frade de Santo António seguiu-a, e adormeceram juntos. Por castigo, ele foi transformado em sardão e ela numa roseira, que ainda hoje dá sombra à Fonte do Sardão.
+
+Coordinates: 41.65429, -8.46567. Sources: Municipality of Vila Verde <https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-material/arqueologico/>.
+Pages: https://vilaverde3d.com/places/castro-de-barbudo/ · https://vilaverde3d.com/locais/castro-de-barbudo/
+
+## 38. Chapel of Santa Engrácia, Gême · Capela de Santa Engrácia, Gême
+
+The chapel of Santa Engrácia stands on top of a hill in Gême, almost 2 km north of the library of Vila Verde. The place was a castro before, a fortified settlement.
+
+- Long ago: The council lists a hill fort here, the Castro de Santa Engrácia.
+- Look closer: A small chapel of granite, with a porch, stands at the top.
+
+A Capela de Santa Engrácia fica no alto de um monte em Gême, a quase 2 km a norte da biblioteca de Vila Verde. O lugar foi antes um castro, um povoado fortificado.
+
+- Há muito tempo: O município regista aqui um castro, o Castro de Santa Engrácia.
+- Veja de perto: No alto está uma pequena capela de granito, com alpendre.
+
+Coordinates: 41.66685, -8.43503. Sources: Municipality of Vila Verde <https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-material/arqueologico/>; Street pictures of 2024.
+Pages: https://vilaverde3d.com/places/santa-engracia/ · https://vilaverde3d.com/locais/santa-engracia/
+
+## 39. Old gateway on Avenida António Sérgio · Portal antigo na Avenida António Sérgio
+
+This granite gateway stands alone in the garden opposite the parish church of Vila Verde. No source was found that tells which house it belonged to or when it was built. For the 3D model it was drawn from street pictures.
+
+- Look closer: The gate is of granite and 5.3 metres high. Four stone scrolls curl on top of it, and the walls on both sides sweep down in a curve.
+- The fountain: On the right a spout still sticks out above a small bowl. Under the bowl the granite is stained brown, as if water had run there for a long time.
+- An open question: The gate is on neither the municipality’s list of monuments nor that of the parish. No source was found that tells which house it belonged to. If you know, there is a story missing.
+
+Este portal de granito está sozinho no jardim em frente à igreja matriz de Vila Verde. Não encontrámos nenhuma fonte que diga a que casa pertenceu ou quando foi feito. No modelo 3D foi desenhado a partir de imagens da rua.
+
+- Veja de perto: A porta é de granito e tem 5,3 metros de altura. Em cima enrolam-se quatro volutas de pedra, e as paredes dos dois lados descem em curva.
+- A fonte: À direita ainda se vê uma bica por cima de uma taça pequena. Por baixo da taça o granito está manchado de castanho, como se ali tivesse corrido água durante muito tempo.
+- Uma pergunta em aberto: A porta não está na lista de monumentos do Município nem na da freguesia. Não se encontrou nenhuma fonte que diga a que casa pertenceu. Se souber, falta aqui uma história.
+
+Coordinates: 41.64777, -8.43656. Sources: Street pictures of 2022; Municipality of Vila Verde <https://www.cm-vilaverde.pt/locais/vila-verde/>; Parish council of Vila Verde e Barbudo: heritage <https://www.freguesiavilaverdeebarbudo.pt/index.php/about/assembleia>.
+Pages: https://vilaverde3d.com/places/old-gateway/ · https://vilaverde3d.com/locais/portal-antigo/
+
+# History of Vila Verde, Portugal
+
+People lived here long before there was a town. In the hills to the north they left burial mounds that are thousands of years old, and carvings in the rock. Later came the settlements on the hilltops, such as the citânia of São Julião and the castro of Barbudo. The Romans ran the road from Braga to Lugo through Prado. And the Suebi left names: almost half of the old parishes of the municipality have one that comes from them.
+
+The name Vila Verde already stands in a deed of 1089, older than the kingdom of Portugal. In 1258 the king’s inquirers wrote “Sancti Pelagii de Vila Verde”: São Paio of Vila Verde. In 1376 the heiress of the house of Alvim married Nuno Álvares Pereira, later Constable of Portugal.
+
+But the place stayed small. In 1706 it had 68 households, and a fair on the 13th of every month.
+
+It was the 19th century that made the town. On 24 October 1855 a decree ended the municipalities of Prado, Penela and Pico de Regalados and created a new one, with its seat in Vila Verde. Round the fairground stood fewer than twelve houses, and there was not enough water. The town hall, today the library, took eleven years, from 1876 to 1887. About that time a travel book joked that Vila Verde lay in the middle, and that this is where virtue is.
+
+The 20th century filled the town: the fire brigade in 1915, a new market in 1941, the new church, which took forty-five years to finish, the football club Vilaverdense in 1953, the courthouse in 1970. In 1985 the council moved to its present building, and the year after the old town hall opened as a library. Aliança Artesanal, where sweetheart handkerchiefs are still embroidered, was founded in 1988.
+
+Today the municipality has 33 parishes and 46,444 inhabitants, counted in 2021. The House of Knowledge by Eduardo Souto de Moura opened in 2016. The Adega Cultural, where wine used to be made, holds festivals and shows. In 2026 the former primary school opened again as Espaço Jovem, a place for young people, and the sweetheart handkerchiefs came under protection in the whole European Union.
+
+The plan of the municipality for 2027 to 2031 speaks of a town park in Vila Verde, of boardwalks on the river Vade, of trails on the Neiva and of a cycle path beside the Cávado. A bypass for national road 101, which runs through the town today, is being designed as well. These are plans. Once the park is built, it is to appear in this model too.
+
+74 dates with their sources: https://vilaverde3d.com/history/
+
+# História de Vila Verde
+
+Muito antes de haver uma vila, já aqui vivia gente. Nos montes a norte ficaram mamoas, que são sepulturas com milhares de anos, e gravuras nas rochas. Depois vieram os povoados no alto dos montes, como a citânia de São Julião e o castro de Barbudo. Os romanos fizeram passar por Prado a estrada de Braga para Lugo. E os suevos deixaram nomes: quase metade das antigas freguesias do concelho tem um nome que vem deles.
+
+O nome Vila Verde já está numa escritura de 1089, mais antiga do que o reino de Portugal. Em 1258, os inquiridores do rei escreveram “Sancti Pelagii de Vila Verde”: São Paio de Vila Verde. Em 1376, a herdeira da casa de Alvim casou com Nuno Álvares Pereira.
+
+Mas a terra continuou pequena. Em 1706 tinha 68 fogos, e uma feira no dia 13 de cada mês.
+
+Foi o século XIX que fez a vila. A 24 de outubro de 1855, um decreto extinguiu os concelhos de Prado, Penela e Pico de Regalados e criou um novo, com sede em Vila Verde. À volta do Campo da Feira havia menos de doze casas, e faltava a água. Os Paços do Concelho, hoje a biblioteca, levaram onze anos, de 1876 a 1887. Por essa altura, um livro de viagens brincou com o lugar: “Villa Verde ficava ao meio; ahi está a virtude!”
+
+O século XX foi enchendo a vila: os bombeiros em 1915, um mercado novo em 1941, a igreja nova, que levou quarenta e cinco anos a ficar pronta, o Vilaverdense em 1953, o tribunal em 1970. Em 1985 a Câmara mudou-se para o edifício de hoje e, no ano seguinte, os antigos Paços do Concelho abriram como biblioteca. Em 1988 nasceu a Aliança Artesanal, onde ainda se bordam os Lenços de Namorados.
+
+Hoje o concelho tem 33 freguesias e 46 444 habitantes, contados em 2021. A Casa do Conhecimento, de Eduardo Souto de Moura, abriu em 2016. A Adega Cultural, onde antes se fazia vinho, recebe festas e espetáculos. Em 2026, a antiga escola primária reabriu como Espaço Jovem, e os Lenços de Namorados passaram a ser protegidos em toda a União Europeia.
+
+O plano do município para 2027 a 2031 fala de um parque urbano na vila, de passadiços no Vade, de trilhos no Neiva e de uma ecovia à beira do Cávado. Está também a ser feito o projeto de uma variante à estrada nacional 101, que hoje atravessa a vila. São planos. Quando o parque for obra, há de aparecer também neste modelo.
+
+74 datas com as suas fontes: https://vilaverde3d.com/historia/
+
+# Questions about Vila Verde
+
+**Where is Vila Verde?** Vila Verde is a town in the Minho region in the north of Portugal, and the seat of a municipality in the district of Braga. It lies about 11 km north of the city of Braga, as the crow flies.
+
+**What is there to see in Vila Verde, Portugal?** In the centre: the town square with the memorial to the sweetheart handkerchiefs, the chapel of Santo António, Praça da República and the House of Knowledge. Farther out: the old church, where Renaissance frescoes came to light, and the sanctuary of Alívio in Soutelo.
+
+**What are Lenços de Namorados?** Handkerchiefs that young women of the Minho embroidered with a message for the man they liked. If he wore it in public, they were a couple. Since 26 May 2026 they are protected in the whole European Union. In Vila Verde they are still embroidered at Aliança Artesanal.
+
+**When is the municipal holiday of Vila Verde?** On 13 June, the day of Santo António.
+
+**When is the fair of Vila Verde?** Every second Saturday, in turn with Pico de Regalados. It is held on the fairground, which is called Praça das Comunidades Geminadas today.
+
+**Since when has Vila Verde been the seat of a municipality?** Since 24 October 1855, by decree. The first session of the council was on 5 December.
+
+**Who was the Abbot of Priscos?** Manuel Joaquim Machado Rebelo (1834–1930), a priest and cook born in Turiz, in the municipality of Vila Verde. He cooked for King Luís, and the pudding that has his name is still made. Read the story of the Abbot of Priscos.
+
+# Perguntas sobre Vila Verde
+
+**Onde fica Vila Verde?** Vila Verde é uma vila do Minho, no norte de Portugal, e a sede de um município do distrito de Braga. Fica a cerca de 11 km a norte da cidade de Braga, em linha reta.
+
+**O que visitar em Vila Verde?** No centro: a Praça do Município com o monumento aos Lenços de Namorados, a Capela de Santo António, a Praça da República e a Casa do Conhecimento. Mais longe: a igreja velha, onde apareceram frescos do Renascimento, e o Santuário do Alívio, em Soutelo.
+
+**O que são os Lenços de Namorados?** São lenços que as raparigas do Minho bordavam com uma mensagem para o rapaz de quem gostavam. Se ele o usasse em público, aceitava o namoro. Desde 26 de maio de 2026 são protegidos em toda a União Europeia. Ainda se bordam em Vila Verde, na Aliança Artesanal.
+
+**Quando é o feriado municipal de Vila Verde?** A 13 de junho, dia de Santo António.
+
+**Quando é a feira de Vila Verde?** De quinze em quinze dias, ao sábado, alternando com Pico de Regalados. É no Campo da Feira, que hoje se chama Praça das Comunidades Geminadas.
+
+**Desde quando é que Vila Verde é sede de concelho?** Desde 24 de outubro de 1855, por decreto. A primeira reunião da Câmara foi a 5 de dezembro.
+
+**Quem foi o Abade de Priscos?** Manuel Joaquim Machado Rebelo (1834–1930), padre e cozinheiro, nascido em Turiz, no concelho de Vila Verde. Cozinhou para o rei D. Luís, e o pudim com o seu nome ainda hoje se faz. Leia a história do Abade de Priscos.
+
+# Vila Verde 3D: questions about the model · Perguntas sobre o modelo
+
+**Is there a 3D model of Vila Verde, Braga?** Yes. Vila Verde 3D shows the town in 3D at real scale and opens in the browser at https://vilaverde3d.com/. The code, the data and the versions to download are at https://github.com/JoelAzevedo/vila-verde-3d.
+
+**Does anything have to be installed?** No. The model opens in the browser. A phone or a tablet gets a lighter edition with the town up to 900 m from the library. There is also a program for Windows and a version that works without a network.
+
+**How do I find a street or a shop in the model?** Press “Search” in the bar at the bottom and type a few letters of the name. The model takes you there. Words such as “pharmacy” or “petrol” show what is nearest.
+
+**The model is slow on my computer. What can I do?** Open “Settings” in the bar at the bottom and choose medium or low graphics. On automatic, the model adapts by itself after some seconds. See as well whether graphics acceleration is switched on in the browser, because without it the processor has to draw everything.
+
+**Are the shops those that exist there?** Those of the centre are. More than 50 shops, cafés, restaurants, banks and pharmacies have the name, the colours and the awnings that were seen in the street between May 2024 and June 2026, and may have changed since. What is behind the windows is made up after the trade. The lights go out when a shop shuts. None of them has a connection with this project.
+
+**Do the houses look like the real ones?** In part. Of the 658 fronts made after street pictures, in the centre, in the quarter east of it, at the southern way into the town and at the sanctuary of Alívio, 180 were measured and drawn piece by piece. The others were noted by eye, with their floors, windows, doors and colours, and details or recent works can be missing. Elsewhere only the position and the roof are real. In the model itself, the button “What is real” shows the difference.
+
+**May I use the model, or pictures of it, in my own work or a video?** Yes. The program is under the MIT licence and the data are under open licences. Keep the credits of the list of licences.
+
+**Is it an official project of the municipality?** No. It is a personal project of Joel Azevedo and not a page of the municipality of Vila Verde.
+
+**Does the site keep data about its visitors?** It counts visits with GoatCounter, without cookies and without recognising anybody: the page, the country, the browser, the width of the screen, the site one comes from, and how often the model opens or stops. The program for Windows and the page to download count nothing. The “Support the project” button leads to Buy Me a Coffee, which only learns of those who click it.
+
+**Existe um modelo 3D de Vila Verde?** Sim. O Vila Verde 3D mostra a vila em 3D, à escala real, e abre no navegador em https://vilaverde3d.com/. O código, os dados e as versões para descarregar estão em https://github.com/JoelAzevedo/vila-verde-3d.
+
+**É preciso instalar alguma coisa?** Não. O modelo abre no navegador. Num telemóvel ou num tablet abre uma edição mais leve, com a vila até 900 m da biblioteca. Também há um programa para Windows e uma versão que funciona sem internet.
+
+**Como encontro uma rua ou uma loja no modelo?** Carregue em «Procurar», na barra em baixo, e escreva umas letras do nome. O modelo leva-o até lá. Palavras como «farmácia» ou «gasolina» mostram o que há mais perto.
+
+**O modelo está lento no meu computador. O que posso fazer?** Na barra em baixo, abra «Definições» e escolha gráficos médios ou baixos. Em automático, o modelo ajusta-se sozinho ao fim de alguns segundos. Veja também se o navegador tem a aceleração gráfica ligada, porque sem ela é o processador que desenha tudo.
+
+**As lojas são as que lá existem?** As do centro, sim. Mais de 50 lojas, cafés, restaurantes, bancos e farmácias têm o nome, as cores e os toldos que se viam na rua entre maio de 2024 e junho de 2026, e podem ter mudado desde então. O que está atrás das montras é inventado conforme o ramo. As luzes apagam-se à hora de fecho. Nenhuma tem ligação a este projeto.
+
+**As casas são iguais às verdadeiras?** Em parte. Das 658 fachadas feitas a partir de imagens da rua, no centro, no bairro a nascente dele, na entrada sul da vila e no Santuário do Alívio, 180 foram medidas e desenhadas peça a peça. As outras foram apontadas à vista, com os pisos, as janelas, as portas e as cores, e podem faltar pormenores ou obras recentes. Nas outras zonas, só a posição e o telhado são reais. No próprio modelo, o botão «O que é real» mostra a diferença.
+
+**Posso usar o modelo, ou imagens dele, num trabalho ou num vídeo?** Sim. O programa tem licença MIT e os dados têm licenças abertas. Mantenha os créditos da lista de licenças.
+
+**É um projeto oficial do município?** Não. É um projeto pessoal de Joel Azevedo e não uma página do Município de Vila Verde.
+
+**O site guarda dados de quem o visita?** Conta as visitas com o GoatCounter, sem cookies e sem reconhecer ninguém: a página, o país, o navegador, a largura do ecrã, o site de onde se vem, e quantas vezes o modelo abre ou para. O programa para Windows e a página que se descarrega não contam nada. O botão «Apoiar o projeto» leva ao Buy Me a Coffee, que só sabe de quem carrega nele.
