@@ -1,4 +1,5 @@
 #include "hidden.h"
+#include "facade.h"
 
 namespace vv {
 
@@ -34,7 +35,8 @@ static float closed(const World& w, const Building& b) {
         case BK::Hall: break;
         default: return 0;
     }
-    if (b.notes.count("arcade") || b.notes.count("under")) return 0;
+    // a storey in the air, or a ground floor with an open corner: one looks through below
+    if (b.notes.count("arcade") || b.notes.count("under") || b.notes.count("over") || openBelow(b)) return 0;
     const float h = b.eave() - b.base;
     return std::min(h * .72f, h - 1.f);
 }

@@ -339,10 +339,15 @@ void OsmData::rename(const std::string& list) {
         else if (what == "place" || what == "shop") {
             Place p;
             if (std::sscanf(which.c_str(), "%f,%f", &p.p.x, &p.p.y) != 2) continue;
-            const size_t bar = what == "shop" ? name.find(" | ") : std::string::npos;
+            const size_t bar = name.find(" | ");
             p.name = name.substr(0, bar);
-            if (bar != std::string::npos) p.trade = name.substr(bar + 3);
+            if (bar != std::string::npos) (what == "shop" ? p.trade : p.also) = name.substr(bar + 3);
             places.push_back(p);
+        } else if (what == "door") {
+            Door d;
+            d.name = which;
+            if (std::sscanf(name.c_str(), "%f,%f | %f,%f", &d.p.x, &d.p.y, &d.look.x, &d.look.y) == 4)
+                doors.push_back(d);
         } else one[what == "way"][std::strtoll(which.c_str(), nullptr, 10)] = name;
     }
     auto put = [&](Tags& t, const std::string* own) {

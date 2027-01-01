@@ -734,7 +734,12 @@ void World::vegetation() {
             else if (d.f->is("species", "shrub")) t = I_SHRUB;
             else if (d.f->is("species", "oak")) t = I_OAK;
             else if (d.f->is("species", "pine")) t = I_PINE;
-            else if (d.f->is("species", "sweetgum")) t = w < 5.5f ? I_LIME : I_PLANE;
+            else if (d.f->is("species", "sweetgum")) t = w < 5.5f ? I_PINOAK : I_PLANE;
+            else if (d.f->is("species", "pin oak")) t = I_PINOAK;
+            else if (d.f->is("species", "silk tree")) t = I_SILK;
+            else if (d.f->is("species", "golden")) t = I_GOLDEN;
+            else if (d.f->is("species", "stone pine")) t = I_STONEPINE;
+            else if (d.f->is("species", "oleander")) t = I_OLEANDER;
             else if (planes) t = w < 4.6f ? I_ORANGE : w < 7 ? I_LIME : I_PLANE;  // small round ones line the avenue
             else if (w < 2.6f) t = I_SHRUB;
             else if (w < 4.4f) t = r < .5f ? I_ORANGE : r < .8f ? I_OLIVE : I_LIME;
@@ -909,6 +914,7 @@ void World::props() {
                     rr = wheelAt(p + s.u * f.rear - v * half), ahead = (fl + fr - rl - rr) / 2 / (f.front - f.rear),
                     aside = (fl + rl - fr - rr) / 4 / half;
         if (std::fabs(fl + rr - fr - rl) > .34f) return false;  // one wheel would hang in the air
+        if (std::hypot(ahead, aside) > .16f) return false;      // nobody leaves a car on a bank
         taken.push_back(s);
         const vec2 up = s.u * ahead + v * aside;  // how the ground climbs, to the east and to the north
         const vec3 n = normalize(vec3(-up.x, 1, up.y));
@@ -1304,7 +1310,9 @@ static void playground(Mesh& m, const World& w, const Area& a, const OBB& b) {
 void World::sports() {
     const Color white(240, 240, 236);
     float lw = .06f, above = 0;
+    bool worn = false;  // no lines are to be seen any more
     auto line = [&](vec2 a, vec2 b) {
+        if (worn) return;
         const float w = lw;
         vec2 d = normalize(b - a);
         Poly p;
@@ -1331,6 +1339,7 @@ void World::sports() {
             const std::string& sp = a.tags.get("sport");
             bool court = sp == "tennis" || sp == "padel", big = a.area > 3000, hard = !big && !court;
             lw = big ? .1f : .06f;
+            worn = a.tags.is("lines", "0");
             above = a.id < -900000 ? .014f : 0.f;  // drawn by hand, on ground that was laid by hand
             Rng g(mix64(uint64_t(a.id)));
             const std::string& own = a.tags.get("colour");
@@ -1494,9 +1503,14 @@ void World::sports() {
             vec2 lo, hi;
             near(a.p.outer, lo, hi);
             const Paths q = subtract({toPath(a.p.outer)}, clipRect(pCycle, lo, hi));
-            drapeAll(intersect(q, circle), cSurf, centre ? M_CONCRETE : M_GRAVEL,
-                     centre ? Color(204, 116, 108) : Color(222, 206, 172), .02f);
-            if (!centre) playground(m, *this, a, b);  // that one is drawn thing by thing, see park.cpp
+            const std::string& own = a.tags.get("colour");
+            const bool smooth = !own.empty() || centre;  // poured, not bark
+            const Color poured =
+                own.empty() ? Color(204, 116, 108) : Color::hex(uint32_t(std::strtoul(own.c_str() + 1, nullptr, 16)));
+            drapeAll(intersect(q, circle), cSurf, smooth ? M_CONCRETE : M_GRAVEL,
+                     smooth ? poured : Color(222, 206, 172), .02f);
+            // those without the usual things are drawn thing by thing, see park.cpp and school.cpp
+            if (!centre && !a.tags.is("kit", "0")) playground(m, *this, a, b);
         } else if (a.kind == AK::Platform) surface(a.p.outer, M_PAVER, Color(214, 210, 202), .06f);
         else if (a.kind == AK::Tank) {
             float h = a.area > 200 ? 5.2f : 4.2f;
@@ -1622,9 +1636,12 @@ void World::labelsPass() {
             return l.text == t && length(toMap(l.p) - p) < 400 && (!trade || !l.trade || trade == l.trade);
         });
     };
+    doors = osm.doors;
     for (auto& q : osm.places)
-        if (q.trade.empty()) lab(q.name, q.p, 13, 0, 7);
-        else lab(q.name, q.p, 6, 2, 2.5f, Trade::of(q.trade));
+        if (q.trade.empty()) {
+            lab(q.name, q.p, 13, 0, 7);
+            if (!labels.empty() && labels.back().text == q.name) labels.back().also = q.also;
+        } else lab(q.name, q.p, 6, 2, 2.5f, Trade::of(q.trade));
     for (auto& b : buildings)
         if (!b.name.empty() && (b.real || b.kind == BK::School || b.kind == BK::Public)) {
             std::string n = b.name;
@@ -2079,6 +2096,16 @@ void World::pack() {
     id = {};
     for (int t2 = 0; t2 < I_COUNT; t2++) {
         auto& v = cInst[size_t(t2)];
+        if (t2 <= I_VINE ||
+            t2 == I_BINS)  // the woods and gardens of the map know nothing of houses that were built since
+            v.erase(std::remove_if(v.begin(), v.end(),
+                                   [&](const Inst& o) {
+                                       const Building* b = buildingAt(toMap(o.p), -.2f);
+                                       return b && b->kind != BK::Canopy && b->kind != BK::Frame &&
+                                              !b->notes.count("over") && !b->notes.count("arcade") && !openBelow(*b) &&
+                                              o.p.y < b->base + 2;
+                                   }),
+                    v.end());
         std::stable_sort(v.begin(), v.end(),
                          [](const Inst& a, const Inst& b) { return chunkOf(toMap(a.p)) < chunkOf(toMap(b.p)); });
         uint32_t base2 = uint32_t(inst.size());

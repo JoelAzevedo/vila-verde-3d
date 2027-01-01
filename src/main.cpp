@@ -1,5 +1,6 @@
 // Vila Verde 3D - window, input, camera, on-screen information and offscreen screenshots.
 #include "driving.h"
+#include "facade.h"
 #include "film.h"
 #include "gps.h"
 #include "look.h"
@@ -297,8 +298,87 @@ struct App {
         }
         return best;
     }
-    // To what somebody has looked for. A story opens its card; in a street one looks along it; a house or a shop one sees from the
-    // street before it.
+    // Whether one gets from a place to a street in a straight line: not behind the fence of a playground.
+    bool fromStreet(vec2 p) const {
+        constexpr float FAR = 45;
+        for (const Road& r : world.roads) {
+            if (r.cls > RC::Track || p.x < r.lo.x - FAR || p.x > r.hi.x + FAR || p.y < r.lo.y - FAR ||
+                p.y > r.hi.y + FAR)
+                continue;
+            for (float s = 0; s < r.len; s += 4) {
+                const vec2 q = world.roadPoint(r, s, nullptr), d = q - p;
+                const float far = length(d);
+                if (far > FAR) continue;
+                float k = .5f;
+                while (k < far && !world.solid.at(p + d * (k / far))) k += .4f;
+                if (k >= far) return true;
+            }
+        }
+        return false;
+    }
+    // Before the board with the name of a shop, a school or an office, where its front was drawn after street pictures:
+    // as far away as the board asks for, where one can stand and nothing is in between.
+    bool beforeBoard(const Search::Entry& e, vec2& at, vec2& to, float& up) const {
+        static const char* const ANY[] = {"vila",         "verde",        "loja", "casa",        "cafe",
+                                          "das",          "dos",          "the",  "restaurante", "pastelaria",
+                                          "supermercado", "supermercados"};  // stands on many a board
+        std::vector<std::string> words;
+        std::istringstream in(e.plain);
+        for (std::string s; in >> s;)
+            if (s.size() > 2 && std::none_of(std::begin(ANY), std::end(ANY), [&](const char* a) { return s == a; }))
+                words.push_back(s);
+        float best = 0, z = 0, wide = 0;
+        vec2 face;
+        for (auto& b : world.buildings) {
+            if (length(b.c - e.at) > b.rad + 45 || !world.in(b.c)) continue;
+            for (auto& l : boardsOn(b)) {
+                const std::string says = " " + Search::simple(l.text) + " ";
+                int same = 0;
+                for (auto& s : words) same += says.find(" " + s + " ") != std::string::npos;
+                if (!same && (e.kind != Search::BUILDING || &b != e.house)) continue;
+                const vec2 a = b.fp[size_t(l.side)], d = normalize(b.fp[(size_t(l.side) + 1) % b.fp.size()] - a),
+                           p = a + d * (l.u + l.wide / 2);
+                const float score =
+                    l.high * std::sqrt(l.wide) * (same ? 4.f * float(same) : 1.f) / (1 + length(p - e.at) * .25f);
+                if (score <= best) continue;
+                best = score, to = p, face = perpR(d), wide = l.wide;
+                z = elevationFoot(world, b) + l.z + l.high / 2;
+            }
+        }
+        if (best <= 0) return false;
+        const vec2 along = perpL(face);
+        const float want = clampv(std::max(wide * 1.1f, (z - world.land(to)) * 1.7f) + 3, 8.f, 30.f);
+        const vec3 name = toWorld(to + face * .5f, z);
+        for (float far : {1.f, .8f, 1.25f, .6f, 1.6f})
+            for (float side : {0.f, 3.f, -3.f, 7.f, -7.f, 12.f, -12.f}) {
+                const vec2 q = to + face * (want * far) + along * side, p = world.solid.nearest(q, ROOM, 3);
+                if (length(p - q) > 2 || !world.in(p, 2) || world.buildingAt(p, .5f) ||
+                    std::fabs(world.footAt(p) - world.land(to)) > 4)
+                    continue;
+                if (!world.sees(toWorld(p, world.footAt(p) + OnFoot::EYES), name) || !fromStreet(p)) continue;
+                at = p, up = clampv((z - world.ter.at(to)) * .75f, 1.5f, 9.f);
+                return true;
+            }
+        return false;
+    }
+    // Where somebody who looks for something arrives, and what he looks at: in a street along it, in a square across
+    // it, at a school or the pools through the gate, and a house or a shop he sees from the street before it.
+    void standpoint(const Search::Entry& e, vec2& at, vec2& to, float& up) const {
+        at = e.at, to = e.at + e.along * 30.f, up = 1.5f;
+        if (e.kind == Search::STREET) return;
+        vec2 along;
+        const bool open = e.kind == Search::BUILDING && !e.house, gate = length(e.door) > 0;
+        if (gate) {
+            at = e.door, to = e.look, up = 3;
+            return;
+        }
+        if (e.kind != Search::HAMLET && beforeBoard(e, at, to, up)) return;
+        if (open) at = world.solid.nearest(e.at, ROOM, 60), along = across(at);
+        else at = before(e, along);
+        if (open || e.kind == Search::HAMLET) to = at + along * 30.f;
+        else to = e.at, up = clampv(e.up * .5f, 1.5f, 7.f);
+    }
+    // To what somebody has looked for. A story opens its card.
     void seek(const Search::Entry& e) {
         if (!ready) return;
         if (e.story >= 0) {
@@ -308,24 +388,21 @@ struct App {
         if (e.kind == Search::BUILDING)  // the places of the list have a view of their own
             for (int k = 1; k < NPLACES; k++)
                 if (e.plain.rfind(Search::simple(PLACES[k].pt), 0) == 0 && length(PLACES[k].target - e.at) < 150) return go(k);
-        vec2 at = e.at, to = e.at + e.along * 30.f, along;
-        float up = 1.5f;
-        if (e.kind != Search::STREET) {
-            const bool open = e.kind == Search::BUILDING && !e.house;
-            if (open) at = world.solid.nearest(e.at, ROOM, 60), along = across(at);
-            else at = before(e, along);
-            if (open || e.kind == Search::HAMLET) to = at + along * 30.f;
-            else to = e.at, up = clampv(e.up * .5f, 1.5f, 7.f);
-        }
+        vec2 at, to;
+        float up;
+        standpoint(e, at, to, up);
         const vec2 d = to - at;
         const Way as = going();
         say(e.name);
         if (as == Way::Car && drive(at, std::atan2(d.x, d.y), 0)) return;
         if (as == Way::Drone) return flyTo(aim(at - normalize(d) * 36.f, 24, to, up, 62), Way::Drone);
+        flyTo(onFootAt(at, to, up), Way::Foot);
+    }
+    Camera onFootAt(vec2 at, vec2 to, float up) const {
         const vec2 p = world.solid.nearest(at, ROOM, 60);
         Camera c = aim(p, world.footAt(p) - world.groundAt(p) + OnFoot::EYES, to, up, LENS);
         c.pitch = clampv(c.pitch, -.2f, .35f);
-        flyTo(c, Way::Foot);
+        return c;
     }
     void ask(const std::string& s) {
         letters = s;
@@ -1202,9 +1279,8 @@ struct App {
         if (env.source) {
             const char* K[] = {
                 tr("Front seen from the street", "Fachada vista da rua"),
-                tr("Seen only from the air, front typical or plain", "Visto só do ar, fachada típica ou lisa"),
-                tr("Height measured by surveyors", "Altura medida por topógrafos")};
-            const Color sw[] = {Color(38, 150, 196), Color(236, 138, 44), Color(120, 226, 120)};
+                tr("Seen only from the air, front typical or plain", "Visto só do ar, fachada típica ou lisa")};
+            const Color sw[] = {Color(38, 150, 196), Color(236, 138, 44)};
             const bool list = W / S < 1180;
             float w = 0, x, y = (narrow ? under + 10 : 14) * S;
             for (auto k : K)
@@ -1216,12 +1292,11 @@ struct App {
                                          touch ? 0.f : r.text.width(s + "  ·  " + s3, 14.5f * S, Text::SERIF));
             x = narrow ? 14 * S : std::max((W - w) / 2, left + words + 18 * S);
             if (!narrow && x + w > W - 240 * S) x = 14 * S, y = (under + (above_ ? 30 : 12)) * S;
-            u.cloth(x, y, w, (list ? 88 : 42) * S, look.cloth, S);
+            u.cloth(x, y, w, (list ? 64 : 42) * S, look.cloth, S);
             y += (list ? 3 : 4) * S;
             x += 18 * S;
-            for (int i = 0; i < 3; i++) {
-                if (i < 2) u.box(x, y + 11 * S, 12 * S, 12 * S, 3 * S, sw[i]);
-                else u.ring(x + 6 * S, y + 17 * S, 5 * S, 5 * S, sw[i]);
+            for (int i = 0; i < 2; i++) {
+                u.box(x, y + 11 * S, 12 * S, 12 * S, 3 * S, sw[i]);
                 u.text(x + 19 * S, y + 22 * S, 15 * S, K[i], look.ink, 0, Text::SERIF);
                 if (list) y += 24 * S;
                 else x += r.text.width(K[i], 15 * S, Text::SERIF) + 34 * S;
@@ -1449,33 +1524,7 @@ struct App {
         u.text(x + (w - r.text.width(v, 19 * S, Text::SERIF_BOLD)) / 2, y + h / 2 + 6 * S, 19 * S, v, look.ink, 0,
                Text::SERIF_BOLD);
     }
-    void heights() {  // the surveyed points around the camera, each with its height
-        const float S = ui;
-        struct Point {
-            float d;
-            const World::Height* q;
-        };
-        std::vector<Point> near;
-        for (auto& q : world.measured)
-            if (world.in(q.p) && !world.buildingAt(q.p, 0))  // under a house the ground cannot be seen
-                if (const float d = length(toWorld(q.p, q.h) - cam.eye); d < 420) near.push_back({d, &q});
-        std::sort(near.begin(), near.end(), [](const Point& a, const Point& b) { return a.d < b.d; });
-        int shown = 0;
-        for (auto& [d, q] : near) {
-            const vec3 p = toWorld(q->p, world.floorAt(q->p) + .05f);
-            const vec4 c = r.viewProj.mul(p);
-            if (c.w < 1) continue;
-            const float x = (c.x / c.w * .5f + .5f) * fbW, y = (.5f - c.y / c.w * .5f) * fbH;
-            if (x < 0 || x > fbW || y < 0 || y > fbH || !world.sees(cam.eye, p + vec3(0, .3f, 0))) continue;
-            const float R = clampv(300 / d, 1.6f, 4.5f) * S;
-            r.ui.ring(x, y, R + S, R + S, Color(10, 30, 14, 190));
-            r.ui.ring(x, y, R, R, Color(120, 226, 120));
-            if (d < 130) r.ui.text(x + R + 4 * S, y + 4 * S, 12 * S, fmt("%.2f m", q->h), Color(214, 250, 206), .3f, 1);
-            if (++shown > 160) break;
-        }
-    }
     void labels(std::vector<Stories::Box>& used) {
-        if (env.source) heights();
         if (labelMode == 2) return;
         Ui& u = r.ui;
         const float S = ui;
@@ -2437,6 +2486,15 @@ static int seekWords(const std::string& asked) {
         for (auto& h : hits)
             logf("  %s | %s, %s | %.0f,%.0f\n", h.what->name.c_str(), Search::word(*h.what).c_str(), Search::far(h.away).c_str(),
                  h.what->at.x, h.what->at.y);
+        if (!hits.empty() && hits[0].what->kind != Search::STORY) {  // what one sees on arriving at the first
+            vec2 at, to;
+            float up;
+            app.standpoint(*hits[0].what, at, to, up);
+            const Camera c = app.onFootAt(at, to, up);
+            const vec2 p = toMap(c.eye);
+            logf("  arrives at %.2f,%.2f,%.2f,%.1f,%.1f,%.0f\n", p.x, p.y, c.eye.y - w.groundAt(p), c.yaw * 180 / PI,
+                 c.pitch * 180 / PI, c.fov);
+        }
         missed += hits.empty();
     }
     return missed ? 1 : 0;
@@ -2676,8 +2734,8 @@ static int check() {
         }
     logf("Water check\n  %d pieces of still water: one can walk on %d of them, and %d times somebody did\n", waters,
          open, wet);
-    int parked = 0, close = 0;  // cars that stand in one another or in a house
-    float wheel = 0;            // how far a wheel is from the ground it should stand on
+    int parked = 0, close = 0, steep = 0;  // cars that stand in one another or in a house; on a bank where no street is
+    float wheel = 0;                       // how far a wheel is from the ground it should stand on
     std::vector<Berth> berths;
     for (int t = 0; t < CAR_TYPES; t++)
         for (auto& c : w.chunks)
@@ -2694,6 +2752,10 @@ static int check() {
                     logf("  a car has no room at %.1f east, %.1f north\n", double(s.c.x), double(s.c.y));
                 berths.push_back(s);
                 parked++, close += !clear;
+                if (const float lean = std::asin(std::min(1.f, std::sqrt(o.a * o.a + o.b * o.b))) * 180 / PI;
+                    lean > 9 && steep++ < 30)
+                    logf("  a car stands askew, %.0f degrees, at %.1f east, %.1f north\n", double(lean), double(s.c.x),
+                         double(s.c.y));
                 const CarFacts& f = carFacts(CarType(t));
                 const vec2 v = perpL(s.u);
                 const float up = std::sqrt(std::max(.1f, 1 - o.a * o.a - o.b * o.b));
@@ -2704,8 +2766,27 @@ static int check() {
                     }
             }
     logf(
-        "Parked cars\n  %d, of which %d stand in another one or in a house; every wheel is within %.0f cm of the ground\n",
-        parked, close, wheel * 100);
+        "Parked cars\n  %d, of which %d stand in another one or in a house and %d on a bank; every wheel is within %.0f cm of the "
+        "ground\n",
+        parked, close, steep, wheel * 100);
+    int things = 0, inLane = 0, inHouse = 0;  // trees, lamps, benches and signs: in the way of cars, or in a wall
+    for (int k = 0; k < I_COUNT; k++) {
+        if (k == I_SHRUB || k == I_TOWER || k == I_MAST || k == I_TOMB || k == I_HEDGE || isCar(IT(k))) continue;
+        for (auto& c : w.chunks)
+            for (uint32_t i = c.inst[size_t(k)].first, e = i + c.inst[size_t(k)].count; i < e; i++) {
+                const vec2 p = toMap(w.inst[i].p);
+                const Building* b = w.buildingAt(p, -.2f);
+                const bool street = w.lanes.at(p), wall = b && b->kind != BK::Canopy && b->kind != BK::Frame &&
+                                                          !b->notes.count("over") && !b->notes.count("arcade") &&
+                                                          !openBelow(*b) && w.inst[i].p.y < b->base + 2;
+                if ((street && inLane < 40) || (wall && inHouse < 40))
+                    logf("  %s %d stands in a %s at %.1f east, %.1f north\n", k < I_TREES ? "tree" : "object", k,
+                         street ? "street" : "house", double(p.x), double(p.y));
+                things++, inLane += street, inHouse += wall;
+            }
+    }
+    logf("Trees, lamps, benches and signs\n  %d, of which %d stand in a street and %d in a house\n", things, inLane,
+         inHouse);
     Traffic roads;
     roads.build(w);
     int seen = 0, touch = 0, knots = 0;

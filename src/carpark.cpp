@@ -496,7 +496,7 @@ void tallBoard(const Site& s, const Notes& q) {
         for (float y : {-hy * .7f, hy * .7f})
             s.box(0, y, hx * .5f, .05f, -.3f, foot, M_STEEL, q.tint("legs", {120, 124, 128}), false);
     if (foot <= 0) s.box(0, 0, hx + .12f, hy + .12f, -.3f, q.num("plinth", .12f), M_CONCRETE, Color(176, 172, 164));
-    const bool both = q.on("both", true);
+    const bool both = q.on("both", true), lit = q.on("lit", H > 4);  // the tall ones have lamps in them
     for (int side = 0; side < (both ? 2 : 1); side++) {
         const Site t(s.m, s.c, std::atan2(s.f.x, s.f.y) * 180 / PI + (side ? 180.f : 0.f), s.z, s.fine);
         auto rows = [&](const char* key, const std::function<void(float, float, Color, const std::string&)>& put) {
@@ -517,7 +517,9 @@ void tallBoard(const Site& s, const Notes& q) {
             rows("words", [&](float a, float h, Color k, const std::string& text) {
                 Mesh none;
                 const float w = plainLetters(none, text, {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, h, k);
+                const size_t from = t.m.v.size();
                 plainLetters(t.m, text, t.P(hx + .02f, -w / 2, a), t.D(0, 1), {0, 1, 0}, h, k);
+                for (size_t i = from; lit && i < t.m.v.size(); i++) t.m.v[i].mat = M_LAMP, t.m.v[i].c = k.withA(0);
             });
         if (s.fine || readable)
             rows("upright", [&](float a, float h, Color k, const std::string& text) {  // read from the foot to the top
@@ -1023,10 +1025,18 @@ void flax(const Site& s, const Notes& q) {
     }
 }
 
-// A stout post in rings of black and yellow.
+// A stout post in rings of black and yellow, or with one `ring` of its own colour below the top.
 void stripedBollard(const Site& s, const Notes& q) {
     const float H = q.num("height", .92f), r = q.num("width", .2f) / 2;
     const int n = s.fine ? 14 : 6, rings = s.fine ? 7 : 3;
+    Color mark;
+    if (isColour(q.str("ring", ""), mark)) {
+        const Color body = q.tint("colour", {44, 46, 48});
+        s.bar(s.P(0, 0, -.1f), s.P(0, 0, H), r, r, n, M_PLAIN, body, true);
+        s.bar(s.P(0, 0, H - .16f), s.P(0, 0, H - .1f), r + .003f, r + .003f, n, M_PLAIN, mark);
+        if (s.fine) s.bar(s.P(0, 0, H - .1f), s.P(0, 0, H - .07f), r + .003f, r + .003f, n, M_PLAIN, {226, 228, 224});
+        return;
+    }
     for (int k = 0; k < rings; k++) {
         const float a = H * float(k) / float(rings), b = H * float(k + 1) / float(rings);
         s.bar(s.P(0, 0, k ? a : -.1f), s.P(0, 0, b), r, r, n, M_PLAIN, k & 1 ? YELLOW : TAR, k + 1 == rings);

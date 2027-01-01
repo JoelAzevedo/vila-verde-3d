@@ -36,7 +36,7 @@ target_link_options(vila_verde PRIVATE -fno-exceptions
   --no-entry "SHELL:-s ENVIRONMENT=${PLACES}" "SHELL:-s ASSERTIONS=0"
   "SHELL:--embed-file ${DATA}/fonts@/data/fonts" "SHELL:--embed-file ${DATA}/linen@/data/linen"
   "SHELL:--embed-file ${DATA}/textures@/data/textures")
-foreach(NAME vila_verde.osm ground.bin relief_near.asc relief_mid.asc relief_far.asc buildings.geojson landuse.geojson traced.geojson parishes.geojson cover_near.png cover_far.png heights.csv fronts.txt names.txt stories.json people.bin driver.bin figures.bin)
+foreach(NAME vila_verde.osm ground.bin relief_near.asc relief_mid.asc relief_far.asc buildings.geojson landuse.geojson traced.geojson parishes.geojson cover_near.png cover_far.png fronts.txt names.txt stories.json people.bin driver.bin figures.bin)
   if(NAME IN_LIST VV_SQUEEZED)
     target_link_options(vila_verde PRIVATE "SHELL:--embed-file ${VV_PACKED}/${NAME}.z@/data/${NAME}.z")
   elseif(EXISTS ${DATA}/${NAME})

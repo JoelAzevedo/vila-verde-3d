@@ -101,7 +101,7 @@ void meshYard(const World& w, const Lot& l, const std::string& note, Mesh& m, bo
 void meshClipped(const World& w, const Drawn& d, Mesh& m, bool detail);
 inline bool isClipped(const Drawn& d) {  // trees cut into shapes are built one by one
     const std::string& s = d.f->get("species");
-    return d.kind == "tree" && (s == "umbrella" || s == "ball" || s == "cone" || s == "dome");
+    return d.kind == "tree" && (s == "umbrella" || s == "ball" || s == "cone" || s == "dome" || s == "cloud");
 }
 bool isStanding(const Drawn& d);  // park.cpp: monuments, playground, racks, beds
 struct Site;
@@ -116,6 +116,7 @@ bool kerbside(const Site& s, const std::string& model, const GeoFeature* f);  //
 bool terraceThing(const Site& s, const std::string& model, const GeoFeature* f);  // terraces.cpp
 bool carparkThing(const Site& s, const std::string& model, const GeoFeature* f);  // carpark.cpp
 bool schoolThing(const Site& s, const std::string& model, const GeoFeature* f);   // school.cpp
+bool forecourtThing(const Site& s, const std::string& model, const GeoFeature* f);  // forecourt.cpp
 void dollSlide(const Site& s);                                                // doll.cpp
 void wovenFountain(const Site& s);                                            // fountain.cpp
 void steelBlades(const Site& s);                                              // blades.cpp
@@ -172,6 +173,13 @@ struct Elevation;
 const Elevation* elevationOf(const Building& b, const std::string& side);  // its number, or A for the last storey
 const Elevation* elevationOf(const Building& b, int side);
 float elevationFoot(const World& w, const Building& b);  // where the heights of the front at the street begin
+bool openBelow(const Building& b);                       // a corner of its ground floor has no walls
+struct Board {                                           // a line of letters on a front
+    int side;
+    float u, z, high, wide;  // its left end along the side and its foot above the level of the front; its size
+    std::string text;
+};
+std::vector<Board> boardsOn(const Building& b);
 float elevationTop(const World& w, const Building& b);   // where its walls end, above the sea; 0 if nothing says so
 void meshElevation(const World& w, const Building& b, Mesh& m, const Wall& q, const Elevation& e, bool detail,
                    float foot = 1e9f);  // foot: where its heights begin, else the ground before it

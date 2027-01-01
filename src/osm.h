@@ -46,11 +46,17 @@ struct OsmData {
     struct Place {  // that has a name in data/names.txt and none on the map
         vec2 p;
         std::string name, trade;  // what kind of shop it is, see trades.h; empty for other places
+        std::string also;         // words by which the search finds it as well
     };
     std::unordered_map<int64_t, OsmNode> nodes;
     std::vector<OsmWay> ways;
     std::vector<OsmRelation> relations;
     std::vector<Place> places;
+    struct Door {  // where somebody who looks for a place arrives, and what he then looks at
+        std::string name;
+        vec2 p, look;
+    };
+    std::vector<Door> doors;
     std::unordered_map<int64_t, size_t> wayIndex;
     bool parse(const std::string& xml);
     void rename(const std::string& list);  // data/names.txt: names that the map has wrong, old or not at all

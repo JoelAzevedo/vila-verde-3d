@@ -552,6 +552,10 @@ void signPost(const Site& s, const std::string& text, float top) {
             h = .62f;
             plate(s, x, {{0, z - .62f}, {.36f, z}, {-.36f, z}}, .012f, M_STEEL, red);
             plate(s, x + .004f, {{0, z - .48f}, {.235f, z - .07f}, {-.235f, z - .07f}}, .002f, M_PLAIN, PLATE);
+        } else if (w.compare(0, 7, "advice ") == 0) {  // the speed that is advised, white on blue
+            plate(s, x, oblong(0, z - r, r, r, .05f), .012f, M_STEEL, PLATE);
+            plate(s, x + .004f, oblong(0, z - r, r * .93f, r * .93f, .04f), .002f, M_PLAIN, SIGN_BLUE);
+            if (s.fine) middle(s, w.substr(7), x + .008f, 0, z - r * 1.42f, r * .84f, r * 1.5f, PLATE);
         } else if (w == "hump") {  // a warning: the ramp across the street
             h = .62f;
             plate(s, x, {{-.36f, z - .62f}, {.36f, z - .62f}, {0, z}}, .012f, M_STEEL, red);
@@ -1031,7 +1035,8 @@ void steelDrum(const Site& s, float big) {  // a waste bin sunk into the ground;
 
 // ---------------------------------------------------------------- before the secondary school, in car parks and
 // squares
-void flagpole(const Site& s, float h, const std::string& tint) {
+// A flag hangs down from it in folds when there is no wind: `flag` holds its colours from the pole outwards.
+void flagpole(const Site& s, float h, const std::string& tint, const std::string& flag, float drop) {
     Color c(226, 228, 228);
     isColour(tint, c);
     s.turned(0, 0,
@@ -1047,9 +1052,31 @@ void flagpole(const Site& s, float h, const std::string& tint) {
     if (!s.fine) return;
     s.bar(s.P(.075f, 0, 1.3f), s.P(.05f, 0, h - .15f), .004f, .004f, 4, M_CLOTH, Color(236, 236, 232));
     s.box(.07f, 0, .012f, .05f, 1.24f, 1.32f, M_STEEL, Color(170, 172, 172), true, true);
+    std::vector<Color> cloth;
+    std::istringstream in(flag);
+    for (std::string w; in >> w;)
+        if (Color f; isColour(w, f)) cloth.push_back(f);
+    if (cloth.empty()) return;
+    const int F = 9, K = 8;
+    auto at = [&](int i, int k) {  // gathered at the pole's top, wider and looser further down
+        const float u = float(i) / float(F), t = float(k) / float(K), wide = .1f + .34f * std::sqrt(t);
+        return s.P(.075f + u * wide, (i & 1 ? .055f : -.055f) * (.4f + t) + .03f * std::sin(5 * t + float(i)),
+                   h - .2f - drop * t - u * .28f * (1 - t) - .12f * u);
+    };
+    for (int i = 0; i < F; i++)
+        for (int k = 0; k < K; k++) {
+            const Color c =
+                cloth[std::min(cloth.size() - 1, size_t(i) * cloth.size() / size_t(F))].scale(i & 1 ? .84f : 1.f);
+            const vec3 a = at(i, k + 1), b = at(i + 1, k + 1), e = at(i + 1, k), f = at(i, k),
+                       n = normalize(cross(b - a, e - a));
+            s.m.quad(a, b, e, f, n, M_CLOTH, c, {0, 0}, {.1f, .22f});
+            s.m.quad(b, a, f, e, -n, M_CLOTH, c, {0, 0}, {.1f, .22f});
+        }
 }
-void mastLamp(const Site& s, float h, int heads) {  // a mast with lamps in a ring round its top
-    const Color c(176, 180, 182), dark(70, 74, 78);
+void mastLamp(const Site& s, float h, int heads, const std::string& tint) {  // lamps in a ring round its top
+    Color c(176, 180, 182);
+    isColour(tint, c);
+    const Color dark(70, 74, 78);
     s.box(0, 0, .2f, .2f, -.1f, .04f, M_STEEL, c.scale(.9f), true);
     s.turned(0, 0, {{.13f, .04f}, {.12f, h * .3f}, {.09f, h * .7f}, {.06f, h}, {0, h + .02f}}, s.fine ? 10 : 6, M_STEEL,
              c);
@@ -1462,10 +1489,13 @@ void plate(const Site& s, const GeoFeature* f) {  // an upright panel with a wor
 
 bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     if (model == "square lantern") squareLantern(s);
-    else if (model == "flagpole") flagpole(s, f ? f->num("height", 8) : 8, f ? f->get("colour") : "");
+    else if (model == "flagpole")
+        flagpole(s, f ? f->num("height", 8) : 8, f ? f->get("colour") : "", f ? f->get("flag") : "",
+                 f ? f->num("drop", 1.75f) : 1.75f);
     else if (model == "mast lamp" && f && f->is("look", "square")) squareLamp(s, f->num("height", 7), f->get("colour"));
     else if (model == "floodlight") floodlight(s, f ? f->num("height", 20) : 20);
-    else if (model == "mast lamp") mastLamp(s, f ? f->num("height", 9.5f) : 9.5f, f ? int(f->num("heads", 5)) : 5);
+    else if (model == "mast lamp")
+        mastLamp(s, f ? f->num("height", 9.5f) : 9.5f, f ? int(f->num("heads", 5)) : 5, f ? f->get("colour") : "");
     else if (model == "saucer lamp") saucerLamp(s, f ? f->num("reach", .42f) : .42f, f ? f->num("disc", .3f) : .3f);
     else if (model == "twin lamp") twinLamp(s);
     else if (model == "pair lamp") pairLamp(s, f ? f->num("height", 9.4f) : 9.4f, f ? f->num("low", 6.f) : 6.f);
@@ -1525,7 +1555,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "steel drum") steelDrum(s, f ? f->num("size", 1) : 1);
     else
         return kerbside(s, model, f) || terraceThing(s, model, f) || carparkThing(s, model, f) ||
-               schoolThing(s, model, f);
+               schoolThing(s, model, f) || forecourtThing(s, model, f);
     return true;
 }
 // Level ground held up by walls, at a height above the sea that the notes give: the pavement before a row of shops on a

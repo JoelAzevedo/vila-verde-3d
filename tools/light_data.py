@@ -94,14 +94,6 @@ def geojson(old, new):
         json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
 
 
-def heights(old, new):
-    with open(old, encoding="utf-8") as f:
-        rows = f.read().splitlines()
-    keep = [r for k, r in enumerate(rows) if not k or far(*map(float, r.split(",")[:2])) < REACH + 200]
-    with open(new, "w", encoding="utf-8") as f:
-        f.write("\n".join(keep) + "\n")
-
-
 def ground(old, new):
     """The heights reach a little farther than the model: its square corners, and the land beyond has to meet them."""
     with open(old, "rb") as f:
@@ -206,8 +198,8 @@ def main():
                 osm(old, new)
             elif name.endswith(".geojson"):
                 geojson(old, new)
-            elif name == "heights.csv":
-                heights(old, new)
+            elif name == "heights.csv":  # only the check on a computer needs them
+                continue
             elif name == "ground.bin":
                 ground(old, new)
             elif name == "gaps.bin":

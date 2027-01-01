@@ -26,6 +26,8 @@ struct Plan {
     float open = .5f;        // how ragged the outline is
     int tone = 15;           // colour of the leaves, see the leaf shader; 15 is their own
     Color limb{0, 0, 0, 0};  // of the branches, where they are not like the stem
+    int bloom = 15;          // colour of the flowers, and the share of the outer branchlets that carry them
+    float share = 0;
 };
 static float outline(const Plan& p, float t) {  // width of the crown at a height, 0..1
     if (t <= 0 || t >= 1) return 0;
@@ -68,27 +70,31 @@ static void branchlet(Mesh& m, Rng& g, const Plan& p, vec3 foot, vec3 axis, floa
     // the larger sprites of the simpler models hide the gaps, so they carry some of the shade themselves
     const Color c(int(255 * open * (bent ? 1.f : g.range(.66f, .98f))), int(g.range(90, 165)),
                   p.tone < 15 ? p.tone * 16 : 255, p.layer);
-    const float w = size * .5f;
+    const bool frond = p.layer == LF_PALM;  // one feathered leaf, whose picture lies on its side
+    const float w = size * (frond ? .33f : .5f);
     const vec3 n = normalize(away * .8f + face * .42f + vec3(0, .22f, 0));
+    auto corner = [&](vec3 at, vec3 N, float u, float v) {
+        return frond ? m.vert(at, N, M_LEAF, v, u, c) : m.vert(at, N, M_LEAF, u, v, c);
+    };
     if (!bent) {
-        uint32_t k = m.vert(foot - side * w, n, M_LEAF, 0, 0, c);
-        m.vert(foot + side * w, n, M_LEAF, 1, 0, c);
-        m.vert(foot + axis * size + side * w, n, M_LEAF, 1, 1, c);
-        m.vert(foot + axis * size - side * w, n, M_LEAF, 0, 1, c);
+        uint32_t k = corner(foot - side * w, n, 0, 0);
+        corner(foot + side * w, n, 1, 0);
+        corner(foot + axis * size + side * w, n, 1, 1);
+        corner(foot + axis * size - side * w, n, 0, 1);
         m.tri(k, k + 1, k + 2);
         m.tri(k, k + 2, k + 3);
         return;
     }
-    if (close) return pieces(m, g, foot, axis, side, face, w, size, n, c);
+    if (close && !frond) return pieces(m, g, foot, axis, side, face, w, size, n, c);
     const vec3 half1 = foot + axis * size * .52f + face * size * .05f,
                end = foot + axis * size * .96f + vec3(0, p.hang * size * .22f, 0) - face * size * .06f;
     const vec3 up = normalize(n + axis * .35f), dn = normalize(n - axis * .3f);
-    uint32_t k = m.vert(foot - side * w, dn, M_LEAF, 0, 0, c);
-    m.vert(foot + side * w, dn, M_LEAF, 1, 0, c);
-    m.vert(half1 - side * w, n, M_LEAF, 0, .52f, c);
-    m.vert(half1 + side * w, n, M_LEAF, 1, .52f, c);
-    m.vert(end - side * w * .96f, up, M_LEAF, 0, 1, c);
-    m.vert(end + side * w * .96f, up, M_LEAF, 1, 1, c);
+    uint32_t k = corner(foot - side * w, dn, 0, 0);
+    corner(foot + side * w, dn, 1, 0);
+    corner(half1 - side * w, n, 0, .52f);
+    corner(half1 + side * w, n, 1, .52f);
+    corner(end - side * w * .96f, up, 0, 1);
+    corner(end + side * w * .96f, up, 1, 1);
     for (uint32_t i : {0u, 1u, 3u, 0u, 3u, 2u, 2u, 3u, 5u, 2u, 5u, 4u}) m.i.push_back(k + i);
 }
 static Mesh grow(Plan p, int lod) {  // 0 for a walker next to it, 1 across the street, 2 farther away
@@ -167,6 +173,14 @@ static Mesh grow(Plan p, int lod) {  // 0 for a walker next to it, 1 across the 
         const float t = (k + .5f) / N, tt = lerp(.02f, .985f, .5f - .5f * std::cos(t * PI) * .6f + (t - .5f) * .4f),
                     az = k * 2.39996f + twigs.range(-.3f, .3f);
         const vec3 z = at(az, clampv(tt, .02f, .985f), twigs.range(.66f, .93f)), out = normalize(z - middle);
+        if (p.share > 0 && twigs.chance(p.share)) {  // a bunch of flowers, or young shoots of another colour
+            Plan q = p;
+            q.tone = p.bloom;
+            if (p.layer != LF_CYPRESS) q.layer = LF_SHRUB;
+            branchlet(m, twigs, q, z + out * (size * .25f), out + onSphere(twigs) * .5f, size * .7f, middle, !lod,
+                      close);
+            continue;
+        }
         branchlet(m, twigs, p, z, out * .55f + onSphere(twigs) * .85f + vec3(0, p.hang * .5f + .1f, 0),
                   size * twigs.range(.8f, 1.15f), middle, !lod, close);
     }
@@ -178,7 +192,8 @@ static const Plan& planOf(IT t) {
         plane{2.9f, .24f, 3.8f, 2.5f, 10.4f, 14, 7, 9, 980, .9f, -.1f, LF_PLANE, Color(196, 188, 166), 8, 0, .1f, .6f},
         lime{2.9f, .19f, 3.2f, 2.6f, 9.9f, 14, 7, 9, 960, .78f, -.2f, LF_LIME, Color(140, 128, 112),
              21,   .25f, -.1f, .35f},
-        orange{1.3f, .098f, 1.45f, 1.2f, 3.75f, 9, 5, 6, 520, .44f, 0, LF_SHRUB, Color(104, 94, 82), 31, 0, .1f, .75f, 6},
+        orange{1.3f, .098f, 1.45f, 1.2f, 3.75f, 9, 5, 6, 520, .44f, 0, LF_SHRUB, Color(104, 94, 82),
+               31,   0,     .1f,   .75f, 6},
         avenue{4.2f, .38f, 5.4f, 4.2f, 12.6f, 0, 0, 0, 0, .86f, -.1f, LF_PLANE, Color(206, 200, 178, 90), 8, 0, 0, 0},
         ginkgo{2.f, .13f, 2.f, 1.9f, 9.8f, 24, 6, 6, 40, .86f, .3f, LF_GINKGO, Color(150, 140, 124), 41, .62f, 0, .8f},
         olive{1.2f, .17f, 2.25f, 1.f, 4.6f, 12, 6, 7, 620, .62f, .1f, LF_OLIVE, Color(150, 136, 116), 13, 0, .1f, .9f},
@@ -216,7 +231,18 @@ static const Plan& planOf(IT t) {
               15,
               Color(116, 100, 90)},
         pollard{1.8f, .17f, 1.6f, 1.9f, 4.4f, 3, 6, 7, 0, .4f, .1f, LF_LIME, Color(112, 104, 92), 51, 0, .3f, .9f},
-        crape{1.15f, .042f, 1.3f, 1.55f, 3.35f, 8, 4, 4, 46, .3f, .25f, LF_SHRUB, Color(126, 110, 94), 29, 0, .2f, 1.4f};
+        crape{1.15f, .042f, 1.3f, 1.55f, 3.35f, 8, 4, 4, 46, .3f, .25f, LF_SHRUB, Color(126, 110, 94),
+              29,    0,     .2f,  1.4f},
+        pinoak{1.7f, .075f, 2.15f, 1.6f, 7.1f, 17, 5, 5, 130, .48f, -.15f, LF_PLANE, Color(150, 140, 126),
+               97,   .92f,  0,     1.5f},
+        silk{1.5f, .1f, 2.85f, 2.75f, 4.55f, 9, 7, 11, 260, .44f, -.3f, LF_PALM, Color(142, 130, 112),
+             61,   0,   2.4f,  1.1f},
+        golden{.95f, .07f, 1.05f, .9f,  3.3f, 13,           5, 5,   300, .36f, .3f, LF_CYPRESS, Color(92, 72, 58),
+               23,   .55f, 0,     1.5f, 14,   {0, 0, 0, 0}, 4, .45f},
+        stonepine{3.4f, .36f, 6.7f, 3.f, 13.3f, 18, 7, 9, 1150, 1.2f, .4f, LF_PINE, Color(150, 112, 92),
+                  83,   0,    .55f, .55f},
+        oleander{.3f, .04f, 1.35f, .5f, 2.8f, 11,           4,  6,   340, .42f, .3f, LF_EUCALYPT, Color(150, 138, 118),
+                 47,  0,    .3f,   .7f, 15,   {0, 0, 0, 0}, 13, .42f};
     switch (t) {
         case I_PLANE: return plane;
         case I_LIME: return lime;
@@ -235,6 +261,11 @@ static const Plan& planOf(IT t) {
         case I_POLLARD: return pollard;
         case I_BIRCH: return birch;
         case I_CRAPE: return crape;
+        case I_PINOAK: return pinoak;
+        case I_SILK: return silk;
+        case I_GOLDEN: return golden;
+        case I_STONEPINE: return stonepine;
+        case I_OLEANDER: return oleander;
         default: return oak;
     }
 }
@@ -583,6 +614,11 @@ Mesh propMesh(IT t, int lod) {
         case I_PLUM:
         case I_BIRCH:
         case I_CRAPE:
+        case I_PINOAK:
+        case I_SILK:
+        case I_GOLDEN:
+        case I_STONEPINE:
+        case I_OLEANDER:
         case I_SHRUB: return grow(planOf(t), lod);
         case I_AVENUE: return avenueTree(lod);
         case I_POLLARD: return pollardTree(lod);

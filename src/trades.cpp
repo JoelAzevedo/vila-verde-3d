@@ -65,7 +65,7 @@ static const Trade TRADES[] = {
     {"social_facility", "social care", "apoio social", "lar idosos misericórdia care home"},
     {"bus_station", "bus station", "central de camionagem", "autocarros camionetas transportes bus"},
     {"library", "library", "biblioteca", "livros books"},
-    {"school", "school", "escola", "ensino alunos"},
+    {"school", "school", "escola", "ensino alunos colégio"},
     {"kindergarten", "kindergarten", "jardim de infância", "infantário creche escola nursery"},
     {"driving_school", "driving school", "escola de condução", "carta"},
     {"music_school", "music school", "escola de música", "academia"},

@@ -900,12 +900,15 @@ void shrubs(const World& w, const Drawn& d, Mesh& m, bool detail) {  // loose bu
             }
             return;
         }
-        for (int k = 0; k < 13; k++) {  // hydrangeas: heads of flowers all over the upper half
-            const float y = 1 - .92f * (float(k) + .5f) / 13, a = float(k) * 2.4f + q * 9, e = std::sqrt(1 - y * y);
-            const Color col = bloom == "blue" ? mix(Color(122, 138, 206), Color(170, 160, 214), g.f())
-                                              : mix(Color(236, 238, 226), Color(206, 220, 178), g.f() * g.f());
+        const int heads = int(d.f->num("heads", 13));
+        for (int k = 0; k < heads; k++) {  // hydrangeas: heads of flowers all over the upper half; few of them: azaleas
+            const float y = 1 - .92f * (float(k) + (heads < 8 ? g.f() : .5f)) / float(heads),
+                        a = float(k) * 2.4f + q * 9, e = std::sqrt(1 - y * y);
+            const Color col = bloom == "blue"   ? mix(Color(122, 138, 206), Color(170, 160, 214), g.f())
+                              : bloom == "pink" ? mix(Color(212, 92, 112), Color(238, 168, 176), g.f())
+                                                : mix(Color(236, 238, 226), Color(206, 220, 178), g.f() * g.f());
             flowerHead(m, g, foot + vec3(e * std::cos(a) * r * q, tall * (.5f + .5f * y), e * std::sin(a) * r * q),
-                       g.range(.085f, .125f), col, detail);
+                       g.range(.085f, .125f) * (heads < 8 ? .62f : 1.f), col, detail);
         }
     };
     if (d.f->shape != GeoFeature::Area) {

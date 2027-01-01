@@ -1054,7 +1054,10 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
         float za, zb, zc;
     };
     std::vector<Plane> planes;
-    if (!b.solar.empty())
+    auto sheet = [](const auto& q) {
+        return q.h > 0 && q.h < .05f;
+    };  // clear sheets that let light in, flat on the slope
+    if (!b.solar.empty() || std::any_of(b.boxes.begin(), b.boxes.end(), sheet))
         for (size_t i = under; i + 2 < m.i.size(); i += 3) {
             const vec3 p = m.v[m.i[i]].p, q = m.v[m.i[i + 1]].p, r = m.v[m.i[i + 2]].p, n = cross(q - p, r - p);
             if (std::fabs(n.y) > 6 && std::fabs(n.y) > .7f * length(n))
@@ -1087,6 +1090,24 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
         solarPanels(b, m, pitched, roofAt);
     }
     for (auto& q : b.boxes) {  // lift rooms, plant and glazed terraces above the roof
+        if (sheet(q)) {
+            const OBB o = orientedBox(q.r);
+            const bool along = o.hu > o.hv;
+            const vec2 u = along ? o.u : o.v, v = along ? o.v : o.u;
+            const float hu = along ? o.hu : o.hv, hv = along ? o.hv : o.hu;
+            const int n = std::max(1, int(hu / 1.5f));
+            auto P = [&](int k, float y) {
+                const vec2 p = o.c + u * (hu * (2.f * float(k) / float(n) - 1)) + v * (hv * y);
+                return toWorld(p, laid(p, ze) + .1f);
+            };
+            for (int k = 0; k < n; k++) {
+                const vec3 A = P(k, -1), B = P(k + 1, -1), C = P(k + 1, 1), D = P(k, 1);
+                vec3 up = normalize(cross(B - A, D - A));
+                if (up.y < 0) up = -up;
+                m.quad(A, B, C, D, up, M_METAL, q.c, {0, 0}, {2 * hu / float(n), 2 * hv});
+            }
+            continue;
+        }
         if (q.h > 0) {         // a machine or a skylight, on the slope where it stands
             const OBB o = orientedBox(q.r);
             float lo = 1e9f, hi = -1e9f;

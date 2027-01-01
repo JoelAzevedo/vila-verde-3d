@@ -1716,6 +1716,26 @@ const Elevation* elevationOf(const Building& b, const std::string& side) {
     const auto f = book().fronts.find(i->second);
     return f == book().fronts.end() ? nullptr : &f->second;
 }
+// Whether one can look through under the storeys: at a corner without walls, drawn as a recess that is `open` there.
+bool openBelow(const Building& b) {
+    for (size_t i = 0; i < b.fp.size(); i++)
+        if (const Elevation* e = elevationOf(b, int(i)))
+            for (auto& p : e->pieces)
+                if (p.kind == "void" && !p.str("open").empty()) return true;
+    return false;
+}
+std::vector<Board> boardsOn(const Building& b) {
+    std::vector<Board> out;
+    for (size_t i = 0; i < b.fp.size(); i++)
+        if (const Elevation* e = elevationOf(b, int(i)))
+            for (auto& p : e->pieces)
+                if (p.kind == "letters" && !p.text.empty()) {
+                    const float h = p.at(2, .3f);
+                    out.push_back(
+                        {int(i), p.at(0), p.at(1), h, p.num("wide", h * .62f * float(p.text.size())), p.text});
+                }
+    return out;
+}
 float elevationTop(const World& w, const Building& b) {
     for (size_t i = 0; i < b.fp.size(); i++)
         if (const Elevation* e = elevationOf(b, int(i)); e && e->top > 0)

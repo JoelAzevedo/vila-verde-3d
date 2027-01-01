@@ -1313,8 +1313,9 @@ inline const char* const OBJ_FS = R"GLSL(
         trans = .35;
     }
     else if (vM == 39) {
-        alb = vec3(.7);
-        emi = vec3(1., .66, .33) * uNight * 1.6;
+        bool sign = a8 < 4.;  // letters of a board with lamps in it: they shine in their own colour
+        alb = sign ? col : vec3(.7);
+        emi = sign ? col * uNight * 1.3 : vec3(1., .66, .33) * uNight * 1.6;
     }
     else if (vM == 40) {
         if (!gl_FrontFacing && a8 > 128.) {  // the back of the sheet, seen through the windows
@@ -1440,7 +1441,7 @@ inline const char* const OBJ_FS = R"GLSL(
                                                                           : tone == 5  ? vec3(5.2, .75, .18)
                                                                           : tone == 6  ? vec3(.7, .95, .42)
                                                                           : tone == 7  ? vec3(5.6, .22, .2)
-                                                                          : tone == 8  ? vec3(.33, .23, .56)
+                                                                          : tone == 8  ? vec3(.5, .22, .31)
                                                                           : tone == 10 ? vec3(1.62, 1.3, .8)
                                                                           : tone == 11 ? vec3(2.3, .6, 3.3)
                                                                           : tone == 12 ? vec3(5., 4.9, 4.6)
@@ -1469,12 +1470,22 @@ inline const char* const OBJ_FS = R"GLSL(
         ao = .36 + .74 * vC.r;
     }
     else if (vM == 45) {
-        vec2 g = abs(fract(vec2(vUV.x + vUV.y, vUV.x - vUV.y) / .09) - .5) * .09;
         float w = max(fw.x, fw.y);
-        float c = 1. - ss(.003, .003 + w, min(g.x, g.y));
-        alpha = max(c, .16);
-        alpha = mix(alpha, .24, sat(w * 14.));
-        alb = col * .7;
+        if (a8 < 160.) {  // a fine screen in a frame: garden and street are seen through it, darkened
+            alpha = .74;
+            alb = col;
+        } else if (a8 < 220.) {  // welded panels: upright wires close together, level ones four times as far apart
+            vec2 pitch = vec2(.05, .2), g = abs(fract(vUV / pitch) - .5) * pitch, e = max(fw, vec2(.0008));
+            float up = 1. - ss(.0024, .0024 + e.x, g.x), level = 1. - ss(.0032, .0032 + e.y, g.y);
+            alpha = mix(max(max(up, level), .05), .15, sat(w * 26.));
+            alb = col * .9;
+        } else {
+            vec2 g = abs(fract(vec2(vUV.x + vUV.y, vUV.x - vUV.y) / .09) - .5) * .09;
+            float c = 1. - ss(.003, .003 + w, min(g.x, g.y));
+            alpha = max(c, .16);
+            alpha = mix(alpha, .24, sat(w * 14.));
+            alb = col * .7;
+        }
     }
 #ifdef BAKE
     if (alpha < .5) discard;
@@ -2092,7 +2103,7 @@ inline const char* const SHA_FS = R"GLSL(
     void main() {
         if (vM == 44 && texture(uLeaf, vec3(vUV, floor(vA + .5))).a < .4) discard;
         if (vM == 37 && vA > 100. && abs(fract(vUV.x / .115) - .5) > .12 && vUV.y < .93) discard;
-        if (vM == 45) discard;
+        if (vM == 45 && (vA > 160. || fract((floor(vUV.x * 50.) + floor(vUV.y * 50.) * 2.) / 4.) < .2)) discard;
     })GLSL";
 inline const char* const SHI_FS = R"GLSL(
     in vec3 vP;

@@ -4,8 +4,10 @@
 #   way NUMBER = NAME              one street or area of the map
 #   way NUMBER = A | E,N | B       a street that is called A as far as that place and B from there on; - for no name
 #   node NUMBER = NAME             one shop or place of the map
-#   place E,N = NAME               a name of its own
+#   place E,N = NAME | WORDS       a name of its own, and other words by which people search it
 #   shop E,N = NAME | KIND         a shop that the map does not have; src/trades.h has the kinds
+#   door NAME = E,N | E,N          where somebody arrives who looks for that place, and what he then looks at. Without it the
+#                                  search goes before the board with the name, or to the best spot of a street near by
 #
 # E,N are metres east and north of the library. The names come from the list of streets of the postal service and from the name
 # plates and boards on street pictures of 2024 and 2026, see docs/DATA.md.
@@ -119,7 +121,8 @@ name Posto Territorial de Vila Verde = GNR - Posto Territorial de Vila Verde
 place 33,-14 = Capela de Santo António
 place -62,46 = Praça de Lohmar
 place 166,-333 = Escola Secundária de Vila Verde
-place 626,-144 = Escola Básica de Vila Verde
+place 626,-144 = Escola Básica de Vila Verde | eb 2,3 eb23 ciclo preparatória
+place 640,-668 = Centro Escolar de Vila Verde
 place -146,72 = Espaço Jovem
 place 91,1959 = Capela de Santa Engrácia
 place -1233,-1153 = Capela de Santo Amaro
@@ -215,3 +218,18 @@ shop 287.7,560 = Teciborda | textiles
 shop 281.8,552 = Terapias Saudáveis | clinic
 shop 278.2,547.3 = ERA Imobiliária | estate_agent
 shop 1619,-222.5 = Quinta da Praia Verde | events_venue
+shop 187.5,491 = Infantário e Creche da Misericórdia | kindergarten
+shop 192,487 = Padaria Pastelaria da Misericórdia | bakery
+shop 134,551.5 = Cuidados Continuados da Misericórdia | clinic
+shop 171.8,445 = Hemodiálise da Misericórdia | clinic
+shop 163.5,438.5 = Lar da Misericórdia | social_facility
+shop 163,440 = Fisioterapia da Misericórdia | clinic
+
+# arriving from the search
+door Escola Básica de Vila Verde = 674,-213 | 650,-196
+door Piscinas Municipais de Vila Verde = 739,177 | 745,203
+door Intermarché = 424,948 | 436,970
+door McDonald's = 60.5,-937 | 36,-925
+door Hospital da Misericórdia = 150,432 | 131,411
+door CEPSA = 60,-948 | 50,-970
+door Prio = 341,682 | 353,708

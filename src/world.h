@@ -223,6 +223,7 @@ struct Label {
     float clear = 0;  // as with the markers of the stories
     double drawn = 0;
     const struct Trade* trade = nullptr;  // what a business is
+    std::string also = {};                // other words for the search
 };  // 0 landmark, 1 place, 2 business, 3 water
 struct Sign {  // name of a shop on its front
     std::string text;
@@ -248,15 +249,21 @@ enum IT : int {
     I_LIME,    // limes, maples: dense, egg-shaped
     I_ORANGE,  // small round street trees
     I_GINKGO,
-    I_AVENUE,  // old plane tree of the avenue
-    I_CEDAR,   // large conifers with hanging branches
-    I_LINDEN,   // limes that were kept low and grew wide
-    I_SAPLING,  // a young plane with a bare stem
-    I_PLUM,     // purple-leaved plums, cut into broad low crowns
-    I_POLLARD,  // street trees cut back to stumps every year: a thick forked trunk, a few feathery sprays
-    I_BIRCH,    // silver birches: a white stem, a light crown of hanging twigs
-    I_CRAPE,    // little trees by the kerb: a thin stem, a few long branches, leaves that let the sky through
-    I_SHRUB,    // the last of them: all before it are drawn from afar as pictures of themselves, bushes are left out there
+    I_AVENUE,     // old plane tree of the avenue
+    I_CEDAR,      // large conifers with hanging branches
+    I_LINDEN,     // limes that were kept low and grew wide
+    I_SAPLING,    // a young plane with a bare stem
+    I_PLUM,       // purple-leaved plums, cut into broad low crowns
+    I_POLLARD,    // street trees cut back to stumps every year: a thick forked trunk, a few feathery sprays
+    I_BIRCH,      // silver birches: a white stem, a light crown of hanging twigs
+    I_CRAPE,      // little trees by the kerb: a thin stem, a few long branches, leaves that let the sky through
+    I_PINOAK,     // young oaks and sweet gums along a street: a pointed crown that lets the sky through
+    I_SILK,       // silk trees: a flat, wide crown of feathered leaves on a few crooked branches
+    I_GOLDEN,     // golden arborvitae: yellow sprays round a dark stem
+    I_STONEPINE,  // stone pines: a broad dome of needles low over a thick trunk
+    I_OLEANDER,   // oleanders: several thin stems, narrow leaves, pink flowers at the ends of the twigs
+    I_SHRUB,      // the last of them: all before it are drawn from afar as pictures of themselves, bushes are left out
+                  // there
     I_TREES,
     I_VINE = I_TREES,
     I_LAMP,
@@ -275,11 +282,11 @@ enum IT : int {
     I_HEDGE,
     I_MAST,
     I_TOMB,
-    I_ZEBRA,    // sign at a pedestrian crossing
-    I_YIELD,    // give way
-    I_TERRACE,  // table, chairs and a parasol outside a café
-    I_LITTER,   // small bin
-    I_GLOBE,    // slim post with a globe of glass, silvered above
+    I_ZEBRA,      // sign at a pedestrian crossing
+    I_YIELD,      // give way
+    I_TERRACE,    // table, chairs and a parasol outside a café
+    I_LITTER,     // small bin
+    I_GLOBE,      // slim post with a globe of glass, silvered above
     I_ZEBRALAMP,  // dark post at a crossing with a lamp and the sign
     I_COUNT
 };
@@ -509,6 +516,7 @@ public:
     std::vector<Lot> lots;
     std::vector<Yard> yards;
     std::vector<Label> labels;
+    std::vector<OsmData::Door> doors;  // where one arrives from the search
     std::vector<StreetLabel> streetLabels;
     std::vector<Sign> signs;
     std::vector<Crossing> crossings;

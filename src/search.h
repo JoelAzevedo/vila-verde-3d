@@ -22,6 +22,9 @@ public:
         const Trade* trade = nullptr;
         const Building* house = nullptr;  // that it is, or is in
         std::string more;       // other words that find it, such as "gasolina" for a fuel station
+        std::string own;        // what people call this one place, such as "eb 2,3" for a school
+        vec2 door = {},
+             look = {};  // where one arrives and looks, such as at the gate; 0,0 where the best spot has to be found
         std::vector<int> from;  // where each letter of `plain` begins in `name`
     };
     struct Hit {

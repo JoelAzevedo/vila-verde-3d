@@ -69,8 +69,15 @@ void Search::gather(const World& w, const Stories& s) {
         }
     for (int kind : {0, 2, 1, 3})
         for (auto& l : w.labels)
-            if (l.kind == kind)
+            if (l.kind == kind) {
                 add(l.text, kind == 0 ? BUILDING : kind == 2 ? SHOP : HAMLET, toMap(l.p), l.p.y - w.land(toMap(l.p)), {}, -1, l.trade);
+                if (!l.also.empty())
+                    for (auto& e : all)
+                        if (e.plain == plain(l.text) && length(e.at - toMap(l.p)) < 400) e.own = plain(l.also);
+            }
+    for (auto& d : w.doors)
+        for (auto& e : all)
+            if (length(e.at - d.p) < 150 && e.plain == plain(d.name)) e.door = d.p, e.look = d.look;
     // A house that has a story opens it, by whichever name one finds the house.
     for (auto& e : all) {
         if (e.kind != BUILDING && e.kind != SHOP) continue;
@@ -120,6 +127,7 @@ std::vector<Search::Hit> Search::find(const World& w, const Stories& s, const st
         const std::string& n = e.plain;
         float score = 0;
         int from = -1, to = -1;
+        const bool called = !e.own.empty() && q.size() > 1 && among(e.own, q) < 9;  // what people call it, in one piece
         for (auto& x : words) {
             size_t best = std::string::npos;
             float cost = 9;
@@ -128,7 +136,10 @@ std::vector<Search::Hit> Search::find(const World& w, const Stories& s, const st
                 const float c = begins ? ends ? 0.f : 1.f : 5.f;
                 if (c < cost) cost = c, best = at;
             }
-            const float other = cost < 2 || x.size() < 3 ? 9.f : among(e.more, x);  // by what it is: supermarket, bank...
+            const float other = cost < 2       ? 9.f
+                                : called       ? .6f
+                                : x.size() < 3 ? 9.f
+                                               : among(e.more, x);  // by what it is: supermarket, bank...
             if ((best == std::string::npos || (cost > 4 && x.size() < 3)) && other > 4) {
                 score = -1;
                 break;

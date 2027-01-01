@@ -1710,7 +1710,7 @@ void World::surfaces(const Tile& tile, Laid& out) const {
         }
     // Street trees stand in squares of bare earth with a granite rim.
     for (const Drawn& d : drawn) {
-        if (d.kind != "tree" || length(d.c) > 900 || !tile.holds(d.c)) continue;
+        if (d.kind != "tree" || length(d.c) > 900 || !tile.holds(d.c) || d.f->is("pit", "none")) continue;
         const Paths at{toPath(rectRing(d.c, {1, 0}, .3f, .3f))};
         const bool inBay = !intersect(at, baysAt.at(d.c)).empty() || !intersect(at, stonyAt.at(d.c)).empty();
         if (!inBay && intersect(at, walkAt.at(d.c)).empty()) continue;
@@ -1810,13 +1810,13 @@ void World::markings() {
             }
         return false;
     };
-    auto paint = [&](Ring r, float lift = 0) {
+    auto paint = [&](Ring r, float lift = 0, Color ink = Color(238, 238, 232)) {
         makeCCW(r);
         vec2 c = centroid(r);
         if (!in(c, 1)) return;
         Poly p;
         p.outer = std::move(r);
-        ter.drape(p, cOver[size_t(chunkOf(c))], M_PAINT, white, lift);
+        ter.drape(p, cOver[size_t(chunkOf(c))], M_PAINT, ink, lift);
     };
     auto up = [](const Drawn& d) {  // on a pavement or on the grass of an island, not on the street
         return d.f->is("up", "1") ? .13f : d.f->is("up", "2") ? .22f : 0.f;
@@ -1902,6 +1902,8 @@ void World::markings() {
     for (auto& d : drawn) {  // lines seen in pictures: "dash" gives the length of paint and of gap
         if (d.kind != "mark") continue;
         const float hw = d.f->num("width", .12f) / 2;
+        Color ink = white;
+        isColour(d.f->get("colour"), ink);
         float on = 1e9f, off = 0;
         std::sscanf(d.f->get("dash").c_str(), "%f %f", &on, &off);
         float left = on;
@@ -1913,10 +1915,12 @@ void World::markings() {
                 while (e - s > .6f && raised.at(a + u * (s + .1f)) != raised.at(a + u * (e - .1f))) e = (s + e) / 2;
                 const vec2 c = a + u * ((s + e) / 2);
                 if (wet)
-                    paint(rectRing(c, u, (e - s) / 2 + (on > 100 ? .02f : 0.f), hw), d.f->is("up", "2") ? .236f
-                                                                                     : raised.at(c)     ? .146f
-                                                                                     : over(c)          ? .014f
-                                                                                                        : 0.f);
+                    paint(rectRing(c, u, (e - s) / 2 + (on > 100 ? .02f : 0.f), hw),
+                          d.f->is("up", "2") ? .236f
+                          : raised.at(c)     ? .146f
+                          : over(c)          ? .014f
+                                             : 0.f,
+                          ink);
                 left -= e - s;
                 if (left < .005f) wet = off > 0 ? !wet : true, left = wet ? on : off;
                 s = e;

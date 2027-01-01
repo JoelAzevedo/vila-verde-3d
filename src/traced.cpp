@@ -139,8 +139,10 @@ void World::drawnAreas() {
     for (auto& d : drawn) {
         Area a;
         if (d.kind == "pool" && !d.f->is("up", "1")) a.kind = AK::Pool;
-        else if (d.kind == "rubber") a.kind = AK::Playground;
-        else if (d.kind == "parking") {
+        else if (d.kind == "rubber") {
+            a.kind = AK::Playground;
+            a.tags.kv = {{"colour", d.f->get("colour")}, {"kit", d.f->get("kit")}};
+        } else if (d.kind == "parking") {
             a.kind = AK::Parking;
             a.tags.kv = {{"bays", d.f->get("bays")}};
             a.surf = d.f->is("surface", "setts")    ? Surf::Sett
@@ -153,7 +155,8 @@ void World::drawnAreas() {
                                    : sport.empty()   ? "multi"
                                                      : sport},
                          {"colour", d.f->get("colour")},
-                         {"open", d.f->get("open")}};
+                         {"open", d.f->get("open")},
+                         {"lines", d.f->get("lines")}};
         } else continue;
         a.p.outer = d.r;
         a.id = serial--;

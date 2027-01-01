@@ -9,6 +9,37 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.14.0
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.14.0/vila-verde-3.14.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.14.0/vila-verde-3.14.0-windows.exe)
+
+**Português**
+
+- O Centro Escolar de Vila Verde, medido: as salas à volta do pátio, o ginásio, o recreio e a portaria. À volta dele, a Avenida Dr. João Lobo, a
+  praça, a rotunda e a Rua Dr. Francisco Prieto com o parque de estacionamento.
+- A Santa Casa da Misericórdia inteira: as escolas, os cuidados continuados, o lar, a hemodiálise, a padaria e o hospital, com pátios, muros,
+  letreiros e árvores.
+- A Escola Básica (EB 2,3): o portão com o nome, as grades, a cantina, o bloco das salas, o pavilhão, o campo com a pista e cada árvore do recinto.
+- A pesquisa leva agora para a frente do letreiro ou do portão do sítio que se procura. Encontra a escola também por «EB 2,3» ou «ciclo».
+- Saíram os pontos verdes da vista «O que é real». O terreno está medido por laser em todo o mapa, e os pontos só confundiam.
+- Já não desaparece o que está atrás de um edifício com o piso de baixo aberto.
+- Já não há carros estacionados em taludes, nem árvores dentro de casas que são mais novas do que o mapa.
+
+**English**
+
+- The Centro Escolar de Vila Verde, measured: the class rooms round their court, the gym, the playground and the gatehouse. Around it, Avenida
+  Dr. João Lobo, the square, the roundabout and Rua Dr. Francisco Prieto with its car park.
+- The whole Santa Casa da Misericórdia: the schools, the unit of continued care, the home, the haemodialysis, the bakery and the hospital, with
+  their yards, walls, signs and trees.
+- The Escola Básica (EB 2,3): the gate with its name, the railings, the dining hall, the block of class rooms, the sports hall, the ground with its
+  track and every tree of the school.
+- The search now takes you before the board or the gate of the place you look for. It finds the school by "EB 2,3" or "ciclo" as well.
+- The green dots are gone from the view "What is real". The ground is measured by laser on the whole map, and the dots only confused.
+- What stands behind a building with an open ground floor no longer vanishes.
+- No more cars parked on banks, and no trees inside houses that are newer than the map.
+
 ## 3.13.1
 
 2027-01-01 ·

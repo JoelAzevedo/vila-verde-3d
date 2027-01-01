@@ -118,7 +118,7 @@ void World::readRelief() {
 }
 
 // Points that surveyors measured for the map of the council, about twelve metres apart in the middle of the town. They
-// check the ground (--check) and are shown when one asks what is real.
+// check the ground (--check).
 void World::readSurvey() {
     measured.clear();
     std::istringstream text(surveyed);

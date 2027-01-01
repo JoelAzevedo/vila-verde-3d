@@ -53,7 +53,8 @@ static bool faceNamed(const std::string& n, Face& f) {
         {"pointed", {M_POINTED, {226, 222, 212}, 1, 1}},  // with white joints
         {"pointedrubble", {M_POINTED2, {238, 232, 220}, 1, 1}},
         {"crazy", {M_CRAZY, {226, 220, 208}, 1, 1}},
-        {"sawn", {M_ASHLAR, {214, 206, 192}, .56f, 1}},  // long sawn blocks
+        {"sawn", {M_ASHLAR, {214, 206, 192}, .56f, 1}},           // long sawn blocks
+        {"blockwork", {M_ASHLAR, {226, 220, 208}, 1.3f, 1.45f}},  // split concrete blocks, laid in thin courses
         {"granite", {M_GRANITE, {200, 194, 184}, 1, 1}},
         {"concrete", {M_CONCRETE, {198, 194, 184}, 1, 1}},
         {"metal", {M_METAL, {196, 198, 200}, 1, 1}},

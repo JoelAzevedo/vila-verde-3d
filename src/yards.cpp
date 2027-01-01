@@ -3,7 +3,8 @@
 //
 //   wall   "rubble #cfc6b4 .9 .3"                            material as for house fronts, colour, height, thickness
 //   cap    "#c8c4ba .06"                                     coping: colour and height
-//   rail   "bars #2f5a48 .6"                                 kind as for balconies, "mesh" or a railing of
+//   rail   "bars #2f5a48 .6"                                 kind as for balconies, "mesh" (netting), "panels" (welded
+//                                                            wires), "gauze" (a fine dark screen) or a railing of
 //                                                            data/fronts.txt; colour, height
 //   posts  "2.4 #2f5a48 1.6 .06"                             metres from one to the next, colour, top, thickness
 //   hedge  "1.7 .8 green"                                    top above the ground, thickness, plant
@@ -32,7 +33,7 @@ struct Fence {
     Face wall;
     float h = 0, th = .25f, wear = .45f, rail = 0, cap = 0, step = 0, postTop = 0, post = .06f, hedge = 0, deep = .7f;
     int kind = R_BARS;
-    bool mesh = false;
+    bool mesh = false, welded = false, gauze = false;  // wire netting, panels of wires, or a fine dark screen
     Color capC{204, 200, 190}, railC{52, 55, 57}, postC{52, 55, 57};
     std::string plant = "green", iron;
     float foot = 0, chain = 0, over = 0, hang = .5f, lean = 0;
@@ -65,7 +66,8 @@ Fence fenceOf(const GeoFeature& g) {
     for (auto& w : words(g.get("rail"), ' ')) {
         for (auto& k : KIND)
             if (w == k.first) f.kind = k.second;
-        if (w == "mesh") f.mesh = true;
+        if (w == "mesh" || w == "panels" || w == "gauze")
+            f.mesh = true, f.welded = w == "panels", f.gauze = w == "gauze";
         if (isIron(w)) f.iron = w;
         if (isColour(w, c)) f.railC = c;
         if (isNumber(w, v)) f.rail = v;
@@ -127,12 +129,13 @@ Fence fenceOf(const GeoFeature& g) {
 }
 Color worn(Color c, float wear) { return c.withA(int(255 - 205 * clampv(wear, 0.f, 1.f))); }
 
-// A wall between two points whose top follows the ground.
+// A wall between two points whose top follows the ground. `atA` and `atB` point to its right face at either end: where
+// the line bends, this piece and the next share that edge, and no gap opens between them.
 void wallPiece(Mesh& m, vec2 a, vec2 b, float za, float zb, float h, float th, const Face& f, float wear, float u,
-               bool ends) {
+               bool ends, vec2 atA, vec2 atB) {
     const float L = length(b - a), low = .4f;
     if (L < .02f) return;
-    const vec2 d = (b - a) / L, n = perpR(d), o = n * (th / 2);
+    const vec2 d = (b - a) / L, n = perpR(d), o = atA * (th / 2), e = atB * (th / 2);
     const Color c = worn(f.c, wear);
     auto side = [&](vec2 p, vec2 q, float zp, float zq, vec2 nn, float u0, float u1) {
         m.quad(toWorld(p, zp - low), toWorld(q, zq - low), toWorld(q, zq + h), toWorld(p, zp + h), {nn.x, 0, -nn.y},
@@ -140,13 +143,13 @@ void wallPiece(Mesh& m, vec2 a, vec2 b, float za, float zb, float h, float th, c
         if (f.mat == M_METAL && f.su < 0)  // the ribs of the sheets stand upright
             for (size_t k = m.v.size() - 4; k < m.v.size(); k++) std::swap(m.v[k].u, m.v[k].v);
     };
-    side(a + o, b + o, za, zb, n, u, u + L);
-    side(b - o, a - o, zb, za, -n, u + L, u);
-    m.quad(toWorld(a + o, za + h), toWorld(b + o, zb + h), toWorld(b - o, zb + h), toWorld(a - o, za + h), {0, 1, 0},
+    side(a + o, b + e, za, zb, n, u, u + L);
+    side(b - e, a - o, zb, za, -n, u + L, u);
+    m.quad(toWorld(a + o, za + h), toWorld(b + e, zb + h), toWorld(b - e, zb + h), toWorld(a - o, za + h), {0, 1, 0},
            f.mat, worn(f.c.scale(.96f), wear), {u * f.su, 0}, {(u + L) * f.su, th * f.sv});
     if (ends) {
         side(a - o, a + o, za, za, -d, 0, th);
-        side(b + o, b - o, zb, zb, d, 0, th);
+        side(b + e, b - e, zb, zb, d, 0, th);
     }
 }
 void leaves(Mesh& m, vec2 a, vec2 b, float z, const Gate& g) {
@@ -236,6 +239,16 @@ void meshFence(const World& w, const Drawn& d, Mesh& m, bool detail) {
         return lerp(f.top.front(), f.top.back(), clampv(s / std::max(total, .1f), 0.f, 1.f)) - f.h -
                (f.h > 0 ? f.cap : 0.f);
     };
+    auto edge = [&](float s, float from, float to, vec2 n) {  // towards the right face, along the bisector at a bend
+        const bool bent = s > from + .03f && s < to - .03f &&
+                          std::any_of(bend.begin(), bend.end(), [&](float b) { return std::fabs(b - s) < .01f; });
+        if (!bent) return n;
+        vec2 d0, d1;
+        at(s - .02f, &d0), at(s + .02f, &d1);
+        const vec2 n0 = perpR(d0), n1 = perpR(d1);
+        const float k = 1 + dot(n0, n1);
+        return k > .6f ? (n0 + n1) / k : n;
+    };
     auto run = [&](float from, float to) {
         for (float s = from; s < to - .03f;) {
             float e = std::min(to, s + 3.f);
@@ -245,14 +258,16 @@ void meshFence(const World& w, const Drawn& d, Mesh& m, bool detail) {
             const float za = height(a, s), zb = height(b, e), L = length(b - a);
             const vec2 dir = normalize(b - a), n = perpR(dir);
             const bool first = s <= from + .01f, last = e >= to - .01f;
+            const vec2 atA = edge(s, from, to, n), atB = edge(e, from, to, n);
             if (f.h > 0) {
-                wallPiece(m, a, b, za, zb, f.h, f.th, f.wall, f.wear, s, first || last);
+                wallPiece(m, a, b, za, zb, f.h, f.th, f.wall, f.wear, s, first || last, atA, atB);
                 if (f.cap > 0 && detail)
                     wallPiece(m, a, b, za + f.h + .4f, zb + f.h + .4f, f.cap - .4f, f.th + .07f,
-                              Face{M_GRANITE, f.capC, 1, 1}, f.wear * .6f, s, true);
+                              Face{M_GRANITE, f.capC, 1, 1}, f.wear * .6f, s, true, atA, atB);
             }
             if (f.foot > 0 && detail)
-                wallPiece(m, a, b, za, zb, f.foot, f.th + .08f, Face{M_GRANITE, f.footC, 1, 1}, f.wear, s, true);
+                wallPiece(m, a, b, za, zb, f.foot, f.th + .08f, Face{M_GRANITE, f.footC, 1, 1}, f.wear, s, true, atA,
+                          atB);
             for (auto& q : f.slots)
                 for (float t = q[0]; detail && t < q[1]; t += q[2]) {
                     if (t < s || t >= e) continue;
@@ -274,7 +289,11 @@ void meshFence(const World& w, const Drawn& d, Mesh& m, bool detail) {
             else if (f.rail > 0 && (detail || f.kind == R_GLASS)) {
                 const vec3 p = toWorld(a, za + top), q = toWorld(b, zb + top), up(0, f.rail, 0);
                 m.quad(p, q, q + up, p + up, {n.x, 0, -n.y}, f.mesh ? M_FENCE : M_RAIL,
-                       f.railC.withA(f.mesh ? 255 : f.kind), {s, 0}, {s + L, f.rail});
+                       f.railC.withA(f.welded  ? 200
+                                     : f.gauze ? 140
+                                     : f.mesh  ? 255
+                                               : f.kind),
+                       {s, 0}, {s + L, f.rail});
                 m.tube(p + up, q + up, .024f, .024f, 6, M_STEEL, f.railC);
                 if (!f.mesh && f.kind != R_GLASS)
                     m.tube(p + vec3(0, .06f, 0), q + vec3(0, .06f, 0), .015f, .015f, 4, M_STEEL, f.railC);
@@ -407,7 +426,7 @@ void meshYard(const World& w, const Lot& l, const std::string& note, Mesh& m, bo
 }
 
 // "umbrella": a clear trunk under a crown clipped flat; "ball": a few bare stems under a round one; "cone": to the
-// ground; "dome": half a ball on one short stem.
+// ground; "dome": half a ball on one short stem; "cloud": cushions of leaves at the ends of crooked stems.
 void meshClipped(const World& w, const Drawn& d, Mesh& m, bool detail) {
     const float R = d.f->num("crown", 3) / 2, z = w.floorAt(d.c);
     Rng g(mix64(uint64_t(int64_t(d.c.x * 10)) << 20 ^ uint64_t(int64_t(d.c.y * 10))));
@@ -423,6 +442,22 @@ void meshClipped(const World& w, const Drawn& d, Mesh& m, bool detail) {
         const float under = d.f->num("foot", H * .46f);
         m.tube(at - vec3(0, .1f, 0), at + vec3(.02f, under + .1f, .01f), .034f, .027f, detail ? 8 : 5, M_BARK, bark);
         return dome(m, g, at + vec3(0, under, 0), R, H - under, detail ? 520.f : 0.f);
+    }
+    if (kind == "cloud") {  // crooked stems that each carry a cushion of leaves, as in a Japanese garden
+        const int pads = int(d.f->num("pads", 6));
+        const vec3 fork = at + vec3(g.range(-.1f, .1f), H * .3f, g.range(-.1f, .1f));
+        m.tube(at - vec3(0, .2f, 0), fork, .085f, .065f, detail ? 8 : 5, M_BARK, bark.scale(.8f));
+        for (int k = 0; k < pads; k++) {
+            const float a = 2 * PI * float(k) / float(std::max(1, pads - 1)) + g.range(-.3f, .3f),
+                        out = k ? R * g.range(.5f, .68f) : 0, r = R * (k ? g.range(.34f, .44f) : .46f),
+                        z1 = k ? H * g.range(.45f, .8f) : H - r * .95f;
+            const vec3 pad = at + vec3(std::cos(a) * out, z1, std::sin(a) * out),
+                       knee = mix(fork, pad, .55f) + vec3(0, H * .06f, 0);
+            m.tube(fork, knee, .05f, .04f, detail ? 6 : 4, M_BARK, bark.scale(.8f));
+            m.tube(knee, pad + vec3(0, .06f, 0), .04f, .03f, detail ? 6 : 4, M_BARK, bark.scale(.8f));
+            bush(m, g, pad, r, r * .95f, 15, int(4 * PI * r * r * (detail ? 62.f : 12.f)), detail ? .13f : .3f);
+        }
+        return;
     }
     if (umbrella) {
         m.tube(at - vec3(0, .3f, 0), at + vec3(.1f, foot * .7f, .05f), .27f, .2f, 9, M_BARK, bark);
