@@ -1,5 +1,6 @@
-// The old gateway on the green beside the N101, across the street from the parish church: a baroque portal of granite,
-// all that is left standing of a manor's wall. Widths and heights were taken from street pictures.
+// The old gateway on the green beside the N101, across the street from the parish church: a portal of granite with a
+// piece of wall, and on one side the spout and the bowl of a fountain. Widths and heights were taken from street
+// pictures, the closest of them of June 2022.
 #include <functional>
 #include "carve.h"
 #include "facade.h"
@@ -45,7 +46,8 @@ void band(const Site& s, float y0, float y1, float z0, float z1, float x0, float
 void oldGateway(const Site& s) {
     Rng g(1740);
     const float T = .27f, W = 1.05f;  // half the thickness of the wall, half the width of the opening
-    const std::vector<float> rows = {.36f, .98f, 1.52f, 2.12f, 2.78f, 3.3f, 3.82f, 4.4f};
+    const std::vector<float> rows[2] = {{.24f, .72f, 1.26f, 1.77f, 2.08f, 2.41f, 2.78f, 3.3f, 3.82f, 4.4f},
+                                        {.27f, .66f, 1.2f, 2.0f, 2.24f, 2.5f, 2.78f, 3.3f, 3.82f, 4.4f}};
     for (int e = -1; e <= 1; e += 2) {  // a pillar on either side: the wall sweeps up to the frame of the gate
         const float o = float(e), end = e < 0 ? 2.52f : 2.62f;
         Ring q = {{W, -.35f}, {end, -.35f}, {end, 2.77f}, {end - .5f, 2.77f}};
@@ -57,7 +59,7 @@ void oldGateway(const Site& s) {
         q.push_back({W, 3.83f});
         for (vec2& p : q) p.x *= o;
         makeCCW(q);
-        masonry(s, {toPath(q)}, -T, T, rows, 1.1f, STONE, g);
+        masonry(s, {toPath(q)}, -T, T, rows[e > 0], 1.1f, STONE, g);
         Ring sweep;
         for (const vec2& p : q)
             if (p.y > 2.7f && std::fabs(p.x) > 1.3f) sweep.push_back(p);
@@ -76,7 +78,7 @@ void oldGateway(const Site& s) {
                  x > 0 ? T - .03f : -T - .08f, x > 0 ? T + .08f : -T + .03f, OLD);
         }
     }
-    // the lintel in three stones, its frame, the frieze and the cornice
+    // the lintel in three stones with two flat bands, and the cornice
     for (int k = -1; k <= 1; k++)
         band(s,
              k < 0 ? -1.35f
@@ -85,72 +87,49 @@ void oldGateway(const Site& s) {
              k < 0 ? -.42f
              : k   ? 1.35f
                    : .41f,
-             3.83f, 4.28f, -T, T, STONE.scale(k ? .97f : 1.03f));
-    band(s, -1.35f, 1.35f, 3.84f, 4.02f, -T - .045f, T + .045f, MOULD);
-    band(s, -1.4f, 1.4f, 4.24f, 4.31f, -T - .06f, T + .06f, MOULD);
-    band(s, -1.45f, 1.45f, 4.31f, 4.4f, -T - .12f, T + .12f, MOULD.scale(1.04f));
-    // the crest: a scroll at each end, a hollow line that climbs to a block crowned by two more
-    Ring top;
-    const int n = s.fine ? 10 : 4;
-    auto line = [&](float o) {
-        Ring q;
-        for (int k = 0; k <= n; k++) {
-            const float t = float(k) / float(n);  // hollow at first, then a round shoulder
-            const float y = lerp(1.2f, .56f, t), z = 4.62f + .24f * t * t * (3 - 2 * t) - .1f * std::sin(PI * t);
-            q.push_back({o * y, z});
-        }
-        return q;
-    };
-    const Ring l = line(-1), r = line(1);
-    top = {{-1.38f, 4.4f}, {1.38f, 4.4f}, {1.38f, 4.5f}, {1.2f, 4.62f}};
-    top.insert(top.end(), r.begin() + 1, r.end());
-    top.push_back({.47f, 4.9f});
-    top.push_back({.36f, 5.02f});
-    top.push_back({-.36f, 5.02f});
-    top.push_back({-.47f, 4.9f});
-    for (size_t k = l.size(); k-- > 0;) top.push_back(l[k]);
-    top.push_back({-1.38f, 4.5f});
-    stoneSlab(s, top, -T + .06f, T - .06f, STONE.scale(.94f), s.fine ? .012f : 0);
-    for (const Ring* q : {&l, &r}) rim(s, *q, -T + .03f, T - .03f, .05f, MOULD);
+             3.83f, 4.12f, -T, T, STONE.scale(k ? .97f : 1.03f));
+    band(s, -1.35f, 1.35f, 3.98f, 4.12f, -T - .02f, T + .02f, STONE.scale(1.02f));
+    band(s, -1.38f, 1.38f, 4.12f, 4.17f, -T - .05f, T + .05f, MOULD);
+    band(s, -1.42f, 1.42f, 4.17f, 4.24f, -T - .1f, T + .1f, MOULD.scale(1.04f));
+    // The crest: a moulding comes down from the two scrolls in the middle, rises to a point and ends in a scroll on
+    // either side. The field under it is plain, with a groove in the middle.
+    static const vec2 EDGE[] = {{.05f, 4.98f},  {.2f, 4.86f},    {.33f, 4.79f}, {.45f, 4.745f},
+                                {.57f, 4.735f}, {.68f, 4.76f},   {.8f, 4.83f},  {.86f, 4.75f},
+                                {.96f, 4.695f}, {1.07f, 4.675f}, {1.18f, 4.66f}};
+    Ring top = {{-1.34f, 4.24f}, {1.34f, 4.24f}, {1.36f, 4.45f}};
+    for (size_t k = std::size(EDGE); k-- > 0;) top.push_back(EDGE[k]);
+    for (const vec2& q : EDGE) top.push_back({-q.x, q.y});
+    top.push_back({-1.36f, 4.45f});
+    stoneSlab(s, top, -T + .07f, T - .07f, STONE.scale(.96f), s.fine ? .012f : 0);
     for (int e = -1; e <= 1; e += 2) {
         const float o = float(e);
-        coil(s, o * 1.27f, 4.52f, .17f, -T - .02f, T + .02f, o, e > 0 ? PI * .75f : PI * .25f, MOULD);
-        coil(s, o * .235f, 5.06f, .245f, -T - .01f, T + .01f, o, e > 0 ? PI : 0, MOULD);
-        coil(s, o * .53f, 4.86f, .1f, -T, T, -o, e > 0 ? 0 : PI, STONE);
+        Ring edge, below;
+        for (const vec2& q : EDGE) edge.push_back({o * q.x, q.y - .035f}), below.push_back({o * q.x, q.y - .115f});
+        rim(s, edge, -T + .04f, T - .04f, .05f, MOULD);
+        rim(s, below, -T + .06f, T - .06f, .03f, MOULD.scale(.94f));
+        coil(s, o * 1.16f, 4.45f, .215f, -T - .03f, T + .03f, -o, e > 0 ? PI * .67f : PI * .33f, MOULD);
+        coil(s, o * .24f, 5.05f, .24f, -T - .02f, T + .02f, -o, e > 0 ? PI * 1.33f : -PI * .33f, MOULD);
     }
-    if (s.fine) {  // a worn shield in the middle of the crest
-        for (int k = 0; k < 2; k++)
-            stoneSlab(s, {{-.17f, 4.52f}, {0, 4.44f}, {.17f, 4.52f}, {.19f, 4.74f}, {-.19f, 4.74f}},
-                      k ? -T + .01f : T - .08f, k ? -T + .08f : T - .01f, OLD.scale(1.05f), .02f);
-    }
+    if (s.fine)
+        for (float x : {-T + .068f, T - .068f})
+            s.bar(s.P(x, 0, 4.25f), s.P(x, 0, 4.8f), .012f, .012f, 5, M_PLAIN, Color(70, 66, 58), false);
     // what remains of the wall on the right, lower and broken
     masonry(
-        s, {toPath(Ring{{2.62f, -.35f}, {4.06f, -.35f}, {4.06f, 1.93f}, {3.2f, 1.95f}, {3.1f, 2.13f}, {2.62f, 2.15f}})},
-        -.21f, .21f, {.42f, .95f, 1.42f}, .75f, OLD, g);
-    // on the right pillar water ran once: a small bowl under a spout, a dark streak below
-    const float y = 1.86f;
+        s, {toPath(Ring{{2.62f, -.35f}, {4.1f, -.35f}, {4.1f, 1.97f}, {3.16f, 1.98f}, {3.07f, 2.17f}, {2.62f, 2.19f}})},
+        -.21f, .21f, {.25f, .76f, 1.26f, 1.79f}, .75f, OLD, g);
+    // on the right pillar water ran once: a spout, a shallow bowl under it, and the stain that the water left
+    const float y = 1.95f;
     s.turned(
-        T + .03f, y,
-        {{.03f, .56f}, {.09f, .62f}, {.17f, .72f}, {.215f, .8f}, {.22f, .86f}, {.18f, .86f}, {.12f, .8f}, {0, .78f}},
-        s.fine ? 18 : 8, M_GRANITE, OLD.scale(.82f));
+        T - .02f, y,
+        {{.02f, .81f}, {.06f, .84f}, {.15f, .9f}, {.2f, .955f}, {.21f, .985f}, {.18f, .985f}, {.1f, .93f}, {0, .92f}},
+        s.fine ? 18 : 8, M_GRANITE, Color(112, 84, 68));
     if (!s.fine) return;
-    s.bar(s.P(T, y, 1.52f), s.P(T + .11f, y, 1.5f), .022f, .018f, 8, M_STEEL, Color(70, 62, 52), true);
-    stoneSlab(s,
-              {{y - .17f, 1.66f},
-               {y, 1.58f},
-               {y + .17f, 1.66f},
-               {y + .2f, 1.95f},
-               {y + .1f, 2.12f},
-               {y - .1f, 2.12f},
-               {y - .2f, 1.95f}},
-              T - .01f, T + .045f, STONE.scale(.9f), .02f);
-    for (float e : {-1.f, 1.f})
-        s.turned(T + .035f, y + e * .075f, {{.05f, 1.86f}, {.045f, 1.9f}, {0, 1.92f}}, 9, M_GRANITE, OLD.scale(.8f));
-    for (int k = 0; k < 5; k++) {
-        const float a = y - .14f + .07f * float(k), low = g.range(.33f, .4f);
-        s.m.quad(s.P(T + .013f, a - .04f, low), s.P(T + .013f, a + .04f, low), s.P(T + .013f, a + .03f, .62f),
-                 s.P(T + .013f, a - .03f, .62f), s.D(1, 0), M_PLAIN, mix(Color(84, 64, 46), Color(66, 58, 48), g.f()),
-                 {0, 0}, {1, 1});
+    s.bar(s.P(T - .02f, y, 1.71f), s.P(T + .07f, y, 1.7f), .02f, .018f, 8, M_STEEL, Color(70, 62, 52), true);
+    for (int k = 0; k < 9; k++) {
+        const float a = y - .3f + .075f * float(k), low = g.range(.27f, .36f), high = g.range(.6f, .67f);
+        s.m.quad(s.P(T + .007f, a - .045f, low), s.P(T + .007f, a + .045f, low), s.P(T + .007f, a + .04f, high),
+                 s.P(T + .007f, a - .04f, high), s.D(1, 0), M_PLAIN,
+                 mix(Color(126, 98, 76), Color(116, 100, 82), g.f()), {0, 0}, {1, 1});
     }
 }
 void stoneTrough(const Site& s) {  // two of them stand on the grass, covered with dark plates

@@ -783,7 +783,14 @@ inline const char* const OBJ_FS = R"GLSL(
                          : id < .8  ? vec3(.52, .47, .38)
                                     : vec3(.6, .57, .5);
                 k *= (.45 + .9 * lum(t.rgb)) * (.85 + .3 * fract(id * 7.)) * (.82 + .3 * ss(.1, .35, edge));
-                alb = mix(mix(k, vec3(.6, .565, .49) * (.8 + .4 * n3), m), vec3(.47, .43, .365), far) * col * 1.25;
+                vec3 joint = vec3(.6, .565, .49) * (.8 + .4 * n3), mean = vec3(.47, .43, .365);
+                if (vC.a > .98) {  // without any wear: sawn slabs of pale granite, thin joints in their shade
+                    m = ss(.07 + px, .03 - px * .5, edge + (n3 - .5) * .03);
+                    k = mix(vec3(.61, .53, .47), vec3(.53, .52, .52), fract(id * 13.)) * (.84 + .3 * fract(id * 7.)) *
+                        (.8 + .4 * lum(t.rgb));
+                    joint = vec3(.3, .28, .26), mean = vec3(.52, .48, .45);
+                }
+                alb = mix(mix(k, joint, m), mean, far) * col * 1.25;
                 b.xy = mix(b.xy, vec2(.5), .5);
                 b.z = mix(1., .8, ss(.2, .1, abs(edge - .13)) * (1. - far));
                 gloss = .12;

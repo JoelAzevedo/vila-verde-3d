@@ -234,6 +234,12 @@
       "pt": ["Capela de Santa Engrácia, Gême", "A Capela de Santa Engrácia fica no alto de um monte em Gême, a quase 2 km a norte da biblioteca de Vila Verde. O lugar foi antes um castro, um povoado fortificado."],
       "en": ["Chapel of Santa Engrácia, Gême", "The chapel of Santa Engrácia stands on top of a hill in Gême, almost 2 km north of the library of Vila Verde. The place was a castro before, a fortified settlement."],
       "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/visitar/cultura/patrimonio-material/arqueologico/"}
+    },
+    "portal-antigo": {
+      "en-path": "old-gateway", "type": "LandmarksOrHistoricalBuildings", "street": "Avenida António Sérgio",
+      "pt": ["Portal antigo na Avenida António Sérgio", "Este portal de granito está sozinho no jardim em frente à igreja matriz de Vila Verde. Não encontrámos nenhuma fonte que diga a que casa pertenceu ou quando foi feito. No modelo 3D foi desenhado a partir de imagens da rua."],
+      "en": ["Old gateway on Avenida António Sérgio", "This granite gateway stands alone in the garden opposite the parish church of Vila Verde. No source was found that tells which house it belonged to or when it was built. For the 3D model it was drawn from street pictures."],
+      "links": {"Municipality|Município": "https://www.cm-vilaverde.pt/locais/vila-verde/"}
     }
   },
   "sources": {
@@ -280,12 +286,14 @@
     "Postal service|CTT": ["Lista de ruas dos CTT, republicada pela Central de Dados", "Street list of the postal service CTT, republished by Central de Dados", "https://github.com/centraldedados/codigos_postais"],
     "Press Minho 2022": ["Press Minho, 2022", "Press Minho, 2022", "https://www.pressminho.pt/jiboias-crocodilos-mocas-e-vestidos-de-noiva-nos-caminhos-da-fe/"],
     "RTP 2023": ["RTP, 22 de outubro de 2023", "RTP, 22 October 2023", "https://www.rtp.pt/noticias/futebol-nacional/lank-vilaverdense-abate-farense_d1523548"],
+    "Parish council|Junta de Freguesia": ["Junta de Freguesia de Vila Verde e Barbudo: Património Histórico", "Parish council of Vila Verde e Barbudo: heritage", "https://www.freguesiavilaverdeebarbudo.pt/index.php/about/assembleia"],
     "RTP/Lusa 2005": ["RTP/Lusa, 7 de maio de 2005", "RTP/Lusa, 7 May 2005", "https://www.rtp.pt/noticias/cultura/sete-escultores-fazem-pecas-ao-ar-livre-para-implantar-no-concelho-de-vila-verde_n153671"],
     "SIPA": ["SIPA, registo do património, n.º 21743", "SIPA, the heritage register, no. 21743", "http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=21743"],
     "SIPA, the heritage register|SIPA, registo do património": ["SIPA, registo do património", "SIPA, the heritage register", "http://www.monumentos.gov.pt/"],
     "Semanário VOX 2026": ["Semanário VOX, 26 de outubro de 2026", "Semanário VOX, 26 October 2026", "https://semanariovox.org/2026/10/26/vila-verde-ocupa-centro-de-ciencias-gastronomicas-com-espaco-jovem/"],
     "Sofascore": ["Sofascore: Länk FC Vilaverdense", "Sofascore: Länk FC Vilaverdense", "https://www.sofascore.com/en-us/football/team/lank-fc-vilaverdense/81835"],
     "Street pictures 2010|Imagens de rua de 2010": ["Imagens da rua de 2010", "Street pictures of 2010", ""],
+    "Street pictures 2022|Imagens de rua de 2022": ["Imagens da rua de 2022", "Street pictures of 2022", ""],
     "Street pictures 2024|Imagens de rua de 2024": ["Imagens da rua de 2024", "Street pictures of 2024", ""],
     "Street pictures 2026|Imagens de rua de 2026": ["Imagens da rua de 2026", "Street pictures of 2026", ""],
     "This model|Este modelo": ["Este modelo", "This model", "@REPOSITORY@/blob/main/docs/DATA.md"],

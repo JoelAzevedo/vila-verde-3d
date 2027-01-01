@@ -2604,9 +2604,11 @@ static int check() {
     cars.build(w);
     people.build(w, app.r.people);
     std::map<float, vec2> last;
-    for (vec2 at : {vec2(0, -30), vec2(40, 230), vec2(-60, -170)}) {
-        Walkers::Scene s{toWorld(at, w.floorAt(at) + 1.7f), 1.7f, 11, 0, .05f, 6, 1, nullptr, false};
-        for (int k = 0; k < 900; k++, s.time += s.dt) {
+    int wet = 0;
+    for (vec2 at : {vec2(0, -30), vec2(40, 230), vec2(-60, -170), vec2(925, 185)}) {  // the last beside large pools
+        const float up = at.x > 500 ? 35.f : 1.7f;
+        Walkers::Scene s{toWorld(at, w.floorAt(at) + up), up, 11, 0, .05f, 6, 1, nullptr, false};
+        for (int k = 0; k < (up > 2 ? 2400 : 900); k++, s.time += s.dt) {
             cars.step(w, s.eye, s.height, s.hours, s.dt, false, people.crossing);
             people.step(w, s, cars.bodies);
             for (auto& f : people.shown)
@@ -2617,12 +2619,63 @@ static int check() {
                     last[o.seed] = p;
                     if (within(p, o.p.y + 1) && inside_++ < 5)
                         logf("  somebody walks into a building at %.1f east, %.1f north\n", double(p.x), double(p.y));
+                    for (auto& a : w.areas)
+                        if (World::still(a) && inside(a.p.outer, p) && wet++ < 5)
+                            logf("  somebody walks on water at %.1f east, %.1f north\n", double(p.x), double(p.y));
                 }
         }
     }
     logf(
         "Collision check\n  %.1f km on foot, %.1f km in the air and %.1f km walked by the people of the town: %d times inside a building, %d times stuck in something\n",
         km[0], km[1], km[2], inside_, walls);
+    // nobody stands on water, neither on that of pools and ponds nor on that of basins; a river one wades through
+    int waters = 0, open = 0;
+    auto water = [&](const std::vector<vec2>& at, const Ring* edge) {
+        bool dry = false;
+        vec2 where = at.empty() ? vec2(0, 0) : at[0];
+        for (vec2 p : at)
+            if (w.solid.room(p, .24f)) dry = true, where = p;
+        for (size_t k = 0; edge && k < edge->size() && !dry; k++) {  // somebody runs towards it, and jumps
+            const vec2 a = (*edge)[k], b = (*edge)[(k + 1) % edge->size()], u = normalize(b - a);
+            const vec2 in = inside(*edge, (a + b) / 2 + perpL(u) * .05f) ? perpL(u) : perpR(u),
+                       from = (a + b) / 2 - in * 2;
+            if (!w.solid.room(from, App::ROOM)) continue;
+            OnFoot body;
+            body.stand(w, from);
+            OnFoot::Wish wish;
+            wish.go = {0, 1};
+            wish.run = true;
+            wish.yaw = std::atan2(in.x, in.y);
+            for (int z = 0; z < 90 && !dry; z++) {
+                wish.jump = z % 12 == 0;
+                body.step(w, wish, 1 / 60.f, nullptr);
+                dry = inside(*edge, body.p);
+            }
+            where = body.p;
+        }
+        waters++;
+        if (dry && open++ < 5)
+            logf("  one can walk on water at %.1f east, %.1f north\n", double(where.x), double(where.y));
+    };
+    for (auto& a : w.areas) {
+        if (!World::still(a) || !w.in(a.c, 20)) continue;
+        std::vector<vec2> at;
+        vec2 a0, a1;
+        bounds(a.p.outer, a0, a1);
+        for (float y = a0.y; y < a1.y; y += .7f)
+            for (float x = a0.x; x < a1.x; x += .7f)
+                if (const vec2 p(x, y); inside(a.p.outer, p) && distToRing(a.p.outer, p) > .5f) at.push_back(p);
+        water(at, &a.p.outer);
+    }
+    for (auto& m : w.kept)
+        for (size_t t = 0; t + 2 < m.i.size(); t += 3) {
+            const Vertex &a = m.v[m.i[t]], &b = m.v[m.i[t + 1]], &c = m.v[m.i[t + 2]];
+            const vec2 p = toMap((a.p + b.p + c.p) / 3);
+            if (a.mat != M_WATER || length(cross(b.p - a.p, c.p - a.p)) < .1f || a.p.y > w.footAt(p) + 1.5f) continue;
+            water({p}, nullptr);
+        }
+    logf("Water check\n  %d pieces of still water: one can walk on %d of them, and %d times somebody did\n", waters,
+         open, wet);
     int parked = 0, close = 0;  // cars that stand in one another or in a house
     float wheel = 0;            // how far a wheel is from the ground it should stand on
     std::vector<Berth> berths;
@@ -2725,8 +2778,8 @@ static int check() {
     }
     logf("The visitor's car\n  %.1f km driven anyhow: %d times inside a building, %d times stuck in something\n",
          driven, into, stuck);
-    return worst < .25 && rms < .75 && !inside_ && walls < 5 && shake < .02f && !close && wheel < .1f && often < .3f &&
-                   !knots && !into && stuck < 3
+    return worst < .25 && rms < .75 && !inside_ && !open && !wet && walls < 5 && shake < .02f && !close &&
+                   wheel < .1f && often < .3f && !knots && !into && stuck < 3
                ? 0
                : 2;
 }

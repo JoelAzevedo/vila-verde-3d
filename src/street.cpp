@@ -382,6 +382,28 @@ void flowerTower(const Site& s) {  // five bowls of petunias one above the other
         }
     }
 }
+void flowerBowls(const Site& s, float up) {  // on a lamp post: a bar across it and two bowls of red geraniums on chains
+    const Color iron(96, 100, 102), pot(58, 56, 54);
+    Rng g(uint64_t(std::fabs(s.c.x * 13 + s.c.y * 7)));
+    s.bar(s.P(0, -.72f, up), s.P(0, .72f, up), .024f, .024f, 6, M_STEEL, iron, true);
+    for (float y : {-.64f, .64f}) {
+        for (int k = 0; k < 3 && s.fine; k++) {
+            const float a = float(k) * 2 * PI / 3;
+            s.bar(s.P(.17f * std::cos(a), y + .17f * std::sin(a), up - .6f), s.P(0, y, up - .03f), .005f, .005f, 3,
+                  M_STEEL, iron);
+        }
+        s.turned(0, y,
+                 {{.05f, up - .78f},
+                  {.13f, up - .74f},
+                  {.18f, up - .64f},
+                  {.19f, up - .59f},
+                  {.16f, up - .6f},
+                  {0, up - .6f}},
+                 s.fine ? 18 : 8, M_PLAIN, pot);
+        bush(s.m, g, s.P(0, y, up - .68f), .24f, .2f, 15, s.fine ? 50 : 16, .11f);
+        bush(s.m, g, s.P(0, y, up - .64f), .27f, .25f, 7, s.fine ? 100 : 30, .09f);
+    }
+}
 void clayBin(const Site& s) {  // a litter bin like a pot: white above, terracotta below
     const int n = s.fine ? 24 : 10;
     const Color clay(168, 82, 56), white(236, 236, 232);
@@ -1012,6 +1034,32 @@ void mastLamp(const Site& s, float h, int heads) {  // a mast with lamps in a ri
         a.box(.8f, 0, .17f, .1f, h - .035f, h - .018f, M_LAMP, Color(255, 244, 226), true, true);
     }
 }
+// A tall mast of concrete beside a playing field. The lamps hang on a platform with a rail round it and look ahead.
+void floodlight(const Site& s, float h) {
+    const Color c(188, 184, 174), iron(104, 110, 114), lamp(64, 70, 76);
+    s.turned(0, 0, {{.34f, -.3f}, {.33f, .2f}, {.16f, h}, {0, h + .02f}}, s.fine ? 12 : 6, M_CONCRETE, c);
+    const float z = h - 1.5f, R = .85f;
+    s.box(0, 0, R, R, z - .06f, z, M_STEEL, iron, true, true);
+    for (float up : {.55f, 1.1f})
+        for (float way : {-1.f, 1.f}) {
+            s.bar(s.P(-R, way * R, z + up), s.P(R, way * R, z + up), .025f, .025f, 4, M_STEEL, iron);
+            s.bar(s.P(way * R, -R, z + up), s.P(way * R, R, z + up), .025f, .025f, 4, M_STEEL, iron);
+        }
+    for (float x : {-R, R})
+        for (float y : {-R, R}) s.bar(s.P(x, y, z), s.P(x, y, z + 1.1f), .025f, .025f, 4, M_STEEL, iron);
+    for (int row = 0; row < 2; row++)
+        for (int k = 0; k < 4; k++) {
+            const float y = -1.14f + .76f * float(k), up = z - .5f + 1.15f * float(row);
+            s.loft({{R + .02f, y - .28f}, {R + .4f, y - .28f}, {R + .4f, y + .28f}, {R + .02f, y + .28f}}, up,
+                   {{R + .1f, y - .28f}, {R + .5f, y - .28f}, {R + .5f, y + .28f}, {R + .1f, y + .28f}}, up + .55f,
+                   M_STEEL, lamp, true, true);
+            const vec3 a = s.P(R + .405f, y - .25f, up + .03f), b = s.P(R + .405f, y + .25f, up + .03f),
+                       e = s.P(R + .505f, y + .25f, up + .52f), d = s.P(R + .505f, y - .25f, up + .52f);
+            const vec3 n = s.D(1, 0);
+            if (dot(cross(b - a, e - a), n) > 0) s.m.quad(a, b, e, d, n, M_GLASS, Color(188, 204, 214), {0, 0}, {1, 1});
+            else s.m.quad(b, a, d, e, n, M_GLASS, Color(188, 204, 214), {0, 0}, {1, 1});
+        }
+}
 void squareLamp(const Site& s, float h, const std::string& tint) {  // a square post of one colour, a flat arm with the light
     Color c(150, 84, 46);
     isColour(tint, c);
@@ -1389,6 +1437,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     if (model == "square lantern") squareLantern(s);
     else if (model == "flagpole") flagpole(s, f ? f->num("height", 8) : 8);
     else if (model == "mast lamp" && f && f->is("look", "square")) squareLamp(s, f->num("height", 7), f->get("colour"));
+    else if (model == "floodlight") floodlight(s, f ? f->num("height", 20) : 20);
     else if (model == "mast lamp") mastLamp(s, f ? f->num("height", 9.5f) : 9.5f, f ? int(f->num("heads", 5)) : 5);
     else if (model == "saucer lamp") saucerLamp(s, f ? f->num("reach", .42f) : .42f, f ? f->num("disc", .3f) : .3f);
     else if (model == "twin lamp") twinLamp(s);
@@ -1415,6 +1464,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
         f && f->get("limit").size() ? humpAhead(s, f->get("text"), f->get("limit"))
                                     : triangleSign(s, f && f->is("symbol", "bike"));
     else if (model == "flower tower") flowerTower(s);
+    else if (model == "flower bowls") flowerBowls(s, f ? f->num("height", 2.76f) : 2.76f);
     else if (model == "clay bin") clayBin(s);
     else if (model == "map panel") mapPanel(s);
     else if (model == "path post") pathPost(s);

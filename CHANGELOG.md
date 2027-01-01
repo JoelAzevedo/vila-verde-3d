@@ -9,6 +9,38 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.12.0
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.12.0/vila-verde-3.12.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.12.0/vila-verde-3.12.0-windows.exe)
+
+**Português**
+
+- Já ninguém anda em cima da água. As pessoas da vila, quem visita e o carro param à beira das piscinas e dos tanques.
+- O campo de futebol da Cruz do Reguengo tem os seus muros, com os painéis, o portão de tijolo, a pista, as torres de luz e o segundo campo.
+- A entrada do Estádio Municipal, com as bilheteiras e o nome na parede, e a Avenida Cruz do Reguengo com a ciclovia, os lugares de estacionamento
+  e a rotunda.
+- Os dois pavilhões do Great Padel.
+- A Quinta da Praia Verde, junto ao rio Homem, com os muros de pedra clara, a sebe e o portão.
+- O Aldi com o seu parque de estacionamento, os dois prédios à entrada e a casa de azulejos verdes ao lado.
+- O recinto das piscinas municipais: a forma das duas piscinas, o relvado, a sebe à volta, o gradeamento branco e os postes.
+- O portal antigo, em frente à igreja matriz, foi corrigido por uma imagem de perto e tem agora a sua história.
+- A pesquisa encontra os lugares novos.
+
+**English**
+
+- Nobody walks on water any more. The people of the town, the visitor and the car stop at the edge of pools and tanks.
+- The football ground Cruz do Reguengo has its walls, with their boards, the gate of bricks, the track, the floodlights and the second pitch.
+- The way in to the municipal stadium, with its ticket windows and the name on the wall, and Avenida Cruz do Reguengo with its cycle path, parking
+  bays and roundabout.
+- The two halls of the padel club Great Padel.
+- Quinta da Praia Verde by the river Homem, with its walls of pale stone, the hedge and the gate.
+- The Aldi with its car park, the two blocks of flats at its way in and the house of green tiles beside them.
+- The grounds of the municipal pools: the shape of both pools, the lawn, the hedge round it, the white railing and the poles.
+- The old gateway opposite the parish church was put right after a close picture and now has its story.
+- The search finds the new places.
+
 ## 3.11.1
 
 2027-01-01 ·

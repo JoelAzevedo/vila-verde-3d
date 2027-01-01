@@ -98,15 +98,16 @@ Piece pieceOf(const std::string& line) {
 }
 void shift(Piece& p, float du, float dz) {  // which numbers of a piece are places along the front, which are heights
     static const std::map<std::string, std::string> AXES = {
-        {"skin", "uuzz"}, {"void", "uuzz"},    {"hole", "uuzz"},  {"window", "uuzz"}, {"door", "uuzz"},
-        {"leaf", "uuzz"}, {"shutter", "uuzz"}, {"shop", "uuzz"},  {"vent", "uuzz"},   {"box", "uuzz"},
-        {"mould", "uuz"}, {"balcony", "uuz"},  {"rail", "uuz"},   {"awning", "uuz"},  {"gutter", "uuz"},
-        {"tiles", "uuz"}, {"letters", "uz"},   {"lamp", "uz"},    {"knob", "uz"},     {"cooler", "uz"},
-        {"pipe", "uzz"},  {"wire", "uzuz"},    {"tube", "uzuz"},  {"pane", "uuzz"},   {"room", "uuzz"},
-        {"gown", "u-z"},  {"suit", "u-z"},     {"frock", "u-z"},  {"seat", "u-z"},    {"board", "u-z"},
-        {"glow", "u-z"},  {"plant", "u-z"},    {"photo", "uuzz"}, {"drape", "uuzz"},  {"rack", "uuzz"},
-        {"desk", "uu"},   {"cask", "u-z"},     {"bill", "uuzz"},  {"balls", "uu-z"},  {"blade", "uzz"},
-        {"barrow", "u"},  {"broom", "u"},      {"fin", "u"},      {"wing", "u-u-"},     {"neon", "uzuz"},   {"lean", "uuzz"},   {"shrub", "u-z"}};
+        {"skin", "uuzz"},  {"mosaic", "uuzz"}, {"void", "uuzz"},    {"hole", "uuzz"},  {"window", "uuzz"},
+        {"door", "uuzz"},  {"leaf", "uuzz"},   {"shutter", "uuzz"}, {"shop", "uuzz"},  {"vent", "uuzz"},
+        {"box", "uuzz"},   {"mould", "uuz"},   {"balcony", "uuz"},  {"rail", "uuz"},   {"awning", "uuz"},
+        {"gutter", "uuz"}, {"tiles", "uuz"},   {"letters", "uz"},   {"lamp", "uz"},    {"knob", "uz"},
+        {"cooler", "uz"},  {"pipe", "uzz"},    {"wire", "uzuz"},    {"tube", "uzuz"},  {"pane", "uuzz"},
+        {"room", "uuzz"},  {"gown", "u-z"},    {"suit", "u-z"},     {"frock", "u-z"},  {"seat", "u-z"},
+        {"board", "u-z"},  {"glow", "u-z"},    {"plant", "u-z"},    {"photo", "uuzz"}, {"drape", "uuzz"},
+        {"rack", "uuzz"},  {"desk", "uu"},     {"cask", "u-z"},     {"bill", "uuzz"},  {"balls", "uu-z"},
+        {"blade", "uzz"},  {"barrow", "u"},    {"broom", "u"},      {"fin", "u"},      {"wing", "u-u-"},
+        {"neon", "uzuz"},  {"lean", "uuzz"},   {"shrub", "u-z"}};
     const auto a = AXES.find(p.kind);
     if (a != AXES.end())
         for (size_t i = 0; i < a->second.size() && i < p.n.size(); i++)
@@ -330,6 +331,45 @@ private:
             rim(p.outer, o0, o1, f, c);
             for (auto& h : p.holes) rim(h, o0, o1, f, c);
         }
+    }
+    // Square tiles of several colours, laid at random: `size` of one, `of` the share of each colour. From afar one sees
+    // the skin below them.
+    void mosaic(const Piece& p) {
+        if (!fine) return;
+        const float s = p.num("size", .15f), lift = .003f;
+        const std::vector<float> of = p.nums("of", {});
+        const int i0 = int(std::lround(p.at(0) / s)), i1 = int(std::lround(p.at(1) / s)),
+                  j0 = int(std::lround(p.at(2) / s)), j1 = int(std::lround(p.at(3) / s));
+        auto colour = [&](int i, int j) {
+            float left = h01(b.seed, 977, i, j);
+            size_t k = 0;
+            while (k + 1 < p.f.size() && (left -= k < of.size() ? of[k] : 0) > 0) k++;
+            return k;
+        };
+        auto cut = [&](const Ring& r) {  // whether an opening comes near
+            for (auto& c : cuts[level()]) {
+                vec2 lo(1e9f, 1e9f), hi(-1e9f, -1e9f);
+                for (auto& q : c) {
+                    const vec2 a(float(q.x / 1000.), float(q.y / 1000.));
+                    lo = {std::min(lo.x, a.x), std::min(lo.y, a.y)}, hi = {std::max(hi.x, a.x), std::max(hi.y, a.y)};
+                }
+                if (r[0].x < hi.x && r[2].x > lo.x && r[0].y < hi.y && r[2].y > lo.y) return true;
+            }
+            return false;
+        };
+        for (int j = j0; j < j1; j++)
+            for (int i = i0, e; i < i1; i = e) {
+                const size_t k = colour(i, j);
+                for (e = i + 1; e < i1 && colour(e, j) == k; e++) {}
+                const float u0 = std::max(p.at(0), float(i) * s), u1 = std::min(p.at(1), float(e) * s),
+                            z0 = std::max(p.at(2), float(j) * s), z1 = std::min(p.at(3), float(j + 1) * s);
+                const Face f = face(p, k, stone);
+                if (cut({{u0, z0}, {u1, z0}, {u1, z1}, {u0, z1}}))
+                    sheet(subtract(rect(u0, u1, z0, z1), cuts[level()]), 0, lift, f);
+                else
+                    m.quad(P(u0, z0, lift), P(u1, z0, lift), P(u1, z1, lift), P(u0, z1, lift), N, f.mat, tone(f),
+                           {u0 * f.su, z0 * f.sv}, {u1 * f.su, z1 * f.sv});
+            }
     }
     void joints(float u0, float u1, float z0, float z1, float o, float dz, float du,
                 bool stacked = false) {  // between blocks of stone
@@ -1450,7 +1490,8 @@ private:
         else if (k == "skin") {
             const float low = p.at(2) < .01f ? std::min(p.at(2), b.zmin - .5f - foot) : p.at(2);
             sheet(subtract(rect(p.at(0), p.at(1), low, p.at(3)), cuts[level()]), 0, p.at(4), face(p, 0, stone));
-        } else if (k == "window") window(p);
+        } else if (k == "mosaic") mosaic(p);
+        else if (k == "window") window(p);
         else if (k == "door") doorway(p);
         else if (k == "shutter") shutter(p);
         else if (k == "shop") shop(p);

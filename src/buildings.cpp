@@ -863,6 +863,38 @@ static void slopedRoof(const std::vector<Slope>& all, const Building& b, Mesh& m
     }
 }
 
+// Solar panels: on frames that face south, or flat on the roof (`pitched`), whose height `roofAt` knows.
+static void solarPanels(const Building& b, Mesh& m, bool pitched, const std::function<float(vec2)>& roofAt) {
+    for (auto& r : b.solar) {
+        const OBB q = orientedBox(r);
+        const vec2 s = q.v.y < 0 ? q.v : -q.v;
+        for (float y = -q.hv + .9f; y < q.hv - .7f; y += pitched ? 1.72f : 2.2f) {
+            float from = 1e9f;
+            for (float x = -q.hu + .5f; x <= q.hu + 1.1f; x += 1.04f) {
+                const vec2 c = q.c + q.u * x + s * y;
+                const bool in = x < q.hu - .4f && inside(r, c - s * .7f) && inside(r, c + s * .7f) && inside(b.fp, c);
+                if (in && from > 1e8f) from = x - .5f;
+                if (in || from > 1e8f) continue;
+                const float to = x - .52f;
+                auto P = [&](float a, float e, float lift) {
+                    const vec2 k = q.c + q.u * a + s * (y + e);
+                    return toWorld(k, roofAt(k) + lift);
+                };
+                const float up = pitched ? 0.f : .42f;
+                const vec3 A = P(from, .8f, 0), B = P(to, .8f, 0), C = P(to, -.8f, up), D = P(from, -.8f, up);
+                vec3 n = normalize(cross(B - A, D - A));
+                if (n.y < 0) n = -n;
+                m.quad(A, B, C, D, n, M_SOLAR, Color(30, 38, 62), {0, 0}, {to - from, 1.65f});
+                if (!pitched) {
+                    const vec3 E = P(from, -.8f, 0), G = P(to, -.8f, 0);
+                    m.quad(G, E, D, C, {-s.x, 0, s.y}, M_METAL, Color(176, 180, 182), {0, 0}, {to - from, .4f});
+                }
+                from = 1e9f;
+            }
+        }
+    }
+}
+
 // Everything above the walls: tiles or sheet metal or a flat deck, chimney, aerials, solar panels, lift rooms.
 void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec& rs) {
     const Color stone(200, 193, 182), white(240, 239, 235);
@@ -1036,10 +1068,8 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
         }
         return top > -1e8f ? top : other;
     };
-    for (auto& r : b.solar) {  // solar panels: on frames that face south, or flat on a pitched roof
-        const OBB q = orientedBox(r);
+    if (!b.solar.empty()) {
         const bool pitched = b.roof != RK::Flat || rise > 0 || !slopes.empty();
-        const vec2 s = q.v.y < 0 ? q.v : -q.v;
         const float slope = (b.flags & BF_SHEET) ? (o.hv > 9 ? .1f : .14f) : box || hall ? .16f : pitch;
         auto roofAt = [&](vec2 p) {
             if (rise > 0) return ze + lean(p) + .16f;
@@ -1052,30 +1082,7 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
             return !pitched ? ze + .22f
                             : laid(p, ze + std::max(0.f, o.hv - std::fabs(dot(p - o.c, o.v))) * slope) + .16f;
         };
-        for (float y = -q.hv + .9f; y < q.hv - .7f; y += pitched ? 1.72f : 2.2f) {
-            float from = 1e9f;
-            for (float x = -q.hu + .5f; x <= q.hu + 1.1f; x += 1.04f) {
-                const vec2 c = q.c + q.u * x + s * y;
-                const bool in = x < q.hu - .4f && inside(r, c - s * .7f) && inside(r, c + s * .7f) && inside(b.fp, c);
-                if (in && from > 1e8f) from = x - .5f;
-                if (in || from > 1e8f) continue;
-                const float to = x - .52f;
-                auto P = [&](float a, float e, float lift) {
-                    const vec2 k = q.c + q.u * a + s * (y + e);
-                    return toWorld(k, roofAt(k) + lift);
-                };
-                const float up = pitched ? 0.f : .42f;
-                const vec3 A = P(from, .8f, 0), B = P(to, .8f, 0), C = P(to, -.8f, up), D = P(from, -.8f, up);
-                vec3 n = normalize(cross(B - A, D - A));
-                if (n.y < 0) n = -n;
-                m.quad(A, B, C, D, n, M_SOLAR, Color(30, 38, 62), {0, 0}, {to - from, 1.65f});
-                if (!pitched) {
-                    const vec3 E = P(from, -.8f, 0), G = P(to, -.8f, 0);
-                    m.quad(G, E, D, C, {-s.x, 0, s.y}, M_METAL, Color(176, 180, 182), {0, 0}, {to - from, .4f});
-                }
-                from = 1e9f;
-            }
-        }
+        solarPanels(b, m, pitched, roofAt);
     }
     for (auto& q : b.boxes) {  // lift rooms, plant and glazed terraces above the roof
         if (q.h > 0) {         // a machine or a skylight, on the slope where it stands
@@ -1170,6 +1177,7 @@ void meshBuilding(const World& w, const Building& b, Mesh& m, bool detail) {
                                       : white);
             for (uint32_t k : ix) m.i.push_back(f + k);
         }
+        solarPanels(b, m, true, [&](vec2) { return top + .05f; });
         const bool fuel = b.flags & BF_SHOPS;
         for (size_t i = 0; i < r.size(); i++) {
             Wall wl(r[i], r[(i + 1) % r.size()]);

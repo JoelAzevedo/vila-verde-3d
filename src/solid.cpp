@@ -93,7 +93,7 @@ private:
     std::vector<Tread> stairs;
     std::vector<uint32_t> stairRow;  // where those of each row begin
     std::vector<float> ceiling;      // no floor in a square of the grid lies higher
-    std::vector<const Building*> houses;
+    std::vector<const Ring*> full;   // houses, and water that nobody walks on
     Paths walls;
     struct Span {
         int type;
@@ -497,22 +497,31 @@ bool Solid::Maker::lay() {
     return triangles([&](const vec3* v, int mat) { return obstacle(v, mat); });
 }
 
-// The houses as a whole: along the fronts one glides past sills and door frames, and nobody is to be inside.
+// The houses as a whole: along the fronts one glides past sills and door frames, and nobody is to be inside. Pools and
+// ponds end at their edge in the same way.
 bool Solid::Maker::outlines() {
     if (!at) {
         for (auto& b : w.buildings)
             if (b.kind != BK::Canopy && b.kind != BK::Ruin && holds(b.c, b.rad + 4)) {
-                houses.push_back(&b);
+                full.push_back(&b.fp);
                 walls.push_back(toPath(b.fp));
             }
         walls = unite(walls);
-        left -= 5000 + int(houses.size()) * 1000;
+        for (auto& a : w.areas) {
+            if (!World::still(a)) continue;
+            vec2 lo, hi;
+            bounds(a.p.outer, lo, hi);
+            if (lo.x > to.x + 4 || hi.x < from.x - 4 || lo.y > to.y + 4 || hi.y < from.y - 4) continue;
+            full.push_back(&a.p.outer);
+            o->lines.ring(a.p.outer);
+        }
+        left -= 5000 + int(full.size()) * 1000;
         at++;
     }
     if (at == 1) {
         if (left <= 0) return false;
         for (auto& p : toPolys(inflate(walls, .2f, true))) o->lines.cover(p);
-        left -= 2000 + int(houses.size()) * 1500;
+        left -= 2000 + int(full.size()) * 1500;
         at++;
     }
     if (at == 2) {
@@ -522,13 +531,13 @@ bool Solid::Maker::outlines() {
             for (auto& h : p.holes) o->lines.ring(h);
         }
         Paths().swap(walls);
-        left -= 2000 + int(houses.size()) * 1000;
+        left -= 2000 + int(full.size()) * 1000;
         at++;
     }
     std::vector<float> x;
-    for (; at - 3 < houses.size(); at++) {
+    for (; at - 3 < full.size(); at++) {
         if (left <= 0) return false;
-        const Ring& r = houses[at - 3]->fp;
+        const Ring& r = *full[at - 3];
         vec2 lo, hi;
         bounds(r, lo, hi);
         for (float y = lo.y; y < hi.y; y += CELL) {

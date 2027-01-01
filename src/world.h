@@ -468,6 +468,7 @@ public:
 
     static bool in(vec2 p, float margin = 0) { return dot(p, p) < (MODEL_RADIUS - margin) * (MODEL_RADIUS - margin); }
     static bool meets(const Ring& r);  // whether any of it lies inside
+    static bool still(const Area& a) { return a.kind == AK::Pool || a.kind == AK::Water; }  // nobody walks on it
     float land(vec2 p) const;          // height of the ground, also beyond the grid
     float bare(vec2 p) const;          // the same before streets, squares and streams were laid
     float levelOf(const Ring& r, float rim, const std::function<bool(vec2)>& counts = {}) const;

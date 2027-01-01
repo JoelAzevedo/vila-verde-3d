@@ -18,6 +18,36 @@ bool World::isTraced(vec2 p) const {
     return false;
 }
 
+// A roundabout that the map has as a plain point: a ring round its island, to which the streets that end there are led.
+static void ringAt(OsmData& osm, const Drawn& d) {
+    constexpr int N = 16;
+    static int64_t fresh = -7000000;
+    const int64_t node = std::atoll(d.f->get("node").c_str());
+    const float r = d.f->num("radius", 8);
+    OsmWay ring;
+    ring.id = --fresh;
+    ring.tags.kv = {{"highway", "residential"}, {"junction", "roundabout"}, {"name", d.f->get("name")}};
+    for (int k = 0; k < N; k++) {  // against the clock, as the traffic runs
+        OsmNode n;
+        n.p = d.c + vec2{std::cos(2 * PI * k / N), std::sin(2 * PI * k / N)} * r;
+        osm.nodes[--fresh] = n;
+        ring.refs.push_back(fresh);
+    }
+    for (auto& w : osm.ways) {
+        if (w.refs.size() < 2) continue;
+        for (const bool last : {false, true}) {
+            int64_t& end = last ? w.refs.back() : w.refs.front();
+            if (end != node) continue;
+            const vec2 next = osm.nodes[last ? w.refs[w.refs.size() - 2] : w.refs[1]].p;
+            end = *std::min_element(ring.refs.begin(), ring.refs.end(), [&](int64_t a, int64_t b) {
+                return length(osm.nodes[a].p - next) < length(osm.nodes[b].p - next);
+            });
+        }
+    }
+    ring.refs.push_back(ring.refs[0]);
+    osm.ways.push_back(std::move(ring));
+}
+
 void World::drawnAreas() {
     for (auto& f : traced) {
         Drawn d{f.kind, &f, {}, {}};
@@ -27,6 +57,7 @@ void World::drawnAreas() {
             d.c = centroid(d.r);
         } else d.c = d.r[d.r.size() / 2];
         if (d.kind != "traced" && d.kind != "node" && d.kind != "street" && !meets(d.r)) continue;
+        if (d.kind == "roundabout") ringAt(osm, d);
         if (d.kind == "traced") tracedZone.push_back(toPath(d.r));
         if (d.kind == "node") {  // a map point hidden under trees, put where street pictures show it
             auto n = osm.nodes.find(std::atoll(f.get("id").c_str()));

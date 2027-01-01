@@ -948,8 +948,8 @@
     "id": "vilaverdense",
     "name": {"en": "Vilaverdense FC", "pt": "Vilaverdense FC"},
     "line": {"en": "The football club", "pt": "O clube de futebol"},
-    "at": [1106, -37], "up": 3.4,
-    "view": [1121, -52, 1.75, 1072, 18, 3],
+    "at": [1111.2, 165.5], "up": 3.4,
+    "view": [1124.5, 158.5, 1.75, 1114.5, 168.5, 3.1],
     "events": [
       {
         "when": {"en": "January 1953", "pt": "Janeiro de 1953"},
@@ -1058,6 +1058,33 @@
         "en": "A small chapel of granite, with a porch, stands at the top.",
         "pt": "No alto está uma pequena capela de granito, com alpendre.",
         "source": "Street pictures 2024|Imagens de rua de 2024"
+      }
+    ]
+  },
+  {
+    "id": "portal-antigo",
+    "name": {"en": "Old gateway", "pt": "Portal antigo"},
+    "line": {"en": "A stone gate with no house behind it", "pt": "Uma porta de pedra sem casa por trás"},
+    "at": [-42.2, -164.2], "up": 3.0,
+    "view": [-32.8, -168.5, 1.75, -42.0, -164.5, 3.0],
+    "events": [
+      {
+        "when": {"en": "Look closer", "pt": "Veja de perto"},
+        "en": "The gate is of granite and 5.3 metres high. Four stone scrolls curl on top of it, and the walls on both sides sweep down in a curve.",
+        "pt": "A porta é de granito e tem 5,3 metros de altura. Em cima enrolam-se quatro volutas de pedra, e as paredes dos dois lados descem em curva.",
+        "source": "Street pictures 2022|Imagens de rua de 2022"
+      },
+      {
+        "when": {"en": "The fountain", "pt": "A fonte"},
+        "en": "On the right a spout still sticks out above a small bowl. Under the bowl the granite is stained brown, as if water had run there for a long time.",
+        "pt": "À direita ainda se vê uma bica por cima de uma taça pequena. Por baixo da taça o granito está manchado de castanho, como se ali tivesse corrido água durante muito tempo.",
+        "source": "Street pictures 2022|Imagens de rua de 2022"
+      },
+      {
+        "when": {"en": "An open question", "pt": "Uma pergunta em aberto"},
+        "en": "The gate is on neither the municipality’s list of monuments nor that of the parish. No source was found that tells which house it belonged to. If you know, there is a story missing.",
+        "pt": "A porta não está na lista de monumentos do Município nem na da freguesia. Não se encontrou nenhuma fonte que diga a que casa pertenceu. Se souber, falta aqui uma história.",
+        "source": "Municipality|Município; Parish council|Junta de Freguesia"
       }
     ]
   }
