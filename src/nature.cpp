@@ -740,12 +740,17 @@ void World::vegetation() {
             else if (d.f->is("species", "golden")) t = I_GOLDEN;
             else if (d.f->is("species", "stone pine")) t = I_STONEPINE;
             else if (d.f->is("species", "oleander")) t = I_OLEANDER;
+            else if (d.f->is("species", "fruit")) t = I_FRUIT;
             else if (planes) t = w < 4.6f ? I_ORANGE : w < 7 ? I_LIME : I_PLANE;  // small round ones line the avenue
             else if (w < 2.6f) t = I_SHRUB;
             else if (w < 4.4f) t = r < .5f ? I_ORANGE : r < .8f ? I_OLIVE : I_LIME;
             else t = r < .14f && w < 7 ? I_OLIVE : r < .32f ? I_PLANE : r < .6f ? I_LIME : I_OAK;
             if (bank)
                 addAt(t, toWorld(d.c, churchLawn(*this, d.c) - .05f), w / crownWidth(t), g.f() * 2 * PI, g.f(), g.f()),
+                    stats.trees++;
+            else if (const float up = d.f->num("lift", 0); up != 0)  // a palm: on a longer stem, which is a `palm
+                                                                     // trunk`, or a young one that hardly has any
+                addAt(t, toWorld(d.c, ter.at(d.c) + up), w / crownWidth(t), g.f() * 2 * PI, g.f(), g.f()),
                     stats.trees++;
             else plant(t, d.c, w / crownWidth(t));
         } else if (d.kind == "trees") {
@@ -803,8 +808,8 @@ void World::vegetation() {
 
 void World::props() {
     Rng g(99);
-    auto lamp = [&](vec2 p, vec2 d, IT t) {
-        if (in(p, 1)) add(t, p, 1, std::atan2(d.y, d.x));
+    auto lamp = [&](vec2 p, vec2 d, IT t, float s = 1) {
+        if (in(p, 1)) add(t, p, s, std::atan2(d.y, d.x));
     };
     std::vector<vec2> real;  // lamps that stand where street pictures show them: no others are put between them
     for (auto& d : drawn)
@@ -842,13 +847,14 @@ void World::props() {
         own = true;
         const float t = d.f->num("turn", 0) * PI / 180;
         const vec2 f(std::sin(t), std::cos(t));  // to its front
-        if (l)
-            lamp(d.c, f,
-                 d.f->is("look", "tall")    ? I_LAMP
-                 : d.f->is("look", "flat")  ? I_LAMP3
-                 : d.f->is("look", "globe") ? I_GLOBE
-                                            : I_LAMP2);
-        else if (b) add(I_BENCH, d.c, 1, std::atan2(-f.x, f.y));
+        if (l) {
+            const IT look = d.f->is("look", "tall")    ? I_LAMP
+                            : d.f->is("look", "flat")  ? I_LAMP3
+                            : d.f->is("look", "globe") ? I_GLOBE
+                                                       : I_LAMP2;
+            const float tall = look == I_LAMP ? 8.4f : look == I_LAMP3 ? 7.3f : look == I_GLOBE ? 4.2f : 5.f;
+            lamp(d.c, f, look, d.f->num("height", tall) / tall);
+        } else if (b) add(I_BENCH, d.c, 1, std::atan2(-f.x, f.y));
         else add(I_LITTER, d.c, 1, std::atan2(-f.x, f.y));
     }
     for (auto& a : areas)

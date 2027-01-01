@@ -969,6 +969,37 @@ void hydrant(const Site& s, const Notes& q) {
     s.bar(s.P(0, .1f, .62f), s.P(0, .25f, .62f), .065f, .065f, s.fine ? 12 : 6, M_PLAIN, red);
 }
 
+// The foot of a tall palm: a stem with the rings of old leaves, as far as the crown of the palm above it begins.
+void palmTrunk(const Site& s, const Notes& q) {
+    const float h = q.num("height", 2), r = q.num("width", .36f) / 2;
+    std::vector<vec2> line{{r * 1.35f, -.3f}, {r * 1.2f, .15f}};
+    for (float z = .35f; z < h; z += s.fine ? .22f : .9f) {
+        line.push_back({r * 1.06f, z});
+        if (s.fine) line.push_back({r * .97f, z + .05f});
+    }
+    line.push_back({r, h});
+    s.turned(0, 0, line, s.fine ? 10 : 5, M_BARK, q.tint("colour", {146, 126, 104}));
+}
+
+// The round mirror at a blind corner: the sky in its bulging face, a pale rim, on a slender post.
+void roadMirror(const Site& s, const Notes& q) {
+    const float z = q.num("height", 2.5f), r = q.num("width", .6f) / 2;
+    const Color grey(174, 178, 178), sky(150, 178, 204), rim(214, 214, 208);
+    s.bar(s.P(0, 0, -.2f), s.P(0, 0, z + .1f), .03f, .03f, s.fine ? 10 : 5, M_STEEL, grey);
+    const int n = s.fine ? 20 : 8;
+    auto on = [&](float a, float d, float out) { return s.P(out, std::cos(a) * d, z + std::sin(a) * d); };
+    const vec3 N = s.D(1, 0);
+    for (int i = 0; i < n; i++) {
+        const float a = 2 * PI * float(i) / float(n), b = 2 * PI * float(i + 1) / float(n);
+        s.m.quad(on(a, 0, .12f), on(a, r * .88f, .07f), on(b, r * .88f, .07f), on(b, 0, .12f), N, M_PLAIN, sky, {0, 0},
+                 {1, 1});
+        s.m.quad(on(a, r * .88f, .07f), on(a, r, .06f), on(b, r, .06f), on(b, r * .88f, .07f), N, M_PLAIN, rim, {0, 0},
+                 {1, 1});
+        s.m.quad(on(b, 0, .04f), on(b, r, .06f), on(a, r, .06f), on(a, 0, .04f), N * -1.f, M_PLAIN, grey, {0, 0},
+                 {1, 1});
+    }
+}
+
 // A tall round tank of white plastic with a domed top and a pipe up its side.
 void whiteTank(const Site& s, const Notes& q) {
     const float r = q.num("width", 3.4f) / 2, h = q.num("height", 6.4f);
@@ -1061,6 +1092,8 @@ bool carparkThing(const Site& s, const std::string& model, const GeoFeature* f) 
     else if (model == "flax") flax(s, q);
     else if (model == "white tank") whiteTank(s, q);
     else if (model == "hydrant") hydrant(s, q);
+    else if (model == "road mirror") roadMirror(s, q);
+    else if (model == "palm trunk") palmTrunk(s, q);
     else if (model == "play house") playHouse(s, q);
     else if (model == "wash bays") washBays(s, q);
     else if (model == "wash vaults") washVaults(s, q);

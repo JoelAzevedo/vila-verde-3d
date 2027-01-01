@@ -4,8 +4,9 @@
 //   wall   "rubble #cfc6b4 .9 .3"                            material as for house fronts, colour, height, thickness
 //   cap    "#c8c4ba .06"                                     coping: colour and height
 //   rail   "bars #2f5a48 .6"                                 kind as for balconies, "mesh" (netting), "panels" (welded
-//                                                            wires), "gauze" (a fine dark screen) or a railing of
-//                                                            data/fronts.txt; colour, height
+//                                                            wires), "gauze" (a fine dark screen), "sheets" (closed
+//                                                            sheets of metal) or a railing of data/fronts.txt;
+//                                                            colour, height
 //   posts  "2.4 #2f5a48 1.6 .06"                             metres from one to the next, colour, top, thickness
 //   hedge  "1.7 .8 green"                                    top above the ground, thickness, plant
 //   chain  "#5a5a55 .5"                                      rough posts of granite, a chain hanging from one to the
@@ -34,6 +35,7 @@ struct Fence {
     float h = 0, th = .25f, wear = .45f, rail = 0, cap = 0, step = 0, postTop = 0, post = .06f, hedge = 0, deep = .7f;
     int kind = R_BARS;
     bool mesh = false, welded = false, gauze = false;  // wire netting, panels of wires, or a fine dark screen
+    bool sheets = false;
     Color capC{204, 200, 190}, railC{52, 55, 57}, postC{52, 55, 57};
     std::string plant = "green", iron;
     float foot = 0, chain = 0, over = 0, hang = .5f, lean = 0;
@@ -68,6 +70,7 @@ Fence fenceOf(const GeoFeature& g) {
             if (w == k.first) f.kind = k.second;
         if (w == "mesh" || w == "panels" || w == "gauze")
             f.mesh = true, f.welded = w == "panels", f.gauze = w == "gauze";
+        if (w == "sheets") f.sheets = true;
         if (isIron(w)) f.iron = w;
         if (isColour(w, c)) f.railC = c;
         if (isNumber(w, v)) f.rail = v;
@@ -168,6 +171,27 @@ void leaves(Mesh& m, vec2 a, vec2 b, float z, const Gate& g) {
             for (float y : {foot, foot + g.h * .5f, z + g.h})
                 m.tube(toWorld(p, y), toWorld(q, y), .022f, .022f, 5, M_STEEL, g.c);
             for (vec2 e : {p, q}) m.tube(toWorld(e, foot), toWorld(e, z + g.h), .022f, .022f, 5, M_STEEL, g.c);
+        } else if (g.leaf == "scrolls") {  // ribbed sheet steel below, bars with curls above, often under a round head
+            auto head = [&](float s) {
+                const float x = s / L * 2 - 1;
+                return z + g.h - (g.arch ? .36f * (1 - std::sqrt(std::max(0.f, 1 - x * x * .94f))) : 0.f);
+            };
+            const float mid = z + g.h * .44f, low = z + g.h * .7f;
+            m.quad(toWorld(p, foot), toWorld(q, foot), toWorld(q, mid), toWorld(p, mid), N, M_STEEL, g.c, {0, 0},
+                   {u1 - u0, mid - z});
+            const int bars = std::max(2, int((u1 - u0) / .13f));
+            for (int i = 0; i <= bars; i++) {
+                const float s = lerp(u0, u1, float(i) / float(bars));
+                m.box(a + d * s, d, .009f, .016f, foot, head(s), M_STEEL, g.c);
+            }
+            m.quad(toWorld(p, mid), toWorld(q, mid), toWorld(q, low), toWorld(p, low), N, M_RAIL, g.c.withA(R_SCROLLS),
+                   {0, 0}, {u1 - u0, low - mid});
+            for (float y : {foot, mid, low})
+                m.box((p + q) / 2, d, (u1 - u0) / 2, .02f, y - .02f, y + .02f, M_STEEL, g.c.scale(.9f), true, true);
+            for (int i = 0; i < 6; i++) {
+                const float s0 = lerp(u0, u1, float(i) / 6), s1 = lerp(u0, u1, float(i + 1) / 6);
+                m.tube(toWorld(a + d * s0, head(s0)), toWorld(a + d * s1, head(s1)), .024f, .024f, 5, M_STEEL, g.c);
+            }
         } else if (g.arch) {  // sheet steel, its head cut round over both wings
             const int K = 8;
             for (int i = 0; i < K; i++) {
@@ -284,7 +308,11 @@ void meshFence(const World& w, const Drawn& d, Mesh& m, bool detail) {
                     }
                 }
             const float top = f.h + (f.h > 0 ? f.cap : 0.f);
-            if (f.rail > 0 && !f.iron.empty() && detail)
+            if (f.rail > 0 && f.sheets) {  // a little above the wall, as they hang on their posts
+                const float up = top + .4f + (f.rail > .3f ? .04f : 0.f);
+                wallPiece(m, a, b, za + up, zb + up, top + f.rail - up, .035f, Face{M_PLAIN, f.railC, 1, 1}, 0, s, true,
+                          atA, atB);
+            } else if (f.rail > 0 && !f.iron.empty() && detail)
                 ironRailing(m, toWorld(a, za + top), toWorld(b, zb + top), f.rail, f.iron, f.railC);
             else if (f.rail > 0 && (detail || f.kind == R_GLASS)) {
                 const vec3 p = toWorld(a, za + top), q = toWorld(b, zb + top), up(0, f.rail, 0);
@@ -354,8 +382,9 @@ void meshFence(const World& w, const Drawn& d, Mesh& m, bool detail) {
             for (float s = from; s <= to + .01f;
                  s += std::max(.4f, (to - from) / std::max(1.f, std::round((to - from) / f.step)))) {
                 vec2 dir;
-                const vec2 p = at(clampv(s, from + f.post, std::max(from + f.post, to - f.post)), &dir);
-                m.box(p, dir, f.post / 2, f.post / 2, ground(p) - .1f, ground(p) + f.postTop,
+                const float l = clampv(s, from + f.post, std::max(from + f.post, to - f.post));
+                const vec2 p = at(l, &dir);  // they end level where the wall does
+                m.box(p, dir, f.post / 2, f.post / 2, ground(p) - .1f, height(p, l) + f.postTop,
                       f.post > .15f ? f.wall.mat : M_STEEL, f.postC);
             }
     };

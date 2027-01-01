@@ -262,6 +262,7 @@ enum IT : int {
     I_GOLDEN,     // golden arborvitae: yellow sprays round a dark stem
     I_STONEPINE,  // stone pines: a broad dome of needles low over a thick trunk
     I_OLEANDER,   // oleanders: several thin stems, narrow leaves, pink flowers at the ends of the twigs
+    I_FRUIT,      // orange and lemon trees and the like in gardens: a short stem, a ragged crown close to the ground
     I_SHRUB,      // the last of them: all before it are drawn from afar as pictures of themselves, bushes are left out
                   // there
     I_TREES,

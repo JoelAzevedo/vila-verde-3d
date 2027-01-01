@@ -385,6 +385,7 @@ struct App {
             stories.open(e.story);
             return visit(e.story);
         }
+        stories.close();
         if (e.kind == Search::BUILDING)  // the places of the list have a view of their own
             for (int k = 1; k < NPLACES; k++)
                 if (e.plain.rfind(Search::simple(PLACES[k].pt), 0) == 0 && length(PLACES[k].target - e.at) < 150) return go(k);
@@ -1275,8 +1276,8 @@ struct App {
                 u.line({x + at, y + size * .72f}, {x + std::min(at + 3.8f * S, wide), y + size * .72f}, 1.5f * S,
                        thread);
         }
-        // what the colours mean while the mapped / estimated view is on
-        if (env.source) {
+        // what the colours mean while the mapped / estimated view is on; not beside a card that takes the whole height
+        if (env.source && !(low && stories.reading())) {
             const char* K[] = {
                 tr("Front seen from the street", "Fachada vista da rua"),
                 tr("Seen only from the air, front typical or plain", "Visto só do ar, fachada típica ou lisa")};
@@ -2787,6 +2788,32 @@ static int check() {
     }
     logf("Trees, lamps, benches and signs\n  %d, of which %d stand in a street and %d in a house\n", things, inLane,
          inHouse);
+    float across = 0, streets = 0;  // metres of street that run through houses, and of all streets
+    for (const Road& r : w.roads) {
+        if (r.bridge || r.closed) continue;
+        const size_t n = r.v.size();
+        float in = 0;
+        vec2 where;
+        for (size_t i = 0; i + 1 < n; i++) {
+            const vec2 a = w.rv[size_t(r.v[i])].p, b = w.rv[size_t(r.v[i + 1])].p;
+            const float L = length(b - a);
+            streets += L;
+            for (float s = .5f; s < L; s += 1) {
+                const vec2 p = mix(a, b, s / L);
+                const Building* h = w.in(p, 4) ? w.buildingAt(p, -.3f) : nullptr;
+                if (!h || h->kind == BK::Canopy || h->kind == BK::Frame || h->notes.count("over") ||
+                    h->notes.count("arcade") || openBelow(*h))
+                    continue;
+                if (in == 0) where = p;
+                in++;
+            }
+        }
+        if (in >= 2)
+            logf("  %.0f m of %s run through a house, first at %.1f east, %.1f north\n", double(in),
+                 r.name.empty() ? "a lane" : r.name.c_str(), double(where.x), double(where.y));
+        across += in;
+    }
+    logf("Streets\n  %.1f km, of which %.0f m run through a house\n", double(streets / 1000), double(across));
     Traffic roads;
     roads.build(w);
     int seen = 0, touch = 0, knots = 0;

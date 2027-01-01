@@ -158,9 +158,13 @@ class Places:
         link = told(link, code).replace("@MAP@", self.chart(place) if place else "https://www.openstreetmap.org/").replace("@REPOSITORY@", self.repository)
         return (pt if code == "pt" else en), link
 
+    def events(self, place):
+        """What the page of a place tells: the card in the model, and what there was no room for on it"""
+        return self.of[place]["events"] + self.more[place].get("also", [])
+
     def sources(self, place, code):
         out = {}
-        for event in self.of[place]["events"]:
+        for event in self.events(place):
             for key in event["source"].split("; "):
                 name, link = self.source(key, place, code)
                 out.setdefault((name, link), None)
@@ -208,7 +212,7 @@ class Places:
         title, about = self.more[place][code]
         k = self.stories.index(s)
         dates = "\n".join(f'<div><dt>{escape(told(e["when"], code))}</dt><dd>{escape(e[code])} <small>{w["source"]}: {escape(self.by(e, code))}</small></dd></div>'
-                          for e in s["events"])
+                          for e in self.events(place))
         listed = "\n".join(f'<li><a href="{escape(link)}">{escape(name)}</a></li>' if link else f"<li>{escape(name)}</li>" for name, link in self.sources(place, code))
         near = "\n".join(self.card(p, code, "../../", metres(d, code)) for d, p in self.close(place))
         shows = self.more[place].get("shows")
@@ -256,7 +260,8 @@ class Places:
                 "geo": {"@type": "GeoCoordinates", "latitude": round(lat_lon[0], 5), "longitude": round(lat_lon[1], 5)},
                 "address": {"@type": "PostalAddress", **({"streetAddress": more["street"]} if "street" in more else {}),
                             "addressLocality": f"{more['parish']}, Vila Verde" if "parish" in more else "Vila Verde", "addressRegion": "Braga", "addressCountry": "PT"},
-                "hasMap": self.chart(place), "containedInPlace": {"@id": parent}, **({"sameAs": more["same"]} if "same" in more else {})}
+                "hasMap": self.chart(place), "containedInPlace": {"@id": parent}, **({"sameAs": more["same"]} if "same" in more else {}),
+                **({"openingHours": more["hours"]} if "hours" in more else {})}
         theme = [{"@id": spot["@id"]}] if "type" in more else [{"@id": parent}]
         people = []
         if person := more.get("person"):
@@ -267,6 +272,9 @@ class Places:
                    "image": picture, "datePublished": SINCE, "author": {"@id": self.address + "#author"}, "publisher": {"@id": self.address + "#author"},
                    "mainEntityOfPage": url, "about": theme, "isPartOf": {"@id": self.address + "#site"},
                    "citation": [{"@type": "CreativeWork", "name": n, **({"url": u} if u else {})} for n, u in self.sources(place, code)]}
+        if run := more.get("run-by"):
+            people.append({"@type": "Organization", "@id": url + "#run-by", **run, "founder": [{"@type": "Person", "name": n} for n in run["founder"]],
+                           "location": {"@id": spot["@id"]}})
         return [article, *([spot] if "type" in more else []), *people]
 
     def crumbs(self, code, *steps):
@@ -414,7 +422,7 @@ class Places:
             out.append(f"## {k}. {self.title(p, 'en')} · {self.title(p, 'pt')}\n")
             for code in ("en", "pt"):
                 out.append(f"{self.more[p][code][1]}\n")
-                out += [f"- {told(e['when'], code)}: {e[code]}" for e in s["events"]]
+                out += [f"- {told(e['when'], code)}: {e[code]}" for e in self.events(s["id"])]
                 out.append("")
             out.append(f"Coordinates: {lat:.5f}, {lon:.5f}. Sources: " + "; ".join(n + (f" <{u}>" if u else "") for n, u in self.sources(p, "en")) + ".")
             out.append(f"Pages: {self.address}{self.path(p, 'en')} · {self.address}{self.path(p, 'pt')}\n")

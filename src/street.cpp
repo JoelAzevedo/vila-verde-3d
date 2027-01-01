@@ -1537,11 +1537,13 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "no turn") noTurn(s);
     else if (model == "green boards") greenBoards(s);
     else if (model == "booth") booth(s);
-    else if (model == "recycling")
-        recycling(s, f && f->is("colour", "yellow") ? Color(222, 170, 40)
+    else if (model == "recycling") {
+        Color ring = f && f->is("colour", "yellow") ? Color(222, 170, 40)
                      : f && f->is("colour", "blue") ? Color(44, 96, 176)
-                                                    : Color(52, 140, 74));
-    else if (model == "cafe terrace") cafeTerrace(s);
+                                                    : Color(52, 140, 74);
+        if (f) isColour(f->get("colour"), ring);
+        recycling(s, ring);
+    } else if (model == "cafe terrace") cafeTerrace(s);
     else if (model == "timber planter") timberPlanter(s);
     else if (model == "umbrella tree") umbrellaTree(s);
     else if (model == "leaf drum") leafDrum(s, f ? f->num("size", 1) : 1, f && f->is("plant", "box"));

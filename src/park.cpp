@@ -845,6 +845,7 @@ void shrubs(const World& w, const Drawn& d, Mesh& m, bool detail) {  // loose bu
                                                     {"lavender", 3}, {"burgundy", 9}, {"juniper", SCALES | 3}};
     const auto t = TINT.find(d.f->get("plant"));
     const bool lavender = d.f->is("plant", "lavender");
+    const bool photinia = d.f->is("plant", "photinia");  // young shoots, reddish brown, above the green leaves
     const int tint = t == TINT.end() ? 15 : t->second;
     const std::string& bloom = d.f->get("bloom");
     auto one = [&](vec2 p) {
@@ -854,6 +855,9 @@ void shrubs(const World& w, const Drawn& d, Mesh& m, bool detail) {  // loose bu
         const vec3 foot = toWorld(p, w.floorAt(p) - .05f);
         bush(m, g, foot, r * q, tall, c, int((detail ? 360.f : 40.f) * r * h / .63f * std::min(.21f / twig, 2.5f)),
              detail ? twig : twig * 2);
+        if (photinia)
+            bush(m, g, foot, r * q * 1.02f, tall * 1.06f, 0, int((detail ? 105.f : 13.f) * r * h / .63f),
+                 detail ? twig : twig * 2);
         if (lavender) {  // thin stalks with a spike of purple flowers, all over it and leaning out
             const int n = int((detail ? 130.f : 30.f) * r * r);
             for (int k = 0; k < n; k++) {

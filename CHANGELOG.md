@@ -9,6 +9,37 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.15.0
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.15.0/vila-verde-3.15.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.15.0/vila-verde-3.15.0-windows.exe)
+
+**Português**
+
+- A Avenida Dr. António Ribeiro Guimarães, da rotunda abaixo da Escola Básica até ao cimo da subida, medida casa a casa: frentes, muros, portões,
+  jardins, passeios, sinais e árvores. A subida é a do levantamento a laser: 45 metros em 552, com 12 % no troço mais íngreme.
+- A Rua Padre Manuel Machado Vilela, medida da mesma maneira dos dois lados.
+- Casa do Brinquedo: a antiga escola, o fundador e a história da casa, no cartão e na página, com as fontes. A frente do edifício foi medida de novo.
+- A estrada que passa junto à Casa do Brinquedo tem agora o seu nome, Rua Dom Pedro V.
+- Corrigido: três ruas a nascente do centro seguiam em linha reta por cima de campos e de casas desde a versão 3.12.0.
+- Corrigido: nalgumas portas, as almofadas subiam vários metros acima da porta.
+- Corrigido: o cartão de uma história ficava aberto quando a pesquisa nos levava a outro sítio.
+- Corrigido: com o telemóvel deitado, a legenda de «O que é real» tapava o cartão que se estava a ler.
+
+**English**
+
+- Avenida Dr. António Ribeiro Guimarães, from the roundabout below the Escola Básica to the top of the climb, measured house by house: fronts, walls,
+  gates, gardens, pavements, signs and trees. The climb is that of the laser survey: 45 metres in 552, with 12 % where it is steepest.
+- Rua Padre Manuel Machado Vilela, measured in the same way on both sides.
+- The House of Toys: the former school, the founder and the story of the house, in the card and on the page, with the sources. The front of the
+  building was measured again.
+- The road that passes the House of Toys now has its name, Rua Dom Pedro V.
+- Corrected: three streets east of the centre had run dead straight across fields and houses since version 3.12.0.
+- Corrected: on some doors the raised panels went on for metres above the door.
+- Corrected: the card of a story stayed open when the search took one to another place.
+- Corrected: on a phone held sideways, the key of “What is real” covered the card one was reading.
+
 ## 3.14.1
 
 2027-01-01 ·

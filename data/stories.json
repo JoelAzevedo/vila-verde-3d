@@ -980,21 +980,45 @@
   {
     "id": "casa-do-brinquedo",
     "name": {"en": "House of Toys", "pt": "Casa do Brinquedo"},
-    "line": {"en": "Casa do Brinquedo e da Brincadeira", "pt": "Brinquedos de outras gerações"},
+    "line": {"en": "Casa do Brinquedo e da Brincadeira", "pt": "Casa do Brinquedo e da Brincadeira"},
     "at": [-14.6, 1007.6], "up": 4,
     "view": [-24.3, 1003.5, 1.75, -12, 1009.5, 2.8],
     "events": [
       {
-        "when": {"en": "Inside", "pt": "Lá dentro"},
-        "en": "It keeps toys, memories and ways of playing of several generations, with exhibitions and workshops.",
-        "pt": "Chama-se Casa do Brinquedo e da Brincadeira. Guarda brinquedos, memórias e formas de brincar de várias gerações, com exposições e oficinas.",
-        "source": "Municipality 2026|Município 2026"
+        "when": {"en": "The old school", "pt": "A antiga escola"},
+        "en": "This was the primary school of Barbudo. Maria Lígia Lago taught here from 1953 to 2007, and one of the rooms was given her name.",
+        "pt": "Aqui era a escola primária de Barbudo. A professora Maria Lígia Lago ensinou nela de 1953 a 2007, e uma das salas ficou com o nome dela.",
+        "source": "Correio do Minho 2015"
       },
       {
-        "when": {"en": "Who runs it", "pt": "Quem a gere"},
-        "en": "The association ADOL, Associação Domingos de Oliveira Lopes.",
-        "pt": "A ADOL, Associação Domingos de Oliveira Lopes.",
-        "source": "Municipality 2026|Município 2026"
+        "when": {"en": "The founder", "pt": "O fundador"},
+        "en": "Alberto Nídio Silva, a researcher and author, founded the house with the association ADOL and coordinates it. He holds a doctorate in Child Studies from the University of Minho, with a thesis on how four generations played.",
+        "pt": "Alberto Nídio Silva, investigador e autor, fundou a casa com a associação ADOL e é ele quem a coordena. É doutorado em Estudos da Criança pela Universidade do Minho, com uma tese sobre as brincadeiras de quatro gerações.",
+        "source": "O Vilaverdense 2022; UNESCO clubs|Clubes para a UNESCO; University of Minho 2011|Universidade do Minho 2011"
+      },
+      {
+        "when": {"en": "9 December 2011", "pt": "9 de dezembro de 2011"},
+        "en": "ADOL was set up by Alberto Nídio Silva, Álvaro Oliveira and Luciano Barros. It bears the name of Dr Domingos de Oliveira Lopes, a physician from Barbudo who learned to read and write at this school.",
+        "pt": "Nasceu a ADOL, por iniciativa de Alberto Nídio Silva, Álvaro Oliveira e Luciano Barros. Tem o nome do Dr. Domingos de Oliveira Lopes, médico de Barbudo, que aprendeu as primeiras letras nesta escola.",
+        "source": "Correio do Minho 2015; UNESCO clubs|Clubes para a UNESCO; Diário do Minho 2025"
+      },
+      {
+        "when": {"en": "19 September 2015", "pt": "19 de setembro de 2015"},
+        "en": "The house opened, with Portuguese toys made by children, by craftsmen and in factories. The idea behind it: a toy is only really a toy when somebody plays with it.",
+        "pt": "A casa abriu, com brinquedos portugueses feitos por crianças, por artesãos e em fábricas. A ideia: um brinquedo só o é de verdade quando alguém brinca com ele.",
+        "source": "Correio do Minho 2015"
+      },
+      {
+        "when": "2018",
+        "en": "It joined the network of UNESCO clubs, as the Club of Toys and Play.",
+        "pt": "Entrou na rede dos Clubes para a UNESCO, como Clube do Brinquedo e da Brincadeira.",
+        "source": "UNESCO clubs|Clubes para a UNESCO"
+      },
+      {
+        "when": {"en": "Inside", "pt": "Lá dentro"},
+        "en": "Toys of rags, wood, metal and plastic, and a classroom of days gone by, with slates and an abacus. Outside there are skipping ropes, spinning tops and a swing.",
+        "pt": "Há brinquedos de trapos, madeira, metal e plástico, e uma sala de aula de outros tempos, com ardósias e ábaco. Cá fora salta-se à corda, lança-se o pião e anda-se de baloiço.",
+        "source": "Diário do Minho 2025; Municipality 2026|Município 2026"
       }
     ]
   },

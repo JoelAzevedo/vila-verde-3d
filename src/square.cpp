@@ -277,6 +277,7 @@ static const Plant& plantOf(const std::string& n) {
                                                    {"brown", {Color(158, 128, 88), 10, .06f}},
                                                    {"red", {Color(150, 74, 66), 0, .06f}},
                                                    {"burgundy", {Color(112, 56, 54), 9, .06f}},
+                                                   {"photinia", {Color(130, 72, 66), 0, .1f}},
                                                    {"orange", {Color(188, 128, 78), 2, .08f}},
                                                    {"sage", {Color(150, 164, 134), 3, .12f}},
                                                    {"juniper", {Color(92, 122, 88), SCALES | 3, .16f}},

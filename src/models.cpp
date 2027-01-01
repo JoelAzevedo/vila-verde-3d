@@ -242,7 +242,9 @@ static const Plan& planOf(IT t) {
         stonepine{3.4f, .36f, 6.7f, 3.f, 13.3f, 18, 7, 9, 1150, 1.2f, .4f, LF_PINE, Color(150, 112, 92),
                   83,   0,    .55f, .55f},
         oleander{.3f, .04f, 1.35f, .5f, 2.8f, 11,           4,  6,   340, .42f, .3f, LF_EUCALYPT, Color(150, 138, 118),
-                 47,  0,    .3f,   .7f, 15,   {0, 0, 0, 0}, 13, .42f};
+                 47,  0,    .3f,   .7f, 15,   {0, 0, 0, 0}, 13, .42f},
+        fruit{.62f, .1f, 2.05f, .7f,   3.55f, 12, 6, 7, 560, .42f, -.12f, LF_SHRUB, Color(122, 110, 94),
+              53,   0,   .3f,   1.25f, 6};
     switch (t) {
         case I_PLANE: return plane;
         case I_LIME: return lime;
@@ -266,6 +268,7 @@ static const Plan& planOf(IT t) {
         case I_GOLDEN: return golden;
         case I_STONEPINE: return stonepine;
         case I_OLEANDER: return oleander;
+        case I_FRUIT: return fruit;
         default: return oak;
     }
 }
@@ -619,6 +622,7 @@ Mesh propMesh(IT t, int lod) {
         case I_GOLDEN:
         case I_STONEPINE:
         case I_OLEANDER:
+        case I_FRUIT:
         case I_SHRUB: return grow(planOf(t), lod);
         case I_AVENUE: return avenueTree(lod);
         case I_POLLARD: return pollardTree(lod);

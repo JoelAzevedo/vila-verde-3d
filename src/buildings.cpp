@@ -812,8 +812,13 @@ static void slopedRoof(const std::vector<Slope>& all, const Building& b, Mesh& m
              i++) {  // its edges, and the wall under an edge that lies above another plane
             const Wall w(s.r[i], s.r[(i + 1) % s.r.size()]);
             const vec2 mid = w.at(w.L / 2), e = w.at(w.L);
-            m.quad(toWorld(w.a, s.z(w.a) - T), toWorld(e, s.z(e) - T), toWorld(e, s.z(e)), toWorld(w.a, s.z(w.a)),
-                   w.N(), M_PLASTER, sof, {0, 0}, {w.L, T});
+            // the plate, and above it the ends of the tiles
+            const float tiles = s.mat == M_TILE ? std::min(.085f, T * .5f) : 0.f;
+            m.quad(toWorld(w.a, s.z(w.a) - T), toWorld(e, s.z(e) - T), toWorld(e, s.z(e) - tiles),
+                   toWorld(w.a, s.z(w.a) - tiles), w.N(), M_PLASTER, sof, {0, 0}, {w.L, T - tiles});
+            if (tiles > 0)
+                m.quad(toWorld(w.a, s.z(w.a) - tiles), toWorld(e, s.z(e) - tiles), toWorld(e, s.z(e)),
+                       toWorld(w.a, s.z(w.a)), w.N(), M_PLAIN, s.col.scale(.72f), {0, 0}, {w.L, tiles});
             for (auto& o : all) {
                 if (&o == &s || !inside(o.r, mid)) continue;
                 const float gap = s.z(mid) - o.z(mid);
@@ -1185,6 +1190,9 @@ void meshBuilding(const World& w, const Building& b, Mesh& m, bool detail) {
             beam = posts == "beam";          // one beam of a pergola on square columns, all of painted concrete
         const float thick = posts.empty() || cast || beam ? .5f : .28f, top = b.base + b.levelH, z = top - thick;
         const Color sheet = b.roofSet ? b.roofCol : white;
+        const bool fuel = b.flags & BF_SHOPS, edged = !fuel && b.notes.count("edge") > 0;
+        Color rim = b.shutter;  // its edge may have a colour of its own
+        if (edged) isColour(b.notes.at("edge"), rim);
         const Ring& r = b.fp;
         Poly p;
         p.outer = r;
@@ -1197,19 +1205,20 @@ void meshBuilding(const World& w, const Building& b, Mesh& m, bool detail) {
                 m.vert(toWorld(a, zz), {0, zz > z ? 1.f : -1.f, 0}, cast || beam ? M_CONCRETE : M_METAL, a.x, a.y,
                        zz > z || beam ? sheet
                        : cast         ? Color(206, 199, 184)
+                       : edged        ? rim
                                       : white);
             for (uint32_t k : ix) m.i.push_back(f + k);
         }
         solarPanels(b, m, true, [&](vec2) { return top + .05f; });
-        const bool fuel = b.flags & BF_SHOPS;
         for (size_t i = 0; i < r.size(); i++) {
             Wall wl(r[i], r[(i + 1) % r.size()]);
             wl.rect(m, 0, wl.L, z, top, 0, cast || beam ? M_CONCRETE : M_PLAIN,
-                    fuel   ? b.shutter
-                    : beam ? sheet
-                    : cast ? Color(202, 194, 178, 120)
-                           : mix(sheet, white, .4f));
+                    fuel || edged ? rim
+                    : beam        ? sheet
+                    : cast        ? Color(202, 194, 178, 120)
+                                  : mix(sheet, white, .4f));
         }
+        if (posts == "none") return;  // they are noted one by one
         const OBB o = orientedBox(r);
         if (cast) {
             const int n = std::max(1, int(o.hu * 1.86f / 3.3f + .5f));

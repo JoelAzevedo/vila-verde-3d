@@ -60,6 +60,7 @@ way 138151859 = Rua Padre Frei Albano Emílio Alves
 way 235704929 = Rua José Feio Soares de Azevedo
 way 418738950 = Rua do Bom Jesus
 way 235704917 = Rua das Flores
+way 302694845 = Rua Dom Pedro V | -30,1050 | -
 way 235704925 = Rua Doutor Francisco Barbosa de Brito
 way 136228886 = Avenida Professor Machado Vilela | -1160,-260 | -
 way 1306600377 = Rua de Coimbra

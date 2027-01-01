@@ -831,10 +831,15 @@ private:
             sheet(joinery(t, l, .05f), -d - .012f, -d + .035f, f);
         }
         // Leaves with raised panels. `panels=.9,.5` gives the heights of the rows from the ground up, the rest is the
-        // last row; `glazed=2` makes panes of the rows from the second on.
+        // last row; a number that no row can be high, as in `panels=6`, is how many equal rows there are. `glazed=2`
+        // makes panes of the rows from the second on.
         const int leaves = std::max(1, int(p.num("leaves", W > 1.25f ? 2 : 1)));
         std::vector<float> rows = p.nums("panels", {});
         const float edge = p.num("stile", .11f), H = zt - g.z0;
+        if (rows.size() == 1 && rows[0] >= 3) {
+            const float count = std::floor(rows[0]);
+            rows.assign(size_t(count), H / count);
+        }
         float used = 0;
         for (float& r : rows) used += r;
         if (used < H - .3f) rows.push_back(H - used);

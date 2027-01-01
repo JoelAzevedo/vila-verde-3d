@@ -90,10 +90,22 @@ void World::drawnAreas() {
                     std::reverse(to.begin(), to.end());
                     measure();
                 }
+                // where only a part of the street is drawn, the map's points beyond the ends of that part stay
+                auto beyond = [&](size_t i, bool last) {
+                    const vec2 p = osm.nodes[w.refs[i]].p;
+                    const float s = along(p);
+                    return (last ? s > run.back() - .1f : s < .1f) && length(p - (last ? to.back() : to[0])) > 3;
+                };
+                size_t from = 1, upto = w.refs.size() - 1;
+                while (from < upto && beyond(from, false)) from++;
+                while (upto > from && beyond(upto - 1, true)) upto--;
                 // The points of the map between both ends move onto the line; its corners become points of the way.
                 std::vector<std::pair<float, int64_t>> on;
-                const float s0 = along(osm.nodes[w.refs[0]].p), s1 = along(osm.nodes[w.refs.back()].p);
-                for (size_t i = 1; i + 1 < w.refs.size(); i++) {
+                const float s0 = from > 1 ? -9 : along(osm.nodes[w.refs[0]].p),
+                            s1 = upto + 1 < w.refs.size() ? run.back() + 9 : along(osm.nodes[w.refs.back()].p);
+                for (size_t i = 1; i < from; i++) on.push_back({-1e6f, w.refs[i]});
+                for (size_t i = upto; i + 1 < w.refs.size(); i++) on.push_back({1e6f, w.refs[i]});
+                for (size_t i = from; i < upto; i++) {
                     vec2& p = osm.nodes[w.refs[i]].p;
                     const float s = along(p);
                     size_t k = 0;
@@ -290,7 +302,9 @@ void World::drawnBuildings() {
         }
         b.seen = b.landmark || b.frontSet ? !f.is("unseen", "1")
                                           : b.kind == BK::Canopy || b.kind == BK::Ruin || b.kind == BK::Frame;
-        if (b.kind == BK::Canopy && !f.get("posts").empty()) b.notes["posts"] = f.get("posts");
+        if (b.kind == BK::Canopy)
+            for (const char* k : {"posts", "edge"})
+                if (!f.get(k).empty()) b.notes[k] = f.get(k);
         const int units = use == "terrace" ? std::max(1, int(f.num("units", 1))) : 1;
         if (units > 1 && d.r.size() == 4) {  // a row of equal houses, each with a roof of its own shade
             Ring q = d.r;

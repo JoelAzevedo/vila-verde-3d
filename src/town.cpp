@@ -494,7 +494,9 @@ void World::gardens() {
         }
         if (urban && length(b.c) < 420 && (b.kind == BK::Row || (b.flags & BF_SHOPS)))
             for (auto& q : toPolys(inflate({toPath(b.fp)}, 2.6f))) pApron.push_back(toPath(q.outer));
-        const bool noted = b.notes.count("yard") > 0;
+        const auto yard = b.notes.find("yard");
+        const bool noted = yard != b.notes.end();
+        if (noted && yard->second == "none") continue;  // everything round it is drawn by hand
         if (!noted && (b.kind != BK::House || A < 62 || (b.flags & BF_SHOPS))) continue;
         const uint8_t TAKEN =
             uint8_t(OC_ROAD | OC_WALK | OC_BUILD | OC_LOT | OC_WATER | OC_AREA | (noted ? 0 : OC_PATH));

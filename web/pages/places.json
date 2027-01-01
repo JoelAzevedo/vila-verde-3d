@@ -209,10 +209,34 @@
       "shows": {"pt": "O Campo da Cruz do Reguengo, o campo do Vilaverdense.", "en": "Campo da Cruz do Reguengo, the ground of Vilaverdense."}
     },
     "casa-do-brinquedo": {
-      "en-path": "house-of-toys", "type": "Museum", "street": "Rua Padre Avelino Alves",
-      "pt": ["Casa do Brinquedo e da Brincadeira, Vila Verde", "A Casa do Brinquedo e da Brincadeira guarda brinquedos e memórias de várias gerações, a 1 km a norte da biblioteca de Vila Verde. Tem exposições e oficinas."],
-      "en": ["House of Toys (Casa do Brinquedo), Vila Verde", "The House of Toys, Casa do Brinquedo e da Brincadeira, keeps toys and memories of several generations, 1 km north of the library of Vila Verde. It has exhibitions and workshops."],
-      "same": ["https://www.cm-vilaverde.pt/locais/casa-do-brinquedo-e-da-brincadeira/"],
+      "en-path": "house-of-toys", "type": "Museum", "street": "Rua Padre Avelino Alves, 205",
+      "pt": ["Casa do Brinquedo e da Brincadeira, Vila Verde", "A Casa do Brinquedo e da Brincadeira é um espaço cultural e pedagógico em Barbudo, Vila Verde, na antiga escola primária. Fundou-a Alberto Nídio Silva, com a associação ADOL. Abriu em 2015 e é Clube para a UNESCO desde 2018."],
+      "en": ["House of Toys (Casa do Brinquedo e da Brincadeira), Vila Verde", "The House of Toys is a place for culture and learning in Barbudo, Vila Verde, in the former primary school. Alberto Nídio Silva founded it with the association ADOL. It opened in 2015 and has been a UNESCO club since 2018."],
+      "also": [
+        {"when": {"en": "The works", "pt": "As obras"},
+         "en": "The municipality lent the building for 30 years. The works cost about 150,000 euros; 60% came from PRODER, the programme for rural development.",
+         "pt": "O município cedeu o edifício por 30 anos. As obras custaram cerca de 150 mil euros, 60% dos quais do PRODER, o programa de desenvolvimento rural.",
+         "source": "Correio do Minho 2015"},
+        {"when": {"en": "The exhibition", "pt": "A exposição"},
+         "en": "The permanent exhibition of Portuguese toys is made with the Museu dos Biscainhos, in Braga.",
+         "pt": "A exposição permanente de brinquedos portugueses é feita com o Museu dos Biscainhos, de Braga.",
+         "source": "UNESCO clubs|Clubes para a UNESCO"},
+        {"when": {"en": "Every month", "pt": "Todos os meses"},
+         "en": "There is a traditional game of the month, and a toy competition at the end of the school year. The house works with the schools of Vila Verde and their parents’ association.",
+         "pt": "Há uma brincadeira tradicional do mês e, no fim do ano letivo, um concurso de brinquedos. A casa trabalha com as escolas de Vila Verde e com a associação de pais.",
+         "source": "Brincar na Cidade Educadora"},
+        {"when": {"en": "The founder’s thesis", "pt": "A tese do fundador"},
+         "en": "“Jogos, brinquedos e brincadeiras: trajectos intergeracionais”, of June 2011, asks children, parents, grandparents and great-grandparents of the same families how they played.",
+         "pt": "“Jogos, brinquedos e brincadeiras: trajectos intergeracionais”, de junho de 2011, pergunta a filhos, pais, avós e bisavós das mesmas famílias como brincavam.",
+         "source": "University of Minho 2011|Universidade do Minho 2011"},
+        {"when": {"en": "Visiting", "pt": "Visitar"},
+         "en": "Monday to Friday, 9:00 to 12:30 and 14:00 to 17:30. At weekends and on public holidays by appointment. Hours as of October 2026.",
+         "pt": "De segunda a sexta-feira, das 9h00 às 12h30 e das 14h00 às 17h30. Aos fins de semana e feriados, por marcação. Horário de outubro de 2026.",
+         "source": "Municipality 2026|Município 2026"}
+      ],
+      "hours": ["Mo-Fr 09:00-12:30", "Mo-Fr 14:00-17:30"],
+      "run-by": {"name": "ADOL – Associação Dr. Domingos de Oliveira Lopes", "url": "http://adol.pt/", "foundingDate": "2011-12-09", "founder": ["Alberto Nídio Silva", "Álvaro Oliveira", "Luciano Barros"]},
+      "same": ["https://www.cm-vilaverde.pt/locais/casa-do-brinquedo-e-da-brincadeira/", "http://adol.pt/cbb/"],
       "links": {"Municipality 2026|Município 2026": "https://www.cm-vilaverde.pt/locais/casa-do-brinquedo-e-da-brincadeira/"}
     },
     "rio-homem": {
@@ -249,9 +273,12 @@
     "AquaLibri": ["AquaLibri, biblioteca digital do Cávado", "AquaLibri, the digital library of the Cávado", "https://aqualibri.cimcavado.pt/"],
     "ArchDaily 2022": ["ArchDaily Brasil, 2022: Centro de Promoção Gastronómica e Ciências Gastronómicas de Vila Verde", "ArchDaily Brasil, 2022: the centre for gastronomy of Vila Verde", "https://www.archdaily.com/pt/984963/centro-de-promocao-gastronomica-e-ciencias-gastronomicas-de-vila-verde-luis-peixoto"],
     "Azevedo 1958": ["Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958", "Correia de Azevedo, Monografia do Concelho de Vila Verde, 1958", "https://aqualibri.cimcavado.pt/bitstream/20.500.12940/7203/1/Monografia%20do%20Concelho%20de%20Vila%20Verde.pdf"],
+    "Brincar na Cidade Educadora": ["Brincar na Cidade Educadora: Casa do Brinquedo e da Brincadeira", "Brincar na Cidade Educadora: House of Toys", "https://brincarnacidadeeducadora.pt/projetos/casa-do-brinquedo-e-da-brincadeira-centro-unesco-para-a-defesa-do-patrimnio/"],
     "Chapel|Capela": ["Município de Vila Verde: Capela de Santo António", "Municipality of Vila Verde: chapel of Santo António", "https://www.cm-vilaverde.pt/locais/capela-de-santo-antonio/"],
     "Construções Vilaverdense": ["Construções Vilaverdense: Edifício Gomes", "Construções Vilaverdense: Edifício Gomes", "https://construcoes-vilaverdense.com/imovel/edificio-gomes/"],
+    "Correio do Minho 2015": ["Correio do Minho, 19 e 20 de setembro de 2015", "Correio do Minho, 19 and 20 September 2015", "https://correiodominho.pt/noticias/vila-verde-casa-do-brinquedo-e-da-brincadeira-da-vida-a-antiga-escola-primaria/89377"],
     "Council of Europe|Conselho da Europa": ["Conselho da Europa: Vila Verde", "Council of Europe: Vila Verde", "https://www.coe.int/en/web/interculturalcities/vila-verde"],
+    "Diário do Minho 2025": ["Diário do Minho, 3 de julho de 2025", "Diário do Minho, 3 July 2025", "https://www.diariodominho.pt/opiniao/2025-07-03-casa-do-brinquedo-e-da-brincadeira-em-vila-verde-686559780f366"],
     "Government of Portugal|Governo de Portugal": ["Governo de Portugal: proteção dos lenços de namorados do Minho na União Europeia", "Government of Portugal: the sweetheart handkerchiefs of the Minho protected in the European Union", "https://portugal.gov.pt/pt/gc25/comunicacao/noticias/lencos-de-namorados-do-minho-recebem-protecao-de-indicacao-geografica-na-ue"],
     "Harvest festival 2024|Festa das Colheitas 2024": ["Município de Vila Verde: programa da Festa das Colheitas de 2024", "Municipality of Vila Verde: programme of the harvest festival of 2024", ""],
     "Heritage list|Inventário do património": ["Comunidade Intermunicipal do Cávado: inventário do património", "Comunidade Intermunicipal do Cávado: list of heritage", ""],
@@ -278,6 +305,7 @@
     "O Vilaverdense 1964": ["O Vilaverdense, 22 de novembro de 1964", "O Vilaverdense, 22 November 1964", "http://hdl.handle.net/20.500.12940/11890"],
     "O Vilaverdense 1971": ["O Vilaverdense, 4 de abril de 1971", "O Vilaverdense, 4 April 1971", "http://hdl.handle.net/20.500.12940/11571"],
     "O Vilaverdense 2018": ["O Vilaverdense, 18 de junho de 2018", "O Vilaverdense, 18 June 2018", "https://ovilaverdense.pt/ministro-da-administracao-interna-inaugura-novo-quartel-da-gnr-de-vila-verde/"],
+    "O Vilaverdense 2022": ["O Vilaverdense, 22 de outubro de 2022", "O Vilaverdense, 22 October 2022", "https://ovilaverdense.pt/casa-da-brincadeira-e-porta-de-entrada-para-uma-viagem-ao-mundo-encantado-dos-brinquedos/"],
     "O Vilaverdense 2026": ["O Vilaverdense, 15 de setembro de 2026", "O Vilaverdense, 15 September 2026", ""],
     "Old church|Igreja velha": ["Município de Vila Verde: igreja velha de São Paio", "Municipality of Vila Verde: old church of São Paio", "https://www.cm-vilaverde.pt/locais/igreja-velha-igreja-de-sao-paio"],
     "OpenStreetMap": ["OpenStreetMap", "OpenStreetMap", "@MAP@"],
@@ -299,6 +327,8 @@
     "This model|Este modelo": ["Este modelo", "This model", "@REPOSITORY@/blob/main/docs/DATA.md"],
     "Vila Verde marketplace|Marketplace de Vila Verde": ["Marketplace de Vila Verde", "Marketplace of Vila Verde", "https://marketplace.vilaverde.pt/"],
     "Wikipedia|Wikipédia": ["Wikipédia", "Wikipedia", "https://pt.wikipedia.org/wiki/Vila_Verde"],
-    "zerozero.pt": ["zerozero.pt: Campo da Cruz do Reguengo", "zerozero.pt: Campo da Cruz do Reguengo", "https://www.zerozero.pt/stadium.php?id=949"]
+    "zerozero.pt": ["zerozero.pt: Campo da Cruz do Reguengo", "zerozero.pt: Campo da Cruz do Reguengo", "https://www.zerozero.pt/stadium.php?id=949"],
+    "UNESCO clubs|Clubes para a UNESCO": ["Rede Portuguesa de Clubes para a UNESCO: Clube do Brinquedo e da Brincadeira", "Portuguese network of UNESCO clubs: Club of Toys and Play", "https://www.rpcu.pt/clubes-unesco/clube-para-a-unesco-do-brinquedo-e-da-brincadeira/"],
+    "University of Minho 2011|Universidade do Minho 2011": ["Universidade do Minho, RepositóriUM: tese de doutoramento de Alberto Nídio Silva, 2011", "University of Minho, RepositóriUM: doctoral thesis of Alberto Nídio Silva, 2011", "https://hdl.handle.net/1822/13904"]
   }
 }
