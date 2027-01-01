@@ -495,11 +495,11 @@ inline const char* const OBJ_VS = R"GLSL(
                          // from its middle
     uniform float uTimeV;
     flat out vec4 vI;
-    vec2 sway(vec3 l, float t) {  // of a tree in the wind: the crown leans, the leaves tremble
-        float q = l.y * l.y * .00045;
-        return (vec2(sin(t * 1.3 + iA.x * .2 + l.y * .3), cos(t * 1.1 + iA.z * .23 + l.x * .4)) * q * 4. +
+    vec2 sway(vec3 l, float t) {  // of a leaf in the wind, the more the farther it hangs from the trunk, which stands still
+        float reach = min(length(l.xz) * .5, 1.), gust = .7 + .3 * sin(t * .43 + iA.x * .06 + iA.z * .05);
+        return (vec2(sin(t * 1.3 + iA.x * .2 + l.y * .3), cos(t * 1.1 + iA.z * .23 + l.x * .4)) * reach * .08 +
                 vec2(sin(t * 5. + aP.x * 3. + aP.z * 2.)) * .012) *
-               uSway;
+               gust * uSway;
     }
 #ifdef MOVES
     layout(location = 7) in vec4 iC;  // place and direction in the picture before
@@ -580,7 +580,7 @@ inline const char* const OBJ_VS = R"GLSL(
         if (iC.w < 1e8)
             o = iC.xyz + vec3(cos(iC.w), 0, -sin(iC.w)) * l.x + vec3(0, w.y, 0) + vec3(sin(iC.w), 0, cos(iC.w)) * l.z;
 #endif
-        if (uSway > 0.) {
+        if (uSway > 0. && aM == 44u) {
             w.xz += sway(l, uTimeV);
 #ifdef MOVES
             o.xz += sway(l, uTimeWas);

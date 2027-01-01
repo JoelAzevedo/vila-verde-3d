@@ -9,6 +9,20 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.11.1
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.11.1/vila-verde-3.11.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.11.1/vila-verde-3.11.1-windows.exe)
+
+**Português**
+
+- O vento já só mexe a folhagem das árvores. O tronco e os ramos ficam quietos.
+
+**English**
+
+- The wind now moves only the leaves of the trees. Trunk and boughs stand still.
+
 ## 3.11.0
 
 2027-01-01 ·

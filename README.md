@@ -90,6 +90,13 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.11.1**, 1 de janeiro de 2027
+
+- O vento já só mexe a folhagem das árvores. O tronco e os ramos ficam quietos.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.11.0**, 1 de janeiro de 2027
 
 - Mais de 230 edifícios que existem e não estavam no modelo. Toda a área foi comparada com a fotografia aérea de 2025, à procura de telhados e de sombras sem casa por baixo.
@@ -101,18 +108,9 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - A pesquisa encontra as lojas novas.
 - Os carros já não ficam presos uns aos outros nos cruzamentos e nas rotundas.
 
-<details>
-<summary>As versões anteriores</summary>
-
 **3.10.3**, 31 de dezembro de 2026
 
 - A quadra do lenço da página de entrada está agora bordada a oito cores, palavra a palavra, como nos lenços de namorados antigos. As linhas mais claras são um pouco mais grossas, para que se leiam bem.
-
-**3.10.2**, 31 de dezembro de 2026
-
-- A página da [história de Vila Verde](https://vilaverde3d.com/historia/) começa agora por contá-la de seguida, dos primeiros povoados até hoje e aos planos para depois, ao lado de um desenho da vila em 1887. Só então vêm as datas, com as suas fontes.
-- Ao lado das datas, uma agulha vai cosendo um fio à medida que se lê, com o ano junto dela. Quem a arrastar, ou tocar no fio, vai ter a essa altura da história. No telemóvel, o fio fica junto à margem direita.
-- A página do Espaço Jovem, a antiga escola primária, tem um endereço com esse nome: [locais/espaco-jovem](https://vilaverde3d.com/locais/espaco-jovem/). O endereço de antes leva lá.
 
 </details>
 <!-- end -->
@@ -622,6 +620,13 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.11.1**, 1 January 2027
+
+- The wind now moves only the leaves of the trees. Trunk and boughs stand still.
+
+<details>
+<summary>The versions before</summary>
+
 **3.11.0**, 1 January 2027
 
 - More than 230 buildings that exist and were not in the model. The whole area was compared with the aerial photo of 2025, looking for roofs and for shadows without a house beneath them.
@@ -633,18 +638,9 @@ library. Beside them you read how much is done and facts from the history of the
 - The search finds the new shops.
 - Cars no longer get stuck on one another at junctions and roundabouts.
 
-<details>
-<summary>The versions before</summary>
-
 **3.10.3**, 31 December 2026
 
 - The verse on the handkerchief of the opening page is now sewn in eight colours, word by word, as on the old lovers' handkerchiefs. The lighter threads are a little thicker, so that they are easy to read.
-
-**3.10.2**, 31 December 2026
-
-- The page with the [history of Vila Verde](https://vilaverde3d.com/history/) now begins by telling it in one piece, from the first settlements to today and the plans for later, beside a drawing of the town in 1887. Then come the dates, with their sources.
-- Beside the dates a needle sews a thread while one reads, with the year next to it. Whoever drags it, or touches the thread, comes to that part of the history. On a phone the thread runs along the right edge.
-- The page of Espaço Jovem, the former primary school, has an address with that name: [places/espaco-jovem](https://vilaverde3d.com/places/espaco-jovem/). The address it had before leads there.
 
 </details>
 <!-- end -->
