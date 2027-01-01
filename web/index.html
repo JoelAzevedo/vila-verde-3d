@@ -753,7 +753,7 @@ const fingers=on=>{touch=on;root.classList.toggle('touch',on);more(false);list()
 // program draws is larger, and so is the bar. The program is told where it ends.
 const seat=()=>{const b=$('bar'),k=touch?1:Math.min(3,Math.max(1,innerHeight/1000)),now=[innerWidth,innerHeight,touch,root.classList.contains('held')].join();
   if(now!==sat){sat=now;scale=k;root.style.setProperty('--k',k);root.classList.remove('tight');const over=()=>b.scrollWidth/b.clientWidth;
-    if(!touch&&over()>1.002)root.classList.add('tight');if(!touch&&over()>1.002)root.style.setProperty('--k',scale=Math.max(1,k/over()))}
+    if(!touch&&over()>1.002)root.classList.add('tight');if(!touch&&over()>1.002)root.style.setProperty('--k',scale=Math.max(.84,k/over()))}
   const wide=b.offsetWidth*scale,map=touch||innerWidth<620?0:224*k;b.style.left=(innerWidth+wide)/2>innerWidth-map&&wide+map+12*k<innerWidth?innerWidth-map-wide/2+'px':'';
   const r=b.getBoundingClientRect(),top=Math.round(innerHeight-r.top);if(top!==stands)root.style.setProperty('--bar',(stands=top)+'px');
   Module._vv_bar((cv.getBoundingClientRect().bottom-r.top)/k,r.left/innerWidth,r.right/innerWidth)};let sat='',scale=1,stands=0;

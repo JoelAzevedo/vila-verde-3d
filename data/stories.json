@@ -424,7 +424,7 @@
     "name": {"en": "The name Vila Verde", "pt": "O nome Vila Verde"},
     "line": {"en": "More than nine hundred years old", "pt": "Tem mais de novecentos anos"},
     "at": [-20.2, -81.3], "up": 2.9,
-    "view": [-13.4, -90.5, 1.75, -20.2, -81.3, 1.2],
+    "view": [-11.8, -92.7, 1.75, -20.2, -81.3, 1.2],
     "events": [
       {
         "when": "1089",

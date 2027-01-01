@@ -152,6 +152,15 @@ node 8439495012 =
 
 # shops that the map does not have, by the boards on their fronts
 shop -48.6,-140.5 = Agência Funerária Vilaverdense | funeral_directors
+shop -33.4,-224.3 = Cooperativa Agrícola de Vila Verde | association
+shop -40.5,-195.3 = Opticalia | optician
+shop -22.7,-271.1 = Remax Grupo Negócios | company
+shop -27.0,-253.0 = 5 à Sec | company
+shop -16.6,-295.5 = Café Belavista | cafe
+shop -20.6,-279.7 = White Store | variety_store
+shop 9.5,-399.6 = Forte | clothes
+shop 16.0,-428.0 = Maivas | company
+shop 45.5,-604.5 = Cherri | clothes
 shop -49.5,-143.3 = Apostaki | lottery
 shop -59,-133.3 = Primavera | clothes
 shop -63,-132 = Florista da Matriz | florist

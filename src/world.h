@@ -460,6 +460,8 @@ public:
     std::vector<float> ceilings(vec2 lo, float side, int n) const;
     std::string streetAt(vec2 p) const;
     std::string parishAt(vec2 p) const;
+    // Points of the ground that stand out of all that lies round them, with the height of that.
+    std::vector<std::pair<vec2, float>> highPoints(float much) const;
     const Building* buildingAt(vec2 p, float within) const;
     Solid solid;                          // what one cannot walk through
     bool sees(vec3 from, vec3 to) const;  // true when no building stands between two points
@@ -616,7 +618,7 @@ private:
     void readRelief();
     bool readScans(const std::string& data);
     void readSurvey();
-    std::vector<uint8_t> underHouses() const;  // ground.cpp
+    std::vector<uint8_t> underHouses(float beside = 0) const;  // ground.cpp
     std::vector<uint8_t> pavedPoints(const std::vector<uint8_t>& streets) const;
     void evenOut(const std::vector<float>& top, const std::vector<uint8_t>& paved,
                  const std::function<float(size_t)>& much, std::vector<float>& to) const;

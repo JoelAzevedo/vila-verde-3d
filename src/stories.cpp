@@ -229,7 +229,8 @@ void Stories::photos(Ui& u, const View& v, float x, float y, float w, float high
             const float a = x + (one + gap) * float(k), b = y + high + gap;
             if (k == photo) u.box(a - 2.5f * S, b - 2.5f * S, one + 5 * S, small + 5 * S, 4 * S, v.look.mark);
             lay(s.photos[size_t(k)], a, b, one, small);
-            spots.push_back({{a, b, a + one, b + small}, PHOTO, k, false});
+            const float more = gap * .5f;  // a small photo is easier to hit with a finger than it looks
+            spots.push_back({{a - more, b - more, a + one + more, b + small + 2 * more}, PHOTO, k, false});
         }
     u.noPicture();
 }

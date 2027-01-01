@@ -325,6 +325,16 @@ street goes on up to its walls, and the gardens lie behind them as terraces, at 
 its gate, which the pictures blur, keeps plain walls. The great pine at the mouth of Rua Padre Manuel Machado Vilela stands on the pictures of 2024 and
 no longer on the aerial photo, so it is left out.
 
+Rua Cidade de Lugo was measured on pictures of May 2024 from seven places and on the aerial photo of 2025: the six modern houses and the one on the
+corner, the grey house opposite, walls, gates, pavement, bays, and the junction and the square at its upper end.
+
+The western side of Avenida António Sérgio, from the arch to the roundabout by the Pingo Doce, was measured on pictures of June 2026 from 23 places
+and, for the restaurant at its southern end, of May 2024 from one. Corners that two pictures share agree to about 20 cm with each other and with
+the aerial photo. In June 2026 the long flats on the corner by the filling station stood behind scaffolding, with their southern side already finished in
+white; the whole building is drawn in that white, as it will look after the works. Trade names stand in plain letters, without the
+marks of the brands; names of persons, telephone numbers and advertising flags are left out. Lamps, trees and signs stand where two
+pictures put them. The eastern side is still drawn by rule.
+
 The quarter east of the centre lies between Avenida Marechal Humberto Delgado, Rua Fausto Feio, Rua Rainha Santa Isabel, Rua Dr.
 Domingos da Silva Pereira, Cachada and Cagide. Its fronts were measured on pictures of May 2024, most of them on two or three taken
 from different places. They are good to about 30 cm. The place that a picture states for its camera is not exact: in Rua Prof. José

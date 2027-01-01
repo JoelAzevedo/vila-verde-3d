@@ -406,8 +406,8 @@ private:
     }
     Grime grimeOf(const Piece& p, float z0, float z1) const {
         Grime g;
+        if (!p.has("grime")) return g;
         const auto w = words(p.str("grime"), ',');
-        if (w.empty()) return g;
         g.c[0] = g.c[1] = faced(w[0]).c;
         if (w.size() > 1) g.c[1] = faced(w[1]).c;
         g.much = p.num("much", .7f), g.long_ = p.num("runs", 1), g.z0 = z0, g.z1 = z1;

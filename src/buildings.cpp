@@ -619,7 +619,10 @@ void World::finishBuilding(Building& b) const {
     vec2 fp = mix(b.fp[size_t(b.front)], b.fp[size_t(b.front + 1) % b.fp.size()], .5f);
     float zf = ter.at(fp);
     b.base = clampv(zf + .18f, lo + .1f, std::max(lo + .2f, hi + .25f));
-    if (hi - b.base > 1.6f) b.base = hi - 1.6f;
+    // On a slope the ground floor is level with the street before the front, and the hill covers the back of the house,
+    // but not its roof.
+    const float most = std::max(1.6f, float(b.levels) * b.levelH - .8f);
+    if (hi - b.base > most) b.base = hi - most;
     const auto told = b.notes.find("ground_floor");
     if (told != b.notes.end()) b.base = std::strtof(told->second.c_str(), nullptr);
     if (const auto up = b.notes.find("lift"); up != b.notes.end()) b.base += std::strtof(up->second.c_str(), nullptr);

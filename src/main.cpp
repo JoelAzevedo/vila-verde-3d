@@ -171,17 +171,20 @@ struct App {
     float lens = LENS, close = 26;    // vertical angle of the view on foot, and while things are closer
     float zoom = 0, wide = 62;  // how far it has been brought closer in the air and in the car; the usual angle there
     vec3 drift;                 // speed in the air
-    static constexpr float LENS = 66;
+    static constexpr float LENS = 58;
+    float afoot = 1;  // 1 on foot, 0 in the air and in the car, in between while one changes from one to the other
 
     void say(const std::string& s, float seconds = 2.6f) {
         toastText = s;
         toast = seconds;
     }
-    // Held upright, a phone shows little of what lies to the left and right: there the view opens wider.
+    // Held upright, a phone shows little of what lies to the left and right: there the view opens wider, a little less
+    // so on foot, where everything is near.
     float opened(float fov) const {
         const float asp = float(fbW) / float(std::max(fbH, 1));
         if (asp >= 1) return fov;
-        const float wide = 2 * std::atan(std::tan(fov * PI / 360) * std::pow(asp, -.55f)) * 180 / PI;
+        const float wide =
+            2 * std::atan(std::tan(fov * PI / 360) * std::pow(asp, lerp(-.55f, -.488f, afoot))) * 180 / PI;
         return std::min(wide, std::max(fov, 88.f));
     }
     Camera lensed() const {
@@ -240,6 +243,7 @@ struct App {
         if (!ready || k < 0 || k >= int(stories.all.size())) return;
         const Way as = going() == Way::Drone ? Way::Drone : Way::Foot;  // out of the car, to look at something
         Camera c = storyCam(k);
+        if (as == Way::Foot) c.fov = LENS;
         const float focal = float(fbH) / 2 / std::tan(opened(c.fov) * PI / 360);
         if (float(fbW) / ui < 620) c.pitch -= std::atan(.24f * float(fbH) / focal);
         else c.yaw -= std::atan(std::min(209 * ui, .22f * float(fbW)) / focal);
@@ -347,7 +351,7 @@ struct App {
         }
         if (best <= 0) return false;
         const vec2 along = perpL(face);
-        const float want = clampv(std::max(wide * 1.1f, (z - world.land(to)) * 1.7f) + 3, 8.f, 30.f);
+        const float want = clampv(std::max(wide * 1.3f, (z - world.land(to)) * 2) + 3, 8.f, 34.f);
         const vec3 name = toWorld(to + face * .5f, z);
         for (float far : {1.f, .8f, 1.25f, .6f, 1.6f})
             for (float side : {0.f, 3.f, -3.f, 7.f, -7.f, 12.f, -12.f}) {
@@ -593,7 +597,7 @@ struct App {
     bool taught = false;
     void turn(float dx, float dy, bool raw) {  // by what the mouse moved, in its own steps or in points of the screen
         if (fly) return;
-        const float s = (raw ? .0012f : .0017f) * mouseSpeed * std::tan(cam.fov * PI / 360) / std::tan(LENS * PI / 360);
+        const float s = (raw ? .0012f : .0017f) * mouseSpeed * std::tan(cam.fov * PI / 360) * 1.54f;
         if (rides()) return chase.turn(dx * s, -dy * s);
         cam.yaw += dx * s;
         cam.pitch = clampv(cam.pitch - dy * s, -1.5f, 1.5f);
@@ -1014,6 +1018,7 @@ struct App {
             6);
     }
     void move(float dt) {
+        afoot += (float(going() == Way::Foot) - afoot) * (1 - std::exp(-dt * 5));
         auto K = [&](int k) {
             if (looking()) return false;  // letters go into the search
             return (win && glfwGetKey(win, k) == GLFW_PRESS) ||
@@ -1733,6 +1738,7 @@ struct App {
         cam = footCam(1);  // one begins on foot, in front of the library
         way = Way::Foot;
         lens = LENS;
+        afoot = 1;
         foot.stand(world, toMap(cam.eye));
         say(touch
                 ? tr("Tap a heart to read the story of that place", "Toque num coração para ler a história desse local")
@@ -1755,6 +1761,7 @@ struct App {
             cam.eye = toWorld(back.p, world.land(back.p) + std::max(back.high, 2.f));
             cam.pitch = back.pitch;
             cam.fov = wide = 62;
+            afoot = 0;
             return;
         }
         const vec2 p = world.solid.nearest(back.p, ROOM, 60);
@@ -2788,6 +2795,10 @@ static int check() {
     }
     logf("Trees, lamps, benches and signs\n  %d, of which %d stand in a street and %d in a house\n", things, inLane,
          inHouse);
+    const auto peaks = w.highPoints(1.2f);
+    logf("Ground\n  %d points up to 900 m from the library stand out by more than 1.2 m\n", int(peaks.size()));
+    for (size_t i = 0; i < std::min<size_t>(peaks.size(), 20); i++)
+        logf("  at %.1f east, %.1f north\n", double(peaks[i].first.x), double(peaks[i].first.y));
     float across = 0, streets = 0;  // metres of street that run through houses, and of all streets
     for (const Road& r : w.roads) {
         if (r.bridge || r.closed) continue;
@@ -3378,6 +3389,10 @@ int main(int argc, char** argv) {
                 logf("level %d after %d steps, %.1f s in all and %.3f s the longest\n", app.r.q.level, steps,
                      clockTime() - all, most);
             } else if (!v.empty()) app.cam = app.placeCam(clampv(std::atoi(v.c_str()), 0, NPLACES - 1));
+            if (!v.empty() && std::strchr("swf", v[0])) {  // as wide as a phone held upright shows it
+                app.afoot = app.going() == Way::Foot;
+                app.cam = app.lensed();
+            }
             if (!c.empty() && !keys && !app.rides()) {
                 float q[6] = {0, 0, 50, 0, 0, 62};
                 std::sscanf(c.c_str(), "%f,%f,%f,%f,%f,%f", q, q + 1, q + 2, q + 3, q + 4, q + 5);

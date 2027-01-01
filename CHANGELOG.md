@@ -9,6 +9,40 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.17.0
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.17.0/vila-verde-3.17.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.17.0/vila-verde-3.17.0-windows.exe)
+
+**Português**
+
+- Rua Cidade de Lugo, medida casa a casa: as seis casas modernas com os seus muros e portões, a casa da esquina, a casa de duas empenas em frente, as
+  ondas na calçada, os lugares de estacionamento e, no cimo, o cruzamento e o pequeno largo com os carvalhos.
+- Avenida António Sérgio, lado poente, desde os prédios brancos junto ao arco até ao Café Restaurante Pedome: vinte edifícios medidos um a um, com as
+  suas lojas, muros, portões, candeeiros, árvores e sinais. O lado nascente vem a seguir.
+- A pé, a vista está um pouco mais próxima: o ângulo passou de 66 para 58 graus no computador e de 88 para 78 no telemóvel. No drone e no carro fica
+  como estava.
+- Corrigido: 1245 casas em terreno inclinado estavam levantadas do chão, 310 delas mais de dois metros. Agora o rés do chão fica ao nível da rua, como
+  nas casas da Praça do Município ao lado do novobanco.
+- Corrigido: varandas, cornijas e molduras tinham manchas esbranquiçadas que não existem. Sem elas há também menos para desenhar.
+- Corrigido: montes de terra junto a paredes, onde o levantamento a laser tinha tomado um pedaço de casa por chão.
+- As fotografias pequenas dos cartões são mais fáceis de tocar, e a barra já não fica cortada à direita em janelas mais estreitas.
+
+**English**
+
+- Rua Cidade de Lugo, measured house by house: the six modern houses with their walls and gates, the house on the corner, the house with two gables
+  opposite, the waves in the pavement, the parking bays and, at the top, the junction and the small square with the oaks.
+- Avenida António Sérgio, western side, from the white flats beside the arch to the Café Restaurante Pedome: twenty buildings measured one by one,
+  with their shops, walls, gates, lamps, trees and signs. The eastern side comes next.
+- On foot the view is a little closer: the angle went from 66 to 58 degrees on a computer and from 88 to 78 on a phone. In the drone and in the car
+  it stays as it was.
+- Repaired: 1,245 houses on sloping ground were lifted off it, 310 of them by more than two metres. Now the ground floor is level with the street, as
+  in the houses beside the novobanco on Praça do Município.
+- Repaired: balconies, cornices and frames had whitish stains that do not exist. Without them there is also less to draw.
+- Repaired: heaps of earth beside walls, where the laser survey had taken a piece of a house for ground.
+- The small photos on the cards are easier to tap, and the bar is no longer cut off on the right in narrower windows.
+
 ## 3.16.0
 
 2027-01-01 ·

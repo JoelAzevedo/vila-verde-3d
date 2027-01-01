@@ -32,16 +32,18 @@ struct Plane {  // through points round a place, as well as they allow; x and y 
 enum { KIND = 3, SURE = 4 };
 }  // namespace
 
-std::vector<uint8_t> World::underHouses() const {
+std::vector<uint8_t> World::underHouses(float beside) const {
     std::vector<uint8_t> in(size_t(N) * N, 0);
     for (auto& b : buildings) {
         if (b.kind == BK::Canopy || b.fp.size() < 3) continue;
         vec2 lo, hi;
         bounds(b.fp, lo, hi);
-        const Terrain::Box box = Terrain::box(lo, hi);
+        const Terrain::Box box = Terrain::box(lo - vec2(beside, beside), hi + vec2(beside, beside));
         for (int j = box.j0; j <= box.j1; j++)
-            for (int i = box.i0; i <= box.i1; i++)
-                if (inside(b.fp, ter.pos(i, j))) in[size_t(j) * N + size_t(i)] = 1;
+            for (int i = box.i0; i <= box.i1; i++) {
+                const vec2 p = ter.pos(i, j);
+                if (inside(b.fp, p) || (beside > 0 && distToRing(b.fp, p) < beside)) in[size_t(j) * N + size_t(i)] = 1;
+            }
     }
     return in;
 }
@@ -258,9 +260,10 @@ void World::layPavements(const std::vector<float>& seen, const std::vector<uint8
     evenOut(top, paved, [&](size_t q) { return mine[q] ? .7f : 0.f; }, ter.h);
 }
 // Low buildings between two blocks are ground to the survey, and so are terraces inside a house. Under a house nobody
-// sees the ground, but its slope would come out from below the walls: it goes on there as it lies before them.
+// sees the ground, but its slope would come out from below the walls: it goes on there as it lies before them. What was
+// surveyed within a step of a wall is half the wall.
 void World::clearHouses() {
-    std::vector<uint8_t> in = underHouses();
+    std::vector<uint8_t> in = underHouses(.9f);
     std::vector<size_t> open;
     for (size_t q = 0; q < in.size(); q++)
         if (in[q]) open.push_back(q);
@@ -289,6 +292,29 @@ void World::clearHouses() {
         for (auto& [q, z] : now) ter.h[q] = z, in[q] = 0;
         open.swap(later);
     }
+    // Lorries, sheds and hedges that the survey took for earth: a point never stands out of all that lies round it.
+    for (auto& [p, z] : highPoints(.8f)) {
+        const int i = int((p.x + Terrain::HALF) / Terrain::CELL + .5f),
+                  j = int((p.y + Terrain::HALF) / Terrain::CELL + .5f);
+        ter.h[size_t(j) * N + size_t(i)] = z + .2f;
+    }
+}
+std::vector<std::pair<vec2, float>> World::highPoints(float much) const {
+    const std::vector<uint8_t> in = underHouses();
+    std::vector<std::pair<vec2, float>> out;
+    for (int j = 1; j + 1 < N; j++)
+        for (int i = 1; i + 1 < N; i++) {
+            const size_t q = size_t(j) * N + size_t(i);
+            if (in[q] || length(ter.pos(i, j)) > 900) continue;
+            std::vector<float> z;
+            for (int y = -1; y <= 1; y++)
+                for (int x = -1; x <= 1; x++)
+                    if (const size_t o = size_t(j + y) * N + size_t(i + x); (x || y) && !in[o]) z.push_back(ter.h[o]);
+            if (z.size() < 3) continue;
+            std::sort(z.begin(), z.end(), std::greater<float>());
+            if (ter.h[q] > z[1] + much) out.push_back({ter.pos(i, j), z[1]});
+        }
+    return out;
 }
 // The usual height inside an outline, more than `rim` metres from its edge: walls and beds there do not count.
 float World::levelOf(const Ring& r, float rim, const std::function<bool(vec2)>& counts) const {

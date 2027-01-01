@@ -1415,6 +1415,7 @@ void World::surfaces(const Tile& tile, Laid& out) const {
         if (look == "cubes" && !set) paveCubes(own, lift, cSurf);
         else if (look == "cubes") pave(own, cSurf, M_CUBES, c, lift, false);
         else if (look == "setts") pave(own, cSurf, M_SETT, set ? c : SETTS, lift, false);
+        else if (look == "white") drapeAll(own, cSurf, M_CALCADA, set ? c : Color(255, 254, 248), lift);  // limestone
         else if (look == "asphalt") drapeAll(own, cSurf, M_ASPHALT, set ? c : Color(238, 238, 242), lift);
         else if (look == "gravel") drapeAll(own, cSurf, M_GRAVEL, set ? c : Color(240, 224, 200), lift);
         else if (look == "pebbles")  // white ones: the shader reads the alpha

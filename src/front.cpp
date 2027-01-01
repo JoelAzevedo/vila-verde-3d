@@ -32,6 +32,7 @@ static bool faceNamed(const std::string& n, Face& f) {
         {"plaster", {M_PLASTER, {238, 236, 230}, 1, 1}},
         {"rough", {M_PLASTER, {214, 208, 196}, 3.4f, 3.4f}},
         {"tile15", {M_SQUARES, {236, 234, 229}, 1.333f, .8f}},
+        {"tile25", {M_SQUARES, {236, 234, 229}, .8f, .48f}},
         {"tile", {M_GTILE, {236, 234, 229}, 1, 1}},
         {"dotted", {M_DOTTED, {255, 255, 255}, 1.429f, .857f}},
         {"slabs", {M_SLABS, {206, 200, 190}, 1, 1}},
