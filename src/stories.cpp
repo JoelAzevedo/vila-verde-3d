@@ -195,6 +195,12 @@ void Stories::fetch(Story& s) {
         return;
     }
 }
+void Stories::settle() {
+    if (card < 0) return;
+    Story& s = all[size_t(card)];
+    for (size_t k = 0; k < s.photos.size(); k++) fetch(s);
+    for (Photo& p : s.photos) p.since = -1;
+}
 void Stories::picture(int story, int which, const void* file, size_t n) {
     if (story != card || which < 0 || which >= int(all[size_t(story)].photos.size())) return;  // closed in the meantime
     Photo& p = all[size_t(story)].photos[size_t(which)];

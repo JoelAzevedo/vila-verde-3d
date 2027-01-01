@@ -99,6 +99,15 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.16.0**, 1 de janeiro de 2027
+
+- Os cartões do Santuário do Alívio, da igreja nova e da capela de Santo António mostram agora fotografias do interior. Para ver a seguinte, toca-se na fotografia grande; para escolher uma, toca-se nas pequenas.
+- As nove fotografias são de Joseolgon, do Wikimedia Commons, com a licença CC BY 4.0. O autor e a licença estão por baixo de cada uma.
+- No navegador, uma fotografia só é carregada quando alguém abre o cartão. Até lá não pesa nada, nem no telemóvel.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.15.0**, 1 de janeiro de 2027
 
 - A Avenida Dr. António Ribeiro Guimarães, da rotunda abaixo da Escola Básica até ao cimo da subida, medida casa a casa: frentes, muros, portões, jardins, passeios, sinais e árvores. A subida é a do levantamento a laser: 45 metros em 552, com 12 % no troço mais íngreme.
@@ -110,22 +119,9 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - Corrigido: o cartão de uma história ficava aberto quando a pesquisa nos levava a outro sítio.
 - Corrigido: com o telemóvel deitado, a legenda de «O que é real» tapava o cartão que se estava a ler.
 
-<details>
-<summary>As versões anteriores</summary>
-
 **3.14.1**, 1 de janeiro de 2027
 
 - No fundo da página inicial há agora um botão «Apoiar o projeto», um pano de linho com um coração bordado a ponto de cruz. Leva à página do Joel no Buy Me a Coffee, e só quem carrega nele chega a esse site.
-
-**3.14.0**, 1 de janeiro de 2027
-
-- O Centro Escolar de Vila Verde, medido: as salas à volta do pátio, o ginásio, o recreio e a portaria. À volta dele, a Avenida Dr. João Lobo, a praça, a rotunda e a Rua Dr. Francisco Prieto com o parque de estacionamento.
-- A Santa Casa da Misericórdia inteira: as escolas, os cuidados continuados, o lar, a hemodiálise, a padaria e o hospital, com pátios, muros, letreiros e árvores.
-- A Escola Básica (EB 2,3): o portão com o nome, as grades, a cantina, o bloco das salas, o pavilhão, o campo com a pista e cada árvore do recinto.
-- A pesquisa leva agora para a frente do letreiro ou do portão do sítio que se procura. Encontra a escola também por «EB 2,3» ou «ciclo».
-- Saíram os pontos verdes da vista «O que é real». O terreno está medido por laser em todo o mapa, e os pontos só confundiam.
-- Já não desaparece o que está atrás de um edifício com o piso de baixo aberto.
-- Já não há carros estacionados em taludes, nem árvores dentro de casas que são mais novas do que o mapa.
 
 </details>
 <!-- end -->
@@ -205,9 +201,12 @@ menos de 900 m da biblioteca.
 ![O cartão com a história do monumento aos mortos da Grande Guerra](docs/images/story-pt.jpg)
 
 Só é contado o que está numa fonte, e quando as fontes não chegam, o texto diz isso mesmo. As de cada sítio estão em
-[docs/DATA.md](docs/DATA.md#stories-of-the-places). Cada sítio tem também a sua página:
+[docs/DATA.md](docs/DATA.md#stories-of-the-places). Os cartões do Santuário do Alívio, da igreja matriz e da capela de Santo António trazem
+também fotografias do interior. Cada sítio tem a sua página:
 veja [todos os sítios, com imagens](https://vilaverde3d.com/locais/) e [a história da vila em datas](https://vilaverde3d.com/historia/). Para
 juntar um sítio, copie uma entrada em `data/stories.json`, outra em `web/pages/places.json` e uma linha em `docs/pictures.txt`.
+
+![O cartão do Santuário do Alívio, com fotografias do interior](docs/images/inside-pt.jpg)
 
 ### O que é real e o que é estimado
 
@@ -550,7 +549,7 @@ Cada versão ocupa cerca de 78 MB no ramo `downloads`. Para obter só o código,
 | `src/hidden.cpp`, `src/afar.cpp` | O que fica escondido atrás das casas e não precisa de ser desenhado; o que ao longe é estreito de mais para se ver, e formas mais simples para o que é pequeno |
 | `src/textures.cpp`, `data/textures/` | Materiais e folhas |
 | `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/linen/` | Página de entrada, ecrã de carregamento e factos da história da vila, em português e em inglês; os bordados, ponto por ponto; as letras destas páginas |
-| `src/stories.cpp`, `data/stories.json` | Marcas, cartões e textos das histórias dos sítios, em português e em inglês |
+| `src/stories.cpp`, `data/stories.json`, `data/photos/` | Marcas, cartões e textos das histórias dos sítios, em português e em inglês, e as fotografias do interior |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/look.h`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Janela, câmara, controlos e painéis; a barra com as ferramentas; o linho, as cores e os botões dos painéis; as letras; dados e ícone dentro do `.exe` de Windows |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | O trabalho feito à parte enquanto se anda: pormenores, paredes e caminhos do que está à frente; os materiais feitos de antemão; a memória repartida pelos processadores no navegador |
 | `src/search.cpp`, `src/trades.cpp`, `src/gps.cpp` | Procurar ruas, lojas e locais pelo nome; o mapa no ecrã do carro |
@@ -591,6 +590,8 @@ dados mantêm as licenças de quem os fez. [LICENSE-DATA.md](LICENSE-DATA.md) di
   Microsoft, licença MIT, e são preparados por `tools/make_people.py`.
 - Estátuas: os corpos vêm do modelo base do [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. O que vestem e têm nas mãos é
   criado por `tools/make_figures.py`.
+- Fotografias do interior das três igrejas: [Joseolgon](https://commons.wikimedia.org/wiki/User:Joseolgon), no Wikimedia Commons,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt), recortadas e reduzidas. Cada uma está ligada em [docs/DATA.md](docs/DATA.md#photos-of-the-inside).
 - Este é um projeto pessoal e não uma página oficial do município.
 - O Google Maps e o Street View serviram apenas para consulta visual. Não há neste repositório nenhuma imagem, nenhum
   mosaico de mapa nem nenhum modelo 3D da Google.
@@ -639,6 +640,15 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.16.0**, 1 January 2027
+
+- The cards of the sanctuary of Alívio, the new parish church and the chapel of Santo António now show photos of the inside. Tap the large photo for the next one, or one of the small ones to choose it.
+- The nine photos are by Joseolgon, from Wikimedia Commons, under the licence CC BY 4.0. Author and licence stand below each of them.
+- In the browser a photo is fetched only once somebody opens the card. Until then it weighs nothing, on phones either.
+
+<details>
+<summary>The versions before</summary>
+
 **3.15.0**, 1 January 2027
 
 - Avenida Dr. António Ribeiro Guimarães, from the roundabout below the Escola Básica to the top of the climb, measured house by house: fronts, walls, gates, gardens, pavements, signs and trees. The climb is that of the laser survey: 45 metres in 552, with 12 % where it is steepest.
@@ -650,22 +660,9 @@ library. Beside them you read how much is done and facts from the history of the
 - Corrected: the card of a story stayed open when the search took one to another place.
 - Corrected: on a phone held sideways, the key of “What is real” covered the card one was reading.
 
-<details>
-<summary>The versions before</summary>
-
 **3.14.1**, 1 January 2027
 
 - At the bottom of the start page there is now a button, “Support the project”: a patch of linen with a cross-stitched heart. It leads to Joel's page on Buy Me a Coffee, and only those who click it reach that site.
-
-**3.14.0**, 1 January 2027
-
-- The Centro Escolar de Vila Verde, measured: the class rooms round their court, the gym, the playground and the gatehouse. Around it, Avenida Dr. João Lobo, the square, the roundabout and Rua Dr. Francisco Prieto with its car park.
-- The whole Santa Casa da Misericórdia: the schools, the unit of continued care, the home, the haemodialysis, the bakery and the hospital, with their yards, walls, signs and trees.
-- The Escola Básica (EB 2,3): the gate with its name, the railings, the dining hall, the block of class rooms, the sports hall, the ground with its track and every tree of the school.
-- The search now takes you before the board or the gate of the place you look for. It finds the school by "EB 2,3" or "ciclo" as well.
-- The green dots are gone from the view "What is real". The ground is measured by laser on the whole map, and the dots only confused.
-- What stands behind a building with an open ground floor no longer vanishes.
-- No more cars parked on banks, and no trees inside houses that are newer than the map.
 
 </details>
 <!-- end -->
@@ -745,9 +742,12 @@ when you pass by one of them. A heart only shows while no house stands before it
 ![The card with the story of the war memorial](docs/images/story-en.jpg)
 
 Only what a source says is told, and where the sources fall short, the text says so. Those of each place are in
-[docs/DATA.md](docs/DATA.md#stories-of-the-places). Each place also has a page of its own:
+[docs/DATA.md](docs/DATA.md#stories-of-the-places). The cards of the sanctuary of Alívio, the parish church and the chapel of Santo António also
+show photos of the inside. Each place has a page of its own:
 see [all places, with pictures](https://vilaverde3d.com/places/) and [the history of the town in dates](https://vilaverde3d.com/history/). To
 add a place, copy an entry in `data/stories.json`, another in `web/pages/places.json` and a line in `docs/pictures.txt`.
+
+![The card of the sanctuary of Alívio, with photos of the inside](docs/images/inside-en.jpg)
 
 ### What is real and what is estimated
 
@@ -1089,7 +1089,7 @@ Each version takes about 78 MB in the branch `downloads`. To get the code alone,
 | `src/hidden.cpp`, `src/afar.cpp` | What is hidden behind houses and need not be drawn; what is too narrow to be seen from afar, and simpler shapes for what is small |
 | `src/textures.cpp`, `data/textures/` | Materials and leaves |
 | `src/start.cpp`, `src/needle.cpp`, `src/words.h`, `data/history.json`, `data/start.txt`, `data/linen/` | Start page, loading screen and facts from the history of the town, in English and Portuguese; the embroidery, stitch by stitch; the letters of these pages |
-| `src/stories.cpp`, `data/stories.json` | Markers, cards and texts of the stories of the places, in English and in Portuguese |
+| `src/stories.cpp`, `data/stories.json`, `data/photos/` | Markers, cards and texts of the stories of the places, in English and in Portuguese, and the photos of the inside |
 | `src/main.cpp`, `src/toolbar.cpp`, `src/look.h`, `src/text.cpp`, `src/windows.cpp`, `windows/` | Window, camera, controls and panels; the bar with the tools; the linen, colours and buttons of the panels; the letters; data and icon inside the Windows `.exe` |
 | `src/crew.cpp`, `src/ahead.h`, `src/memory.cpp` | The work that is done on the side while one moves: details, walls and ways of what lies ahead; the materials made ahead; memory shared out among the processors in a browser |
 | `src/search.cpp`, `src/trades.cpp`, `src/gps.cpp` | Finding streets, shops and places by their names; the map on the screen of the car |
@@ -1130,6 +1130,8 @@ that list with `--licences`, and the browser version brings it along as `licence
   © 2020 Microsoft, MIT licence, and are prepared by `tools/make_people.py`.
 - Statues: the bodies come from the basic model of [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0. What they wear and hold
   is made by `tools/make_figures.py`.
+- Photos of the inside of the three churches: [Joseolgon](https://commons.wikimedia.org/wiki/User:Joseolgon) on Wikimedia Commons,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut and made smaller. Each is linked in [docs/DATA.md](docs/DATA.md#photos-of-the-inside).
 - This is a personal project and not an official page of the municipality.
 - Google Maps and Street View were only looked at. No Google image, map tile or 3D model is in this repository.
 - The Inter typeface, the letters of the town sign, a subset of Playfair Display, and those of the start page, a subset of Lora by

@@ -103,6 +103,8 @@ search-pt         find supermercado                               10.5    panels
 search-en         find supermarket                               10.5    panels en
 story-pt          story 7                                        17.2    panels pt
 story-en          story 7                                        17.2    panels en
+inside-pt         story 5                                        11      panels pt
+inside-en         story 5                                        11      panels en
 choice-pt         page pt                                        0
 choice-en         page en                                        0
 start-pt          page pt                                        52

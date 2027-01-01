@@ -763,7 +763,7 @@ original; its architect, Ernesto Korrodi, died in 1944.
 
 ## Stories of the places
 
-`data/stories.json` holds the thirty-eight places with a marker, the most important first, each with its events in English and in
+`data/stories.json` holds the thirty-nine places with a marker, the most important first, each with its events in English and in
 Portuguese. `at` is where the marker stands, in metres east and north of the library, `up` its height, and `view` the place and
 the target of the camera. To add a place, copy an entry, here and in `web/pages/places.json`. Only what a source says is told; where sources disagree or say nothing,
 the text says so.
@@ -820,6 +820,25 @@ number of parishes, and the [plan of the municipality](https://www.cm-vilaverde.
 of 20 November 2026 for what is to come. The drawing beside it, `web/pages/vila-verde-1887.jpg`, is an
 [engraving of Vila Verde](https://commons.wikimedia.org/wiki/File:Gravura_de_Vila_Verde_1887.png) after João de Almeida, from *O Minho Pittoresco*,
 1887, and in the public domain.
+
+### Photos of the inside
+
+The cards of three places show photos of the inside, which `photos` in `data/stories.json` names, with what is on them and by whom they are. They lie in
+`data/photos/`, 900 by 540 pixels and about 100 KB each. In a browser a photo is fetched only once somebody opens the card, so they cost nothing before.
+All nine are by [Joseolgon](https://commons.wikimedia.org/wiki/User:Joseolgon) on Wikimedia Commons, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut to the shape of the card and made smaller; the card names the author and the licence.
+
+| File | What it shows | Photo | Taken |
+|---|---|---|---|
+| `alivio-nave.jpg` | Sanctuary of Alívio, the nave | [Igreja do Alívio (1)](https://commons.wikimedia.org/wiki/File:Igreja_do_Al%C3%ADvio_%281%29.jpg) | 2 March 2025 |
+| `alivio-altar.jpg` | The chancel | [Igreja do Alívio (3)](https://commons.wikimedia.org/wiki/File:Igreja_do_Al%C3%ADvio_%283%29.jpg) | 2 March 2025 |
+| `alivio-dome.jpg` | The dome | [Igreja do Alívio (4)](https://commons.wikimedia.org/wiki/File:Igreja_do_Al%C3%ADvio_%284%29.jpg) | 2 March 2025 |
+| `alivio-window.jpg` | A round window | [Igreja do Alívio (6)](https://commons.wikimedia.org/wiki/File:Igreja_do_Al%C3%ADvio_%286%29.jpg) | 2 March 2025 |
+| `igreja-altar.jpg` | New parish church, the high altar | [Igreja de Vila Verde (1)](https://commons.wikimedia.org/wiki/File:Igreja_de_Vila_Verde_%281%29.jpg) | 31 March 2024 |
+| `igreja-nave.jpg` | The nave | [Igreja de Vila Verde (3)](https://commons.wikimedia.org/wiki/File:Igreja_de_Vila_Verde_%283%29.jpg) | 31 March 2024 |
+| `igreja-font.jpg` | The font | [Igreja de Vila Verde (5)](https://commons.wikimedia.org/wiki/File:Igreja_de_Vila_Verde_%285%29.jpg) | 31 March 2024 |
+| `capela-nave.jpg` | Chapel of Santo António, the nave | [Capela de Santo António Vila Verde (2)](https://commons.wikimedia.org/wiki/File:Capela_de_Santo_Ant%C3%B3nio_Vila_Verde_%282%29.jpg) | 13 October 2024 |
+| `capela-altar.jpg` | The altarpiece | [Capela de Santo António Vila Verde (4)](https://commons.wikimedia.org/wiki/File:Capela_de_Santo_Ant%C3%B3nio_Vila_Verde_%284%29.jpg) | 13 October 2024 |
 
 ## History on the start screen
 

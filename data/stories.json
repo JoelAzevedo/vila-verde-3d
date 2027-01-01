@@ -77,6 +77,11 @@
     "line": {"en": "The parish church of São Paio", "pt": "A igreja matriz de São Paio"},
     "at": [-7.5, -141], "up": 3.4,
     "view": [-31, -128.5, 2.4, -1, -148.6, 11],
+    "photos": [
+      {"file": "igreja-altar", "en": "The high altar", "pt": "O altar-mor", "by": "Joseolgon, CC BY 4.0"},
+      {"file": "igreja-nave", "en": "The nave", "pt": "A nave", "by": "Joseolgon, CC BY 4.0"},
+      {"file": "igreja-font", "en": "The font", "pt": "A pia batismal", "by": "Joseolgon, CC BY 4.0"}
+    ],
     "events": [
       {
         "when": "1908",
@@ -137,6 +142,12 @@
     "line": {"en": "Vows, pilgrims and snake skins", "pt": "Promessas, romeiros e peles de jiboia"},
     "at": [184.2, -2541.6], "up": 3.4,
     "view": [172.5, -2569, 3.2, 183.4, -2534, 9],
+    "photos": [
+      {"file": "alivio-nave", "en": "The nave", "pt": "A nave", "by": "Joseolgon, CC BY 4.0"},
+      {"file": "alivio-altar", "en": "The chancel", "pt": "A capela-mor", "by": "Joseolgon, CC BY 4.0"},
+      {"file": "alivio-dome", "en": "The dome", "pt": "A cúpula", "by": "Joseolgon, CC BY 4.0"},
+      {"file": "alivio-window", "en": "A round stained-glass window", "pt": "Um vitral redondo", "by": "Joseolgon, CC BY 4.0"}
+    ],
     "events": [
       {
         "when": {"en": "18 August 1794", "pt": "18 de agosto de 1794"},
@@ -182,6 +193,10 @@
     "line": {"en": "The saint of the municipal holiday", "pt": "O santo do feriado municipal"},
     "at": [33.2, -14.4], "up": 3.2,
     "view": [20.4, -14.8, 3.2, 37, -10.5, 3.8],
+    "photos": [
+      {"file": "capela-nave", "en": "Inside the chapel", "pt": "O interior da capela", "by": "Joseolgon, CC BY 4.0"},
+      {"file": "capela-altar", "en": "The altarpiece with Santo António", "pt": "O retábulo com Santo António", "by": "Joseolgon, CC BY 4.0"}
+    ],
     "events": [
       {
         "when": {"en": "13 June", "pt": "13 de junho"},

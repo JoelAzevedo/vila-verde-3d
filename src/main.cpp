@@ -3343,6 +3343,7 @@ int main(int argc, char** argv) {
             } else if (v[0] == 's') {  // the story of a place, its card open
                 app.fbW = W, app.fbH = H, app.ui = std::max(1.f, float(H) / 900.f);
                 app.stories.open(std::atoi(v.c_str() + 1) - 1);
+                app.stories.settle();
                 if (app.stories.reading()) app.visit(std::atoi(v.c_str() + 1) - 1), app.cam = app.to, app.fly = false;
                 else app.stories.list();
             } else if (v[0] == 'p') {  // the place of a story, without its card

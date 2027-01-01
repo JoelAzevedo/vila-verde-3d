@@ -9,6 +9,26 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.16.0
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.16.0/vila-verde-3.16.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.16.0/vila-verde-3.16.0-windows.exe)
+
+**Português**
+
+- Os cartões do Santuário do Alívio, da igreja nova e da capela de Santo António mostram agora fotografias do interior. Para ver a seguinte, toca-se
+  na fotografia grande; para escolher uma, toca-se nas pequenas.
+- As nove fotografias são de Joseolgon, do Wikimedia Commons, com a licença CC BY 4.0. O autor e a licença estão por baixo de cada uma.
+- No navegador, uma fotografia só é carregada quando alguém abre o cartão. Até lá não pesa nada, nem no telemóvel.
+
+**English**
+
+- The cards of the sanctuary of Alívio, the new parish church and the chapel of Santo António now show photos of the inside. Tap the large photo
+  for the next one, or one of the small ones to choose it.
+- The nine photos are by Joseolgon, from Wikimedia Commons, under the licence CC BY 4.0. Author and licence stand below each of them.
+- In the browser a photo is fetched only once somebody opens the card. Until then it weighs nothing, on phones either.
+
 ## 3.15.0
 
 2027-01-01 ·

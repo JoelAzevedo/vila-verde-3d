@@ -67,6 +67,7 @@ public:
     bool click(vec2 p, int& go);
     void open(int k);
     void picture(int story, int photo, const void* file, size_t n);  // a photo has arrived, as a .jpg
+    void settle();  // all photos of the open card at once, for a picture of it
     int find(const std::string& id) const;  // -1 when there is none, or the light edition does not reach it
     void list() { show(card == LIST ? NONE : LIST); }
     void close() { show(NONE); }

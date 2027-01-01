@@ -24,6 +24,7 @@ pictures and films made with it has to keep the credits of this list.
 | `data/figures.bin` | MIT, like the program | The bodies come from [MakeHuman](https://github.com/makehumancommunity/makehuman), CC0 |
 | `data/fonts/`, `data/linen/` | SIL Open Font License 1.1 | Inter, and subsets of Playfair Display and of Lora under names of their own; the licences lie beside them |
 | `data/fonts/signs/` | SIL Open Font License 1.1 | The letters of the shop signs: subsets of Montserrat, Barlow Condensed, Oswald, Playfair Display, Josefin Sans, Quicksand, Lobster Two and Dancing Script under names of their own; the licence with the notices of all eight lies beside them |
+| `data/photos/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Nine photos of the inside of three churches by [Joseolgon](https://commons.wikimedia.org/wiki/User:Joseolgon), from Wikimedia Commons: Igreja do Alívio (1), (3), (4) and (6), Igreja de Vila Verde (1), (3) and (5), Capela de Santo António Vila Verde (2) and (4); cut to 5:3 and made smaller. Links in [docs/DATA.md](docs/DATA.md#photos-of-the-inside) |
 | `web/pages/vila-verde-1887.jpg` | Public domain | Vila Verde in 1887, engraving after João de Almeida in José Augusto Vieira, *O Minho Pittoresco*, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gravura_de_Vila_Verde_1887.png) |
 | `third_party/` | Boost, ISC, MIT and public domain | Clipper2, Earcut, stb, glad; the licences lie beside them |
 
