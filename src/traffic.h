@@ -61,7 +61,8 @@ public:
 private:
     struct Link {
         int to, road;
-        float side, limit;  // metres right of the middle of the street, metres per second
+        float side, limit;       // metres right of the middle of the street, metres per second
+        float from = 0, up = 0;  // so many metres after its start and before its end belong to a junction
     };
     struct Car {
         std::vector<int> way;   // corners of the street graph still ahead; the first one lies behind
@@ -77,6 +78,9 @@ private:
         float stop = 1e6f, most = 1e6f;  // it gives way: metres to go, metres per second
         CarType type = CAR_SMALL;
         bool on = false, behind = false, queued = false;  // stands behind another one, now and a moment ago
+        float still = 0, push = 0;        // seconds that it has stood; seconds for which it squeezes past the others
+        float give = 0;                   // and how close it gets then: so many metres less than they would like
+        std::vector<size_t> holds, held;  // the cars that it waits for, now and a moment ago
         Was was;
     };
     std::vector<std::vector<Link>> out;
@@ -102,6 +106,7 @@ private:
     bool place(const World& w, Car& c, vec2 eye, float nearest, float farthest);
     void foresee(const World& w, Car& c) const;
     void settle(const World& w);
+    void untie();
     void agree(const World& w, size_t a, size_t b);
     void drive(const World& w, Car& c, float dt, const std::vector<OnFoot>& people);
     static constexpr float STRIDE = 1.5f, GAP = 1.1f;  // metres; seconds that they keep behind one another

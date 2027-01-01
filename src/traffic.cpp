@@ -121,6 +121,34 @@ void Traffic::build(const World& w) {
             i = e;
         }
     }
+    // A junction ends where the carriageways have parted, which is farther out the more pointed the angle between them.
+    struct Arm {
+        int to;
+        vec2 d;
+        float half;
+    };
+    std::vector<std::vector<Arm>> arms(w.rv.size());
+    auto add = [&](int a, int b, int road) {
+        for (auto& k : arms[size_t(a)])
+            if (k.to == b) return;
+        arms[size_t(a)].push_back(
+            {b, normalize(w.rv[size_t(b)].p - w.rv[size_t(a)].p), std::min(w.roads[size_t(road)].hw, 4.f)});
+    };
+    for (size_t a = 0; a < out.size(); a++)
+        for (auto& l : out[a]) add(int(a), l.to, l.road), add(l.to, int(a), l.road);
+    auto junction = [&](int at, int to) {
+        float far = span[size_t(at)];
+        if (far <= 0) return 0.f;
+        const Arm* me = nullptr;
+        for (auto& k : arms[size_t(at)])
+            if (k.to == to) me = &k;
+        for (auto& k : arms[size_t(at)])
+            if (const float along = dot(me->d, k.d); &k != me && along > -.3f)
+                far = std::max(far, (k.half + me->half * along) / std::max(.35f, std::fabs(cross(me->d, k.d))));
+        return std::min(far, 9.f);
+    };
+    for (size_t a = 0; a < out.size(); a++)
+        for (auto& l : out[a]) l.from = junction(int(a), l.to), l.up = junction(l.to, int(a));
 }
 
 // Where the lane of a car passes a corner of its way.
@@ -188,7 +216,7 @@ bool Traffic::place(const World& w, Car& c, vec2 eye, float nearest, float farth
         free &= !guest.on || length(guest.p - c.p) > 14;
         if (!free) continue;
         c.v = first.limit * .8f;
-        c.wait = 0;
+        c.wait = c.still = c.push = c.give = 0;
         c.who = g.f();
         return c.on = true;
     }
@@ -215,8 +243,9 @@ void Traffic::foresee(const World& w, Car& c) const {
     for (int n = 0, most = 3 + int((8 + f.length / 2 + 2.6f * c.v) / STRIDE); n < most * PARTS; n++) {
         if (n % PARTS == 0) c.path.push_back({at, d, f.length / 2, f.width / 2});
         for (; k + 1 < q.size() && past(at, q[k - 1], q[k], q[k + 1]); k++)
-            if (const float r = span[size_t(c.way[k])]; r > 0)
-                c.gates.push_back({float(n) * s - r - 1.2f - f.length / 2, float(n) * s + r + .5f + f.length / 2});
+            if (span[size_t(c.way[k])] > 0)
+                c.gates.push_back({float(n) * s - c.via[k - 1].up - 1.2f - f.length / 2,
+                                   float(n) * s + c.via[k].from + .5f + f.length / 2});
         vec2 to = at;
         float left = reach;
         for (size_t e = k; e < q.size() && left > 0; e++) {
@@ -240,11 +269,14 @@ void Traffic::agree(const World& w, size_t a, size_t b) {
     const size_t n[2] = {c[0]->path.size(), c[1]->path.size()};
     if (!c[0]->on || !c[1]->on || length(c[0]->p - c[1]->p) > float(n[0] + n[1]) * STRIDE + 6) return;
     size_t at[2] = {n[0], n[1]};  // the first place of each that is in the way of the other
+    const float give = std::max(c[0]->push > 0 ? c[0]->give : 0.f, c[1]->push > 0 ? c[1]->give : 0.f);
     for (size_t i = 0; i < n[0]; i++)
         for (size_t j = 0; j < n[1]; j++) {
             if (i >= at[0] && j >= at[1]) break;
             const Berth &p = c[0]->path[i], &q = c[1]->path[j];
-            const float room = dot(p.u, q.u) < -.92f ? .05f : .3f;  // they may pass each other closely
+            const float room = give > 0                ? -give
+                               : dot(p.u, q.u) < -.92f ? .05f
+                                                       : .3f;  // they may pass each other closely
             if (length(p.c - q.c) < p.l + q.l + room && p.meets(q, room))
                 at[0] = std::min(at[0], i), at[1] = std::min(at[1], j);
         }
@@ -273,7 +305,11 @@ void Traffic::agree(const World& w, size_t a, size_t b) {
             continue;
         if (std::fabs(cross(c[k]->d, c[1 - k]->p - c[k]->p)) > 1.7f)
             c[k]->most = std::min(c[k]->most, std::max(0.f, (go[k] + .3f) / GAP));
-        if (c[1 - k]->v < 1.5f && line[k] < go[k]) c[k]->stop = std::min(c[k]->stop, line[k]);
+        // It keeps a junction clear that it could not leave at once. In a roundabout it moves up: else a full one never
+        // empties.
+        const bool clear = line[k] < go[k] && !w.roads[size_t(c[k]->via[0].road)].roundabout;
+        if (c[1 - k]->v < 1.5f && clear) c[k]->stop = std::min(c[k]->stop, line[k]);
+        if (c[1 - k]->v < .3f && (go[k] < 5 || clear)) c[k]->holds.push_back(k ? a : b);
         c[k]->behind |= c[1 - k]->v < .3f && go[k] < 5;
         return;
     }
@@ -306,14 +342,43 @@ void Traffic::agree(const World& w, size_t a, size_t b) {
         return std::make_tuple(p.queued, -p.wait, p.who) < std::make_tuple(q.queued, -q.wait, q.who);
     };
     if (at[0] == 0 || at[1] == 0) late = at[1] > 0 ? 1 : at[0] > 0 ? 0 : front[0] > front[1] ? 0 : 1;
-    else if (c[0]->v < .3f && c[1]->v < .3f) late = sooner(*c[1], *c[0]) ? 0 : 1;
+    else if (c[0]->v < .3f && c[1]->v < .3f) {
+        // but whoever could not drive anyhow, because of a third one, lets the other go
+        auto others = [&](const Car& p, size_t but) {
+            return std::any_of(p.held.begin(), p.held.end(), [&](size_t i) { return i != but; });
+        };
+        const bool x = others(*c[0], b), y = others(*c[1], a);
+        late = x != y ? (x ? 0 : 1) : sooner(*c[1], *c[0]) ? 0 : 1;
+    }
     u.first = late ? a : b;
+    c[late]->holds.push_back(u.first);
     c[late]->stop = std::min(c[late]->stop, line[late]);
+}
+
+// Three cars can wait for one another in a ring, and would do so for ever. The one that has stood longest then squeezes
+// past the others.
+void Traffic::untie() {
+    auto held = [&](const Car& c) {
+        return c.on && c.still > 10 && !c.held.empty() &&
+               std::all_of(c.held.begin(), c.held.end(), [&](size_t i) { return i < all.size() && all[i].still > 5; });
+    };
+    for (auto& c : all) {
+        if (!held(c)) continue;
+        bool first = true;
+        for (auto& o : all)
+            if (&o != &c && o.on && length(o.p - c.p) < 14)
+                first &= o.push <= 0 && (!held(o) || o.still < c.still || (o.still == c.still && &c < &o));
+        if (first) c.push = 5, c.still = 0, c.give = std::min(c.give + .6f, 2.4f);
+    }
 }
 
 void Traffic::settle(const World& w) {
     for (auto& t : turns) t.second.now = false;
-    for (auto& c : all) c.stop = c.most = 1e6f, c.queued = c.behind, c.behind = false;
+    for (auto& c : all) {
+        c.stop = c.most = 1e6f, c.queued = c.behind, c.behind = false;
+        c.held.swap(c.holds), c.holds.clear();
+    }
+    untie();
     for (size_t a = 0; a < all.size(); a++)
         for (size_t b = a + 1; b < all.size(); b++) agree(w, a, b);
     for (auto t = turns.begin(); t != turns.end();) t = t->second.now ? std::next(t) : turns.erase(t);
@@ -348,7 +413,9 @@ void Traffic::drive(const World& w, Car& c, float dt, const std::vector<OnFoot>&
         if (&o == &c || !o.on) continue;
         const vec2 r = o.p - c.p;
         const float a = dot(r, c.d), gap = a - (carFacts(o.type).length + carFacts(c.type).length) / 2 - 1.5f;
-        if (a <= 0 || gap > 2 + GAP * c.v || std::fabs(cross(c.d, r)) > 1.7f || dot(o.d, c.d) < .1f) continue;
+        if (a <= 0 || gap > 2 + GAP * c.v || std::fabs(cross(c.d, r)) > 1.7f - (c.push > 0 ? c.give : 0) ||
+            dot(o.d, c.d) < .1f)
+            continue;
         want = std::min(want, std::max(0.f, gap / GAP));
     }
     want = std::min({want, c.most, std::sqrt(8 * std::max(0.f, c.stop))});  // as settle() has it
@@ -362,6 +429,9 @@ void Traffic::drive(const World& w, Car& c, float dt, const std::vector<OnFoot>&
     const float gain = clampv(want - c.v, -7.f * dt, 1.9f * dt);
     c.v += gain;
     c.wait = c.v < .3f ? c.wait + dt : 0;
+    c.still = c.v < .3f ? c.still + dt : 0;
+    c.push = std::max(0.f, c.push - dt);
+    if (c.push <= 0 && c.v > 1) c.give = 0;
     // steer: a car cannot turn on the spot
     const float turn = std::atan2(cross(c.d, to), dot(c.d, to)),
                 most = c.v / std::min(carFacts(c.type).length, 7.f) * 1.05f * dt, y = clampv(turn, -most, most);

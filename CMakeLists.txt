@@ -16,7 +16,7 @@ endif()
 file(GLOB SOURCES CONFIGURE_DEPENDS src/*.cpp third_party/clipper2/src/*.cpp)
 add_executable(vila_verde ${SOURCES})
 target_include_directories(vila_verde PRIVATE src third_party third_party/clipper2 third_party/earcut third_party/stb)
-target_compile_definitions(vila_verde PRIVATE VV_VERSION="${PROJECT_VERSION}")
+set_source_files_properties(src/main.cpp PROPERTIES COMPILE_DEFINITIONS VV_VERSION="${PROJECT_VERSION}")  # nothing else needs it: a new version builds in no time
 set(VV_DATA ${CMAKE_SOURCE_DIR}/data)
 if(VV_LIGHT)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)

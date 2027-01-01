@@ -2634,8 +2634,11 @@ static int check() {
                 bool clear = true;
                 for (auto& q : berths) clear &= !s.meets(q, 0);
                 for (auto& b : w.buildings)
-                    clear &=
-                        b.kind == BK::Canopy || b.kind == BK::Frame || length(b.c - s.c) > b.rad + 9 || !s.stands(b.fp);
+                    clear &= b.kind == BK::Canopy || b.kind == BK::Frame ||
+                             b.notes.count("over") ||  // a storey up in the air
+                             length(b.c - s.c) > b.rad + 9 || !s.stands(b.fp);
+                if (!clear && close < 12)
+                    logf("  a car has no room at %.1f east, %.1f north\n", double(s.c.x), double(s.c.y));
                 berths.push_back(s);
                 parked++, close += !clear;
                 const CarFacts& f = carFacts(CarType(t));
@@ -2652,11 +2655,16 @@ static int check() {
         parked, close, wheel * 100);
     Traffic roads;
     roads.build(w);
-    int seen = 0, touch = 0;
+    int seen = 0, touch = 0, knots = 0;
     for (vec2 eye : {vec2(0, 0), vec2(-150, 330), vec2(-150, -230)}) {
         Traffic t = roads;
+        std::map<float, float> waits;     // seconds that each has stood
         for (int k = 0; k < 1800; k++) {  // a minute each
             t.step(w, toWorld(eye, 90), 5, 11, .0334f, k == 0, {});
+            for (auto& o : t.bodies) {
+                float& s = waits[o.who];
+                if (const float was = s; (s = o.v < .3f ? s + .0334f : 0) > 40 && was <= 40) knots++;
+            }
             if (k % 15) continue;
             std::vector<Berth> now;
             for (auto& o : t.bodies) now.push_back({o.p, o.d, o.half, o.wide});
@@ -2669,7 +2677,8 @@ static int check() {
         }
     }
     const float often = 100.f * float(touch) / float(std::max(seen, 1));
-    logf("Driving cars\n  looked at %d times: %.2f %% of them touch another car\n", seen, often);
+    logf("Driving cars\n  looked at %d times: %.2f %% of them touch another car; %d cannot drive on\n", seen, often,
+         knots);
     // somebody who drives anyhow, over kerbs and against walls
     double driven = 0;
     int into = 0, stuck = 0;
@@ -2717,7 +2726,7 @@ static int check() {
     logf("The visitor's car\n  %.1f km driven anyhow: %d times inside a building, %d times stuck in something\n",
          driven, into, stuck);
     return worst < .25 && rms < .75 && !inside_ && walls < 5 && shake < .02f && !close && wheel < .1f && often < .3f &&
-                   !into && stuck < 3
+                   !knots && !into && stuck < 3
                ? 0
                : 2;
 }

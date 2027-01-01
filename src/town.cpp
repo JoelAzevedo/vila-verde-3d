@@ -452,7 +452,8 @@ void World::occupancy() {
         }
     for (auto& a : areas)
         if (a.kind == AK::Retail && a.area < 9000) mark(a.p.outer, OC_AREA);
-    for (auto& b : buildings) mark(b.fp, OC_BUILD, .4f);
+    for (auto& b : buildings)
+        if (!b.notes.count("over")) mark(b.fp, OC_BUILD, .4f);  // what stands on a roof takes no ground
     for (auto& b : buildings)
         if (b.landmark == LM_CHAPEL || b.landmark == LM_NEWCHURCH || b.landmark == LM_LIBRARY)
             mark(b.fp, OC_AREA, b.landmark == LM_NEWCHURCH ? 9.f : 8.f);

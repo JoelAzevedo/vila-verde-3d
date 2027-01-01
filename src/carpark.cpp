@@ -274,34 +274,67 @@ void wheelStops(const Site& s, const Notes& q) {
 // ---------------------------------------------------------------- filling stations
 
 // The roof over the pumps: a flat box on pillars. x points to the side one looks at first, y to the left.
+void facing(const Site& s, vec3 a, vec3 b, vec3 c, vec3 d, vec3 N, Mat mt, Color col,
+            vec2 size) {  // seen from where N points
+    if (dot(cross(b - a, d - a), N) < 0) std::swap(b, d);
+    s.m.quad(a, b, c, d, N, mt, col, {0, 0}, size);
+}
+void lid(const Site& s, const Ring& o, float z, bool up, Mat mat, Color c) {  // level, over an outline of any shape
+    Ring v;
+    std::vector<uint32_t> idx;
+    triangulate(Poly{o, {}}, v, idx);
+    const uint32_t k = uint32_t(s.m.v.size());
+    const vec3 N(0, up ? 1.f : -1.f, 0);
+    for (vec2 p : v) s.m.vert(s.P(p.x, p.y, z), N, mat, p.y, p.x, c);
+    for (size_t j = 0; j + 2 < idx.size(); j += 3) {
+        const vec2 a = v[idx[j]], b = v[idx[j + 1]], e = v[idx[j + 2]];
+        const bool left = cross(b - a, e - a) > 0;  // seen from above against the clock
+        s.m.tri(k + idx[j], k + idx[left == up ? j + 1 : j + 2], k + idx[left == up ? j + 2 : j + 1]);
+    }
+}
 void fuelRoof(const Site& s, const Notes& q) {
     const float hx = q.num("depth", 7) / 2, hy = q.num("length", 14) / 2, z0 = q.num("height", 4.6f),
                 t = q.num("thick", .9f), z1 = z0 + t, band = q.num("band_height", 0);
     const Color face = q.tint("colour", {52, 55, 58}), low = q.tint("band", {110, 190, 60}),
                 under = q.tint("under", {212, 212, 206});
-    const Ring o = {{-hx, -hy}, {hx, -hy}, {hx, hy}, {-hx, hy}};
+    Ring o = q.places("outline");  // one that is not a rectangle; names still go by `length` and `depth`
+    if (o.size() < 3) o = {{-hx, -hy}, {hx, -hy}, {hx, hy}, {-hx, hy}};
+    if (signedArea(o) < 0) std::reverse(o.begin(), o.end());
     if (band > 0) s.loft(o, z0, o, z0 + band, M_STEEL, low);
     s.loft(o, z0 + band, o, z1, M_STEEL, face);
+    if (const auto line = q.list("line"); line.size() == 2)  // a stripe of another colour all round, from here to there
+        s.loft(Site::grown(o, .004f), z0 + line[0], Site::grown(o, .004f), z0 + line[1], M_PLAIN, low);
     // the flat roof lies lower than its edge, the ceiling is made of narrow boards
-    s.m.quad(s.P(-hx, hy, z1 - .12f), s.P(-hx, -hy, z1 - .12f), s.P(hx, -hy, z1 - .12f), s.P(hx, hy, z1 - .12f),
-             {0, 1, 0}, M_METAL, Color(196, 198, 196), {0, 0}, {hy * 2, hx * 2});
-    s.m.quad(s.P(-hx, -hy, z0 + .01f), s.P(-hx, hy, z0 + .01f), s.P(hx, hy, z0 + .01f), s.P(hx, -hy, z0 + .01f),
-             {0, -1, 0}, M_PLAIN, under, {0, 0}, {1, 1});
+    lid(s, o, z1 - .12f, true, M_METAL, Color(196, 198, 196));
+    lid(s, o, z0 + .01f, false, M_PLAIN, under);
     if (s.fine) {
-        const int n = int(hy * 2 / .3f);
+        float a = o[0].y, b = a;
+        for (vec2 p : o) a = std::min(a, p.y), b = std::max(b, p.y);
+        const int n = int((b - a) / .3f);
         for (int k = 1; k < n; k++) {
-            const float y = lerp(-hy, hy, float(k) / float(n));
-            s.m.quad(s.P(-hx + .02f, y - .004f, z0 + .007f), s.P(-hx + .02f, y + .004f, z0 + .007f),
-                     s.P(hx - .02f, y + .004f, z0 + .007f), s.P(hx - .02f, y - .004f, z0 + .007f), {0, -1, 0}, M_PLAIN,
-                     under.scale(.72f), {0, 0}, {1, 1});
+            const float y = lerp(a, b, float(k) / float(n));
+            std::vector<float> x;  // where the joint enters and leaves the outline
+            for (size_t i = 0; i < o.size(); i++) {
+                const vec2 u = o[i], v = o[(i + 1) % o.size()];
+                if ((u.y <= y) != (v.y <= y)) x.push_back(lerp(u.x, v.x, (y - u.y) / (v.y - u.y)));
+            }
+            std::sort(x.begin(), x.end());
+            for (size_t i = 0; i + 1 < x.size(); i += 2)
+                s.m.quad(s.P(x[i] + .02f, y - .004f, z0 + .007f), s.P(x[i] + .02f, y + .004f, z0 + .007f),
+                         s.P(x[i + 1] - .02f, y + .004f, z0 + .007f), s.P(x[i + 1] - .02f, y - .004f, z0 + .007f),
+                         {0, -1, 0}, M_PLAIN, under.scale(.72f), {0, 0}, {1, 1});
         }
     }
     const float r = q.num("pillar_width", .42f) / 2, d = q.num("pillar_depth", .3f) / 2,
                 split = q.num("pillar_split", 2.6f);
     const Color white = q.tint("pillar", {232, 232, 228}), top = q.tint("pillar_top", {24, 112, 66});
     for (vec2 p : q.places("pillars")) {
-        s.box(p.x, p.y, d, r, -.3f, split, M_STEEL, white, false);
-        s.box(p.x, p.y, d, r, split, z0 + .02f, M_STEEL, top, false);
+        if (q.on("round", false))
+            s.bar(s.P(p.x, p.y, -.3f), s.P(p.x, p.y, z0 + .02f), r, r, s.fine ? 20 : 8, M_PLASTER, white);
+        else {
+            s.box(p.x, p.y, d, r, -.3f, split, M_STEEL, white, false);
+            s.box(p.x, p.y, d, r, split, z0 + .02f, M_STEEL, top, false);
+        }
         for (float a : {-1.f, 1.f})  // lamps in the ceiling on both sides of each pillar
             for (float b : {-1.f, 1.f})
                 s.box(clampv(p.x + a * hx * .5f, -hx + .6f, hx - .6f), clampv(p.y + b * 1.9f, -hy + .6f, hy - .6f),
@@ -336,6 +369,33 @@ void fuelRoof(const Site& s, const Notes& q) {
     }
 }
 
+// A wall of glass between slim posts, through which one sees what stands behind it; `door` tells from where to where it
+// opens.
+void glassWall(const Site& s, const Notes& q) {
+    const float h = q.num("height", 2.7f), hy = q.num("length", 5) / 2, w = q.num("post", .08f) / 2;
+    const Color black = q.tint("colour", {28, 29, 31}), glass(170, 186, 190, 46);
+    std::vector<float> y = q.list("posts");  // from its left end, for whoever stands before it
+    y.insert(y.begin(), w), y.push_back(2 * hy - w);
+    const std::vector<float> door = q.list("door");
+    auto at = [&](float u) { return u - hy; };  // y grows to the right of somebody who looks at it
+    for (float u : y) s.box(0, at(u), .05f, w, -.05f, h, M_STEEL, black, false);
+    for (auto [z0, z1] : {std::pair(-.02f, .07f), std::pair(h - .08f, h)})
+        s.box(0, 0, .045f, hy, z0, z1, M_STEEL, black, true, true);
+    for (size_t k = 0; k + 1 < y.size(); k++) {
+        const float a = at(y[k] + w), b = at(y[k + 1] - w), m = (a + b) / 2;
+        for (float o : {1.f, -1.f})
+            s.m.quad(s.P(.004f * o, o > 0 ? b : a, .07f), s.P(.004f * o, o > 0 ? a : b, .07f),
+                     s.P(.004f * o, o > 0 ? a : b, h - .08f), s.P(.004f * o, o > 0 ? b : a, h - .08f), s.D(o, 0),
+                     M_RAIL, glass, {0, 0}, {b - a, h - .15f});
+        if (door.size() == 2 && m > at(door[0]) && m < at(door[1])) {
+            s.box(0, m, .04f, .03f, 0, 2.15f, M_STEEL, black, false);
+            s.box(0, m, .045f, (b - a) / 2, 2.15f, 2.24f, M_STEEL, black, true, true);
+            for (float e : {-.1f, .1f})
+                s.bar(s.P(.07f, m + e, .8f), s.P(.07f, m + e, 1.25f), .014f, .014f, 6, M_STEEL, Color(190, 192, 192),
+                      true);
+        }
+    }
+}
 // A pump: a cabinet with a display on both sides, hoses in a row, and beside it the tall panel with the grades.
 void fuelPump(const Site& s, const Notes& q) {  // y runs along the island, one stands at x > 0 or x < 0
     const float hy = q.num("length", 1.5f) / 2, hx = .27f, z = q.num("isle", .15f), H = q.num("height", 1.38f);
@@ -762,6 +822,145 @@ void heightBar(const Site& s, const Notes& q) {
     s.box(0, -L * .62f, .012f, L * .3f, H - .56f, H - .4f, M_STEEL, arm, true, true);
 }
 
+// A curved roof of clear corrugated sheets on hoops of steel: high and level at x = 0, it falls to its low edge at x =
+// `depth` like a quarter of an ellipse. y runs along it.
+void hoopedRoof(const Site& s, const Notes& q) {
+    const float L = q.num("length", 11), D = q.num("depth", 4.6f), low = q.num("height", 3.4f),
+                rise = q.num("rise", 1.6f);
+    const Color sheet = q.tint("colour", {216, 221, 222}), hoop = q.tint("frame", {150, 154, 156});
+    const int n = s.fine ? 18 : LIGHT ? 6 : 9, hoops = std::max(2, int(L / q.num("step", .76f) + .5f));
+    auto at = [&](float t) {  // t: 0 at the top, 1 at the low edge
+        const float a = t * PI / 2;
+        return vec2(D * std::sin(a), low + rise * std::cos(a));
+    };
+    for (int k = 0; k < n; k++) {
+        const vec2 a = at(float(k) / float(n)), b = at(float(k + 1) / float(n)), w = normalize(b - a);
+        const vec3 N = s.D(-w.y, 0, w.x);
+        for (int side = 0; side < 2; side++) {
+            const float h = L / 2, o = side ? -.02f : .02f;
+            const vec3 A = s.P(a.x, side ? h : -h, a.y + o), B = s.P(a.x, side ? -h : h, a.y + o),
+                       E = s.P(b.x, side ? -h : h, b.y + o), F = s.P(b.x, side ? h : -h, b.y + o);
+            facing(s, A, B, E, F, side ? -N : N, M_METAL, side ? sheet.scale(.86f) : sheet, {L, length(b - a)});
+        }
+    }
+    for (int i = 0; i <= hoops; i++) {
+        const float y = lerp(-L / 2 + .03f, L / 2 - .03f, float(i) / float(hoops));
+        for (int k = 0; k < n; k++) {
+            const vec2 a = at(float(k) / float(n)), b = at(float(k + 1) / float(n));
+            s.bar(s.P(a.x, y, a.y - .05f), s.P(b.x, y, b.y - .05f), .03f, .03f, s.fine ? 6 : 3, M_STEEL, hoop);
+        }
+    }
+}
+
+// The bays of a car wash: vaults of coloured sheets side by side on frames of steel, between them screens of frosted
+// glass, at one end a cabinet with a board. x looks to where the cars drive in, y runs along the row.
+void washVaults(const Site& s, const Notes& q) {
+    const int count = int(q.num("count", 5));
+    const float L = q.num("length", 17.8f), D = q.num("depth", 6.4f) / 2, w = L / float(count),
+                H = q.num("height", 2.35f), rise = q.num("rise", .8f);
+    const Color iron = q.tint("frame", {42, 88, 178}), roof = q.tint("colour", {52, 116, 214}),
+                frost(214, 226, 230, 150);
+    const int n = s.fine ? 20 : LIGHT ? 6 : 10, ribs = s.fine ? 9 : 4, turns = s.fine ? 8 : 4;
+    auto arc = [&](float mid, float t) {
+        const float a = lerp(PI, 0.f, t);
+        return vec2(mid + std::cos(a) * (w / 2 - .06f), H + std::sin(a) * rise);
+    };
+    for (int c = 0; c < count; c++) {
+        const float mid = -L / 2 + w * (float(c) + .5f);
+        for (int k = 0; k < n; k++) {
+            const vec2 a = arc(mid, float(k) / float(n)), b = arc(mid, float(k + 1) / float(n)), d = normalize(b - a);
+            const vec3 N = s.D(0, -d.y, d.x);
+            const float sun = .82f + .3f * std::max(0.f, d.x);  // the sheets let the light through
+            facing(s, s.P(D, a.x, a.y), s.P(D, b.x, b.y), s.P(-D, b.x, b.y), s.P(-D, a.x, a.y), N, M_METAL,
+                   roof.scale(sun), {length(b - a), D * 2});
+            facing(s, s.P(-D, a.x, a.y - .01f), s.P(-D, b.x, b.y - .01f), s.P(D, b.x, b.y - .01f),
+                   s.P(D, a.x, a.y - .01f), -N, M_PLAIN, roof.scale(1.15f), {1, 1});
+            for (int r = 0; r < ribs; r++) {
+                const float x = lerp(-D, D, float(r) / float(ribs - 1));
+                s.bar(s.P(x, a.x, a.y + .015f), s.P(x, b.x, b.y + .015f), .025f, .025f, s.fine ? 5 : 3, M_STEEL,
+                      r % 4 ? Color(206, 220, 238) : iron);
+            }
+        }
+        if (s.fine)
+            s.box(D + .03f, mid, .02f, .34f, H + rise * .62f, H + rise * .62f + .16f, M_PLAIN, Color(214, 176, 44));
+    }
+    for (int c = 0; c <= count; c++) {
+        const float y = -L / 2 + w * float(c);
+        for (float x : {-D, D * .1f, D}) s.bar(s.P(x, y, -.2f), s.P(x, y, H), .055f, .055f, turns, M_STEEL, iron);
+        s.box(0, y, D, .06f, H - .1f, H + .04f, M_STEEL, iron, true, true);
+        for (float z : {.35f, H - .25f}) s.box(-D * .1f, y, D * .88f, .025f, z, z + .05f, M_STEEL, iron, true, true);
+        for (int side = 0; side < 2; side++) {  // glass to look through a little, its lower half etched
+            const float o = side ? 1.f : -1.f, x0 = side ? D * .78f : -D * .98f, x1 = side ? -D * .98f : D * .78f;
+            facing(s, s.P(x0, y + o * .012f, .4f), s.P(x1, y + o * .012f, .4f), s.P(x1, y + o * .012f, H - .25f),
+                   s.P(x0, y + o * .012f, H - .25f), s.D(0, o), M_RAIL, frost, {D * 1.7f, H - .65f});
+        }
+    }
+    const float y = q.num("cabinet", L / 2 - w);  // where the coins go in
+    s.box(D - .7f, y, .62f, .75f, 0, 2.05f, M_STEEL, Color(56, 128, 176), true);
+    if (s.fine || readable) {
+        const std::string name = q.str("text", "");
+        Mesh none;
+        const float h = .2f, wide = plainLetters(none, name, {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, h, roof);
+        plainLetters(s.m, name, s.P(D - .07f, -wide / 2 + y, 1.45f), s.D(0, 1), {0, 1, 0}, h, Color(238, 243, 246));
+    }
+    s.box(D - .07f, y, .004f, .6f, .35f, .95f, M_PLAIN, Color(238, 243, 246));
+}
+
+// Pipes of galvanised steel that let the air out of tanks, in a row along y.
+void airPipes(const Site& s, const Notes& q) {
+    const int n = int(q.num("count", 5));
+    const float H = q.num("height", 4.3f), step = q.num("step", .18f);
+    const Color c(168, 172, 172);
+    for (int k = 0; k < n; k++) {
+        const float y = (float(k) - float(n - 1) / 2) * step, h = H * (k + 1 == n ? 1.06f : k & 1 ? .97f : 1.f);
+        s.bar(s.P(0, y, -.1f), s.P(0, y, h), .028f, .028f, s.fine ? 8 : 4, M_STEEL, c);
+        s.bar(s.P(0, y, h - .02f), s.P(0, y, h + .09f), .045f, .045f, s.fine ? 8 : 4, M_STEEL, c.scale(.9f), true);
+        if (!s.fine) continue;
+        s.bar(s.P(-.05f, y - .06f, .35f + .06f * float(k)), s.P(.34f, y + .03f, .5f + .06f * float(k)), .03f, .03f, 8,
+              M_STEEL, c);
+        s.bar(s.P(.34f, y + .03f, -.1f), s.P(.34f, y + .03f, .53f + .06f * float(k)), .03f, .03f, 8, M_STEEL, c);
+    }
+}
+
+// The frame that is left of a large board for posters: posts and a border of pipe, brown with rust. y runs along it.
+void bareFrame(const Site& s, const Notes& q) {
+    const float L = q.num("length", 8) / 2, low = q.num("foot", 2.2f), H = q.num("height", 5.4f);
+    const Color rust = q.tint("colour", {132, 78, 58}), pipe = q.tint("frame", {134, 126, 112});
+    const int n = s.fine ? 8 : 4, posts = int(q.num("posts", 3));
+    for (int k = 0; k < posts; k++) {
+        const float y = lerp(-L * .86f, L * .86f, float(k) / float(std::max(1, posts - 1)));
+        s.box(0, y, .05f, .05f, -.2f, H - .05f, M_STEEL, rust.scale(k & 1 ? .92f : 1.05f), true);
+    }
+    for (float z : {low, H}) s.bar(s.P(.09f, -L, z), s.P(.09f, L, z), .045f, .045f, n, M_STEEL, pipe, true);
+    for (float y : {-L, L}) s.bar(s.P(.09f, y, low), s.P(.09f, y, H), .045f, .045f, n, M_STEEL, pipe);
+}
+
+// Boards one above the other between two square posts of white steel, with names of places to stay or to eat and an
+// arrow. text="z height #board #ink words;..."
+void postBoards(const Site& s, const Notes& q) {
+    const float w = q.num("width", 1.5f) / 2, H = q.num("height", 5.6f);
+    const Color post = q.tint("colour", {212, 212, 206});
+    for (float y : {-w + .14f, w - .14f}) s.box(0, y, .07f, .09f, -.2f, H, M_STEEL, post, true);
+    for (auto& t : words(q.str("text", ""), ';')) {
+        float z = 0, h = .4f;
+        char board[16] = "", ink[16] = "", text[96] = "";
+        if (std::sscanf(t.c_str(), " %f %f %15s %15s %95[^\n]", &z, &h, board, ink, text) < 4) continue;
+        Color b(236, 234, 226), i(140, 70, 60);
+        isColour(board, b), isColour(ink, i);
+        s.box(.085f, 0, .014f, w, z, z + h, M_STEEL, b, true, true);
+        if (!s.fine && !readable) continue;
+        const float x = .102f, a = h * .36f;
+        s.box(x, -w + .2f, .002f, .03f, z + h * .2f, z + h * .62f, M_PLAIN, i);  // the arrow
+        facing(s, s.P(x + .002f, -w + .2f - a * .5f, z + h * .56f), s.P(x + .002f, -w + .2f + a * .5f, z + h * .56f),
+               s.P(x + .002f, -w + .203f, z + h * .84f), s.P(x + .002f, -w + .197f, z + h * .84f), s.D(1, 0), M_PLAIN,
+               i, {1, 1});
+        Mesh none;
+        const float wide = plainLetters(none, text, {0, 0, 0}, {1, 0, 0}, {0, 1, 0}, h * .42f, i),
+                    fit = std::min(1.f, (2 * w - .55f) / std::max(wide, .01f));
+        plainLetters(s.m, text, s.P(x, -w + .42f, z + h * .3f), s.D(0, 1), {0, 1, 0}, h * .42f * fit, i);
+    }
+}
+
 // A hydrant: a red column with a white head, the outlets for the hoses at its sides.
 void hydrant(const Site& s, const Notes& q) {
     const Color red = q.tint("colour", {186, 34, 34}), white(232, 232, 226);
@@ -848,6 +1047,7 @@ bool carparkThing(const Site& s, const std::string& model, const GeoFeature* f) 
     else if (model == "trolleys") trolleys(s, q);
     else if (model == "wheel stops") wheelStops(s, q);
     else if (model == "fuel roof") fuelRoof(s, q);
+    else if (model == "glass wall") glassWall(s, q);
     else if (model == "height bar") heightBar(s, q);
     else if (model == "fuel pump") fuelPump(s, q);
     else if (model == "tall board") tallBoard(s, q);
@@ -858,6 +1058,11 @@ bool carparkThing(const Site& s, const std::string& model, const GeoFeature* f) 
     else if (model == "hydrant") hydrant(s, q);
     else if (model == "play house") playHouse(s, q);
     else if (model == "wash bays") washBays(s, q);
+    else if (model == "wash vaults") washVaults(s, q);
+    else if (model == "hooped roof") hoopedRoof(s, q);
+    else if (model == "air pipes") airPipes(s, q);
+    else if (model == "bare frame") bareFrame(s, q);
+    else if (model == "post boards") postBoards(s, q);
     else return false;
     return true;
 }

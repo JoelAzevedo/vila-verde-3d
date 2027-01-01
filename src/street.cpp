@@ -453,9 +453,10 @@ void crossingFace(const Site& s, float x, float z, float r) {
     limb(0, .17f, -.24f, -.06f, .035f), limb(0, .17f, .2f, -.08f, .035f);
     for (int k = -2; k <= 2; k++) limb(.27f * float(k) - .06f, -.66f, .27f * float(k) + .06f, -.66f, .04f);
 }
-// A post with its real signs, told by words from the top downwards: "crossing;right". The words are `crossing`, `right`, `left`,
-// `ahead`, `roundabout`, `stop`, `yield`, `no entry`, `no stopping`, `no parking`, `parking`, `dead end`, `one way` or the number of a
-// speed limit; a word in quotes becomes a white board with those letters.
+// A post with its real signs, told by words from the top downwards: "crossing;right". The words are `crossing`,
+// `right`, `left`, `ahead`, `pass right`, `pass left`, `roundabout`, `stop`, `yield`, `no entry`, `no stopping`, `no
+// parking`, `parking`, `dead end`, `one way` or the number of a speed limit; a word in quotes becomes a white board
+// with those letters.
 void signPost(const Site& s, const std::string& text, float top) {
     std::vector<std::string> all;
     std::istringstream in(text);
@@ -500,6 +501,16 @@ void signPost(const Site& s, const std::string& text, float top) {
                         plate(s, x + .008f, {vec2(0, z - r) + q * .12f, vec2(0, z - r) + q * .17f, vec2(0, z - r) + p * .17f, vec2(0, z - r) + p * .12f}, .002f, M_PLAIN, PLATE);
                     }
                 }
+        } else if (w == "pass right" || w == "pass left") {  // round which side of an island to drive
+            disc(SIGN_BLUE, SIGN_BLUE);
+            const float q = std::sqrt(.5f), o = w == "pass right" ? q : -q;
+            const vec2 mid(0, z - r), d(o, -q), e(q, o);
+            for (Ring a : {Ring{mid - d * .2f - e * .045f, mid - d * .2f + e * .045f, mid + d * .05f + e * .045f,
+                                mid + d * .05f - e * .045f},
+                           Ring{mid + d * .04f - e * .13f, mid + d * .04f + e * .13f, mid + d * .22f}}) {
+                if (signedArea(a) < 0) std::reverse(a.begin(), a.end());
+                plate(s, x + .008f, a, .002f, M_PLAIN, PLATE);
+            }
         } else if (w == "no entry") {
             disc(PLATE, red, .95f);
             plate(s, x + .008f, oblong(0, z - r, .21f, .05f, .005f), .002f, M_PLAIN, PLATE);
@@ -1032,6 +1043,17 @@ void twinLamp(const Site& s) {  // two flat discs of light on either side of a s
         s.turned(0, way * .62f, {{0, 4.61f}, {.2f, 4.614f}}, s.fine ? 22 : 10, M_LAMP, Color(255, 246, 232));
     }
 }
+void pairLamp(const Site& s, float h,
+              float low) {  // two flat posts side by side, a light over the street and a lower one over the pavement
+    const Color c(140, 150, 153), head(168, 174, 175), light(255, 246, 232);
+    for (float y : {-.105f, .105f}) s.box(0, y, .055f, .04f, -.1f, h - .06f, M_STEEL, c);
+    s.box(0, 0, .05f, .07f, h * .47f, h * .47f + .05f, M_STEEL, c, true, true);
+    s.box(.1f, 0, .1f, .12f, .12f, .78f, M_STEEL, c.scale(.94f), true, true);
+    s.box(.3f, 0, .42f, .15f, h - .1f, h, M_STEEL, head, true, true);
+    s.box(.42f, 0, .24f, .11f, h - .112f, h - .1f, M_LAMP, light, true, true);
+    s.box(-.32f, 0, .4f, .12f, low, low + .09f, M_STEEL, head, true, true);
+    s.box(-.45f, 0, .22f, .09f, low - .012f, low, M_LAMP, light, true, true);
+}
 void crossingLight(const Site& s) {  // a square mast whose lamp lights a crossing, with the sign of the crossing on it
     const Color c(74, 78, 80);
     s.box(0, 0, .14f, .14f, -.1f, .03f, M_STEEL, c.scale(.8f), true, true);
@@ -1370,6 +1392,7 @@ bool streetThing(const Site& s, const std::string& model, const GeoFeature* f) {
     else if (model == "mast lamp") mastLamp(s, f ? f->num("height", 9.5f) : 9.5f, f ? int(f->num("heads", 5)) : 5);
     else if (model == "saucer lamp") saucerLamp(s, f ? f->num("reach", .42f) : .42f, f ? f->num("disc", .3f) : .3f);
     else if (model == "twin lamp") twinLamp(s);
+    else if (model == "pair lamp") pairLamp(s, f ? f->num("height", 9.4f) : 9.4f, f ? f->num("low", 6.f) : 6.f);
     else if (model == "crossing light") crossingLight(s);
     else if (model == "way signs") waySigns(s);
     else if (model == "finger post") fingerPost(s, f ? f->get("text") : "");

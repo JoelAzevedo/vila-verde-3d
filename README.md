@@ -48,6 +48,8 @@ Também em / Also at <https://joelazevedo.github.io/vila-verde-3d/>
 | ![O Damabrigo e a Flor de Lis, na Rua Luís Vaz de Camões / Damabrigo and Flor de Lis in Rua Luís Vaz de Camões](docs/images/damabrigo.jpg) | ![O relevo do tribunal, de desenho próprio / The relief of the courthouse, of our own design](docs/images/relief.jpg) |
 | ![A antiga escola primária, hoje Espaço Jovem / The former primary school, today a place for young people](docs/images/school.jpg) | ![O posto da GNR, na Rua dos Bombeiros / The GNR station in Rua dos Bombeiros](docs/images/gnr.jpg) |
 | ![O Lidl, com o parque de estacionamento como se vê do ar / Lidl, with its car park as one sees it from the air](docs/images/lidl.jpg) | ![O Pingo Doce, com as coberturas de lona sobre os lugares / Pingo Doce, with cloth roofs over the parking places](docs/images/pingodoce.jpg) |
+| ![Os prédios e as lojas junto à rotunda do Pingo Doce / The flats and the shops by the roundabout of the Pingo Doce](docs/images/blocks.jpg) | ![O Continente, visto da rotunda / The Continente, seen from the roundabout](docs/images/continente.jpg) |
+| ![O stand CC Auto, em frente à CIN / The car dealer CC Auto, opposite the paint shop CIN](docs/images/ccauto.jpg) | ![A fila de casas da Travessa do Bom Retiro / The row of houses in Travessa do Bom Retiro](docs/images/retiro.jpg) |
 | ![O McDonald's, na Avenida António Sérgio / McDonald's on Avenida António Sérgio](docs/images/mcdonalds.jpg) | ![O Burger King, na mesma avenida / Burger King on the same avenue](docs/images/burgerking.jpg) |
 | ![A Casa do Brinquedo e da Brincadeira / The House of Toys](docs/images/toys.jpg) | ![Os prédios junto à escola secundária, com a academia de estudos / The flats near the secondary school, with the study academy](docs/images/smart.jpg) |
 | ![O monumento aos mortos da Grande Guerra / The memorial to the dead of the Great War](docs/images/memorial.jpg) | ![A Praça da República à noite / Praça da República at night](docs/images/night.jpg) |
@@ -58,7 +60,7 @@ Também em / Also at <https://joelazevedo.github.io/vila-verde-3d/>
 
 Vila Verde como modelo 3D à escala real: uma unidade no programa é um metro na vila.
 
-O modelo é um círculo com 2,75 km de raio à volta da biblioteca, em todas as direções: 24 km², com 7909 edifícios e 189 km de
+O modelo é um círculo com 2,75 km de raio à volta da biblioteca, em todas as direções: 24 km², com 8153 edifícios e 189 km de
 ruas. Apanha a vila toda e partes das freguesias vizinhas: Loureira, Turiz, Sabariz, Gême, Esqueiros, e Soutelo com o
 Santuário de Nossa Senhora do Alívio. A nascente passa o rio Homem e entra no concelho de Amares. À volta, até 36 km, estão as
 serras e os vales, com o relevo verdadeiro e as cores do que lá existe. O terreno do círculo foi medido por laser a partir do ar: as
@@ -67,7 +69,8 @@ ruas sobem e descem como na realidade.
 **O centro e o resto não têm o mesmo rigor.** No centro, os 56 hectares da «zona central» que a câmara municipal definiu em
 2022, os edifícios foram feitos um a um a partir do que se vê na rua e do ar. O santuário também, e desde a versão 3.2.0 o bairro a
 nascente do centro, entre a Avenida Marechal Humberto Delgado e Cagide. Desde a 3.10.0 são assim também os sítios mais conhecidos da
-entrada sul: o Lidl, o Pingo Doce, o McDonald's, o Burger King e os postos de combustível. Nas outras zonas, a posição e o contorno das casas são
+entrada sul: o Lidl, o Pingo Doce, o McDonald's, o Burger King e os postos de combustível, e desde a 3.11.0 os prédios junto à rotunda, o
+Continente e o posto Prio. Nas outras zonas, a posição e o contorno das casas são
 reais, mas as fachadas são típicas da região e não cópias das verdadeiras. Está tudo explicado em
 [O que é real e o que é estimado](#o-que-é-real-e-o-que-é-estimado).
 
@@ -87,26 +90,29 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
-**3.10.3**, 31 de dezembro de 2026
+**3.11.0**, 1 de janeiro de 2027
 
-- A quadra do lenço da página de entrada está agora bordada a oito cores, palavra a palavra, como nos lenços de namorados antigos. As linhas mais claras são um pouco mais grossas, para que se leiam bem.
+- Mais de 230 edifícios que existem e não estavam no modelo. Toda a área foi comparada com a fotografia aérea de 2025, à procura de telhados e de sombras sem casa por baixo.
+- Junto à rotunda do Pingo Doce estão agora os blocos de apartamentos com as suas lojas, o edifício comprido das lojas, a clínica dentária e a própria rotunda como é hoje. Atrás ficam as casas e as ruas até à Rua da Carvalhosa.
+- Em frente à CIN, o stand CC Auto e o Salão do Reino.
+- A norte, o Continente com o seu parque de estacionamento, o posto Prio com a lavagem e a fila de quatro casas da Travessa do Bom Retiro, medidos em imagens da rua.
+- Umas vinte casas que faltavam têm a fachada verdadeira, da Rua 25 de Abril à Rua de Buoças. As outras têm o contorno e a cor do telhado certos; a altura e as paredes são estimadas.
+- O prédio da Rua Conde Casal tem o comprimento certo, e a Escola Básica o seu pátio.
+- A pesquisa encontra as lojas novas.
+- Os carros já não ficam presos uns aos outros nos cruzamentos e nas rotundas.
 
 <details>
 <summary>As versões anteriores</summary>
+
+**3.10.3**, 31 de dezembro de 2026
+
+- A quadra do lenço da página de entrada está agora bordada a oito cores, palavra a palavra, como nos lenços de namorados antigos. As linhas mais claras são um pouco mais grossas, para que se leiam bem.
 
 **3.10.2**, 31 de dezembro de 2026
 
 - A página da [história de Vila Verde](https://vilaverde3d.com/historia/) começa agora por contá-la de seguida, dos primeiros povoados até hoje e aos planos para depois, ao lado de um desenho da vila em 1887. Só então vêm as datas, com as suas fontes.
 - Ao lado das datas, uma agulha vai cosendo um fio à medida que se lê, com o ano junto dela. Quem a arrastar, ou tocar no fio, vai ter a essa altura da história. No telemóvel, o fio fica junto à margem direita.
 - A página do Espaço Jovem, a antiga escola primária, tem um endereço com esse nome: [locais/espaco-jovem](https://vilaverde3d.com/locais/espaco-jovem/). O endereço de antes leva lá.
-
-**3.10.1**, 31 de dezembro de 2026
-
-- Nos telemóveis, a imagem já não perde nitidez à medida que se anda. O programa desenhava menos pontos sempre que uma imagem chegava tarde, mesmo que a razão fosse outra, e depois demorava minutos a voltar atrás. Agora mede de vez em quando o tempo que a parte gráfica leva numa imagem e guia-se por ele. Quando há folga, a imagem fica mais nítida do que antes. Quando não há, fica um pouco mais suave e recupera em segundos.
-- Em «Mais», no telemóvel, há uma escolha nova para a imagem: automática, nítida ou fluida.
-- A pé, nos telemóveis, há menos soluços. O que está mais à frente é preparado e enviado para a parte gráfica em pedaços pequenos, e as letras dos letreiros têm menos cantos onde ninguém dava por eles.
-- As ajudas do início saem mais depressa: a do círculo assim que se anda, a de olhar em volta assim que se desliza o dedo, a dos corações ao fim de quatro a cinco segundos.
-- O edifício da antiga escola primária, na Rua dos Bombeiros, tem agora o nome do que é hoje: Espaço Jovem. A história começa por dizer que foi a escola primária, e a pesquisa também o encontra pelo que foi.
 
 </details>
 <!-- end -->
@@ -196,16 +202,16 @@ juntar um sítio, copie uma entrada em `data/stories.json`, outra em `web/pages/
 | Limite do modelo | Um círculo com 2,75 km de raio à volta da biblioteca, o suficiente para apanhar o Santuário do Alívio. O centro, feito casa a casa, é a «zona central» do programa estratégico de reabilitação urbana de Vila Verde, de novembro de 2022, lida à vista no mapa da câmara à escala 1:5000. |
 | Terreno do círculo | **Medido por laser a partir do ar.** Vem do levantamento LiDAR da Direção-Geral do Território, que deixa só o chão, sem casas nem árvores. O modelo tem um ponto a cada 2,5 m até 900 m da biblioteca e a cada 5 m até à borda. A menos de 400 m da biblioteca, quatro em cada cinco sítios onde se põe o pé ficam a menos de 10 cm do que o laser mediu. Conferido com 787 altitudes de um levantamento topográfico da câmara à escala 1:1000: metade fica a menos de 12 cm e nove em cada dez a menos de 54 cm. As maiores diferenças estão em sítios onde entretanto se construiu. |
 | Serras à volta | **Medidas por satélites.** O modelo europeu EU-DEM, do programa Copernicus, com um ponto a cada 25 m, e mais longe dados da NASA. |
-| Contornos e telhados de 1493 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
-| Contornos dos outros 6416 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap, e postos por programa debaixo dos telhados que a fotografia aérea de 2025 mostra. A forma e a cor dos telhados vêm de lá, e também 439 casas que faltavam. A altura é estimada. |
-| Fachadas de 658 edifícios, no centro e à volta dele | **Vistas uma a uma no Street View** e apontadas abertura a abertura: pisos e respetivas alturas, janelas, portas, montras, varandas e o tipo de guarda, molduras de granito, azulejos, cores, beirais, toldos, desgaste. Em 180 deles as fachadas foram medidas em imagens da rua e desenhadas peça a peça: as 24 casas dos dois lados da Praça da República, as 15 do lado nascente da Praça 5 de Outubro, o quarteirão da Rua 24 de Outubro em frente à câmara, a Foto Felicidade, a casa do Damabrigo, o posto da GNR, a antiga escola primária e, à entrada sul da vila, o Lidl, o Pingo Doce, o McDonald's, o Burger King, o posto da CEPSA e a loja CIN, com um erro de cerca de 10 cm, e a Rua 25 de Abril, a Avenida Prof. Machado Vilela e mais de 70 edifícios do bairro a nascente do centro, com um erro de cerca de 30 cm. Nas outras podem faltar pormenores, como esplanadas, varandas ou obras recentes. Uma delas, o Edifício Gomes, é nova: os pisos de cima seguem a imagem que o construtor publicou. Os lados que não se veem da rua são estimados. |
+| Contornos e telhados de 1754 edifícios, no centro e à volta dele | **Vistos um a um** na fotografia aérea oficial de 2025, que tem 25 cm por ponto. |
+| Contornos dos outros 6399 edifícios | **Traçados por computador** pela Microsoft em imagens aéreas, ou desenhados no OpenStreetMap, e postos por programa debaixo dos telhados que a fotografia aérea de 2025 mostra. A forma e a cor dos telhados vêm de lá, e também 439 casas que faltavam. A altura é estimada. |
+| Fachadas de 727 edifícios, no centro e à volta dele | **Vistas uma a uma no Street View** e apontadas abertura a abertura: pisos e respetivas alturas, janelas, portas, montras, varandas e o tipo de guarda, molduras de granito, azulejos, cores, beirais, toldos, desgaste. Em 223 deles as fachadas foram medidas em imagens da rua e desenhadas peça a peça: as 24 casas dos dois lados da Praça da República, as 15 do lado nascente da Praça 5 de Outubro, o quarteirão da Rua 24 de Outubro em frente à câmara, a Foto Felicidade, a casa do Damabrigo, o posto da GNR, a antiga escola primária e, à entrada sul da vila, o Lidl, o Pingo Doce, o McDonald's, o Burger King, o posto da CEPSA e a loja CIN, e a norte o Continente e o posto Prio, com um erro de cerca de 10 cm, os prédios e as lojas junto à rotunda do Pingo Doce, o stand e o Salão do Reino em frente à CIN, e a Rua 25 de Abril, a Avenida Prof. Machado Vilela e mais de 70 edifícios do bairro a nascente do centro, com um erro de cerca de 30 cm. Nas outras podem faltar pormenores, como esplanadas, varandas ou obras recentes. Uma delas, o Edifício Gomes, é nova: os pisos de cima seguem a imagem que o construtor publicou. Os lados que não se veem da rua são estimados. |
 | Lojas, cafés, restaurantes, bancos e farmácias do centro, mais de 50 | **Vistos um a um no Street View**, em imagens de maio de 2024 a junho de 2026, alguns em fotografias de dezembro de 2026, e mostrados como estavam então. Têm o nome no letreiro, com uma letra parecida com a verdadeira, e as suas cores, toldos, montras e o que está à porta. Não têm logótipos, e os cartazes são folhas de cor. **O que se vê atrás do vidro é inventado** conforme o ramo de cada um. As luzes de 30 seguem o horário que publicam, as das outras o habitual no ramo. |
 | Fachadas dos outros edifícios | **Estimadas.** Fora do centro, as janelas, as varandas, as cores e os materiais são os habituais na região e não os de cada casa. No centro, os anexos, armazéns e casas que não se veem de nenhuma rua ficam com as paredes lisas, tal como duas casas que o Street View tem desfocadas. |
 | Biblioteca, câmara municipal, tribunal, solar de granito, igreja matriz, igreja velha, Casa do Conhecimento, academia de música, capelas de Santo António e do Senhor do Ribeiro, portal antigo, café e posto de turismo, posto de combustível, quartel dos bombeiros, os dois prédios em frente ao hospital, Praça do Município, avenida dos plátanos, jardim, monumentos e fontes; no Alívio, a igreja, a capela, o adro, a alameda e o parque | **Modelados um a um** a partir de imagens do Street View de 2024 e 2026. As alturas e os pormenores foram medidos à vista, com um erro de cerca de meio metro junto ao chão e de um ou dois metros nas torres. |
 | Obras de artistas vivos ou recentes: o relevo do tribunal, a estátua do Professor Machado Vilela, o monumento aos Lenços de Namorados, o casal em bronze, a boneca do parque infantil com as suas pinturas, a fonte de aço entrançado da rotunda, as lâminas de aço junto à escola secundária, o bombeiro, a imagem do nicho e as imagens de Nossa Senhora no Alívio | **De desenho próprio.** Estão no sítio certo, com o tamanho, o material e o tema dos verdadeiros, mas não são cópias. |
 | Ruas, caminhos, ribeiros, paragens de autocarro, nomes | **Do mapa.** OpenStreetMap. Os nomes das ruas foram comparados com a lista dos CTT e com as placas, e corrigidos em `data/names.txt`. Até um quilómetro da biblioteca, o traçado e a largura das ruas, as 180 passadeiras e cada traço pintado no asfalto foram medidos na fotografia aérea de 2025. Mais longe, a largura segue o tipo de rua. |
 | Pavimento, passeios, lugares de estacionamento, muros, gradeamentos, sebes, portões e jardins | **Vistos em imagens ao nível da rua** em parte das ruas e colocados sobre a fotografia aérea. Nas outras seguem o que é habitual na região. Os cruzamentos do centro foram desenhados um a um sobre a fotografia aérea, e depois tudo o que há entre as ruas, quadrado a quadrado: quintais, pátios, acessos, anexos. Fora do centro, um programa leu na fotografia aérea, metro a metro, o que cobre o chão; os muros, as sebes e o que há nos jardins são estimados. |
-| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2402 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
+| Árvores, campos e hortas do centro e do santuário | **Vistos na fotografia aérea**, um a um: 2459 árvores. As espécies vêm das imagens da rua onde estas chegam; nas outras são estimadas pela copa. |
 | Campos e bosques à volta | **Da carta oficial** de uso do solo de 2025, que diz o que há em cada terreno: pinhal, eucaliptal, vinha, milho, prado. As 177 000 árvores são postas pelo programa. |
 | Materiais das paredes, dos telhados e do chão | **Digitalizações de materiais iguais**, com a cor de cada casa. Não são fotografias das próprias paredes. |
 | Carros, pessoas, candeeiros, bancos, plantas dos jardins privados | **Em parte vistos, em parte estimados.** Na avenida, nas praças e nalgumas ruas do centro, os candeeiros, os bancos, os caixotes, os sinais e as caixas de eletricidade estão onde as imagens da rua os mostram. No resto, é o programa que os coloca. Os carros não são de nenhuma marca e as pessoas não são ninguém em particular. |
@@ -585,7 +591,7 @@ ponto de interesse.
 
 Vila Verde as a 3D model at real size: one unit in the program is one metre in the town.
 
-The model is a circle, 2.75 km around the library in every direction: 24 km² with 7,909 buildings and 189 km of streets. It takes in
+The model is a circle, 2.75 km around the library in every direction: 24 km² with 8,153 buildings and 189 km of streets. It takes in
 the whole town and parts of the parishes around it: Loureira, Turiz, Sabariz, Gême, Esqueiros, and Soutelo with the sanctuary of
 Nossa Senhora do Alívio. In the east it crosses the river Homem into the municipality of Amares. Around it, as far as 36 km, lie the
 hills and valleys, with their true relief and the colours of what is there. The ground of the circle was measured by laser from the air:
@@ -594,7 +600,8 @@ the streets climb and fall as they really do.
 **The centre and the rest are not equally exact.** In the centre, the 56 hectares of the "central zone" that the town council set
 in 2022, the buildings were made one by one from what can be seen from the street and from the air. So was the sanctuary, and since
 version 3.2.0 the quarter east of the centre, between Avenida Marechal Humberto Delgado and Cagide. Since 3.10.0 so are the best known
-places at the southern way into the town: Lidl, Pingo Doce, McDonald's, Burger King and the filling stations. Everywhere else the position and
+places at the southern way into the town: Lidl, Pingo Doce, McDonald's, Burger King and the filling stations, and since 3.11.0 the flats by the
+roundabout, the Continente and the Prio station. Everywhere else the position and
 outline of the houses are real, but their fronts are typical of the region and not copies of the real ones.
 [What is real and what is estimated](#what-is-real-and-what-is-estimated) has the details.
 
@@ -615,26 +622,29 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
-**3.10.3**, 31 December 2026
+**3.11.0**, 1 January 2027
 
-- The verse on the handkerchief of the opening page is now sewn in eight colours, word by word, as on the old lovers' handkerchiefs. The lighter threads are a little thicker, so that they are easy to read.
+- More than 230 buildings that exist and were not in the model. The whole area was compared with the aerial photo of 2025, looking for roofs and for shadows without a house beneath them.
+- By the roundabout of the Pingo Doce there are now the blocks of flats with their shops, the long building of shops, the dental clinic, and the roundabout itself as it is today. Behind them are the houses and lanes as far as Rua da Carvalhosa.
+- Opposite the paint shop CIN, the car dealer CC Auto and the Kingdom Hall.
+- To the north, the Continente with its car park, the filling station Prio with its car wash, and the row of four houses in Travessa do Bom Retiro, measured on street pictures.
+- Some twenty houses that were missing have their real front, from Rua 25 de Abril to Rua de Buoças. The others have the right outline and colour of roof; their height and their walls are estimated.
+- The flats in Rua Conde Casal are as long as they should be, and the school Escola Básica has its courtyard.
+- The search finds the new shops.
+- Cars no longer get stuck on one another at junctions and roundabouts.
 
 <details>
 <summary>The versions before</summary>
+
+**3.10.3**, 31 December 2026
+
+- The verse on the handkerchief of the opening page is now sewn in eight colours, word by word, as on the old lovers' handkerchiefs. The lighter threads are a little thicker, so that they are easy to read.
 
 **3.10.2**, 31 December 2026
 
 - The page with the [history of Vila Verde](https://vilaverde3d.com/history/) now begins by telling it in one piece, from the first settlements to today and the plans for later, beside a drawing of the town in 1887. Then come the dates, with their sources.
 - Beside the dates a needle sews a thread while one reads, with the year next to it. Whoever drags it, or touches the thread, comes to that part of the history. On a phone the thread runs along the right edge.
 - The page of Espaço Jovem, the former primary school, has an address with that name: [places/espaco-jovem](https://vilaverde3d.com/places/espaco-jovem/). The address it had before leads there.
-
-**3.10.1**, 31 December 2026
-
-- On phones the picture no longer gets softer the longer one walks. The program drew fewer dots whenever a picture came late, even when something else was the reason, and then took minutes to go back. Now it measures every now and then how long the graphics take for a picture, and goes by that. Where there is time to spare the picture is sharper than before. Where there is not it gets a little softer, and recovers within seconds.
-- Under "More", on a phone, there is a new choice for the picture: automatic, sharp or smooth.
-- On foot there are fewer hitches on phones. What lies ahead is prepared and sent to the graphics in small pieces, and the letters on signs have fewer corners where nobody noticed them.
-- The first hints go away sooner: the one about the circle as soon as one walks, the one about looking around as soon as a finger slides, the one about the hearts after four to five seconds.
-- The building of the former primary school in Rua dos Bombeiros now has the name of what it is today: Espaço Jovem. Its story begins by saying that it was the primary school, and the search finds it by what it was as well.
 
 </details>
 <!-- end -->
@@ -724,16 +734,16 @@ add a place, copy an entry in `data/stories.json`, another in `web/pages/places.
 | Edge of the model | A circle, 2.75 km around the library, just wide enough to take in the sanctuary of Alívio. The centre, which was made house by house, is the "zona central" of the strategic programme for the urban renewal of Vila Verde, November 2022, read by eye from the council's map at 1:5,000. |
 | Ground of the circle | **Measured by laser from the air.** It comes from the LiDAR survey of the Direção-Geral do Território, which leaves only the bare earth, without houses or trees. The model has a point every 2.5 m up to 900 m from the library and every 5 m up to its edge. Within 400 m of the library, four in five of the places one sets foot on are within 10 cm of what the laser saw. Checked with 787 heights from a survey of the council at 1:1,000: half of them are met within 12 cm and nine in ten within 54 cm. The largest differences are where something has been built since. |
 | Hills around it | **Measured by satellites.** The European model EU-DEM of the Copernicus programme, with a point every 25 m, and further away data of NASA. |
-| Outlines and roofs of 1,493 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
-| Outlines of the other 6,416 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap, and put by a program below the roofs that the aerial photo of 2025 shows. The shape and colour of the roofs come from there, and so do 439 houses that were missing. The height is estimated. |
-| Fronts of 658 buildings, in and around the centre | **Looked at one by one in Street View** and noted opening by opening: floors and their heights, windows, doors, shop windows, balconies and the kind of railing, granite frames, tiles, colours, eaves, awnings, wear. The fronts of 180 of them were measured on street pictures and drawn piece by piece: the 24 houses on both sides of Praça da República, the 15 on the east side of Praça 5 de Outubro, the block on Rua 24 de Outubro opposite the town hall, Foto Felicidade, the house of Damabrigo, the GNR station, the former primary school and, at the southern way into the town, Lidl, Pingo Doce, McDonald's, Burger King, the CEPSA station and the paint shop CIN, to about 10 cm, and Rua 25 de Abril, Avenida Prof. Machado Vilela and more than 70 buildings of the quarter east of the centre, to about 30 cm. On the others details can be missing, such as terraces, balconies or recent works. One of them, Edifício Gomes, is new: its upper storeys follow the picture that its builder published. Sides that cannot be seen from a street are estimated. |
+| Outlines and roofs of 1,754 buildings, in and around the centre | **Looked at one by one** on the official aerial photo of 2025, which has 25 cm per pixel. |
+| Outlines of the other 6,399 buildings | **Traced by a computer** at Microsoft from aerial images, or drawn on OpenStreetMap, and put by a program below the roofs that the aerial photo of 2025 shows. The shape and colour of the roofs come from there, and so do 439 houses that were missing. The height is estimated. |
+| Fronts of 727 buildings, in and around the centre | **Looked at one by one in Street View** and noted opening by opening: floors and their heights, windows, doors, shop windows, balconies and the kind of railing, granite frames, tiles, colours, eaves, awnings, wear. The fronts of 223 of them were measured on street pictures and drawn piece by piece: the 24 houses on both sides of Praça da República, the 15 on the east side of Praça 5 de Outubro, the block on Rua 24 de Outubro opposite the town hall, Foto Felicidade, the house of Damabrigo, the GNR station, the former primary school and, at the southern way into the town, Lidl, Pingo Doce, McDonald's, Burger King, the CEPSA station and the paint shop CIN, and to the north the Continente and the Prio station, to about 10 cm, the flats and shops by the roundabout of the Pingo Doce, the car dealer and the Kingdom Hall opposite CIN, and Rua 25 de Abril, Avenida Prof. Machado Vilela and more than 70 buildings of the quarter east of the centre, to about 30 cm. On the others details can be missing, such as terraces, balconies or recent works. One of them, Edifício Gomes, is new: its upper storeys follow the picture that its builder published. Sides that cannot be seen from a street are estimated. |
 | Shops, cafés, restaurants, banks and pharmacies of the centre, more than 50 | **Looked at one by one in Street View**, on pictures from May 2024 to June 2026, some on photos of December 2026, and shown as they were then. They have their name on the board, in letters close to the real ones, and their colours, awnings, windows and what stands at the door. There are no logos, and posters are sheets of colour. **What one sees behind the glass is made up**, after the trade of each. The lights of 30 follow the hours they publish, those of the others the usual ones of their trade. |
 | Fronts of the other buildings | **Estimated.** Outside the centre, the windows, balconies, colours and materials are those usual in the region, not those of each house. In the centre, the annexes, sheds and houses that no street has a view of keep plain walls, like two houses that are blurred in Street View. |
 | Library, town hall, court, granite manor, parish church, old church, House of Knowledge, music academy, chapels of Santo António and Senhor do Ribeiro, old gateway, café and tourist office, filling station, fire station, the two buildings opposite the hospital, Praça do Município, plane avenue, park, monuments and fountains; at Alívio the church, the chapel, the yard, the avenue and the park | **Modelled one by one** after Street View pictures of 2024 and 2026. Heights and details were measured by eye, good to about half a metre near the ground and one or two metres on the towers. |
 | Works of living or recent artists: the relief on the courthouse, the statue of Professor Machado Vilela, the memorial to the lovers' handkerchiefs, the bronze couple, the doll in the playground with her paintings, the woven steel fountain of the roundabout, the steel blades by the secondary school, the fireman, the picture in the shrine and the images of Our Lady at Alívio | **Of our own design.** They stand in the right place, with the size, material and subject of the real ones, but they are not copies. |
 | Streets, paths, streams, bus stops, names | **Mapped.** OpenStreetMap. The names of the streets were compared with the list of the postal service and with the name plates, and put right in `data/names.txt`. Within a kilometre of the library, the course and width of the streets, the 180 crossings and each line painted on the asphalt were measured on the aerial photo of 2025. Further away the width follows the type of street. |
 | Road surfaces, pavements, parking bays, walls, railings, hedges, gates and gardens | **Seen on street pictures** in part of the streets and placed on the aerial photo. In the others they follow what is usual in the region. The junctions of the centre were drawn one by one on the aerial photo, and then everything between the streets, square by square: gardens, yards, drives, annexes. Outside the centre a program read on the aerial photo, metre by metre, what covers the ground; walls, hedges and what stands in the gardens are estimated. |
-| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,402 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
+| Trees, fields and kitchen gardens of the centre and the sanctuary | **Seen on the aerial photo**, one by one: 2,459 trees. Species come from street pictures where these reach; elsewhere they are judged by the crown. |
 | Fields and woods around | **From the official map** of land use of 2025, which tells what is on each piece of land: pines, eucalyptus, vines, maize, meadow. The 177,000 trees are placed by the program. |
 | Materials of walls, roofs and ground | **Scans of the same kind of material**, in the colour of each house. They are not photos of the walls themselves. |
 | Cars, people, lamps, benches, plants in private gardens | **Partly seen, partly estimated.** On the avenue, on the squares and in some streets of the centre, lamps, benches, bins, signs and electricity boxes stand where street pictures show them. Elsewhere the program places them. The cars are of no make and the people are nobody in particular. |

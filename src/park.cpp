@@ -839,7 +839,7 @@ void lilies(const World& w, const Drawn& d, Mesh& m, bool detail) {
 }
 void shrubs(const World& w, const Drawn& d, Mesh& m, bool detail) {  // loose bushes that have grown into each other
     Rng g(mix64(uint64_t(int64_t(d.c.x * 10)) << 21 ^ uint64_t(int64_t(d.c.y * 10))));
-    const float r = d.f->num("size", .7f), h = d.f->num("height", .9f);
+    const float r = d.f->num("size", .7f), h = d.f->num("height", .9f), twig = d.f->num("twig", .21f);
     static const std::map<std::string, int> TINT = {{"red", 0},  {"gold", 1},   {"sage", 3},     {"green", 15},
                                                     {"dark", 6}, {"mixed", -1}, {"lavender", 3}, {"burgundy", 9}};
     const auto t = TINT.find(d.f->get("plant"));
@@ -851,7 +851,8 @@ void shrubs(const World& w, const Drawn& d, Mesh& m, bool detail) {  // loose bu
         const int c = tint >= 0 ? tint : int(std::array<int, 4>{0, 15, 1, 15}[size_t(g.f() * 3.99f)]);
         const float tall = h * g.range(.85f, 1.15f);
         const vec3 foot = toWorld(p, w.floorAt(p) - .05f);
-        bush(m, g, foot, r * q, tall, c, int((detail ? 360.f : 40.f) * r * h / .63f), detail ? .21f : .42f);
+        bush(m, g, foot, r * q, tall, c, int((detail ? 360.f : 40.f) * r * h / .63f * std::min(.21f / twig, 2.5f)),
+             detail ? twig : twig * 2);
         if (lavender) {  // thin stalks with a spike of purple flowers, all over it and leaning out
             const int n = int((detail ? 130.f : 30.f) * r * r);
             for (int k = 0; k < n; k++) {

@@ -9,6 +9,42 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.11.0
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.11.0/vila-verde-3.11.0-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.11.0/vila-verde-3.11.0-windows.exe)
+
+**Português**
+
+- Mais de 230 edifícios que existem e não estavam no modelo. Toda a área foi comparada com a fotografia aérea de 2025, à procura de telhados e de
+  sombras sem casa por baixo.
+- Junto à rotunda do Pingo Doce estão agora os blocos de apartamentos com as suas lojas, o edifício comprido das lojas, a clínica dentária e a
+  própria rotunda como é hoje. Atrás ficam as casas e as ruas até à Rua da Carvalhosa.
+- Em frente à CIN, o stand CC Auto e o Salão do Reino.
+- A norte, o Continente com o seu parque de estacionamento, o posto Prio com a lavagem e a fila de quatro casas da Travessa do Bom Retiro, medidos em
+  imagens da rua.
+- Umas vinte casas que faltavam têm a fachada verdadeira, da Rua 25 de Abril à Rua de Buoças. As outras têm o contorno e a cor do telhado certos;
+  a altura e as paredes são estimadas.
+- O prédio da Rua Conde Casal tem o comprimento certo, e a Escola Básica o seu pátio.
+- A pesquisa encontra as lojas novas.
+- Os carros já não ficam presos uns aos outros nos cruzamentos e nas rotundas.
+
+**English**
+
+- More than 230 buildings that exist and were not in the model. The whole area was compared with the aerial photo of 2025, looking for roofs and for
+  shadows without a house beneath them.
+- By the roundabout of the Pingo Doce there are now the blocks of flats with their shops, the long building of shops, the dental clinic, and the
+  roundabout itself as it is today. Behind them are the houses and lanes as far as Rua da Carvalhosa.
+- Opposite the paint shop CIN, the car dealer CC Auto and the Kingdom Hall.
+- To the north, the Continente with its car park, the filling station Prio with its car wash, and the row of four houses in Travessa do Bom Retiro,
+  measured on street pictures.
+- Some twenty houses that were missing have their real front, from Rua 25 de Abril to Rua de Buoças. The others have the right outline and colour of
+  roof; their height and their walls are estimated.
+- The flats in Rua Conde Casal are as long as they should be, and the school Escola Básica has its courtyard.
+- The search finds the new shops.
+- Cars no longer get stuck on one another at junctions and roundabouts.
+
 ## 3.10.3
 
 2026-12-31 ·

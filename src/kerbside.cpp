@@ -337,6 +337,51 @@ void latticeMast(const Site& s, float H, float foot, float head, int arms, bool 
         }
 }
 
+// A smooth box of light grey concrete with a hedge cut square in it, as cafes set round their tables.
+void hedgeBox(const Site& s, float L, float D, float low, float top, Color c) {
+    const float a = D / 2, b = L / 2;
+    s.box(0, 0, a, b, -.05f, low, M_CONCRETE, c, true);
+    s.box(0, 0, a - .035f, b - .035f, low, low + .004f, M_SOIL, Color(120, 104, 86), true);
+    Rng g(mix64(uint64_t(int64_t(s.c.x * 64)) * 2654435761u ^ uint64_t(int64_t(s.c.y * 64))));
+    clippedBlock(s, g, 0, 0, {a - .02f, b - .02f}, low - .05f, top, 6.f, 15, Color(58, 78, 44), 60);
+}
+
+// A pane of glass between two posts of steel; at the top a band of ornament etched into it.
+void glassScreen(const Site& s, float L, float h) {
+    const Color steel(168, 170, 170), glass(186, 200, 198, 40), etched(232, 236, 234, 110);
+    const float b = L / 2, band = .24f;
+    for (float y : {-b, b}) s.box(0, y, .022f, .022f, -.05f, h, M_STEEL, steel, true);
+    auto pane = [&](float y0, float y1, float z0, float z1, float x, Color c) {
+        for (float o : {1.f, -1.f})
+            s.m.quad(s.P(x * o, o > 0 ? y0 : y1, z0), s.P(x * o, o > 0 ? y1 : y0, z0), s.P(x * o, o > 0 ? y1 : y0, z1),
+                     s.P(x * o, o > 0 ? y0 : y1, z1), s.D(o, 0), M_RAIL, c, {0, 0}, {y1 - y0, z1 - z0});
+    };
+    pane(-b + .03f, b - .03f, .06f, h - .03f, 0, glass);
+    if (!s.fine) return pane(-b + .03f, b - .03f, h - .03f - band, h - .03f, .004f, Color(232, 236, 234, 70));
+    const int n = std::max(3, int((L - .06f) / .125f + .5f));
+    const float step = (L - .06f) / float(n);
+    for (int k = 0; k < n; k++)  // two rows of rings, each with a drop between
+        for (int row = 0; row < 2; row++) {
+            const float y = -b + .03f + step * (float(k) + .5f), z = h - .03f - band * (row ? .27f : .73f),
+                        r = band * .2f;
+            for (int i = 0; i < 8; i++) {
+                const float t0 = float(i) / 8 * 2 * PI, t1 = t0 + 2 * PI / 8 * .8f, in = r * .55f;
+                const vec2 q[4] = {{y + std::cos(t0) * r, z + std::sin(t0) * r},
+                                   {y + std::cos(t1) * r, z + std::sin(t1) * r},
+                                   {y + std::cos(t1) * in, z + std::sin(t1) * in},
+                                   {y + std::cos(t0) * in, z + std::sin(t0) * in}};
+                for (float o : {1.f, -1.f}) {
+                    const int d = o > 0 ? 1 : 3;
+                    s.m.quad(s.P(.004f * o, q[0].x, q[0].y), s.P(.004f * o, q[d].x, q[d].y),
+                             s.P(.004f * o, q[2].x, q[2].y), s.P(.004f * o, q[4 - d].x, q[4 - d].y), s.D(o, 0), M_RAIL,
+                             etched, {0, 0}, {1, 1});
+                }
+            }
+        }
+    pane(-b + .03f, b - .03f, h - .045f, h - .03f, .004f, etched);
+    pane(-b + .03f, b - .03f, h - .045f - band, h - .03f - band, .004f, etched);
+}
+
 // A box of grey boards with loose shrubs in it, `L` long and `D` deep; the shrubs stand `tall` above its rim.
 void shrubBox(const Site& s, float L, float D, float H, float tall) {
     const Color grey(112, 107, 101), gap(62, 59, 56);
@@ -355,10 +400,45 @@ void shrubBox(const Site& s, float L, float D, float H, float tall) {
     }
 }
 
+// The board with orange arrows on black that stands on the island of a roundabout, before the traffic that comes in.
+void chevronBoard(const Site& s, float half, float low, float tall, int many, bool left) {
+    for (float y : {-half * .62f, half * .62f})
+        s.bar(s.P(-.03f, y, -.3f), s.P(-.03f, y, low + tall * .8f), .03f, .03f, 6, M_STEEL, Color(150, 153, 154));
+    s.box(0, 0, .012f, half, low, low + tall, M_STEEL, Color(168, 170, 170), true, true);
+    const Color ink(26, 26, 28), orange(240, 142, 32);
+    auto flat = [&](std::initializer_list<vec2> q, float x, Color c) {
+        std::vector<vec3> v;
+        for (vec2 p : q) v.push_back(s.P(x, p.x, low + tall * p.y));
+        s.m.quad(v[0], v[1], v[2], v[3], s.D(1, 0), M_PLAIN, c, {0, 0}, {1, 1});
+    };
+    flat({{half - .01f, .03f}, {-half + .01f, .03f}, {-half + .01f, .97f}, {half - .01f, .97f}}, .014f, ink);
+    const float step = 2 * half / float(many), w = step * .46f, way = left ? -1.f : 1.f;
+    for (int k = 0; k < many; k++) {  // y grows to the right of somebody who looks at the board
+        const float b = way * (step * (float(k) - float(many) / 2 + .16f)), m = b + way * step * .36f, t = way * w;
+        for (float up : {.06f, .94f}) {
+            if ((up < .5f) != left) flat({{b, up}, {m, .5f}, {m + t, .5f}, {b + t, up}}, .017f, orange);
+            else flat({{b + t, up}, {m + t, .5f}, {m, .5f}, {b, up}}, .017f, orange);
+        }
+    }
+}
+// A pole of tarred wood, as the power lines had before the ones of concrete.
+void woodenMast(const Site& s, float tall) {
+    const Color tar(86, 74, 64);
+    s.bar(s.P(0, 0, -.4f), s.P(0, 0, tall), .135f, .09f, s.fine ? 14 : 6, M_WOOD, tar);
+    s.box(0, 0, .095f, .095f, tall, tall + .02f, M_STEEL, Color(120, 122, 122), false);
+    if (!s.fine) return;
+    for (int k = 0; k < 4; k++) {  // hooks with the clamps of the cables
+        const float z = tall - .22f - .2f * float(k), x = k & 1 ? .13f : -.13f;
+        s.bar(s.P(0, 0, z), s.P(x * 1.35f, 0, z + .03f), .012f, .012f, 5, M_STEEL, Color(110, 112, 112));
+        s.box(x * 1.4f, 0, .03f, .02f, z - .05f, z + .06f, M_PLAIN, Color(40, 40, 42), true, true);
+    }
+}
+
 }  // namespace
 
 bool kerbside(const Site& s, const std::string& model, const GeoFeature* f) {
     auto num = [&](const char* key, float usual) { return f ? f->num(key, usual) : usual; };
+    Color tone;
     if (model == "rope terrace") ropeTerrace(s, num("length", 4.7f), num("depth", 2.1f));
     else if (model == "corner awning") cornerAwning(s, f);
     else if (model == "tables") tableSets(s, f);
@@ -368,6 +448,10 @@ bool kerbside(const Site& s, const std::string& model, const GeoFeature* f) {
         latticeMast(s, num("height", 17), num("foot", .95f), num("head", .4f), int(num("arms", 2)),
                     num("aerials", 0) > 0);
     else if (model == "yucca") trough(s, 0, 0, 0, num("width", .5f) / 2, num("height", .5f), num("size", .55f));
+    else if (model == "hedge box")
+        hedgeBox(s, num("length", 1), num("depth", .6f), num("box", .6f), num("height", 1.35f),
+                 f && isColour(f->get("colour"), tone) ? tone : Color(182, 181, 175));
+    else if (model == "glass screen") glassScreen(s, num("length", 1.1f), num("height", 1.2f));
     else if (model == "board box") shrubBox(s, num("length", 2), num("depth", .6f), num("height", .5f), num("size", .95f));
     else if (model == "yucca tree") yuccaTree(s, int(num("trunks", 3)), num("height", 2), num("size", .7f));
     else if (model == "block") {  // a low stone, with a sheet of writing on its face if it has a `sheet`
@@ -381,7 +465,11 @@ bool kerbside(const Site& s, const std::string& model, const GeoFeature* f) {
                 s.box(a + .009f, 0, .001f, (b - .1f) * (k ? .95f - .12f * float(k % 3) : .5f), h - .16f - .055f * float(k),
                       h - .148f - .055f * float(k), M_PLAIN, Color(96, 104, 116));
         }
-    } else if (model == "timber post")
+    } else if (model == "chevron board")
+        chevronBoard(s, num("width", 2) / 2, num("foot", .9f), num("height", .5f), int(num("count", 4)),
+                     f && f->is("to", "left"));
+    else if (model == "wooden mast") woodenMast(s, num("height", 8));
+    else if (model == "timber post")
         s.box(0, 0, .075f, .075f, -.2f, num("height", 1.05f), M_WOOD, Color(142, 120, 96), true);
     else return false;
     return true;

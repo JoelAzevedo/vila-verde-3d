@@ -723,6 +723,7 @@ inline const char* const OBJ_FS = R"GLSL(
             }
             if (flaky) b.xy = mix(vec2(.5), b.xy, .13);
             alb = t.rgb * col;
+            if (vM == 17 && a8 < 200.) alb = mix(vec3(lum(t.rgb)), t.rgb, .2) * col * 1.5;  // white pebbles
             gloss = b.a;
             if (gGrid) {  // square tiles with wide joints: gone dark between white tiles, light between dark ones
                 vec2 q = abs(fract(uv * vec2(6., 10.)) - .5), px = (abs(gx) + abs(gy)) * vec2(6., 10.);

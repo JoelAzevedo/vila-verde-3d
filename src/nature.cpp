@@ -884,7 +884,8 @@ void World::props() {
         for (auto& o : taken)
             if (std::fabs(o.c.x - s.c.x) < 14 && std::fabs(o.c.y - s.c.y) < 14 && s.meets(o, .34f)) return false;
         for (auto& b : buildings)
-            if (length(b.c - s.c) < b.rad + 9 && b.kind != BK::Canopy && b.kind != BK::Frame && s.stands(b.fp))
+            if (length(b.c - s.c) < b.rad + 9 && b.kind != BK::Canopy && b.kind != BK::Frame &&
+                !b.notes.count("over") && s.stands(b.fp))
                 return false;
         for (auto* d : hard) {
             const vec2 at = s.in(d->c);

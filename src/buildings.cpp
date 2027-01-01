@@ -916,7 +916,9 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
                  : box     ? Color(188, 190, 192)
                            : Color(176, 168, 158),
                  drawn);
-        if (detail && flat) {
+        const auto told = b.notes.find("plant");  // `none`: the aerial photo shows a bare roof
+        const bool bare = told != b.notes.end() && told->second == "none";
+        if (detail && flat && !bare) {
             vec2 c = o.c + o.u * (o.hu * .3f * (h01(b.seed, 21) - .5f));
             if (inside(b.fp, c)) m.box(c, o.u, 1.7f, 1.5f, ze, ze + 2.6f, M_PLASTER, b.wall);
             for (int k = 0; k < 3; k++) {
@@ -925,7 +927,7 @@ void meshRoof(const Building& b, Mesh& m, bool detail, float ze, const RoofSpec&
                 if (inside(b.fp, p)) m.box(p, o.u, .45f, .4f, ze, ze + .9f, M_METAL, Color(206, 208, 208));
             }
         }
-        if (detail && box && b.screens.empty())  // no plant where people have their terraces
+        if (detail && box && !bare && b.screens.empty())  // no plant where people have their terraces
             for (int k = 0; k < 5; k++) {
                 vec2 p = o.c + o.u * (o.hu * 1.5f * (h01(b.seed, 22, k) - .5f)) +
                          o.v * (o.hv * 1.3f * (h01(b.seed, 23, k) - .5f));

@@ -1319,9 +1319,9 @@ void World::surfaces(const Tile& tile, Laid& out) const {
     foot = unite(foot);
     trail = unite(trail);
     Paths walk = collect(WALK);
-    walk = subtract(inflate(inflate(walk, 1.2f), -1.2f), pRedo);
-    if (!side.empty()) walk = unite(walk, side);
-    walk = subtract(subtract(subtract(walk, hard), ringsInside), pBuild);
+    walk = subtract(subtract(inflate(inflate(walk, 1.2f), -1.2f), pRedo), ringsInside);
+    if (!side.empty()) walk = unite(walk, side);  // one drawn by hand may well lie inside a roundabout
+    walk = subtract(subtract(walk, hard), pBuild);
     const Paths whole = walk;
     Paths kerbside;                            // what the kerbs run along: the same without the hairlines
     walk = inflate(inflate(walk, -.3f), .3f);  // drop slivers
@@ -1417,6 +1417,8 @@ void World::surfaces(const Tile& tile, Laid& out) const {
         else if (look == "setts") pave(own, cSurf, M_SETT, set ? c : SETTS, lift, false);
         else if (look == "asphalt") drapeAll(own, cSurf, M_ASPHALT, set ? c : Color(238, 238, 242), lift);
         else if (look == "gravel") drapeAll(own, cSurf, M_GRAVEL, set ? c : Color(240, 224, 200), lift);
+        else if (look == "pebbles")  // white ones: the shader reads the alpha
+            drapeAll(own, cSurf, M_GRAVEL, (set ? c : Color(250, 248, 242)).withA(150), lift);
         else if (look == "sand") drapeAll(own, cSurf, M_CONCRETE, set ? c : Color(236, 216, 188), lift);
         else if (look == "soil") drapeAll(own, cSurf, M_SOIL, set ? c : Color(206, 190, 164), lift);
         else if (look == "slabs" || look == "blocks") {
@@ -1909,6 +1911,9 @@ void World::markings() {
             }
         }
     }
+    std::vector<const Drawn*> repainted;  // places whose lines were all drawn by hand: `redo` with `lines` = 0
+    for (auto& d : drawn)
+        if (d.kind == "redo" && d.f->is("lines", "0")) repainted.push_back(&d);
     for (auto& l : osm.lines) {  // the lines of the streets as they lie on the photo
         const size_t n = l.p.size();
         auto across = [&](size_t i) {  // half the width, square to the line at a corner
@@ -1917,8 +1922,10 @@ void World::markings() {
             return perpL(normalize(a + b)) * (l.width / 2);
         };
         for (size_t i = 0; i + 1 < n; i++) {
-            const vec2 a = l.p[i], b = l.p[i + 1], na = across(i), nb = across(i + 1);
-            paint({a - na, b - nb, b + nb, a + na}, level(mix(a, b, .5f)));
+            const vec2 a = l.p[i], b = l.p[i + 1], na = across(i), nb = across(i + 1), mid = mix(a, b, .5f);
+            if (std::any_of(repainted.begin(), repainted.end(), [&](const Drawn* d) { return inside(d->r, mid); }))
+                continue;
+            paint({a - na, b - nb, b + nb, a + na}, level(mid));
         }
     }
     for (auto& r : roads) {
