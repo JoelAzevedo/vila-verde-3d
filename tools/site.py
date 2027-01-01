@@ -23,6 +23,7 @@ import uptodate  # the news, the places and the numbers, the same as in the READ
 
 ADDRESS = os.environ.get("ADDRESS", "https://joelazevedo.github.io/vila-verde-3d/")  # release.sh knows if there is a domain
 REPOSITORY = "https://github.com/JoelAzevedo/vila-verde-3d"
+GIVE = "https://buymeacoffee.com/joelazevedo"  # where the button at the foot of the start page leads
 NAME = "Vila Verde 3D"
 TITLE = NAME + ": visita virtual a Vila Verde, Braga"  # in the tab and in the lists of search engines
 # what a message or a post shows where someone shares the address: these words over a picture, docs/images/preview.jpg
@@ -67,7 +68,7 @@ QUESTIONS = {
         ("O site guarda dados de quem o visita?",
          'Conta as visitas com o <a href="https://www.goatcounter.com/">GoatCounter</a>, sem cookies e sem reconhecer ninguém: a página, o país, o '
          "navegador, a largura do ecrã, o site de onde se vem, e quantas vezes o modelo abre ou para. O programa para Windows e a página que se "
-         "descarrega não contam nada."),
+         "descarrega não contam nada. O botão «Apoiar o projeto» leva ao Buy Me a Coffee, que só sabe de quem carrega nele."),
     ],
     "en": [
         ("Is there a 3D model of Vila Verde, Braga?",
@@ -99,7 +100,7 @@ QUESTIONS = {
         ("Does the site keep data about its visitors?",
          'It counts visits with <a href="https://www.goatcounter.com/">GoatCounter</a>, without cookies and without recognising anybody: the page, the '
          "country, the browser, the width of the screen, the site one comes from, and how often the model opens or stops. The program for Windows and "
-         "the page to download count nothing."),
+         "the page to download count nothing. The “Support the project” button leads to Buy Me a Coffee, which only learns of those who click it."),
     ],
 }
 
@@ -231,6 +232,16 @@ READ = """<nav id="read" aria-label="Vila Verde">
 
 # At the foot of the start page: which version this is, of which day, and what is new in it
 NOW = """<p class="pt version" lang="pt">Versão {version}, de {pt} · <a href="novidades/">O que mudou</a></p><p class="en version" lang="en">Version {version}, {en} · <a href="whats-new/">What changed</a></p>"""
+
+
+# Below that, for whoever wants to support the project: a patch of linen that leads to Buy Me a Coffee. The button which that site offers
+# would ask two other sites for things at every visit, and a page that uses several threads may not load it
+SUPPORT = """<a id="give" href="{link}" target="_blank" rel="noopener">{heart}<span class="pt" lang="pt">Apoiar o projeto</span><span class="en" lang="en">Support the project</span></a>"""
+
+
+def support(root):
+    heart = (root / "web/pages/heart.svg").read_text(encoding="utf-8").strip().replace(' xmlns="http://www.w3.org/2000/svg"', ' aria-hidden="true"')
+    return SUPPORT.format(link=GIVE, heart=heart)
 
 
 def alternates(paths):
@@ -452,6 +463,8 @@ def main():
     page = page.replace(ask, READ.format(places=len(json.loads((root / "data/stories.json").read_text(encoding="utf-8")))))
     assert page.count("<!--version-->") == 1, "web/index.html has changed, adapt this script"
     page = page.replace("<!--version-->", NOW.format(version=version, pt=uptodate.date(day, "pt"), en=uptodate.date(day, "en")))
+    assert page.count("<!--give-->") == 1, "web/index.html has changed, adapt this script"
+    page = page.replace("<!--give-->", support(root))
     page = page.replace("<body>\n", f"""<body>
 <noscript><h1>Modelo 3D de Vila Verde, Braga</h1><p>{ABOUT}</p><p><a href="sobre/">Sobre o modelo</a> · <a href="about/">About the model</a> ·
 <a href="{REPOSITORY}">GitHub</a></p></noscript>

@@ -9,6 +9,22 @@ Sempre a mais recente / Always the newest:
 [browser](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-browser.zip) ·
 [Windows](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/latest/vila-verde-windows.exe)
 
+## 3.14.1
+
+2027-01-01 ·
+[browser (.zip)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.14.1/vila-verde-3.14.1-browser.zip) ·
+[Windows (.exe)](https://github.com/JoelAzevedo/vila-verde-3d/raw/downloads/3.14.1/vila-verde-3.14.1-windows.exe)
+
+**Português**
+
+- No fundo da página inicial há agora um botão «Apoiar o projeto», um pano de linho com um coração bordado a ponto de cruz. Leva à página do Joel no
+  Buy Me a Coffee, e só quem carrega nele chega a esse site.
+
+**English**
+
+- At the bottom of the start page there is now a button, “Support the project”: a patch of linen with a cross-stitched heart. It leads to Joel's page on
+  Buy Me a Coffee, and only those who click it reach that site.
+
 ## 3.14.0
 
 2027-01-01 ·

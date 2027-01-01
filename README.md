@@ -96,6 +96,13 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 ### Novidades
 
 <!-- news pt -->
+**3.14.1**, 1 de janeiro de 2027
+
+- No fundo da página inicial há agora um botão «Apoiar o projeto», um pano de linho com um coração bordado a ponto de cruz. Leva à página do Joel no Buy Me a Coffee, e só quem carrega nele chega a esse site.
+
+<details>
+<summary>As versões anteriores</summary>
+
 **3.14.0**, 1 de janeiro de 2027
 
 - O Centro Escolar de Vila Verde, medido: as salas à volta do pátio, o ginásio, o recreio e a portaria. À volta dele, a Avenida Dr. João Lobo, a praça, a rotunda e a Rua Dr. Francisco Prieto com o parque de estacionamento.
@@ -106,23 +113,10 @@ história da vila; as fontes de cada um estão em [docs/DATA.md](docs/DATA.md#hi
 - Já não desaparece o que está atrás de um edifício com o piso de baixo aberto.
 - Já não há carros estacionados em taludes, nem árvores dentro de casas que são mais novas do que o mapa.
 
-<details>
-<summary>As versões anteriores</summary>
-
 **3.13.1**, 1 de janeiro de 2027
 
 - No telemóvel, depois de usar a pesquisa, a imagem podia ficar esticada na vertical, e os toques já não acertavam no que se via. Alguns navegadores só dizem a nova altura da janela depois de o teclado desaparecer. O modelo mede agora a própria imagem.
 - Enquanto se escreve na pesquisa, a imagem mantém o tamanho por trás do teclado, em vez de ser refeita duas vezes.
-
-**3.13.0**, 1 de janeiro de 2027
-
-- A Escola Secundária, medida de novo: os blocos de salas, a entrada com o nome na parede, o pátio, a cantina, o ginásio, as passagens com painéis laranja, o portão e as árvores.
-- O edifício das piscinas municipais, com os painéis solares no telhado, a entrada de cubos claros e cinzentos e a portaria. Encontra-se na pesquisa.
-- O Intermarché, com o posto de combustível, as coberturas de painéis solares e o parque de estacionamento.
-- A Aliança Artesanal foi corrigida por imagens de perto: portas, janelas, muro e letreiros estão agora à altura certa. Atrás dela, o pavilhão Namorar Portugal.
-- Cerca de cem casas medidas tinham as paredes laterais ou o telhado um pouco acima ou abaixo da fachada. Agora batem certo.
-- Longe da biblioteca, as peças finas das fachadas já não tremem quando se anda.
-- Os relvados à beira das estradas têm a cor que se vê na fotografia aérea.
 
 </details>
 <!-- end -->
@@ -636,6 +630,13 @@ library. Beside them you read how much is done and facts from the history of the
 ### What's new
 
 <!-- news en -->
+**3.14.1**, 1 January 2027
+
+- At the bottom of the start page there is now a button, “Support the project”: a patch of linen with a cross-stitched heart. It leads to Joel's page on Buy Me a Coffee, and only those who click it reach that site.
+
+<details>
+<summary>The versions before</summary>
+
 **3.14.0**, 1 January 2027
 
 - The Centro Escolar de Vila Verde, measured: the class rooms round their court, the gym, the playground and the gatehouse. Around it, Avenida Dr. João Lobo, the square, the roundabout and Rua Dr. Francisco Prieto with its car park.
@@ -646,23 +647,10 @@ library. Beside them you read how much is done and facts from the history of the
 - What stands behind a building with an open ground floor no longer vanishes.
 - No more cars parked on banks, and no trees inside houses that are newer than the map.
 
-<details>
-<summary>The versions before</summary>
-
 **3.13.1**, 1 January 2027
 
 - On phones, after the search had been used, the picture could end up stretched tall, and taps no longer hit what one saw. Some browsers tell the new height of the window only after the keyboard has gone. The model now measures the picture itself.
 - While somebody types in the search, the picture keeps its size behind the keyboard instead of being made anew twice.
-
-**3.13.0**, 1 January 2027
-
-- The secondary school, measured anew: the blocks of classrooms, the way in with the name on the wall, the court, the canteen, the gym, the passages with orange panels, the gate and the trees.
-- The building of the municipal pools, with solar panels on its roof, the forecourt of pale and grey cubes and the gatehouse. The search finds it.
-- The Intermarché, with its filling station, the roofs of solar panels and the car park.
-- The Aliança Artesanal was put right after close pictures: doors, windows, wall and letters are now at the right height. Behind it stands the pavilion Namorar Portugal.
-- About a hundred measured houses had side walls or a roof a little above or below their front. Now they fit.
-- Far from the library, the thin pieces of the fronts no longer flicker as one walks.
-- The lawns beside the roads have the colour seen in the aerial photo.
 
 </details>
 <!-- end -->
